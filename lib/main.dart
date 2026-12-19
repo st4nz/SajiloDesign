@@ -259,7 +259,7 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _tab = 0; // 0=Home, 1=Search, 2=Library, 3=Drafts
   String _templatesCategory = 'All';
   List<Draft> _drafts = const [];
@@ -269,9 +269,25 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     _loadDrafts();
     unawaited(FontStore.loadAll());
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(UpdatePrompt.checkAndShow(context));
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Re-check when the app comes back: the service throttles and honours
+    // the "Later" snooze, so this is cheap.
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(UpdatePrompt.checkAndShow(context));
+    }
   }
 
   Future<void> _loadDrafts() async {

@@ -20,9 +20,10 @@ Durable facts about me and the project. Update when something becomes true.
 - Tests: `flutter test` (navigation, draft storage, and editor persistence).
 - Fonts: Phosphor icon fonts in `assets/fonts/`.
 - Distribution: sideloaded APK from GitHub Releases (no Play Store).
-- In-app updater: checks GitHub Releases at startup (throttled to once an
-  hour), downloads the ABI-matched APK to the cache and opens Android's
-  package installer.
+- In-app updater: checks GitHub Releases at startup and when resumed
+  (throttled to once an hour; "Later" snoozes reminders for 24 hours),
+  downloads the ABI-matched APK to the cache and opens Android's package
+  installer.
 
 ## Status
 

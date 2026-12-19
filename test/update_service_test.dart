@@ -1,5 +1,6 @@
 import 'package:design_maker/services/update_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('isNewerVersion', () {
@@ -20,6 +21,24 @@ void main() {
     test('ignores build suffixes and handles missing parts', () {
       expect(UpdateService.isNewerVersion('0.2.0+7', '0.2.0+3'), isFalse);
       expect(UpdateService.isNewerVersion('0.2', '0.1.9'), isTrue);
+    });
+  });
+
+  group('snooze', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('"Later" suppresses reminders until the snooze expires', () async {
+      expect(await UpdateService.isSnoozed(), isFalse);
+
+      await UpdateService.snooze(const Duration(hours: 24));
+
+      expect(await UpdateService.isSnoozed(), isTrue);
+    });
+
+    test('an expired snooze no longer suppresses reminders', () async {
+      await UpdateService.snooze(Duration.zero);
+
+      expect(await UpdateService.isSnoozed(), isFalse);
     });
   });
 

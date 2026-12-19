@@ -35,6 +35,7 @@ class UpdateService {
   static const _repo = 'st4nz/SajiloDesign';
   static const _channel = MethodChannel('com.sajilodesign.app/updater');
   static const _lastCheckKey = 'update_last_check';
+  static const _snoozeKey = 'update_snooze_until';
   static const checkInterval = Duration(hours: 1);
 
   static bool _checking = false;
@@ -45,6 +46,7 @@ class UpdateService {
     if (_checking || !Platform.isAndroid) return null;
     _checking = true;
     try {
+      if (!force && await isSnoozed()) return null;
       final prefs = await SharedPreferences.getInstance();
       final last = prefs.getInt(_lastCheckKey) ?? 0;
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -132,6 +134,22 @@ class UpdateService {
         await _channel.invokeMethod<String>('install', {'path': apk.path}) ??
         'unknown';
     return result;
+  }
+
+  /// True while the user has asked to be reminded later.
+  static Future<bool> isSnoozed() async {
+    final prefs = await SharedPreferences.getInstance();
+    final until = prefs.getInt(_snoozeKey) ?? 0;
+    return DateTime.now().millisecondsSinceEpoch < until;
+  }
+
+  /// Suppresses update reminders for [duration] ("Later" in the popup).
+  static Future<void> snooze(Duration duration) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+      _snoozeKey,
+      DateTime.now().add(duration).millisecondsSinceEpoch,
+    );
   }
 
   /// True when [candidate] (e.g. 0.2.0) is a newer release than [current].

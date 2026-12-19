@@ -31,7 +31,12 @@ class UpdatePrompt {
         ),
       ],
     );
-    if (accepted != true || !context.mounted) return;
+    if (accepted != true) {
+      // "Later": don't nag, but remind again after a day.
+      await UpdateService.snooze(const Duration(hours: 24));
+      return;
+    }
+    if (!context.mounted) return;
     await _downloadAndInstall(context, update);
   }
 
