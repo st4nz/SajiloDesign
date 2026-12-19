@@ -1340,13 +1340,16 @@ class _EditorBottomBar extends StatelessWidget {
       (_Tool.background, PhosphorIconsRegular.palette, 'BG color'),
       (_Tool.layers, PhosphorIconsRegular.stack, 'Layers'),
     ];
-    final bottomInset = MediaQuery.of(context).padding.bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset : 12),
-      child: AdaptiveGlass(
-        shape: const LiquidRoundedSuperellipse(borderRadius: 28),
-        settings: appGlassSettings.copyWith(glassColor: const Color(0x99FFFFFF)),
-        useOwnLayer: false,
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
           child: SingleChildScrollView(
