@@ -1,0 +1,103 @@
+import 'package:design_maker/data/catalog.dart';
+import 'package:design_maker/models/draft.dart';
+import 'package:design_maker/services/template_suggestions.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final sampleTemplates = [
+    const TemplateItem(
+      name: 'News A',
+      category: 'News',
+      width: 1080,
+      height: 1350,
+      color: Color(0xFFD62828),
+    ),
+    const TemplateItem(
+      name: 'Sports B',
+      category: 'Sports',
+      width: 1080,
+      height: 1080,
+      color: Color(0xFF1D4ED8),
+    ),
+    const TemplateItem(
+      name: 'Sports C',
+      category: 'Sports',
+      width: 1080,
+      height: 1080,
+      color: Color(0xFF1D4ED8),
+    ),
+  ];
+
+  test('ranks templates by category affinity and freshness', () {
+    final drafts = [
+      Draft(
+        id: '1',
+        title: 'Sports B',
+        category: 'Sports',
+        width: 1080,
+        height: 1080,
+        createdAt: DateTime(2026, 12, 19, 12),
+      ),
+    ];
+
+    final ranked = TemplateSuggestions.ranked(
+      sampleTemplates,
+      drafts,
+      now: DateTime(2026, 12, 19, 13),
+    );
+
+    expect(ranked.first.name, 'Sports C');
+    expect(ranked[1].name, 'Sports B');
+    expect(ranked.last.name, 'News A');
+    expect(
+      TemplateSuggestions.reason(drafts),
+      'Based on your recent Sports designs',
+    );
+  });
+
+  test('uses canvas size reason when drafts have no category', () {
+    final drafts = [
+      Draft(
+        id: '1',
+        title: 'Instagram post',
+        width: 1080,
+        height: 1080,
+        createdAt: DateTime(2026, 12, 19, 12),
+      ),
+    ];
+
+    final ranked = TemplateSuggestions.ranked(
+      sampleTemplates,
+      drafts,
+      now: DateTime(2026, 12, 19, 13),
+    );
+
+    expect(ranked.take(2).every((t) => t.width == 1080 && t.height == 1080), isTrue);
+    expect(
+      TemplateSuggestions.reason(drafts),
+      'Matched to your 1080 × 1080 canvas',
+    );
+  });
+
+  test('formats relative timestamps compactly', () {
+    final now = DateTime(2026, 12, 19, 12, 0);
+    expect(TemplateSuggestions.relativeTime(now, now: now), 'Just now');
+    expect(
+      TemplateSuggestions.relativeTime(now.subtract(const Duration(minutes: 5)), now: now),
+      '5m ago',
+    );
+    expect(
+      TemplateSuggestions.relativeTime(now.subtract(const Duration(hours: 3)), now: now),
+      '3h ago',
+    );
+    expect(
+      TemplateSuggestions.relativeTime(now.subtract(const Duration(days: 1)), now: now),
+      'Yesterday',
+    );
+    expect(
+      TemplateSuggestions.relativeTime(now.subtract(const Duration(days: 4)), now: now),
+      '4d ago',
+    );
+  });
+}

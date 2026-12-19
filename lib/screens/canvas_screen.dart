@@ -66,11 +66,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _save() async {
+    final now = DateTime.now();
     final snapshot = _draft.copyWith(
+      updatedAt: now,
       elements: _elements.map((e) => e.copy()).toList(),
       backgroundColor: _background,
     );
-    _draft = _draft.copyWith(backgroundColor: _background);
+    _draft = _draft.copyWith(updatedAt: now, backgroundColor: _background);
     await DraftStore.upsert(snapshot);
   }
 

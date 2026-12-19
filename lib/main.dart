@@ -181,6 +181,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _tab = 0; // 0=Home, 1=Search, 2=Library, 3=Drafts
+  String _templatesCategory = 'All';
   List<Draft> _drafts = const [];
 
   @override
@@ -210,12 +211,15 @@ class _AppShellState extends State<AppShell> {
           () => '${baseId}_${counter++}',
         ) ??
         const [];
+    final now = DateTime.now();
     final draft = Draft(
       id: baseId.toString(),
       title: title,
       width: width,
       height: height,
-      createdAt: DateTime.now(),
+      createdAt: now,
+      updatedAt: now,
+      category: template?.category,
       backgroundColor: template?.backgroundColor ?? const Color(0xFFFFFFFF),
       elements: built,
     );
@@ -313,6 +317,7 @@ class _AppShellState extends State<AppShell> {
         index: _tab,
         children: [
           HomeScreen(
+            drafts: _drafts,
             onUseTemplate: (template) => unawaited(
               _createDesign(
                 title: template.name,
@@ -321,6 +326,8 @@ class _AppShellState extends State<AppShell> {
                 template: template,
               ),
             ),
+            onOpenDraft: (draft) => unawaited(_openDraft(draft)),
+            onOpenDrafts: () => setState(() => _tab = 3),
             onCreate: _showCreateSheet,
             onCreatePreset: (preset) => unawaited(
               _createDesign(
@@ -329,9 +336,19 @@ class _AppShellState extends State<AppShell> {
                 height: preset.height,
               ),
             ),
-            onOpenTemplates: () => setState(() => _tab = 1),
+            onOpenTemplates: () => setState(() {
+              _templatesCategory = 'All';
+              _tab = 1;
+            }),
+            onOpenCategory: (category) => setState(() {
+              _templatesCategory = category;
+              _tab = 1;
+            }),
           ),
           SearchScreen(
+            selectedCategory: _templatesCategory,
+            onCategoryChanged: (category) =>
+                setState(() => _templatesCategory = category),
             onUseTemplate: (template) => unawaited(
               _createDesign(
                 title: template.name,

@@ -86,11 +86,18 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
+    expect(find.text('Templates you might like'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Browse categories'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Browse categories'), findsOneWidget);
     expect(find.text('News'), findsOneWidget);
     expect(find.text('Sports'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('News Template 1'),
-      250,
+      -250,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('News Template 1'), findsOneWidget);
@@ -288,5 +295,50 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(find.text('No drafts yet'), findsOneWidget);
+  });
+
+  testWidgets('Home shows Continue designing and deep-links categories', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    // Create a draft so Home switches from Start creating to Continue designing.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassTabBar),
+        matching: find.byIcon(PhosphorIconsBold.plus),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Instagram post'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
+    await tester.pumpAndSettle();
+
+    // Switch back to Home and confirm dynamic sections update.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassTabBar),
+        matching: find.text('Home'),
+      ).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Continue designing'), findsOneWidget);
+    expect(find.text('Resume'), findsOneWidget);
+    expect(
+      find.text('Matched to your 1080 × 1080 canvas'),
+      findsOneWidget,
+    );
+
+    // Tapping Sports under Browse categories opens Templates pre-filtered.
+    await tester.scrollUntilVisible(
+      find.text('Sports'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Sports'));
+    await tester.pumpAndSettle();
+    expect(find.text('No Sports templates yet.'), findsOneWidget);
   });
 }

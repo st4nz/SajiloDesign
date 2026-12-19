@@ -6,9 +6,16 @@ import '../icons/phosphor_icons.dart';
 import '../widgets/template_preview.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, required this.onUseTemplate});
+  const SearchScreen({
+    super.key,
+    required this.onUseTemplate,
+    this.selectedCategory,
+    this.onCategoryChanged,
+  });
 
   final ValueChanged<TemplateItem> onUseTemplate;
+  final String? selectedCategory;
+  final ValueChanged<String>? onCategoryChanged;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -18,6 +25,17 @@ class _SearchScreenState extends State<SearchScreen> {
   String _query = '';
   String _category = 'All';
 
+  String get _activeCategory => widget.selectedCategory ?? _category;
+
+  void _selectCategory(String category) {
+    final onChanged = widget.onCategoryChanged;
+    if (onChanged != null) {
+      onChanged(category);
+    } else {
+      setState(() => _category = category);
+    }
+  }
+
   List<String> get _categories => [
     'All',
     ...{...templateCategories, for (final t in templates) t.category},
@@ -25,12 +43,13 @@ class _SearchScreenState extends State<SearchScreen> {
 
   List<TemplateItem> get _results {
     final q = _query.trim().toLowerCase();
+    final activeCategory = _activeCategory;
     return templates.where((t) {
       final matchQuery = q.isEmpty ||
           t.name.toLowerCase().contains(q) ||
           t.category.toLowerCase().contains(q) ||
           t.sizeLabel.contains(q);
-      final matchCat = _category == 'All' || t.category == _category;
+      final matchCat = activeCategory == 'All' || t.category == activeCategory;
       return matchQuery && matchCat;
     }).toList();
   }
@@ -67,11 +86,11 @@ class _SearchScreenState extends State<SearchScreen> {
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, i) {
                 final c = _categories[i];
-                final selected = c == _category;
+                final selected = c == _activeCategory;
                 return ChoiceChip(
                   label: Text(c),
                   selected: selected,
-                  onSelected: (_) => setState(() => _category = c),
+                  onSelected: (_) => _selectCategory(c),
                   showCheckmark: false,
                   labelStyle: TextStyle(
                     fontFamily: 'Poppins',
@@ -108,9 +127,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   Text(
                     _query.trim().isNotEmpty
                         ? 'No templates match "${_query.trim()}".'
-                        : _category == 'All'
+                        : _activeCategory == 'All'
                             ? 'No templates yet.'
-                            : 'No $_category templates yet.',
+                            : 'No $_activeCategory templates yet.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

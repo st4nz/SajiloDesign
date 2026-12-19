@@ -33,11 +33,13 @@ class DraftStore {
       final raw = prefs.getString(_key);
       if (raw == null || raw.isEmpty) return [];
       final decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded
+      final drafts = decoded
           .whereType<Map<String, dynamic>>()
           .map(Draft.fromJson)
           .where((draft) => draft.id.isNotEmpty)
           .toList();
+      drafts.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      return drafts;
     } catch (_) {
       return [];
     }

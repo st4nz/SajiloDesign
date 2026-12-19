@@ -76,5 +76,33 @@ void main() {
 
     final saved = await DraftStore.load();
     expect(saved.map((d) => d.id).toSet(), {'d_0', 'd_1', 'd_2', 'd_3', 'd_4'});
+    // Loaded newest-edited first.
+    expect(saved.first.id, 'd_4');
+    expect(saved.last.id, 'd_0');
+  });
+
+  test('Draft JSON preserves category and updatedAt with legacy fallback', () {
+    final created = DateTime(2026, 12, 19, 9, 0);
+    final updated = DateTime(2026, 12, 19, 11, 15);
+    final draft = Draft(
+      id: '7',
+      title: 'News Template 1',
+      category: 'News',
+      width: 1080,
+      height: 1350,
+      createdAt: created,
+      updatedAt: updated,
+    );
+
+    final restored = Draft.fromJson(draft.toJson());
+    expect(restored.category, 'News');
+    expect(restored.updatedAt, updated);
+
+    final legacyJson = draft.toJson()
+      ..remove('updatedAt')
+      ..remove('category');
+    final legacy = Draft.fromJson(legacyJson);
+    expect(legacy.updatedAt, created);
+    expect(legacy.category, isNull);
   });
 }
