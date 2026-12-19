@@ -139,6 +139,7 @@ class _AppShellState extends State<AppShell> {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: draft)));
+    await _loadDrafts();
     if (!mounted) return;
     setState(() => _tab = 3); // land on Drafts after leaving the canvas
   }
@@ -190,6 +191,7 @@ class _AppShellState extends State<AppShell> {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: draft)));
+    await _loadDrafts();
   }
 
   @override
