@@ -59,6 +59,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   final ImagePicker _picker = ImagePicker();
   _Tool? _activeTool;
   List<File> _uploads = const [];
+  int _idCounter = 0;
 
   @override
   void initState() {
@@ -84,16 +85,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _save() async {
-    final updated = _draft.copyWith(elements: _elements, backgroundColor: _background);
-    _draft = updated;
-    final all = await DraftStore.load();
-    final idx = all.indexWhere((d) => d.id == _draft.id);
-    if (idx >= 0) {
-      all[idx] = _draft;
-    } else {
-      all.insert(0, _draft);
-    }
-    await DraftStore.save(all);
+    final snapshot = _draft.copyWith(
+      elements: _elements.map((e) => e.copy()).toList(),
+      backgroundColor: _background,
+    );
+    _draft = _draft.copyWith(backgroundColor: _background);
+    await DraftStore.upsert(snapshot);
   }
 
   void _mutate(void Function() fn, {bool history = true}) {
@@ -118,7 +115,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _save();
   }
 
-  String _newId() => DateTime.now().microsecondsSinceEpoch.toString();
+  String _newId() => '${DateTime.now().microsecondsSinceEpoch}_${_idCounter++}';
 
   void _addElement(EditorElement el) {
     _mutate(() {
