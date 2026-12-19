@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../icons/phosphor_icons.dart';
 
-/// Docked flat bottom bar: Home · Templates · Create · Library · Drafts.
+/// Clean modern bottom navigation bar: Home · Templates · Create · Library · Drafts.
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({
     super.key,
@@ -21,15 +21,15 @@ class AppBottomBar extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? theme.colorScheme.surface,
+        color: theme.colorScheme.surface,
         border: Border(
-          top: BorderSide(color: theme.colorScheme.outlineVariant),
+          top: BorderSide(color: theme.colorScheme.outlineVariant, width: 1),
         ),
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: 70,
           child: Row(
             children: [
               _tab(context, 0, PhosphorIconsRegular.house, PhosphorIconsBold.house, 'Home'),
@@ -59,25 +59,33 @@ class AppBottomBar extends StatelessWidget {
         button: true,
         selected: selected,
         label: label,
-        child: InkWell(
+        child: InkResponse(
           onTap: () => onSelect(index),
+          radius: 32,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 decoration: BoxDecoration(
-                  color: selected ? theme.colorScheme.primary.withValues(alpha: .10) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
+                  color: selected
+                      ? theme.colorScheme.primary.withValues(alpha: .10)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(selected ? selectedIcon : icon, size: 21, color: color),
+                child: Icon(selected ? selectedIcon : icon, size: 22, color: color),
               ),
               const SizedBox(height: 3),
               Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
+                  fontFamily: 'Poppins',
                   fontSize: 10.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: color,
                 ),
               ),
@@ -94,21 +102,25 @@ class AppBottomBar extends StatelessWidget {
       child: Semantics(
         button: true,
         label: 'Create a design',
-        child: InkWell(
+        child: InkResponse(
           onTap: onCreate,
+          radius: 32,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [theme.colorScheme.secondary, theme.colorScheme.primary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: theme.colorScheme.primary,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: theme.colorScheme.primary.withValues(alpha: .28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: Icon(PhosphorIconsBold.plus, size: 22, color: theme.colorScheme.onPrimary),
               ),
@@ -116,7 +128,8 @@ class AppBottomBar extends StatelessWidget {
               Text(
                 'Create',
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onSurface,
                 ),

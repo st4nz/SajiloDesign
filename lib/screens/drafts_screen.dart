@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
+import '../widgets/template_preview.dart';
 
 class DraftsScreen extends StatelessWidget {
   const DraftsScreen({
@@ -26,38 +27,53 @@ class DraftsScreen extends StatelessWidget {
         child: drafts.isEmpty
             ? _Empty(onCreate: onCreate)
             : ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text('Drafts', style: theme.textTheme.headlineMedium)),
+                      Expanded(
+                        child: Text('Drafts', style: theme.textTheme.headlineMedium),
+                      ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: theme.colorScheme.outlineVariant),
+                          borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           '${drafts.length}',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: theme.colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
-                    'Saved on this phone. Tap to keep editing.',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    'Saved locally on this phone.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                  const SizedBox(height: 20),
-                  for (final draft in drafts) ...[
-                    _DraftCard(draft: draft, onOpen: () => onOpen(draft), onDelete: () => onDelete(draft)),
-                    const SizedBox(height: 12),
-                  ],
+                  const SizedBox(height: 18),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: drafts.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: .80,
+                    ),
+                    itemBuilder: (context, i) => _DraftGridCard(
+                      draft: drafts[i],
+                      onOpen: () => onOpen(drafts[i]),
+                      onDelete: () => onDelete(drafts[i]),
+                    ),
+                  ),
                 ],
               ),
       ),
@@ -65,8 +81,12 @@ class DraftsScreen extends StatelessWidget {
   }
 }
 
-class _DraftCard extends StatelessWidget {
-  const _DraftCard({required this.draft, required this.onOpen, required this.onDelete});
+class _DraftGridCard extends StatelessWidget {
+  const _DraftGridCard({
+    required this.draft,
+    required this.onOpen,
+    required this.onDelete,
+  });
 
   final Draft draft;
   final VoidCallback onOpen;
@@ -75,71 +95,78 @@ class _DraftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final aspect = (draft.width / draft.height).clamp(.45, 1.6);
     return GestureDetector(
       onTap: onOpen,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: theme.cardTheme.color,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: theme.colorScheme.outlineVariant),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 58,
-              height: 58,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: theme.colorScheme.outlineVariant),
-              ),
-              child: Center(
-                child: Container(
-                  width: 32,
-                  height: 32 * aspect.clamp(.6, 1.2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                Container(
+                  width: double.infinity,
                   decoration: BoxDecoration(
-                    color: draft.backgroundColor,
-                    borderRadius: BorderRadius.circular(3),
-                    border: Border.all(color: theme.colorScheme.outlineVariant),
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: .06),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(8),
+                  child: DraftPreview(
+                    draft: draft,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    draft.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Material(
+                    color: Colors.white.withValues(alpha: .92),
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      onTap: onDelete,
+                      customBorder: const CircleBorder(),
+                      child: const Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Icon(
+                          PhosphorIconsRegular.trash,
+                          size: 16,
+                          color: Color(0xFF4B5563),
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${draft.sizeLabel} · ${_formatDate(draft.createdAt)}',
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            IconButton(
-              icon: const Icon(PhosphorIconsRegular.trash, size: 20),
-              tooltip: 'Delete draft',
-              onPressed: onDelete,
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            draft.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 1),
+          Text(
+            '${draft.sizeLabel} · ${_formatDate(draft.createdAt)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ),
     );
   }
 
   String _formatDate(DateTime date) {
     String two(int value) => value.toString().padLeft(2, '0');
-    return '${date.year}-${two(date.month)}-${two(date.day)} ${two(date.hour)}:${two(date.minute)}';
+    return '${date.year}-${two(date.month)}-${two(date.day)}';
   }
 }
 
@@ -161,10 +188,13 @@ class _Empty extends StatelessWidget {
               height: 84,
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: theme.colorScheme.outlineVariant),
+                borderRadius: BorderRadius.circular(24),
               ),
-              child: Icon(PhosphorIconsRegular.folderOpen, size: 38, color: theme.colorScheme.onSurface),
+              child: Icon(
+                PhosphorIconsRegular.folderOpen,
+                size: 38,
+                color: theme.colorScheme.primary,
+              ),
             ),
             const SizedBox(height: 20),
             Text('No drafts yet', style: theme.textTheme.titleLarge),
@@ -172,12 +202,14 @@ class _Empty extends StatelessWidget {
             Text(
               'Designs you create are saved on this phone\nand show up here.',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: onCreate,
-              icon: const Icon(PhosphorIconsRegular.plus),
+              icon: const Icon(PhosphorIconsRegular.plus, size: 18),
               label: const Text('Create a design'),
             ),
           ],

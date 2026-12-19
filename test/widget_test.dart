@@ -2,6 +2,7 @@ import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/main.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/draft_store.dart';
+import 'package:design_maker/widgets/app_bottom_bar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,7 +23,13 @@ void main() {
     for (final label in ['Home', 'Templates', 'Create', 'Library', 'Drafts']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    expect(find.byIcon(PhosphorIconsBold.plus), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBottomBar),
+        matching: find.byIcon(PhosphorIconsBold.plus),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tapping a tab switches the visible screen', (tester) async {
@@ -68,9 +75,19 @@ void main() {
 
     expect(find.text('News'), findsOneWidget);
     expect(find.text('Sports'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('News Template 1'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('News Template 1'), findsOneWidget);
 
-    await tester.tap(find.text('Templates'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppBottomBar),
+        matching: find.text('Templates'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('All'), findsOneWidget);
     expect(find.text('News Template 1'), findsOneWidget);
@@ -80,7 +97,9 @@ void main() {
 
     await tester.tap(find.text('News').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('News Template 1'));
+    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('News Template 1').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('तपाईंको मुख्य समाचार'), findsOneWidget);
     expect(find.text('Add photo'), findsNWidgets(2));
@@ -126,6 +145,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Instagram post'));
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
     expect(find.text('Double-tap to edit'), findsNWidgets(2));

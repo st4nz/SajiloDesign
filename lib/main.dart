@@ -18,12 +18,12 @@ import 'widgets/app_bottom_bar.dart';
 ThemeData _buildTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
   const red = Color(0xFFD62828);
-  const brightRed = Color(0xFFE63946);
-  const surface = Color(0xFFF7F8FA);
-  const ink = Color(0xFF0E1318);
-  const mutedInk = Color(0xFF5B616E);
-  const chipBg = Color(0xFFEDF0F5);
-  const hairline = Color(0xFFE1E4EA);
+  const brightRed = Color(0xFFEF4444);
+  const surface = Color(0xFFFFFFFF);
+  const softSurface = Color(0xFFF3F4F6);
+  const ink = Color(0xFF111214);
+  const mutedInk = Color(0xFF6B7280);
+  const hairline = Color(0xFFECEEF1);
 
   final scheme = ColorScheme.fromSeed(
     seedColor: red,
@@ -33,82 +33,109 @@ ThemeData _buildTheme(Brightness brightness) {
     onPrimary: Colors.white,
     secondary: brightRed,
     onSecondary: Colors.white,
-    tertiary: const Color(0xFF9B1C1C),
-    surface: isDark ? const Color(0xFF14161A) : surface,
-    onSurface: isDark ? const Color(0xFFF4F6F9) : ink,
-    onSurfaceVariant: isDark ? const Color(0xFFA0A7B4) : mutedInk,
-    surfaceContainerHighest: isDark ? const Color(0xFF23272F) : chipBg,
-    outlineVariant: isDark ? const Color(0xFF2F343E) : hairline,
+    tertiary: const Color(0xFF8F1D1D),
+    surface: isDark ? const Color(0xFF111214) : surface,
+    onSurface: isDark ? const Color(0xFFF5F6F8) : ink,
+    onSurfaceVariant: isDark ? const Color(0xFF9CA3AF) : mutedInk,
+    surfaceContainerHighest: isDark ? const Color(0xFF1F2126) : softSurface,
+    outlineVariant: isDark ? const Color(0xFF282B31) : hairline,
   );
+  final baseText = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme;
   return ThemeData(
     useMaterial3: true,
+    fontFamily: 'Poppins',
     colorScheme: scheme,
     brightness: brightness,
     scaffoldBackgroundColor: scheme.surface,
     dividerColor: scheme.outlineVariant,
-    textTheme: (isDark ? ThemeData.dark() : ThemeData.light()).textTheme.copyWith(
-      headlineLarge: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.6, color: scheme.onSurface),
-      headlineMedium: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.4, color: scheme.onSurface),
-      headlineSmall: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.3, color: scheme.onSurface),
-      titleLarge: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.2, color: scheme.onSurface),
-      bodyLarge: TextStyle(fontWeight: FontWeight.w400, height: 1.4, color: scheme.onSurface),
+    splashFactory: InkSparkle.splashFactory,
+    textTheme: baseText.copyWith(
+      headlineLarge: TextStyle(fontFamily: 'Poppins', fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.8, height: 1.15, color: scheme.onSurface),
+      headlineMedium: TextStyle(fontFamily: 'Poppins', fontSize: 25, fontWeight: FontWeight.w700, letterSpacing: -0.6, height: 1.18, color: scheme.onSurface),
+      headlineSmall: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: scheme.onSurface),
+      titleLarge: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: scheme.onSurface),
+      titleMedium: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: -0.2, color: scheme.onSurface),
+      titleSmall: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w600, letterSpacing: -0.1, color: scheme.onSurface),
+      bodyLarge: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w400, height: 1.45, color: scheme.onSurface),
+      bodyMedium: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w400, height: 1.4, color: scheme.onSurface),
+      bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w400, color: scheme.onSurfaceVariant),
+      labelLarge: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: scheme.onSurface),
+      labelMedium: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w500, color: scheme.onSurfaceVariant),
+      labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w500, color: scheme.onSurfaceVariant),
     ),
     appBarTheme: AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
-      backgroundColor: isDark ? const Color(0xFF1B1E24) : Colors.white,
+      backgroundColor: scheme.surface,
       foregroundColor: scheme.onSurface,
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        fontSize: 19,
+        fontFamily: 'Poppins',
+        fontSize: 18,
         fontWeight: FontWeight.w700,
         color: scheme.onSurface,
-        letterSpacing: -0.2,
+        letterSpacing: -0.3,
       ),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: isDark ? const Color(0xFF1D2026) : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
+      color: isDark ? const Color(0xFF1A1C21) : softSurface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       margin: EdgeInsets.zero,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: isDark ? const Color(0xFF1D2026) : Colors.white,
+      fillColor: isDark ? const Color(0xFF1F2126) : softSurface,
+      hintStyle: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, color: scheme.onSurfaceVariant),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: scheme.primary, width: 1.5),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         elevation: 0,
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        textStyle: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: 14),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: scheme.onSurface,
+        side: BorderSide(color: scheme.outlineVariant, width: 1.2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        textStyle: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: 14),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: isDark ? const Color(0xFF1D2026) : Colors.white,
+      backgroundColor: isDark ? const Color(0xFF1A1C21) : Colors.white,
       surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      dragHandleColor: isDark ? const Color(0xFF3E424B) : const Color(0xFFD5D8DE),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
+    ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: scheme.primary,
+      inactiveTrackColor: scheme.surfaceContainerHighest,
+      thumbColor: scheme.primary,
+      overlayColor: scheme.primary.withValues(alpha: .12),
+      trackHeight: 4,
     ),
   );
 }

@@ -42,25 +42,27 @@ class _SearchScreenState extends State<SearchScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
           children: [
             Text('Templates', style: theme.textTheme.headlineMedium),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
-              'Search, filter, and start designing.',
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              'Ready-to-edit layouts for News & Sports.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
               decoration: const InputDecoration(
                 hintText: 'Search templates',
-                prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass),
+                prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass, size: 19),
               ),
               onChanged: (v) => setState(() => _query = v),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             SizedBox(
-              height: 36,
+              height: 38,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _categories.length,
@@ -74,39 +76,71 @@ class _SearchScreenState extends State<SearchScreen> {
                     onSelected: (_) => setState(() => _category = c),
                     showCheckmark: false,
                     labelStyle: TextStyle(
-                      color: selected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant,
+                      fontFamily: 'Poppins',
+                      color: selected
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSurface,
                       fontWeight: FontWeight.w600,
-                      fontSize: 12,
+                      fontSize: 12.5,
                     ),
                     selectedColor: theme.colorScheme.primary,
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
                     side: BorderSide.none,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                   );
                 },
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             if (results.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 48),
-                child: Text(
-                  _query.trim().isNotEmpty
-                      ? 'No templates match "${_query.trim()}".'
-                      : _category == 'All'
-                          ? 'No templates yet.'
-                          : 'No $_category templates yet.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+              Container(
+                margin: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 44),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      PhosphorIconsRegular.layout,
+                      size: 36,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _query.trim().isNotEmpty
+                          ? 'No templates match "${_query.trim()}".'
+                          : _category == 'All'
+                              ? 'No templates yet.'
+                              : 'No $_category templates yet.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               )
             else
-              for (final template in results) ...[
-                _TemplateListTile(template: template, onTap: () => widget.onUseTemplate(template)),
-                const SizedBox(height: 10),
-              ],
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: results.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 16,
+                  childAspectRatio: .68,
+                ),
+                itemBuilder: (context, i) => _TemplateGridTile(
+                  template: results[i],
+                  onTap: () => widget.onUseTemplate(results[i]),
+                ),
+              ),
           ],
         ),
       ),
@@ -114,8 +148,8 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 }
 
-class _TemplateListTile extends StatelessWidget {
-  const _TemplateListTile({required this.template, required this.onTap});
+class _TemplateGridTile extends StatelessWidget {
+  const _TemplateGridTile({required this.template, required this.onTap});
   final TemplateItem template;
   final VoidCallback onTap;
 
@@ -124,40 +158,42 @@ class _TemplateListTile extends StatelessWidget {
     final theme = Theme.of(context);
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: theme.cardTheme.color,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.colorScheme.outlineVariant),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 56,
-              height: 68,
-              child: TemplatePreview(
-                template: template,
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(template.name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${template.category} · ${template.sizeLabel}',
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .07),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
+              child: TemplatePreview(
+                template: template,
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
-            Icon(PhosphorIconsRegular.caretRight, size: 16, color: theme.colorScheme.onSurfaceVariant),
-          ],
-        ),
+          ),
+          const SizedBox(height: 9),
+          Text(
+            template.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 1),
+          Text(
+            '${template.category} · ${template.sizeLabel}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ),
     );
   }

@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
+import '../models/draft.dart';
 import '../models/editor_element.dart';
 
 /// Renders a scaled miniature preview of a [TemplateItem]'s actual layers.
@@ -32,32 +35,83 @@ class TemplatePreview extends StatelessWidget {
     var idx = 0;
     final w = template.width.toDouble();
     final h = template.height.toDouble();
-    final elements = builder(w, h, () => 'preview_${idx++}')
-      ..sort((a, b) => a.zIndex.compareTo(b.zIndex));
+    final elements = builder(w, h, () => 'preview_${idx++}');
+    return DesignPreview(
+      width: w,
+      height: h,
+      backgroundColor: template.backgroundColor,
+      elements: elements,
+      borderRadius: borderRadius,
+    );
+  }
+}
 
+/// Renders a scaled miniature preview of any [Draft]'s actual layers.
+class DraftPreview extends StatelessWidget {
+  const DraftPreview({
+    super.key,
+    required this.draft,
+    this.borderRadius = BorderRadius.zero,
+  });
+
+  final Draft draft;
+  final BorderRadius borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    return DesignPreview(
+      width: draft.width.toDouble(),
+      height: draft.height.toDouble(),
+      backgroundColor: draft.backgroundColor,
+      elements: draft.elements,
+      borderRadius: borderRadius,
+    );
+  }
+}
+
+/// Shared scaled miniature renderer for templates and saved drafts.
+class DesignPreview extends StatelessWidget {
+  const DesignPreview({
+    super.key,
+    required this.width,
+    required this.height,
+    required this.backgroundColor,
+    required this.elements,
+    this.borderRadius = BorderRadius.zero,
+  });
+
+  final double width;
+  final double height;
+  final Color backgroundColor;
+  final List<EditorElement> elements;
+  final BorderRadius borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    final sorted = [...elements]..sort((a, b) => a.zIndex.compareTo(b.zIndex));
     return ClipRRect(
       borderRadius: borderRadius,
       child: Container(
-        color: template.backgroundColor,
+        color: backgroundColor,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final scaleX = constraints.maxWidth / w;
-            final scaleY = constraints.maxHeight / h;
+            final scaleX = constraints.maxWidth / width;
+            final scaleY = constraints.maxHeight / height;
             final scale = scaleX < scaleY ? scaleX : scaleY;
-            final offsetX = (constraints.maxWidth - w * scale) / 2;
-            final offsetY = (constraints.maxHeight - h * scale) / 2;
+            final offsetX = (constraints.maxWidth - width * scale) / 2;
+            final offsetY = (constraints.maxHeight - height * scale) / 2;
             return Stack(
               fit: StackFit.expand,
               children: [
                 Positioned(
                   left: offsetX,
                   top: offsetY,
-                  width: w * scale,
-                  height: h * scale,
+                  width: width * scale,
+                  height: height * scale,
                   child: ClipRect(
                     child: Stack(
                       children: [
-                        for (final e in elements)
+                        for (final e in sorted)
                           if (e.visible)
                             Positioned(
                               left: e.x * scale,
@@ -126,18 +180,20 @@ class _PreviewLayer extends StatelessWidget {
       case ElementType.image:
         final isCircle = e.shape == ShapeType.circle;
         final stroke = e.strokeWidth * scale;
-        final placeholder = Container(
-          color: e.color,
-          alignment: (!isCircle && e.height > e.width * 0.9)
-              ? const Alignment(0, -0.58)
-              : Alignment.center,
-          child: Icon(
-            PhosphorIconsRegular.image,
-            size: (e.width * scale * (isCircle ? 0.34 : 0.16)).clamp(8.0, 28.0),
-            color: const Color(0xFF171513).withValues(alpha: .42),
-          ),
-        );
-        final clipped = isCircle ? ClipOval(child: placeholder) : placeholder;
+        final content = (e.imagePath != null && File(e.imagePath!).existsSync())
+            ? Image.file(File(e.imagePath!), fit: BoxFit.cover)
+            : Container(
+                color: e.color,
+                alignment: (!isCircle && e.height > e.width * 0.9)
+                    ? const Alignment(0, -0.58)
+                    : Alignment.center,
+                child: Icon(
+                  PhosphorIconsRegular.image,
+                  size: (e.width * scale * (isCircle ? 0.34 : 0.16)).clamp(8.0, 28.0),
+                  color: const Color(0xFF171513).withValues(alpha: .38),
+                ),
+              );
+        final clipped = isCircle ? ClipOval(child: content) : content;
         if (stroke <= 0 || e.strokeColor == null) return clipped;
         return Stack(
           fit: StackFit.expand,
