@@ -207,18 +207,21 @@ class _PreviewLayer extends StatelessWidget {
         final content = path != null && path.startsWith('asset:')
             ? Image.asset(path.substring(6), fit: BoxFit.cover)
             : (path != null && File(path).existsSync())
-                ? Image.file(File(path), fit: BoxFit.cover)
-                : Container(
-                    color: e.color,
-                    alignment: (!isCircle && e.height > e.width * 0.9)
-                        ? const Alignment(0, -0.58)
-                        : Alignment.center,
-                    child: Icon(
-                      PhosphorIconsRegular.image,
-                      size: (e.width * scale * (isCircle ? 0.34 : 0.16)).clamp(8.0, 28.0),
-                      color: const Color(0xFF171513).withValues(alpha: .38),
-                    ),
-                  );
+            ? Image.file(File(path), fit: BoxFit.cover)
+            : Container(
+                color: e.color,
+                alignment: (!isCircle && e.height > e.width * 0.9)
+                    ? const Alignment(0, -0.58)
+                    : Alignment.center,
+                child: Icon(
+                  PhosphorIconsRegular.image,
+                  size: (e.width * scale * (isCircle ? 0.34 : 0.16)).clamp(
+                    8.0,
+                    28.0,
+                  ),
+                  color: const Color(0xFF171513).withValues(alpha: .38),
+                ),
+              );
         final clipped = isCircle ? ClipOval(child: content) : content;
         if (stroke <= 0 || e.strokeColor == null) return clipped;
         return Stack(
@@ -247,8 +250,10 @@ class _PreviewShapePainter extends CustomPainter {
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     final paint = Paint()..style = PaintingStyle.fill;
     if (e.gradientEndColor != null) {
-      paint.shader =
-          buildSmoothFadeGradient(e.color, e.gradientEndColor!).createShader(rect);
+      paint.shader = buildSmoothFadeGradient(
+        e.color,
+        e.gradientEndColor!,
+      ).createShader(rect);
     } else {
       paint.color = e.color;
     }

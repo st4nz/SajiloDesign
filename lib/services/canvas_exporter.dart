@@ -24,7 +24,8 @@ class ExportOptions {
   final bool transparentBackground;
 
   String get extension => format == ExportFormat.png ? 'png' : 'jpg';
-  String get mimeType => format == ExportFormat.png ? 'image/png' : 'image/jpeg';
+  String get mimeType =>
+      format == ExportFormat.png ? 'image/png' : 'image/jpeg';
 
   int outputWidth(int designWidth) => (designWidth * scale).round();
   int outputHeight(int designHeight) => (designHeight * scale).round();

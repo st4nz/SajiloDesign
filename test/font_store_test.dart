@@ -34,27 +34,31 @@ void main() {
     );
   });
 
-  test('FontStore imports, persists, reloads, and removes a valid TTF', () async {
-    final tmp = await Directory.systemTemp.createTemp('font_store_test');
-    addTearDown(() => tmp.delete(recursive: true));
+  test(
+    'FontStore imports, persists, reloads, and removes a valid TTF',
+    () async {
+      final tmp = await Directory.systemTemp.createTemp('font_store_test');
+      addTearDown(() => tmp.delete(recursive: true));
 
-    final bytes = await File('assets/fonts/Poppins-Regular.ttf').readAsBytes();
-    final imported = await FontStore.importBytes(
-      fileName: 'My_Preeti.ttf',
-      bytes: bytes,
-      directoryOverride: tmp,
-    );
+      final bytes = await File('assets/fonts/Poppins-Regular.ttf')
+          .readAsBytes();
+      final imported = await FontStore.importBytes(
+        fileName: 'My_Preeti.ttf',
+        bytes: bytes,
+        directoryOverride: tmp,
+      );
 
-    expect(imported.label, 'My Preeti');
-    expect(imported.family, startsWith('custom_my_preeti_'));
-    expect(await File(imported.path).exists(), isTrue);
-    expect(FontStore.fonts.any((f) => f.family == imported.family), isTrue);
+      expect(imported.label, 'My Preeti');
+      expect(imported.family, startsWith('custom_my_preeti_'));
+      expect(await File(imported.path).exists(), isTrue);
+      expect(FontStore.fonts.any((f) => f.family == imported.family), isTrue);
 
-    await FontStore.loadAll();
-    expect(FontStore.fonts.any((f) => f.family == imported.family), isTrue);
+      await FontStore.loadAll();
+      expect(FontStore.fonts.any((f) => f.family == imported.family), isTrue);
 
-    await FontStore.remove(imported);
-    expect(await File(imported.path).exists(), isFalse);
-    expect(FontStore.fonts.any((f) => f.family == imported.family), isFalse);
-  });
+      await FontStore.remove(imported);
+      expect(await File(imported.path).exists(), isFalse);
+      expect(FontStore.fonts.any((f) => f.family == imported.family), isFalse);
+    },
+  );
 }

@@ -45,7 +45,8 @@ class _SearchScreenState extends State<SearchScreen> {
     final q = _query.trim().toLowerCase();
     final activeCategory = _activeCategory;
     return templates.where((t) {
-      final matchQuery = q.isEmpty ||
+      final matchQuery =
+          q.isEmpty ||
           t.name.toLowerCase().contains(q) ||
           t.category.toLowerCase().contains(q) ||
           t.sizeLabel.contains(q);
@@ -128,8 +129,8 @@ class _SearchScreenState extends State<SearchScreen> {
                     _query.trim().isNotEmpty
                         ? 'No templates match "${_query.trim()}".'
                         : _activeCategory == 'All'
-                            ? 'No templates yet.'
-                            : 'No $_activeCategory templates yet.',
+                        ? 'No templates yet.'
+                        : 'No $_activeCategory templates yet.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

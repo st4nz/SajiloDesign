@@ -27,21 +27,19 @@ ThemeData _buildTheme(Brightness brightness) {
   const mutedInk = Color(0xFF6B7280);
   const hairline = Color(0xFFECEEF1);
 
-  final scheme = ColorScheme.fromSeed(
-    seedColor: red,
-    brightness: brightness,
-  ).copyWith(
-    primary: red,
-    onPrimary: Colors.white,
-    secondary: brightRed,
-    onSecondary: Colors.white,
-    tertiary: const Color(0xFF8F1D1D),
-    surface: isDark ? const Color(0xFF111214) : surface,
-    onSurface: isDark ? const Color(0xFFF5F6F8) : ink,
-    onSurfaceVariant: isDark ? const Color(0xFF9CA3AF) : mutedInk,
-    surfaceContainerHighest: isDark ? const Color(0xFF1F2126) : softSurface,
-    outlineVariant: isDark ? const Color(0xFF282B31) : hairline,
-  );
+  final scheme = ColorScheme.fromSeed(seedColor: red, brightness: brightness)
+      .copyWith(
+        primary: red,
+        onPrimary: Colors.white,
+        secondary: brightRed,
+        onSecondary: Colors.white,
+        tertiary: const Color(0xFF8F1D1D),
+        surface: isDark ? const Color(0xFF111214) : surface,
+        onSurface: isDark ? const Color(0xFFF5F6F8) : ink,
+        onSurfaceVariant: isDark ? const Color(0xFF9CA3AF) : mutedInk,
+        surfaceContainerHighest: isDark ? const Color(0xFF1F2126) : softSurface,
+        outlineVariant: isDark ? const Color(0xFF282B31) : hairline,
+      );
   final baseText = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme;
   return ThemeData(
     useMaterial3: true,
@@ -52,18 +50,88 @@ ThemeData _buildTheme(Brightness brightness) {
     dividerColor: scheme.outlineVariant,
     splashFactory: InkSparkle.splashFactory,
     textTheme: baseText.copyWith(
-      headlineLarge: TextStyle(fontFamily: 'Poppins', fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.8, height: 1.15, color: scheme.onSurface),
-      headlineMedium: TextStyle(fontFamily: 'Poppins', fontSize: 25, fontWeight: FontWeight.w700, letterSpacing: -0.6, height: 1.18, color: scheme.onSurface),
-      headlineSmall: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: scheme.onSurface),
-      titleLarge: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: scheme.onSurface),
-      titleMedium: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: -0.2, color: scheme.onSurface),
-      titleSmall: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w600, letterSpacing: -0.1, color: scheme.onSurface),
-      bodyLarge: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w400, height: 1.45, color: scheme.onSurface),
-      bodyMedium: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, fontWeight: FontWeight.w400, height: 1.4, color: scheme.onSurface),
-      bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w400, color: scheme.onSurfaceVariant),
-      labelLarge: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: scheme.onSurface),
-      labelMedium: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w500, color: scheme.onSurfaceVariant),
-      labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w500, color: scheme.onSurfaceVariant),
+      headlineLarge: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 30,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.8,
+        height: 1.15,
+        color: scheme.onSurface,
+      ),
+      headlineMedium: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 25,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.6,
+        height: 1.18,
+        color: scheme.onSurface,
+      ),
+      headlineSmall: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+        color: scheme.onSurface,
+      ),
+      titleLarge: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
+        color: scheme.onSurface,
+      ),
+      titleMedium: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
+        color: scheme.onSurface,
+      ),
+      titleSmall: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 13.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
+        color: scheme.onSurface,
+      ),
+      bodyLarge: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
+        height: 1.45,
+        color: scheme.onSurface,
+      ),
+      bodyMedium: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 13.5,
+        fontWeight: FontWeight.w400,
+        height: 1.4,
+        color: scheme.onSurface,
+      ),
+      bodySmall: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 12,
+        fontWeight: FontWeight.w400,
+        color: scheme.onSurfaceVariant,
+      ),
+      labelLarge: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: scheme.onSurface,
+      ),
+      labelMedium: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: scheme.onSurfaceVariant,
+      ),
+      labelSmall: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 11,
+        fontWeight: FontWeight.w500,
+        color: scheme.onSurfaceVariant,
+      ),
     ),
     appBarTheme: AppBarTheme(
       elevation: 0,
@@ -89,7 +157,11 @@ ThemeData _buildTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: isDark ? const Color(0xFF1F2126) : softSurface,
-      hintStyle: TextStyle(fontFamily: 'Poppins', fontSize: 13.5, color: scheme.onSurfaceVariant),
+      hintStyle: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 13.5,
+        color: scheme.onSurfaceVariant,
+      ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide.none,
@@ -111,7 +183,11 @@ ThemeData _buildTheme(Brightness brightness) {
         foregroundColor: scheme.onPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        textStyle: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: 14),
+        textStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -120,14 +196,20 @@ ThemeData _buildTheme(Brightness brightness) {
         side: BorderSide(color: scheme.outlineVariant, width: 1.2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        textStyle: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: 14),
+        textStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: isDark ? const Color(0xFF1A1C21) : Colors.white,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      dragHandleColor: isDark ? const Color(0xFF3E424B) : const Color(0xFFD5D8DE),
+      dragHandleColor: isDark
+          ? const Color(0xFF3E424B)
+          : const Color(0xFFD5D8DE),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -144,10 +226,7 @@ ThemeData _buildTheme(Brightness brightness) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Future.wait([
-    FontStore.loadAll(),
-    LiquidGlassWidgets.initialize(),
-  ]);
+  await Future.wait([FontStore.loadAll(), LiquidGlassWidgets.initialize()]);
   runApp(const DesignMakerApp());
 }
 
@@ -209,7 +288,8 @@ class _AppShellState extends State<AppShell> {
   }) async {
     final baseId = DateTime.now().microsecondsSinceEpoch;
     var counter = 0;
-    final built = template?.buildElements?.call(
+    final built =
+        template?.buildElements?.call(
           width.toDouble(),
           height.toDouble(),
           () => '${baseId}_${counter++}',
@@ -318,101 +398,101 @@ class _AppShellState extends State<AppShell> {
       child: GlassScaffold(
         background: const GlassBackdrop(),
         body: IndexedStack(
-        index: _tab,
-        children: [
-          HomeScreen(
-            drafts: _drafts,
-            onUseTemplate: (template) => unawaited(
-              _createDesign(
-                title: template.name,
-                width: template.width,
-                height: template.height,
-                template: template,
+          index: _tab,
+          children: [
+            HomeScreen(
+              drafts: _drafts,
+              onUseTemplate: (template) => unawaited(
+                _createDesign(
+                  title: template.name,
+                  width: template.width,
+                  height: template.height,
+                  template: template,
+                ),
+              ),
+              onOpenDraft: (draft) => unawaited(_openDraft(draft)),
+              onOpenDrafts: () => setState(() => _tab = 3),
+              onCreate: _showCreateSheet,
+              onCreatePreset: (preset) => unawaited(
+                _createDesign(
+                  title: preset.name,
+                  width: preset.width,
+                  height: preset.height,
+                ),
+              ),
+              onOpenTemplates: () => setState(() {
+                _templatesCategory = 'All';
+                _tab = 1;
+              }),
+              onOpenCategory: (category) => setState(() {
+                _templatesCategory = category;
+                _tab = 1;
+              }),
+            ),
+            SearchScreen(
+              selectedCategory: _templatesCategory,
+              onCategoryChanged: (category) =>
+                  setState(() => _templatesCategory = category),
+              onUseTemplate: (template) => unawaited(
+                _createDesign(
+                  title: template.name,
+                  width: template.width,
+                  height: template.height,
+                  template: template,
+                ),
               ),
             ),
-            onOpenDraft: (draft) => unawaited(_openDraft(draft)),
-            onOpenDrafts: () => setState(() => _tab = 3),
-            onCreate: _showCreateSheet,
-            onCreatePreset: (preset) => unawaited(
-              _createDesign(
-                title: preset.name,
-                width: preset.width,
-                height: preset.height,
+            LibraryScreen(
+              onShowTemplates: () => setState(() => _tab = 1),
+              onUseTemplate: (template) => unawaited(
+                _createDesign(
+                  title: template.name,
+                  width: template.width,
+                  height: template.height,
+                  template: template,
+                ),
               ),
             ),
-            onOpenTemplates: () => setState(() {
-              _templatesCategory = 'All';
-              _tab = 1;
-            }),
-            onOpenCategory: (category) => setState(() {
-              _templatesCategory = category;
-              _tab = 1;
-            }),
-          ),
-          SearchScreen(
-            selectedCategory: _templatesCategory,
-            onCategoryChanged: (category) =>
-                setState(() => _templatesCategory = category),
-            onUseTemplate: (template) => unawaited(
-              _createDesign(
-                title: template.name,
-                width: template.width,
-                height: template.height,
-                template: template,
-              ),
+            DraftsScreen(
+              drafts: _drafts,
+              onCreate: _showCreateSheet,
+              onOpen: (draft) => unawaited(_openDraft(draft)),
+              onDelete: (draft) => unawaited(_deleteDraft(draft)),
             ),
-          ),
-          LibraryScreen(
-            onShowTemplates: () => setState(() => _tab = 1),
-            onUseTemplate: (template) => unawaited(
-              _createDesign(
-                title: template.name,
-                width: template.width,
-                height: template.height,
-                template: template,
-              ),
-            ),
-          ),
-          DraftsScreen(
-            drafts: _drafts,
-            onCreate: _showCreateSheet,
-            onOpen: (draft) => unawaited(_openDraft(draft)),
-            onDelete: (draft) => unawaited(_deleteDraft(draft)),
-          ),
-        ],
-      ),
-      bottomBar: GlassTabBar.bottom(
-        selectedIndex: _tab,
-        onTabSelected: (index) => setState(() => _tab = index),
-        tabs: const [
-          GlassTab(
-            icon: Icon(PhosphorIconsRegular.house),
-            activeIcon: Icon(PhosphorIconsBold.house),
-            label: 'Home',
-          ),
-          GlassTab(
-            icon: Icon(PhosphorIconsRegular.squaresFour),
-            activeIcon: Icon(PhosphorIconsBold.squaresFour),
-            label: 'Templates',
-          ),
-          GlassTab(
-            icon: Icon(PhosphorIconsRegular.images),
-            activeIcon: Icon(PhosphorIconsBold.images),
-            label: 'Library',
-          ),
-          GlassTab(
-            icon: Icon(PhosphorIconsRegular.folder),
-            activeIcon: Icon(PhosphorIconsBold.folder),
-            label: 'Drafts',
-          ),
-        ],
-        extraButton: GlassTabBarExtraButton(
-          icon: const Icon(PhosphorIconsBold.plus),
-          iconColor: Theme.of(context).colorScheme.primary,
-          label: 'Create',
-          onTap: _showCreateSheet,
+          ],
         ),
-      ),
+        bottomBar: GlassTabBar.bottom(
+          selectedIndex: _tab,
+          onTabSelected: (index) => setState(() => _tab = index),
+          tabs: const [
+            GlassTab(
+              icon: Icon(PhosphorIconsRegular.house),
+              activeIcon: Icon(PhosphorIconsBold.house),
+              label: 'Home',
+            ),
+            GlassTab(
+              icon: Icon(PhosphorIconsRegular.squaresFour),
+              activeIcon: Icon(PhosphorIconsBold.squaresFour),
+              label: 'Templates',
+            ),
+            GlassTab(
+              icon: Icon(PhosphorIconsRegular.images),
+              activeIcon: Icon(PhosphorIconsBold.images),
+              label: 'Library',
+            ),
+            GlassTab(
+              icon: Icon(PhosphorIconsRegular.folder),
+              activeIcon: Icon(PhosphorIconsBold.folder),
+              label: 'Drafts',
+            ),
+          ],
+          extraButton: GlassTabBarExtraButton(
+            icon: const Icon(PhosphorIconsBold.plus),
+            iconColor: Theme.of(context).colorScheme.primary,
+            label: 'Create',
+            onTap: _showCreateSheet,
+          ),
+        ),
       ),
     );
   }

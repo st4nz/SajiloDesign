@@ -154,10 +154,7 @@ class HomeScreen extends StatelessWidget {
             onAction: onOpenTemplates,
           ),
           const SizedBox(height: 2),
-          Text(
-            suggestionReason,
-            style: theme.textTheme.bodySmall,
-          ),
+          Text(suggestionReason, style: theme.textTheme.bodySmall),
           const SizedBox(height: 12),
           if (suggested.isEmpty)
             Container(
@@ -449,10 +446,7 @@ class _RecentDraftTile extends StatelessWidget {
 }
 
 class _SuggestedTemplateCard extends StatelessWidget {
-  const _SuggestedTemplateCard({
-    required this.template,
-    required this.onTap,
-  });
+  const _SuggestedTemplateCard({required this.template, required this.onTap});
 
   final TemplateItem template;
   final VoidCallback onTap;
@@ -812,8 +806,8 @@ class _CategoryTile extends StatelessWidget {
     final subtitle = count == 0
         ? 'Coming soon'
         : count == 1
-            ? '1 template'
-            : '$count templates';
+        ? '1 template'
+        : '$count templates';
 
     return GestureDetector(
       onTap: onTap,

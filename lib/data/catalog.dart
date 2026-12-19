@@ -31,7 +31,7 @@ class TemplateItem {
   final Color color;
   final Color backgroundColor;
   final List<EditorElement> Function(double w, double h, String Function() id)?
-      buildElements;
+  buildElements;
 
   String get sizeLabel => '$width × $height';
 

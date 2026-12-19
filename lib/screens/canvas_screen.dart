@@ -18,7 +18,15 @@ import '../services/font_store.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
-enum _Tool { templates, elements, text, cameraRoll, uploads, background, layers }
+enum _Tool {
+  templates,
+  elements,
+  text,
+  cameraRoll,
+  uploads,
+  background,
+  layers,
+}
 
 class CanvasScreen extends StatefulWidget {
   const CanvasScreen({super.key, required this.draft});
@@ -102,7 +110,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   void _addElement(EditorElement el) {
     _mutate(() {
-      el.zIndex = _elements.isEmpty ? 0 : _elements.map((e) => e.zIndex).reduce(math.max) + 1;
+      el.zIndex = _elements.isEmpty
+          ? 0
+          : _elements.map((e) => e.zIndex).reduce(math.max) + 1;
       _draft = _draft.copyWith(elements: [..._elements, el]);
       _selectedId = el.id;
     });
@@ -111,30 +121,34 @@ class _CanvasScreenState extends State<CanvasScreen> {
   void _addText() {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    _addElement(EditorElement(
-      id: _newId(),
-      type: ElementType.text,
-      x: w * 0.25,
-      y: h * 0.4,
-      width: w * 0.5,
-      height: 80,
-      text: 'Double-tap to edit',
-    ));
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.text,
+        x: w * 0.25,
+        y: h * 0.4,
+        width: w * 0.5,
+        height: 80,
+        text: 'Double-tap to edit',
+      ),
+    );
   }
 
   void _addShape(ShapeType shape) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    _addElement(EditorElement(
-      id: _newId(),
-      type: ElementType.shape,
-      x: w * 0.3,
-      y: h * 0.3,
-      width: w * 0.4,
-      height: h * 0.25,
-      shape: shape,
-      color: const Color(0xFFD62828),
-    ));
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.shape,
+        x: w * 0.3,
+        y: h * 0.3,
+        width: w * 0.4,
+        height: h * 0.25,
+        shape: shape,
+        color: const Color(0xFFD62828),
+      ),
+    );
   }
 
   Future<Directory> _uploadsDir() async {
@@ -147,12 +161,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _loadUploads() async {
     try {
       final folder = await _uploadsDir();
-      final files = folder
-          .listSync()
-          .whereType<File>()
-          .where((f) => !f.path.endsWith('.tmp'))
-          .toList()
-        ..sort((a, b) => b.path.compareTo(a.path));
+      final files =
+          folder
+              .listSync()
+              .whereType<File>()
+              .where((f) => !f.path.endsWith('.tmp'))
+              .toList()
+            ..sort((a, b) => b.path.compareTo(a.path));
       if (!mounted) return;
       setState(() => _uploads = files);
     } catch (_) {
@@ -165,7 +180,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (picked == null) return null;
     final folder = await _uploadsDir();
     final ext = picked.path.split('.').last.toLowerCase();
-    final dest = File('${folder.path}/${_newId()}.${ext.isEmpty ? 'png' : ext}');
+    final dest = File(
+      '${folder.path}/${_newId()}.${ext.isEmpty ? 'png' : ext}',
+    );
     await File(picked.path).copy(dest.path);
     await _loadUploads();
     return dest.path;
@@ -207,26 +224,32 @@ class _CanvasScreenState extends State<CanvasScreen> {
   void _addImagePath(String path) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    _addElement(EditorElement(
-      id: _newId(),
-      type: ElementType.image,
-      x: w * 0.2,
-      y: h * 0.2,
-      width: w * 0.6,
-      height: h * 0.4,
-      imagePath: path,
-    ));
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.image,
+        x: w * 0.2,
+        y: h * 0.2,
+        width: w * 0.6,
+        height: h * 0.4,
+        imagePath: path,
+      ),
+    );
   }
 
   void _applyTemplate(TemplateItem template) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    final built = template.buildElements?.call(w, h, _newId) ?? <EditorElement>[];
+    final built =
+        template.buildElements?.call(w, h, _newId) ?? <EditorElement>[];
     for (int i = 0; i < built.length; i++) {
       built[i].zIndex = i;
     }
     _mutate(() {
-      _draft = _draft.copyWith(elements: built, backgroundColor: template.backgroundColor);
+      _draft = _draft.copyWith(
+        elements: built,
+        backgroundColor: template.backgroundColor,
+      );
       _background = template.backgroundColor;
       _selectedId = null;
     });
@@ -235,23 +258,27 @@ class _CanvasScreenState extends State<CanvasScreen> {
   void _addEmoji(String emoji) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    _addElement(EditorElement(
-      id: _newId(),
-      type: ElementType.text,
-      x: w * 0.35,
-      y: h * 0.35,
-      width: w * 0.3,
-      height: w * 0.3,
-      text: emoji,
-      fontSize: w * 0.2,
-      color: Colors.black,
-    ));
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.text,
+        x: w * 0.35,
+        y: h * 0.35,
+        width: w * 0.3,
+        height: w * 0.3,
+        text: emoji,
+        fontSize: w * 0.2,
+        color: Colors.black,
+      ),
+    );
   }
 
   void _deleteSelected() {
     if (_selectedId == null) return;
     _mutate(() {
-      _draft = _draft.copyWith(elements: _elements.where((e) => e.id != _selectedId).toList());
+      _draft = _draft.copyWith(
+        elements: _elements.where((e) => e.id != _selectedId).toList(),
+      );
       _selectedId = null;
     });
   }
@@ -287,8 +314,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   Future<void> _pickColor(EditorElement el) async {
     final colors = <Color>[
-      Colors.black, Colors.white, const Color(0xFF6C3CE9), Colors.red, Colors.orange,
-      Colors.yellow, Colors.green, Colors.blue, Colors.pink, Colors.brown, Colors.grey,
+      Colors.black,
+      Colors.white,
+      const Color(0xFF6C3CE9),
+      Colors.red,
+      Colors.orange,
+      Colors.yellow,
+      Colors.green,
+      Colors.blue,
+      Colors.pink,
+      Colors.brown,
+      Colors.grey,
     ];
     final picked = await showModalBottomSheet<Color>(
       context: context,
@@ -297,10 +333,22 @@ class _CanvasScreenState extends State<CanvasScreen> {
         child: Wrap(
           spacing: 12,
           runSpacing: 12,
-          children: colors.map((c) => GestureDetector(
-            onTap: () => Navigator.pop(context, c),
-            child: Container(width: 40, height: 40, decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: Colors.grey))),
-          )).toList(),
+          children: colors
+              .map(
+                (c) => GestureDetector(
+                  onTap: () => Navigator.pop(context, c),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: c,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.grey),
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
         ),
       ),
     );
@@ -332,22 +380,31 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text('Font', style: Theme.of(context).textTheme.titleLarge),
+                          child: Text(
+                            'Font',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
                         ),
                         FilledButton.icon(
                           onPressed: () async {
                             try {
-                              final imported = await FontStore.importFromPicker();
+                              final imported =
+                                  await FontStore.importFromPicker();
                               if (imported == null || !context.mounted) return;
                               Navigator.pop(context, imported.family);
                             } catch (e) {
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Could not import font: $e')),
+                                SnackBar(
+                                  content: Text('Could not import font: $e'),
+                                ),
                               );
                             }
                           },
-                          icon: const Icon(PhosphorIconsRegular.uploadSimple, size: 16),
+                          icon: const Icon(
+                            PhosphorIconsRegular.uploadSimple,
+                            size: 16,
+                          ),
                           label: const Text('Import .ttf'),
                         ),
                       ],
@@ -358,8 +415,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     child: Text(
                       'Have a custom font like Preeti? Import its .ttf or .otf file from your phone.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                   if (customFonts.isNotEmpty) ...[
@@ -367,21 +424,33 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                       child: Text(
                         'Imported',
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                       ),
                     ),
                     for (final font in customFonts)
                       ListTile(
-                        title: Text(font.label, style: TextStyle(fontFamily: font.family)),
+                        title: Text(
+                          font.label,
+                          style: TextStyle(fontFamily: font.family),
+                        ),
                         subtitle: Text(
                           'नमस्ते · SajiloDesign',
-                          style: TextStyle(fontFamily: font.family, fontSize: 16),
+                          style: TextStyle(
+                            fontFamily: font.family,
+                            fontSize: 16,
+                          ),
                         ),
                         selected: el.fontFamily == font.family,
                         trailing: IconButton(
-                          icon: const Icon(PhosphorIconsRegular.trash, size: 18),
+                          icon: const Icon(
+                            PhosphorIconsRegular.trash,
+                            size: 18,
+                          ),
                           tooltip: 'Remove font',
                           onPressed: () async {
                             await FontStore.remove(font);
@@ -419,8 +488,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       ),
                       selected: el.fontFamily == font.family,
                       trailing: el.fontFamily == font.family
-                          ? Icon(PhosphorIconsRegular.caretRight,
-                              size: 16, color: Theme.of(context).colorScheme.primary)
+                          ? Icon(
+                              PhosphorIconsRegular.caretRight,
+                              size: 16,
+                              color: Theme.of(context).colorScheme.primary,
+                            )
                           : null,
                       onTap: () => Navigator.pop(context, font.family ?? ''),
                     ),
@@ -451,10 +523,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Edit text'),
-        content: TextField(controller: controller, autofocus: true, maxLines: 3),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLines: 3,
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Done')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Done'),
+          ),
         ],
       ),
     );
@@ -466,8 +548,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   Future<void> _pickBackground() async {
     final colors = <Color>[
-      Colors.white, Colors.black, const Color(0xFFF5F5F5), const Color(0xFFFFF3E0),
-      const Color(0xFFE8F5E9), const Color(0xFFE3F2FD), const Color(0xFFFCE4EC),
+      Colors.white,
+      Colors.black,
+      const Color(0xFFF5F5F5),
+      const Color(0xFFFFF3E0),
+      const Color(0xFFE8F5E9),
+      const Color(0xFFE3F2FD),
+      const Color(0xFFFCE4EC),
     ];
     final picked = await showModalBottomSheet<Color>(
       context: context,
@@ -476,10 +563,22 @@ class _CanvasScreenState extends State<CanvasScreen> {
         child: Wrap(
           spacing: 12,
           runSpacing: 12,
-          children: colors.map((c) => GestureDetector(
-            onTap: () => Navigator.pop(context, c),
-            child: Container(width: 40, height: 40, decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: Colors.grey))),
-          )).toList(),
+          children: colors
+              .map(
+                (c) => GestureDetector(
+                  onTap: () => Navigator.pop(context, c),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: c,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.grey),
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
         ),
       ),
     );
@@ -499,7 +598,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text('Layers', style: Theme.of(context).textTheme.titleLarge),
+                child: Text(
+                  'Layers',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
               Expanded(
                 child: ReorderableListView(
@@ -528,7 +630,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              icon: Icon(e.visible ? PhosphorIconsRegular.eye : PhosphorIconsRegular.eyeSlash),
+                              icon: Icon(
+                                e.visible
+                                    ? PhosphorIconsRegular.eye
+                                    : PhosphorIconsRegular.eyeSlash,
+                              ),
                               onPressed: () {
                                 e.visible = !e.visible;
                                 _updateElement(e);
@@ -539,7 +645,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
                               icon: const Icon(PhosphorIconsRegular.trash),
                               onPressed: () {
                                 _mutate(() {
-                                  _draft = _draft.copyWith(elements: _elements.where((x) => x.id != e.id).toList());
+                                  _draft = _draft.copyWith(
+                                    elements: _elements
+                                        .where((x) => x.id != e.id)
+                                        .toList(),
+                                  );
                                   if (_selectedId == e.id) _selectedId = null;
                                 });
                                 setModal(() {});
@@ -564,16 +674,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   IconData _iconFor(EditorElement e) => switch (e.type) {
-        ElementType.text => PhosphorIconsRegular.textT,
-        ElementType.image => PhosphorIconsRegular.image,
-        ElementType.shape => PhosphorIconsRegular.square,
-      };
+    ElementType.text => PhosphorIconsRegular.textT,
+    ElementType.image => PhosphorIconsRegular.image,
+    ElementType.shape => PhosphorIconsRegular.square,
+  };
 
   String _labelFor(EditorElement e) => switch (e.type) {
-        ElementType.text => e.text.isEmpty ? 'Text' : e.text,
-        ElementType.image => 'Image',
-        ElementType.shape => e.shape?.name ?? 'Shape',
-      };
+    ElementType.text => e.text.isEmpty ? 'Text' : e.text,
+    ElementType.image => 'Image',
+    ElementType.shape => e.shape?.name ?? 'Shape',
+  };
 
   Future<void> _handleTool(_Tool tool) async {
     setState(() => _activeTool = tool);
@@ -610,15 +720,21 @@ class _CanvasScreenState extends State<CanvasScreen> {
         height: MediaQuery.of(context).size.height * 0.55,
         child: Column(
           children: [
-            Padding(padding: const EdgeInsets.all(16), child: Text('Templates', style: Theme.of(context).textTheme.titleLarge)),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                'Templates',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
             Expanded(
               child: templates.isEmpty
                   ? Center(
                       child: Text(
                         'No templates yet.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     )
                   : ListView(
@@ -635,7 +751,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
                             ),
                             title: Text(t.name),
                             subtitle: Text('${t.category} · ${t.sizeLabel}'),
-                            onTap: () { Navigator.pop(context); _applyTemplate(t); },
+                            onTap: () {
+                              Navigator.pop(context);
+                              _applyTemplate(t);
+                            },
                           ),
                       ],
                     ),
@@ -656,27 +775,47 @@ class _CanvasScreenState extends State<CanvasScreen> {
           runSpacing: 12,
           children: [
             for (final shape in ShapeType.values)
-              _sheetTile(PhosphorIconsRegular.shapes, shape.name, () { Navigator.pop(context); _addShape(shape); }),
-            _sheetTile(PhosphorIconsRegular.textT, 'Text', () { Navigator.pop(context); _addText(); }),
+              _sheetTile(PhosphorIconsRegular.shapes, shape.name, () {
+                Navigator.pop(context);
+                _addShape(shape);
+              }),
+            _sheetTile(PhosphorIconsRegular.textT, 'Text', () {
+              Navigator.pop(context);
+              _addText();
+            }),
             for (final e in ['😀', '🔥', '✨', '❤️', '⭐', '🎉', '📸', '🚀'])
-              _sheetTile(null, e, () { Navigator.pop(context); _addEmoji(e); }, labelAsIcon: true),
+              _sheetTile(null, e, () {
+                Navigator.pop(context);
+                _addEmoji(e);
+              }, labelAsIcon: true),
           ],
         ),
       ),
     );
   }
 
-  Widget _sheetTile(IconData? icon, String label, VoidCallback onTap, {bool labelAsIcon = false}) {
+  Widget _sheetTile(
+    IconData? icon,
+    String label,
+    VoidCallback onTap, {
+    bool labelAsIcon = false,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 56, height: 56,
-            decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(12)),
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Center(
-              child: labelAsIcon ? Text(label, style: const TextStyle(fontSize: 26)) : Icon(icon, size: 26),
+              child: labelAsIcon
+                  ? Text(label, style: const TextStyle(fontSize: 26))
+                  : Icon(icon, size: 26),
             ),
           ),
           const SizedBox(height: 4),
@@ -693,8 +832,22 @@ class _CanvasScreenState extends State<CanvasScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(leading: const Icon(PhosphorIconsRegular.camera), title: const Text('Take photo'), onTap: () { Navigator.pop(context); _addImage(ImageSource.camera); }),
-            ListTile(leading: const Icon(PhosphorIconsRegular.images), title: const Text('Choose from gallery'), onTap: () { Navigator.pop(context); _addImage(ImageSource.gallery); }),
+            ListTile(
+              leading: const Icon(PhosphorIconsRegular.camera),
+              title: const Text('Take photo'),
+              onTap: () {
+                Navigator.pop(context);
+                _addImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(PhosphorIconsRegular.images),
+              title: const Text('Choose from gallery'),
+              onTap: () {
+                Navigator.pop(context);
+                _addImage(ImageSource.gallery);
+              },
+            ),
           ],
         ),
       ),
@@ -712,7 +865,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
     try {
       await WidgetsBinding.instance.endOfFrame;
       final boundary =
-          _canvasKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+          _canvasKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
       if (boundary == null) {
         throw StateError('Canvas is not ready to export.');
       }
@@ -739,34 +893,34 @@ class _CanvasScreenState extends State<CanvasScreen> {
       builder: (context) => Material(
         type: MaterialType.transparency,
         child: _ExportSheet(
-        draft: _draft,
-        onDownload: (options) async {
-          final bytes = await _renderExport(options);
-          final saved = await CanvasExporter.saveToDevice(
-            title: _draft.title,
-            bytes: bytes,
-            options: options,
-          );
-          if (!mounted) return;
-          if (saved != null) {
-            ScaffoldMessenger.of(this.context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Saved ${options.format.name.toUpperCase()} (${options.sizeLabel(_draft.width, _draft.height)})',
-                ),
-              ),
+          draft: _draft,
+          onDownload: (options) async {
+            final bytes = await _renderExport(options);
+            final saved = await CanvasExporter.saveToDevice(
+              title: _draft.title,
+              bytes: bytes,
+              options: options,
             );
-          }
-        },
-        onShare: (options) async {
-          final bytes = await _renderExport(options);
-          await CanvasExporter.shareBytes(
-            title: _draft.title,
-            bytes: bytes,
-            options: options,
-          );
-        },
-      ),
+            if (!mounted) return;
+            if (saved != null) {
+              ScaffoldMessenger.of(this.context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Saved ${options.format.name.toUpperCase()} (${options.sizeLabel(_draft.width, _draft.height)})',
+                  ),
+                ),
+              );
+            }
+          },
+          onShare: (options) async {
+            final bytes = await _renderExport(options);
+            await CanvasExporter.shareBytes(
+              title: _draft.title,
+              bytes: bytes,
+              options: options,
+            );
+          },
+        ),
       ),
     );
   }
@@ -781,17 +935,34 @@ class _CanvasScreenState extends State<CanvasScreen> {
         height: MediaQuery.of(context).size.height * 0.6,
         child: Column(
           children: [
-            Padding(padding: const EdgeInsets.all(16), child: Text('Uploads', style: Theme.of(context).textTheme.titleLarge)),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                'Uploads',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
             Expanded(
               child: _uploads.isEmpty
                   ? const Center(child: Text('No uploads yet'))
                   : GridView.builder(
                       padding: const EdgeInsets.all(12),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 8, mainAxisSpacing: 8),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 8,
+                          ),
                       itemCount: _uploads.length,
                       itemBuilder: (context, i) => GestureDetector(
-                        onTap: () { Navigator.pop(context); _addImagePath(_uploads[i].path); },
-                        child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(_uploads[i], fit: BoxFit.cover)),
+                        onTap: () {
+                          Navigator.pop(context);
+                          _addImagePath(_uploads[i].path);
+                        },
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.file(_uploads[i], fit: BoxFit.cover),
+                        ),
                       ),
                     ),
             ),
@@ -850,97 +1021,111 @@ class _CanvasScreenState extends State<CanvasScreen> {
             ),
           ],
         ),
-      body: Material(
-        type: MaterialType.transparency,
-        child: LayoutBuilder(
-        builder: (context, constraints) {
-          final maxWidth = constraints.maxWidth - 36;
-          final maxHeight = constraints.maxHeight - 160;
-          final aspect = _draft.width / _draft.height;
-          final canvasWidth = math.min(maxWidth, maxHeight * aspect);
-          final canvasHeight = canvasWidth / aspect;
-          final scale = canvasWidth / _draft.width;
-          return Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: Container(
-                    width: canvasWidth,
-                    height: canvasHeight,
-                    decoration: BoxDecoration(
-                      color: _background,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: .06),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
+        body: Material(
+          type: MaterialType.transparency,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final maxWidth = constraints.maxWidth - 36;
+              final maxHeight = constraints.maxHeight - 160;
+              final aspect = _draft.width / _draft.height;
+              final canvasWidth = math.min(maxWidth, maxHeight * aspect);
+              final canvasHeight = canvasWidth / aspect;
+              final scale = canvasWidth / _draft.width;
+              return Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Container(
+                        width: canvasWidth,
+                        height: canvasHeight,
+                        decoration: BoxDecoration(
+                          color: _background,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: .06),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: .10),
+                              blurRadius: 28,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
                         ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: .10),
-                          blurRadius: 28,
-                          offset: const Offset(0, 12),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: RepaintBoundary(
-                        key: _canvasKey,
-                        child: ColoredBox(
-                          color: _exportTransparent ? Colors.transparent : _background,
-                          child: Stack(
-                            children: [
-                              for (final e in [..._elements]..sort((a, b) => a.zIndex.compareTo(b.zIndex)))
-                                if (e.visible)
-                                  _ElementView(
-                                    element: e,
-                                    scale: scale,
-                                    selected: e.id == _selectedId,
-                                    canvasSize: Size(canvasWidth, canvasHeight),
-                                    onSelect: () => setState(() => _selectedId = e.id),
-                                    onChanged: (updated) => _updateElement(updated),
-                                    onEdit: () {
-                                      if (e.type == ElementType.text) {
-                                        _editText(e);
-                                      } else if (e.type == ElementType.image) {
-                                        _replaceImage(e);
-                                      }
-                                    },
-                                    designSize: Size(_draft.width.toDouble(), _draft.height.toDouble()),
-                                  ),
-                            ],
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: RepaintBoundary(
+                            key: _canvasKey,
+                            child: ColoredBox(
+                              color: _exportTransparent
+                                  ? Colors.transparent
+                                  : _background,
+                              child: Stack(
+                                children: [
+                                  for (final e
+                                      in [..._elements]..sort(
+                                        (a, b) => a.zIndex.compareTo(b.zIndex),
+                                      ))
+                                    if (e.visible)
+                                      _ElementView(
+                                        element: e,
+                                        scale: scale,
+                                        selected: e.id == _selectedId,
+                                        canvasSize: Size(
+                                          canvasWidth,
+                                          canvasHeight,
+                                        ),
+                                        onSelect: () =>
+                                            setState(() => _selectedId = e.id),
+                                        onChanged: (updated) =>
+                                            _updateElement(updated),
+                                        onEdit: () {
+                                          if (e.type == ElementType.text) {
+                                            _editText(e);
+                                          } else if (e.type ==
+                                              ElementType.image) {
+                                            _replaceImage(e);
+                                          }
+                                        },
+                                        designSize: Size(
+                                          _draft.width.toDouble(),
+                                          _draft.height.toDouble(),
+                                        ),
+                                      ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              if (_selected != null)
-                _SelectionActions(
-                  element: _selected!,
-                  onColor: () => _pickColor(_selected!),
-                  onFont: () => _pickFont(_selected!),
-                  onReplaceImage: () => _replaceImage(_selected!),
-                  onFontSize: (v) {
-                    _selected!.fontSize = v;
-                    _updateElement(_selected!);
-                  },
-                  onDuplicate: _duplicateSelected,
-                  onBringFront: _bringFront,
-                  onSendBack: _sendBack,
-                  onDelete: _deleteSelected,
-                ),
-              _EditorBottomBar(
-                activeTool: _activeTool,
-                onTool: (tool) => _handleTool(tool),
-              ),
-            ],
-          );
-        },
-      ),
-      ),
+                  if (_selected != null)
+                    _SelectionActions(
+                      element: _selected!,
+                      onColor: () => _pickColor(_selected!),
+                      onFont: () => _pickFont(_selected!),
+                      onReplaceImage: () => _replaceImage(_selected!),
+                      onFontSize: (v) {
+                        _selected!.fontSize = v;
+                        _updateElement(_selected!);
+                      },
+                      onDuplicate: _duplicateSelected,
+                      onBringFront: _bringFront,
+                      onSendBack: _sendBack,
+                      onDelete: _deleteSelected,
+                    ),
+                  _EditorBottomBar(
+                    activeTool: _activeTool,
+                    onTool: (tool) => _handleTool(tool),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -980,7 +1165,10 @@ class _ElementViewState extends State<_ElementView> {
     final top = e.y * s;
     final w = e.width * s;
     final h = e.height * s;
-    final passThrough = e.locked && e.type == ElementType.shape && (e.gradientEndColor != null || e.color.a == 0);
+    final passThrough =
+        e.locked &&
+        e.type == ElementType.shape &&
+        (e.gradientEndColor != null || e.color.a == 0);
     return Positioned(
       left: left,
       top: top,
@@ -988,7 +1176,10 @@ class _ElementViewState extends State<_ElementView> {
         ignoring: passThrough,
         child: GestureDetector(
           onTap: widget.onSelect,
-          onDoubleTap: (e.type == ElementType.text || e.type == ElementType.image) ? widget.onEdit : null,
+          onDoubleTap:
+              (e.type == ElementType.text || e.type == ElementType.image)
+              ? widget.onEdit
+              : null,
           onPanStart: (_) => widget.onSelect(),
           onPanUpdate: (d) {
             if (e.locked) return;
@@ -1005,7 +1196,13 @@ class _ElementViewState extends State<_ElementView> {
                 children: [
                   _render(e, w, h),
                   if (widget.selected && !e.locked) ...[
-                    Positioned.fill(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.blue, width: 1.5)))),
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.blue, width: 1.5),
+                        ),
+                      ),
+                    ),
                     _handle(Alignment.topLeft, s),
                     _handle(Alignment.topRight, s),
                     _handle(Alignment.bottomLeft, s),
@@ -1056,7 +1253,11 @@ class _ElementViewState extends State<_ElementView> {
         child: Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.blue), shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.blue),
+            shape: BoxShape.circle,
+          ),
         ),
       ),
     );
@@ -1119,14 +1320,18 @@ class _ElementViewState extends State<_ElementView> {
                   children: [
                     Icon(
                       PhosphorIconsRegular.image,
-                      size: (math.min(w, h) * (isCircle ? 0.28 : 0.14)).clamp(16.0, 44.0),
+                      size: (math.min(w, h) * (isCircle ? 0.28 : 0.14)).clamp(
+                        16.0,
+                        44.0,
+                      ),
                       color: const Color(0xFF171513).withValues(alpha: .55),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       e.text.isEmpty ? 'Add photo' : e.text,
                       style: TextStyle(
-                        fontSize: (math.min(w, h) * (isCircle ? 0.1 : 0.042)).clamp(9.0, 14.0),
+                        fontSize: (math.min(w, h) * (isCircle ? 0.1 : 0.042))
+                            .clamp(9.0, 14.0),
                         fontWeight: FontWeight.w600,
                         color: const Color(0xFF171513).withValues(alpha: .65),
                       ),
@@ -1135,15 +1340,22 @@ class _ElementViewState extends State<_ElementView> {
                 ),
               )
             : e.imagePath!.startsWith('asset:')
-                ? Image.asset(
-                    e.imagePath!.substring(6),
-                    width: w,
-                    height: h,
-                    fit: BoxFit.cover,
-                  )
-                : Image.file(File(e.imagePath!), width: w, height: h, fit: BoxFit.cover);
+            ? Image.asset(
+                e.imagePath!.substring(6),
+                width: w,
+                height: h,
+                fit: BoxFit.cover,
+              )
+            : Image.file(
+                File(e.imagePath!),
+                width: w,
+                height: h,
+                fit: BoxFit.cover,
+              );
         final clipped = isCircle
-            ? ClipOval(child: SizedBox(width: w, height: h, child: content))
+            ? ClipOval(
+                child: SizedBox(width: w, height: h, child: content),
+              )
             : SizedBox(width: w, height: h, child: content);
         if (scaledStroke <= 0 || e.strokeColor == null) return clipped;
         return Stack(
@@ -1154,7 +1366,10 @@ class _ElementViewState extends State<_ElementView> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
-                    border: Border.all(color: e.strokeColor!, width: scaledStroke),
+                    border: Border.all(
+                      color: e.strokeColor!,
+                      width: scaledStroke,
+                    ),
                   ),
                 ),
               ),
@@ -1174,8 +1389,10 @@ class _ShapePainter extends CustomPainter {
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     final paint = Paint()..style = PaintingStyle.fill;
     if (e.gradientEndColor != null) {
-      paint.shader =
-          buildSmoothFadeGradient(e.color, e.gradientEndColor!).createShader(rect);
+      paint.shader = buildSmoothFadeGradient(
+        e.color,
+        e.gradientEndColor!,
+      ).createShader(rect);
     } else {
       paint.color = e.color;
     }
@@ -1210,8 +1427,13 @@ class _ShapePainter extends CustomPainter {
         }
         break;
       case ShapeType.line:
-        canvas.drawLine(Offset(0, size.height / 2), Offset(size.width, size.height / 2),
-            Paint()..color = e.color..strokeWidth = scaledStroke == 0 ? 4 * scale : scaledStroke);
+        canvas.drawLine(
+          Offset(0, size.height / 2),
+          Offset(size.width, size.height / 2),
+          Paint()
+            ..color = e.color
+            ..strokeWidth = scaledStroke == 0 ? 4 * scale : scaledStroke,
+        );
         break;
       case ShapeType.star:
         final path = _starPath(size);
@@ -1279,7 +1501,9 @@ class _SelectionActions extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
       child: AdaptiveGlass(
         shape: const LiquidRoundedSuperellipse(borderRadius: 22),
-        settings: appGlassSettings.copyWith(glassColor: const Color(0xAAFFFFFF)),
+        settings: appGlassSettings.copyWith(
+          glassColor: const Color(0xAAFFFFFF),
+        ),
         useOwnLayer: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1294,9 +1518,19 @@ class _SelectionActions extends StatelessWidget {
                     tooltip: 'Add or replace photo',
                     iconSize: 20,
                   ),
-                IconButton(onPressed: onColor, icon: const Icon(PhosphorIconsRegular.paintBrush), tooltip: 'Color', iconSize: 20),
+                IconButton(
+                  onPressed: onColor,
+                  icon: const Icon(PhosphorIconsRegular.paintBrush),
+                  tooltip: 'Color',
+                  iconSize: 20,
+                ),
                 if (element.type == ElementType.text) ...[
-                  IconButton(onPressed: onFont, icon: const Icon(PhosphorIconsRegular.textAa), tooltip: 'Font', iconSize: 20),
+                  IconButton(
+                    onPressed: onFont,
+                    icon: const Icon(PhosphorIconsRegular.textAa),
+                    tooltip: 'Font',
+                    iconSize: 20,
+                  ),
                   SizedBox(
                     width: 120,
                     child: Slider(
@@ -1307,10 +1541,30 @@ class _SelectionActions extends StatelessWidget {
                     ),
                   ),
                 ],
-                IconButton(onPressed: onDuplicate, icon: const Icon(PhosphorIconsRegular.copy), tooltip: 'Duplicate', iconSize: 20),
-                IconButton(onPressed: onBringFront, icon: const Icon(PhosphorIconsRegular.selectionForeground), tooltip: 'Bring to front', iconSize: 20),
-                IconButton(onPressed: onSendBack, icon: const Icon(PhosphorIconsRegular.selectionBackground), tooltip: 'Send to back', iconSize: 20),
-                IconButton(onPressed: onDelete, icon: const Icon(PhosphorIconsRegular.trash), tooltip: 'Delete', iconSize: 20),
+                IconButton(
+                  onPressed: onDuplicate,
+                  icon: const Icon(PhosphorIconsRegular.copy),
+                  tooltip: 'Duplicate',
+                  iconSize: 20,
+                ),
+                IconButton(
+                  onPressed: onBringFront,
+                  icon: const Icon(PhosphorIconsRegular.selectionForeground),
+                  tooltip: 'Bring to front',
+                  iconSize: 20,
+                ),
+                IconButton(
+                  onPressed: onSendBack,
+                  icon: const Icon(PhosphorIconsRegular.selectionBackground),
+                  tooltip: 'Send to back',
+                  iconSize: 20,
+                ),
+                IconButton(
+                  onPressed: onDelete,
+                  icon: const Icon(PhosphorIconsRegular.trash),
+                  tooltip: 'Delete',
+                  iconSize: 20,
+                ),
               ],
             ),
           ),
@@ -1370,7 +1624,12 @@ class _EditorBottomBar extends StatelessWidget {
 }
 
 class _BottomTool extends StatelessWidget {
-  const _BottomTool({required this.icon, required this.label, required this.selected, required this.onTap});
+  const _BottomTool({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -1380,7 +1639,9 @@ class _BottomTool extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = selected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
+    final color = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -1441,11 +1702,11 @@ class _ExportSheetState extends State<_ExportSheet> {
   bool _busy = false;
 
   ExportOptions get _options => ExportOptions(
-        format: _format,
-        scale: _scales[_scaleIndex],
-        quality: _quality,
-        transparentBackground: _transparent,
-      );
+    format: _format,
+    scale: _scales[_scaleIndex],
+    quality: _quality,
+    transparentBackground: _transparent,
+  );
 
   String get _qualityLabel {
     if (_quality >= 90) return 'Best quality';
@@ -1461,9 +1722,8 @@ class _ExportSheetState extends State<_ExportSheet> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Export failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Export failed: $e')));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1575,10 +1835,17 @@ class _ExportSheetState extends State<_ExportSheet> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Icon(PhosphorIconsRegular.downloadSimple, size: 20),
-              label: Text(_busy ? 'Exporting…' : 'Download ${options.format.name.toUpperCase()}'),
+              label: Text(
+                _busy
+                    ? 'Exporting…'
+                    : 'Download ${options.format.name.toUpperCase()}',
+              ),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
@@ -1586,7 +1853,9 @@ class _ExportSheetState extends State<_ExportSheet> {
               icon: const Icon(PhosphorIconsRegular.shareNetwork, size: 18),
               label: const Text('Share'),
               style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 13),
               ),
             ),

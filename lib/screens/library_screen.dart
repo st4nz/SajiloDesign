@@ -38,10 +38,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       final base = await getApplicationDocumentsDirectory();
       final dir = Directory('${base.path}/uploads');
       if (!await dir.exists()) return;
-      final files = dir
-          .listSync()
-          .whereType<File>()
-          .toList()
+      final files = dir.listSync().whereType<File>().toList()
         ..sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
       if (!mounted) return;
       setState(() => _uploads = files);
@@ -75,8 +72,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       'Photos you add in the editor show up here.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 )
@@ -86,11 +83,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   child: GridView.builder(
                     shrinkWrap: true,
                     itemCount: _uploads.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                        ),
                     itemBuilder: (context, i) => ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: Image.file(_uploads[i], fit: BoxFit.cover),
@@ -129,7 +127,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Backgrounds', style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Backgrounds',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 4),
               Text(
                 'Pick any color or fade scrim inside the editor.',
@@ -175,7 +176,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Stickers & shapes', style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Stickers & shapes',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 14),
               Wrap(
                 spacing: 10,
@@ -183,14 +187,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 children: [
                   for (final shape in ShapeType.values)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         shape.name,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                       ),
@@ -208,7 +218,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       height: 48,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(emoji, style: const TextStyle(fontSize: 22)),
@@ -245,7 +257,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Fonts', style: Theme.of(context).textTheme.titleLarge),
+                        child: Text(
+                          'Fonts',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
                       ),
                       FilledButton.icon(
                         onPressed: () async {
@@ -257,11 +272,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           } catch (e) {
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Could not import font: $e')),
+                              SnackBar(
+                                content: Text('Could not import font: $e'),
+                              ),
                             );
                           }
                         },
-                        icon: const Icon(PhosphorIconsRegular.uploadSimple, size: 16),
+                        icon: const Icon(
+                          PhosphorIconsRegular.uploadSimple,
+                          size: 16,
+                        ),
                         label: const Text('Import .ttf'),
                       ),
                     ],
@@ -275,13 +295,22 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   if (customFonts.isNotEmpty) ...[
                     for (final font in customFonts)
                       GlassListTile(
-                        title: Text(font.label, style: TextStyle(fontFamily: font.family)),
+                        title: Text(
+                          font.label,
+                          style: TextStyle(fontFamily: font.family),
+                        ),
                         subtitle: Text(
                           'नमस्ते · SajiloDesign',
-                          style: TextStyle(fontFamily: font.family, fontSize: 16),
+                          style: TextStyle(
+                            fontFamily: font.family,
+                            fontSize: 16,
+                          ),
                         ),
                         trailing: IconButton(
-                          icon: const Icon(PhosphorIconsRegular.trash, size: 18),
+                          icon: const Icon(
+                            PhosphorIconsRegular.trash,
+                            size: 18,
+                          ),
                           onPressed: () async {
                             await FontStore.remove(font);
                             setModal(() {});
@@ -390,7 +419,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('Bundled templates', style: theme.textTheme.titleMedium),
+                child: Text(
+                  'Bundled templates',
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
               GestureDetector(
                 onTap: widget.onShowTemplates,
@@ -456,7 +488,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('Devanagari fonts', style: theme.textTheme.titleMedium),
+                child: Text(
+                  'Devanagari fonts',
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
               GestureDetector(
                 onTap: _showFontsSheet,

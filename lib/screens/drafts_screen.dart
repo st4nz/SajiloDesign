@@ -28,54 +28,60 @@ class DraftsScreen extends StatelessWidget {
           ? _Empty(onCreate: onCreate)
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text('Drafts', style: theme.textTheme.headlineMedium),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Drafts',
+                        style: theme.textTheme.headlineMedium,
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '${drafts.length}',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: theme.colorScheme.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${drafts.length}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Saved locally on this phone.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
                     ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Saved locally on this phone.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(height: 18),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: drafts.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 16,
-                      childAspectRatio: .96,
-                    ),
-                    itemBuilder: (context, i) => _DraftGridCard(
-                      draft: drafts[i],
-                      onOpen: () => onOpen(drafts[i]),
-                      onDelete: () => onDelete(drafts[i]),
-                    ),
+                ),
+                const SizedBox(height: 18),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: drafts.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: .96,
                   ),
-                ],
-              ),
+                  itemBuilder: (context, i) => _DraftGridCard(
+                    draft: drafts[i],
+                    onOpen: () => onOpen(drafts[i]),
+                    onDelete: () => onDelete(drafts[i]),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

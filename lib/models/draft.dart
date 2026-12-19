@@ -33,23 +33,21 @@ class Draft {
     String? category,
     List<EditorElement>? elements,
     Color? backgroundColor,
-  }) =>
-      Draft(
-        id: id,
-        title: title ?? this.title,
-        width: width,
-        height: height,
-        createdAt: createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        category: category ?? this.category,
-        elements: elements ?? this.elements,
-        backgroundColor: backgroundColor ?? this.backgroundColor,
-      );
+  }) => Draft(
+    id: id,
+    title: title ?? this.title,
+    width: width,
+    height: height,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    category: category ?? this.category,
+    elements: elements ?? this.elements,
+    backgroundColor: backgroundColor ?? this.backgroundColor,
+  );
 
   factory Draft.fromJson(Map<String, dynamic> json) {
     final createdAt =
-        DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-        DateTime.now();
+        DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now();
     return Draft(
       id: json['id'] as String? ?? '',
       title: json['title'] as String? ?? 'Untitled design',

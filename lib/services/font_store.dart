@@ -18,16 +18,16 @@ class CustomFont {
   final String path;
 
   Map<String, dynamic> toJson() => {
-        'family': family,
-        'label': label,
-        'path': path,
-      };
+    'family': family,
+    'label': label,
+    'path': path,
+  };
 
   factory CustomFont.fromJson(Map<String, dynamic> json) => CustomFont(
-        family: json['family'] as String? ?? '',
-        label: json['label'] as String? ?? 'Custom font',
-        path: json['path'] as String? ?? '',
-      );
+    family: json['family'] as String? ?? '',
+    label: json['label'] as String? ?? 'Custom font',
+    path: json['path'] as String? ?? '',
+  );
 }
 
 /// Local-only custom font storage and engine registration via [FontLoader].
@@ -120,16 +120,24 @@ class FontStore {
     final dot = fileName.lastIndexOf('.');
     final ext = dot >= 0 ? fileName.substring(dot + 1).toLowerCase() : '';
     if (ext != 'ttf' && ext != 'otf') {
-      throw const FormatException('Only .ttf and .otf font files are supported.');
+      throw const FormatException(
+        'Only .ttf and .otf font files are supported.',
+      );
     }
     if (bytes.length < 12) {
       throw const FormatException('Font file is empty or invalid.');
     }
 
     final baseName = (dot > 0 ? fileName.substring(0, dot) : fileName).trim();
-    final label = baseName.isEmpty ? 'Custom font' : baseName.replaceAll(RegExp(r'[_-]+'), ' ');
-    final slug = label.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
-    final family = 'custom_${slug.isEmpty ? 'font' : slug}_${DateTime.now().microsecondsSinceEpoch}';
+    final label = baseName.isEmpty
+        ? 'Custom font'
+        : baseName.replaceAll(RegExp(r'[_-]+'), ' ');
+    final slug = label
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_|_$'), '');
+    final family =
+        'custom_${slug.isEmpty ? 'font' : slug}_${DateTime.now().microsecondsSinceEpoch}';
 
     await _register(family, bytes);
 

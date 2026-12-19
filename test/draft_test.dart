@@ -60,26 +60,35 @@ void main() {
     expect(restored.elements.last.gradientEndColor, const Color(0xFFC40D1E));
   });
 
-  test('DraftStore.upsert serializes concurrent writes without losing drafts', () async {
-    await Future.wait([
-      for (var i = 0; i < 5; i++)
-        DraftStore.upsert(
-          Draft(
-            id: 'd_$i',
-            title: 'Draft $i',
-            width: 1080,
-            height: 1080,
-            createdAt: DateTime(2026, 12, 19, 10, i),
+  test(
+    'DraftStore.upsert serializes concurrent writes without losing drafts',
+    () async {
+      await Future.wait([
+        for (var i = 0; i < 5; i++)
+          DraftStore.upsert(
+            Draft(
+              id: 'd_$i',
+              title: 'Draft $i',
+              width: 1080,
+              height: 1080,
+              createdAt: DateTime(2026, 12, 19, 10, i),
+            ),
           ),
-        ),
-    ]);
+      ]);
 
-    final saved = await DraftStore.load();
-    expect(saved.map((d) => d.id).toSet(), {'d_0', 'd_1', 'd_2', 'd_3', 'd_4'});
-    // Loaded newest-edited first.
-    expect(saved.first.id, 'd_4');
-    expect(saved.last.id, 'd_0');
-  });
+      final saved = await DraftStore.load();
+      expect(saved.map((d) => d.id).toSet(), {
+        'd_0',
+        'd_1',
+        'd_2',
+        'd_3',
+        'd_4',
+      });
+      // Loaded newest-edited first.
+      expect(saved.first.id, 'd_4');
+      expect(saved.last.id, 'd_0');
+    },
+  );
 
   test('Draft JSON preserves category and updatedAt with legacy fallback', () {
     final created = DateTime(2026, 12, 19, 9, 0);

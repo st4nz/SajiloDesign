@@ -80,66 +80,69 @@ void main() {
     expect(find.textContaining('1080 × 1080'), findsOneWidget);
   });
 
-  testWidgets('Home and Templates show News Template 1 and empty Sports state', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const DesignMakerApp());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Home and Templates show News Template 1 and empty Sports state',
+    (tester) async {
+      await tester.pumpWidget(const DesignMakerApp());
+      await tester.pumpAndSettle();
 
-    expect(find.text('Templates you might like'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Browse categories'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Browse categories'), findsOneWidget);
-    expect(find.text('News'), findsOneWidget);
-    expect(find.text('Sports'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('News Template 1'),
-      -250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('News Template 1'), findsOneWidget);
+      expect(find.text('Templates you might like'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Browse categories'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Browse categories'), findsOneWidget);
+      expect(find.text('News'), findsOneWidget);
+      expect(find.text('Sports'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('News Template 1'),
+        -250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('News Template 1'), findsOneWidget);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(GlassTabBar),
-        matching: find.text('Templates'),
-      ).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('All'), findsOneWidget);
-    expect(find.text('News Template 1'), findsOneWidget);
-    expect(find.text('News Template 2'), findsOneWidget);
-    expect(find.text('News Template 3'), findsOneWidget);
-    expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
-    expect(templates.any((t) => t.name == 'News Template 5'), isTrue);
-    await tester.tap(find.text('Sports').last);
-    await tester.pumpAndSettle();
-    expect(find.text('No Sports templates yet.'), findsOneWidget);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(GlassTabBar),
+              matching: find.text('Templates'),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('All'), findsOneWidget);
+      expect(find.text('News Template 1'), findsOneWidget);
+      expect(find.text('News Template 2'), findsOneWidget);
+      expect(find.text('News Template 3'), findsOneWidget);
+      expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
+      expect(templates.any((t) => t.name == 'News Template 5'), isTrue);
+      await tester.tap(find.text('Sports').last);
+      await tester.pumpAndSettle();
+      expect(find.text('No Sports templates yet.'), findsOneWidget);
 
-    await tester.tap(find.text('News').last);
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('News Template 1').last);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('तपाईंको मुख्य समाचार'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(CanvasScreen),
-        matching: find.byType(Image),
-      ),
-      findsNWidgets(2),
-    );
+      await tester.tap(find.text('News').last);
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('News Template 1').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('तपाईंको मुख्य समाचार'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CanvasScreen),
+          matching: find.byType(Image),
+        ),
+        findsNWidgets(2),
+      );
 
-    final drafts = await DraftStore.load();
-    expect(drafts, hasLength(1));
-    expect(drafts.single.elements, hasLength(7));
-    expect(drafts.single.elements.first.imagePath, startsWith('asset:'));
-    expect(drafts.single.elements.map((e) => e.id).toSet(), hasLength(7));
-  });
+      final drafts = await DraftStore.load();
+      expect(drafts, hasLength(1));
+      expect(drafts.single.elements, hasLength(7));
+      expect(drafts.single.elements.first.imagePath, startsWith('asset:'));
+      expect(drafts.single.elements.map((e) => e.id).toSet(), hasLength(7));
+    },
+  );
 
   testWidgets('editor elements assign unique IDs and persist across reopen', (
     tester,
@@ -187,80 +190,82 @@ void main() {
     expect(find.text('Double-tap to edit'), findsNWidgets(2));
   });
 
-  testWidgets('text font picker lists Devanagari fonts and persists selection', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const DesignMakerApp());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'text font picker lists Devanagari fonts and persists selection',
+    (tester) async {
+      await tester.pumpWidget(const DesignMakerApp());
+      await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsBold.plus),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram post'));
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GlassTabBar),
+          matching: find.byIcon(PhosphorIconsBold.plus),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Instagram post'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CanvasScreen),
-        matching: find.text('Text'),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CanvasScreen),
+          matching: find.text('Text'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Font'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Noto Serif Devanagari'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Noto Serif Devanagari'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Mukta'),
-      -200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.text('Mukta'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Font'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Noto Serif Devanagari'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Noto Serif Devanagari'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Mukta'),
+        -200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text('Mukta'));
+      await tester.pumpAndSettle();
 
-    final drafts = await DraftStore.load();
-    expect(drafts.single.elements.single.fontFamily, 'Mukta');
-  });
+      final drafts = await DraftStore.load();
+      expect(drafts.single.elements.single.fontFamily, 'Mukta');
+    },
+  );
 
-  testWidgets('editor export sheet shows format, size, and JPG quality controls', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const DesignMakerApp());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'editor export sheet shows format, size, and JPG quality controls',
+    (tester) async {
+      await tester.pumpWidget(const DesignMakerApp());
+      await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsBold.plus),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram post'));
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GlassTabBar),
+          matching: find.byIcon(PhosphorIconsBold.plus),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Instagram post'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Export'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Export'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Download'), findsOneWidget);
-    expect(find.text('1080 × 1080 px'), findsOneWidget);
-    expect(find.text('Transparent background'), findsOneWidget);
+      expect(find.text('Download'), findsOneWidget);
+      expect(find.text('1080 × 1080 px'), findsOneWidget);
+      expect(find.text('Transparent background'), findsOneWidget);
 
-    await tester.tap(find.text('JPG'));
-    await tester.pumpAndSettle();
-    expect(find.text('Quality'), findsOneWidget);
-    expect(find.text('90% · Best quality'), findsOneWidget);
-    expect(find.text('Download JPG'), findsOneWidget);
-    expect(find.text('Share'), findsOneWidget);
-  });
+      await tester.tap(find.text('JPG'));
+      await tester.pumpAndSettle();
+      expect(find.text('Quality'), findsOneWidget);
+      expect(find.text('90% · Best quality'), findsOneWidget);
+      expect(find.text('Download JPG'), findsOneWidget);
+      expect(find.text('Share'), findsOneWidget);
+    },
+  );
 
   testWidgets('deleting a draft asks for confirmation before removing', (
     tester,
@@ -318,18 +323,14 @@ void main() {
 
     // Switch back to Home and confirm dynamic sections update.
     await tester.tap(
-      find.descendant(
-        of: find.byType(GlassTabBar),
-        matching: find.text('Home'),
-      ).first,
+      find
+          .descendant(of: find.byType(GlassTabBar), matching: find.text('Home'))
+          .first,
     );
     await tester.pumpAndSettle();
     expect(find.text('Continue designing'), findsOneWidget);
     expect(find.text('Resume'), findsOneWidget);
-    expect(
-      find.text('Matched to your 1080 × 1080 canvas'),
-      findsOneWidget,
-    );
+    expect(find.text('Matched to your 1080 × 1080 canvas'), findsOneWidget);
 
     // Tapping Sports under Browse categories opens Templates pre-filtered.
     expect(find.text('What are you designing today?'), findsOneWidget);

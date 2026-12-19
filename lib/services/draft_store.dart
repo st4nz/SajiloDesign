@@ -60,13 +60,13 @@ class DraftStore {
 
   /// Atomically inserts or replaces [draft] on the serialized queue.
   static Future<void> upsert(Draft draft) => _enqueue(() async {
-        final all = await _loadUnlocked();
-        final idx = all.indexWhere((d) => d.id == draft.id);
-        if (idx >= 0) {
-          all[idx] = draft;
-        } else {
-          all.insert(0, draft);
-        }
-        await _saveUnlocked(all);
-      });
+    final all = await _loadUnlocked();
+    final idx = all.indexWhere((d) => d.id == draft.id);
+    if (idx >= 0) {
+      all[idx] = draft;
+    } else {
+      all.insert(0, draft);
+    }
+    await _saveUnlocked(all);
+  });
 }

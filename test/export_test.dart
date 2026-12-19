@@ -25,7 +25,11 @@ Future<ui.Image> _makeTestImage() async {
 
 void main() {
   test('ExportOptions computes exact output dimensions and filename', () {
-    const options = ExportOptions(format: ExportFormat.jpg, scale: 2.0, quality: 80);
+    const options = ExportOptions(
+      format: ExportFormat.jpg,
+      scale: 2.0,
+      quality: 80,
+    );
     expect(options.outputWidth(1080), 2160);
     expect(options.outputHeight(1350), 2700);
     expect(options.sizeLabel(1080, 1350), '2160 × 2700 px');

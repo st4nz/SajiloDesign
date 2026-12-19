@@ -73,7 +73,10 @@ void main() {
       now: DateTime(2026, 12, 19, 13),
     );
 
-    expect(ranked.take(2).every((t) => t.width == 1080 && t.height == 1080), isTrue);
+    expect(
+      ranked.take(2).every((t) => t.width == 1080 && t.height == 1080),
+      isTrue,
+    );
     expect(
       TemplateSuggestions.reason(drafts),
       'Matched to your 1080 × 1080 canvas',
@@ -84,19 +87,31 @@ void main() {
     final now = DateTime(2026, 12, 19, 12, 0);
     expect(TemplateSuggestions.relativeTime(now, now: now), 'Just now');
     expect(
-      TemplateSuggestions.relativeTime(now.subtract(const Duration(minutes: 5)), now: now),
+      TemplateSuggestions.relativeTime(
+        now.subtract(const Duration(minutes: 5)),
+        now: now,
+      ),
       '5m ago',
     );
     expect(
-      TemplateSuggestions.relativeTime(now.subtract(const Duration(hours: 3)), now: now),
+      TemplateSuggestions.relativeTime(
+        now.subtract(const Duration(hours: 3)),
+        now: now,
+      ),
       '3h ago',
     );
     expect(
-      TemplateSuggestions.relativeTime(now.subtract(const Duration(days: 1)), now: now),
+      TemplateSuggestions.relativeTime(
+        now.subtract(const Duration(days: 1)),
+        now: now,
+      ),
       'Yesterday',
     );
     expect(
-      TemplateSuggestions.relativeTime(now.subtract(const Duration(days: 4)), now: now),
+      TemplateSuggestions.relativeTime(
+        now.subtract(const Duration(days: 4)),
+        now: now,
+      ),
       '4d ago',
     );
   });
