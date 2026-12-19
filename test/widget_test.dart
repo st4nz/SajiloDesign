@@ -107,6 +107,7 @@ void main() {
     expect(find.text('News Template 2'), findsOneWidget);
     expect(find.text('News Template 3'), findsOneWidget);
     expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
+    expect(templates.any((t) => t.name == 'News Template 5'), isTrue);
     await tester.tap(find.text('Sports').last);
     await tester.pumpAndSettle();
     expect(find.text('No Sports templates yet.'), findsOneWidget);
