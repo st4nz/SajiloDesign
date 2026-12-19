@@ -1,0 +1,56 @@
+# AGENTS.md
+
+This file is the operating manual for any agent (human or AI) working in
+this repository. Read it before making changes.
+
+## Project
+
+- **Name:** SajiloDesign (repo), published as `design_maker` (package).
+- **Type:** Flutter app, Android-only for now.
+- **Purpose:** A small, local-only, open-source design app. No accounts, no
+  backend, no ads or tracking. Designs live on the phone.
+- **Stack:** Flutter 3.x / Dart 3.x, Material 3, `shared_preferences` for
+  local draft storage.
+
+## Hard rules
+
+1. **Local-only.** Never add network calls, accounts, analytics, or tracking.
+   Drafts persist via `shared_preferences` only.
+2. **No backend.** Do not introduce servers, auth, or cloud sync.
+3. **Android-first.** iOS/web are optional later; do not break Android builds.
+4. **Conventional Commits.** Every change is committed with a conventional
+   commit message (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`,
+   `style:`). One logical change per commit.
+5. **Tests must pass.** Run `flutter test` before committing. Do not commit
+   red tests.
+6. **Small diffs.** Prefer editing existing files over new abstractions. No
+   speculative features beyond the README roadmap.
+
+## Repository layout
+
+- `lib/` — app code (`main.dart`, `models/`, `screens/`, `services/`,
+  `widgets/`, `icons/`, `data/`).
+- `test/` — widget + storage tests.
+- `assets/fonts/` — Phosphor icon fonts.
+- `brain/` — decision log, facts, taste, voice (see below). Read before
+  non-trivial work.
+
+## Workflow for agents
+
+1. Read `brain/decision.md`, `brain/facts.md`, `brain/taste.md`,
+   `brain/voice.md` before planning.
+2. Make the smallest change that satisfies the task.
+3. Run `flutter analyze` and `flutter test`.
+4. Commit with a conventional commit message describing the *why*.
+5. Push to `origin main` when asked.
+
+## Naming
+
+- Package name stays `design_maker` (pubspec). Product name is SajiloDesign.
+- Screens are `*_screen.dart`, widgets `*_widget.dart`/in `widgets/`.
+
+## Out of scope (do not add without explicit request)
+
+- Cloud sync, user accounts, telemetry, ads.
+- iOS/web platform scaffolding.
+- New dependencies beyond what's needed for a task.
