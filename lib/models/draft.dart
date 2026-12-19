@@ -1,3 +1,7 @@
+import 'package:flutter/material.dart';
+
+import 'editor_element.dart';
+
 class Draft {
   const Draft({
     required this.id,
@@ -5,6 +9,8 @@ class Draft {
     required this.width,
     required this.height,
     required this.createdAt,
+    this.elements = const [],
+    this.backgroundColor = const Color(0xFFFFFFFF),
   });
 
   final String id;
@@ -12,8 +18,25 @@ class Draft {
   final int width;
   final int height;
   final DateTime createdAt;
+  final List<EditorElement> elements;
+  final Color backgroundColor;
 
   String get sizeLabel => '$width × $height';
+
+  Draft copyWith({
+    String? title,
+    List<EditorElement>? elements,
+    Color? backgroundColor,
+  }) =>
+      Draft(
+        id: id,
+        title: title ?? this.title,
+        width: width,
+        height: height,
+        createdAt: createdAt,
+        elements: elements ?? this.elements,
+        backgroundColor: backgroundColor ?? this.backgroundColor,
+      );
 
   factory Draft.fromJson(Map<String, dynamic> json) {
     return Draft(
@@ -24,6 +47,10 @@ class Draft {
       createdAt:
           DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
+      elements: decodeElements(json['elements']),
+      backgroundColor: json['backgroundColor'] == null
+          ? const Color(0xFFFFFFFF)
+          : Color(json['backgroundColor'] as int),
     );
   }
 
@@ -33,5 +60,7 @@ class Draft {
     'width': width,
     'height': height,
     'createdAt': createdAt.toIso8601String(),
+    'elements': elements.map((e) => e.toJson()).toList(),
+    'backgroundColor': backgroundColor.toARGB32(),
   };
 }
