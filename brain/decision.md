@@ -23,6 +23,8 @@ How decisions get made on this project, and the record of ones already made.
   Zero backend, tiny dependency, good enough for drafts.
 - **2025-12-19 — Adopt AGENTS.md + brain/ for agent context.**
   Keeps decisions, facts, taste and voice in the repo instead of in chat.
+- **2026-12-19 — Always use `GlassThemeData.minimal()` (shader-free glass).**
+  Because heavy fragment shaders hurt GPU/battery on budget Android devices and web. Alternative considered: default `GlassThemeData()` / `GlassQuality.premium` (rejected: unnecessary shader cost while `GlassSurfaceStyle.solid` covers cards and a solid docked toolbar covers the editor).
 
 ## Format for new entries
 

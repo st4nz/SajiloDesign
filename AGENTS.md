@@ -25,6 +25,10 @@ this repository. Read it before making changes.
    red tests.
 6. **Small diffs.** Prefer editing existing files over new abstractions. No
    speculative features beyond the README roadmap.
+7. **Minimal glass only.** Always keep `theme: const GlassThemeData.minimal()`
+   in `LiquidGlassWidgets.wrap(...)`, use `GlassSurfaceStyle.solid` on
+   scrolling cards/lists/modals, and keep the editor bottom toolbar solid
+   white (no heavy refraction shaders).
 
 ## Repository layout
 
