@@ -12,6 +12,7 @@ import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/search_screen.dart';
 import 'services/draft_store.dart';
+import 'services/font_store.dart';
 import 'widgets/app_bottom_bar.dart';
 
 ThemeData _buildTheme(Brightness brightness) {
@@ -111,7 +112,9 @@ ThemeData _buildTheme(Brightness brightness) {
   );
 }
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await FontStore.loadAll();
   runApp(const DesignMakerApp());
 }
 
@@ -146,6 +149,7 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _loadDrafts();
+    unawaited(FontStore.loadAll());
   }
 
   Future<void> _loadDrafts() async {

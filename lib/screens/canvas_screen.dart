@@ -10,6 +10,7 @@ import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
 import '../services/draft_store.dart';
+import '../services/font_store.dart';
 
 enum _Tool { templates, elements, text, cameraRoll, uploads, background, layers }
 
@@ -295,56 +296,128 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _pickFont(EditorElement el) async {
-    final picked = await showModalBottomSheet<FontOption>(
+    await FontStore.loadAll();
+    if (!mounted) return;
+    final picked = await showModalBottomSheet<String?>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.7,
-          ),
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Text('Font', style: Theme.of(context).textTheme.titleLarge),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModal) {
+          final customFonts = FontStore.fonts;
+          return SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.75,
               ),
-              for (final font in editorFonts)
-                ListTile(
-                  title: Text(
-                    font.label,
-                    style: TextStyle(
-                      fontFamily: font.family,
-                      fontVariations: font.variableWeight
-                          ? const [FontVariation('wght', 500)]
-                          : null,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text('Font', style: Theme.of(context).textTheme.titleLarge),
+                        ),
+                        FilledButton.icon(
+                          onPressed: () async {
+                            try {
+                              final imported = await FontStore.importFromPicker();
+                              if (imported == null || !context.mounted) return;
+                              Navigator.pop(context, imported.family);
+                            } catch (e) {
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Could not import font: $e')),
+                              );
+                            }
+                          },
+                          icon: const Icon(PhosphorIconsRegular.uploadSimple, size: 16),
+                          label: const Text('Import .ttf'),
+                        ),
+                      ],
                     ),
                   ),
-                  subtitle: Text(
-                    'नमस्ते · SajiloDesign',
-                    style: TextStyle(
-                      fontFamily: font.family,
-                      fontSize: 16,
-                      fontVariations: font.variableWeight
-                          ? const [FontVariation('wght', 400)]
-                          : null,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      'Have a custom font like Preeti? Import its .ttf or .otf file from your phone.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                     ),
                   ),
-                  selected: el.fontFamily == font.family,
-                  trailing: el.fontFamily == font.family
-                      ? Icon(PhosphorIconsRegular.caretRight,
-                          size: 16, color: Theme.of(context).colorScheme.primary)
-                      : null,
-                  onTap: () => Navigator.pop(context, font),
-                ),
-            ],
-          ),
-        ),
+                  if (customFonts.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      child: Text(
+                        'Imported',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ),
+                    for (final font in customFonts)
+                      ListTile(
+                        title: Text(font.label, style: TextStyle(fontFamily: font.family)),
+                        subtitle: Text(
+                          'नमस्ते · SajiloDesign',
+                          style: TextStyle(fontFamily: font.family, fontSize: 16),
+                        ),
+                        selected: el.fontFamily == font.family,
+                        trailing: IconButton(
+                          icon: const Icon(PhosphorIconsRegular.trash, size: 18),
+                          tooltip: 'Remove font',
+                          onPressed: () async {
+                            await FontStore.remove(font);
+                            if (el.fontFamily == font.family) {
+                              el.fontFamily = null;
+                              _updateElement(el);
+                            }
+                            setModal(() {});
+                          },
+                        ),
+                        onTap: () => Navigator.pop(context, font.family),
+                      ),
+                    const Divider(),
+                  ],
+                  for (final font in editorFonts)
+                    ListTile(
+                      title: Text(
+                        font.label,
+                        style: TextStyle(
+                          fontFamily: font.family,
+                          fontVariations: font.variableWeight
+                              ? const [FontVariation('wght', 500)]
+                              : null,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'नमस्ते · SajiloDesign',
+                        style: TextStyle(
+                          fontFamily: font.family,
+                          fontSize: 16,
+                          fontVariations: font.variableWeight
+                              ? const [FontVariation('wght', 400)]
+                              : null,
+                        ),
+                      ),
+                      selected: el.fontFamily == font.family,
+                      trailing: el.fontFamily == font.family
+                          ? Icon(PhosphorIconsRegular.caretRight,
+                              size: 16, color: Theme.of(context).colorScheme.primary)
+                          : null,
+                      onTap: () => Navigator.pop(context, font.family ?? ''),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
     if (picked != null) {
-      el.fontFamily = picked.family;
+      el.fontFamily = picked.isEmpty ? null : picked;
       _updateElement(el);
     }
   }
