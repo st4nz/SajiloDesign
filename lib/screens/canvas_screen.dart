@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -9,6 +11,7 @@ import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
+import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
 import '../widgets/template_preview.dart';
@@ -34,6 +37,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
   _Tool? _activeTool;
   List<File> _uploads = const [];
   int _idCounter = 0;
+  final GlobalKey _canvasKey = GlobalKey();
+  bool _exportTransparent = false;
 
   @override
   void initState() {
@@ -703,6 +708,72 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
+  Future<Uint8List> _renderExport(ExportOptions options) async {
+    final prevSelected = _selectedId;
+    final prevTransparent = _exportTransparent;
+    setState(() {
+      _selectedId = null;
+      _exportTransparent =
+          options.format == ExportFormat.png && options.transparentBackground;
+    });
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      final boundary =
+          _canvasKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) {
+        throw StateError('Canvas is not ready to export.');
+      }
+      return await CanvasExporter.encodeBoundary(
+        boundary: boundary,
+        designWidth: _draft.width,
+        options: options,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _selectedId = prevSelected;
+          _exportTransparent = prevTransparent;
+        });
+      }
+    }
+  }
+
+  Future<void> _showExportSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => _ExportSheet(
+        draft: _draft,
+        onDownload: (options) async {
+          final bytes = await _renderExport(options);
+          final saved = await CanvasExporter.saveToDevice(
+            title: _draft.title,
+            bytes: bytes,
+            options: options,
+          );
+          if (!mounted) return;
+          if (saved != null) {
+            ScaffoldMessenger.of(this.context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Saved ${options.format.name.toUpperCase()} (${options.sizeLabel(_draft.width, _draft.height)})',
+                ),
+              ),
+            );
+          }
+        },
+        onShare: (options) async {
+          final bytes = await _renderExport(options);
+          await CanvasExporter.shareBytes(
+            title: _draft.title,
+            bytes: bytes,
+            options: options,
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> _showUploadsSheet() async {
     await _loadUploads();
     if (!mounted) return;
@@ -752,6 +823,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
         actions: [
           _roundIcon(PhosphorIconsRegular.arrowCounterClockwise, _undoAction, 'Undo'),
           _roundIcon(PhosphorIconsRegular.arrowClockwise, _redoAction, 'Redo'),
+          Padding(
+            padding: const EdgeInsets.only(right: 10, left: 2),
+            child: IconButton(
+              onPressed: _showExportSheet,
+              tooltip: 'Export',
+              style: IconButton.styleFrom(
+                backgroundColor: theme.colorScheme.primary,
+                foregroundColor: theme.colorScheme.onPrimary,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: const Icon(PhosphorIconsRegular.export, size: 20),
+            ),
+          ),
         ],
       ),
       body: LayoutBuilder(
@@ -777,27 +861,33 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: Stack(
-                        children: [
-                          for (final e in [..._elements]..sort((a, b) => a.zIndex.compareTo(b.zIndex)))
-                            if (e.visible)
-                              _ElementView(
-                                element: e,
-                                scale: scale,
-                                selected: e.id == _selectedId,
-                                canvasSize: Size(canvasWidth, canvasHeight),
-                                onSelect: () => setState(() => _selectedId = e.id),
-                                onChanged: (updated) => _updateElement(updated),
-                                onEdit: () {
-                                  if (e.type == ElementType.text) {
-                                    _editText(e);
-                                  } else if (e.type == ElementType.image) {
-                                    _replaceImage(e);
-                                  }
-                                },
-                                designSize: Size(_draft.width.toDouble(), _draft.height.toDouble()),
-                              ),
-                        ],
+                      child: RepaintBoundary(
+                        key: _canvasKey,
+                        child: ColoredBox(
+                          color: _exportTransparent ? Colors.transparent : _background,
+                          child: Stack(
+                            children: [
+                              for (final e in [..._elements]..sort((a, b) => a.zIndex.compareTo(b.zIndex)))
+                                if (e.visible)
+                                  _ElementView(
+                                    element: e,
+                                    scale: scale,
+                                    selected: e.id == _selectedId,
+                                    canvasSize: Size(canvasWidth, canvasHeight),
+                                    onSelect: () => setState(() => _selectedId = e.id),
+                                    onChanged: (updated) => _updateElement(updated),
+                                    onEdit: () {
+                                      if (e.type == ElementType.text) {
+                                        _editText(e);
+                                      } else if (e.type == ElementType.image) {
+                                        _replaceImage(e);
+                                      }
+                                    },
+                                    designSize: Size(_draft.width.toDouble(), _draft.height.toDouble()),
+                                  ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -1273,6 +1363,187 @@ class _BottomTool extends StatelessWidget {
             Icon(icon, size: 24, color: color),
             const SizedBox(height: 2),
             Text(label, style: TextStyle(fontSize: 10, color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.w400)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ExportSheet extends StatefulWidget {
+  const _ExportSheet({
+    required this.draft,
+    required this.onDownload,
+    required this.onShare,
+  });
+
+  final Draft draft;
+  final Future<void> Function(ExportOptions options) onDownload;
+  final Future<void> Function(ExportOptions options) onShare;
+
+  @override
+  State<_ExportSheet> createState() => _ExportSheetState();
+}
+
+class _ExportSheetState extends State<_ExportSheet> {
+  static const _scales = <double>[0.5, 1.0, 2.0, 3.0];
+
+  ExportFormat _format = ExportFormat.png;
+  int _scaleIndex = 1; // 1.0x default
+  int _quality = 90;
+  bool _transparent = false;
+  bool _busy = false;
+
+  ExportOptions get _options => ExportOptions(
+        format: _format,
+        scale: _scales[_scaleIndex],
+        quality: _quality,
+        transparentBackground: _transparent,
+      );
+
+  String get _qualityLabel {
+    if (_quality >= 90) return 'Best quality';
+    if (_quality >= 70) return 'Balanced';
+    return 'Smaller file';
+  }
+
+  Future<void> _run(Future<void> Function(ExportOptions options) action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action(_options);
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Export failed: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final options = _options;
+    final scaleText = _scales[_scaleIndex] % 1 == 0
+        ? '${_scales[_scaleIndex].toInt()}×'
+        : '${_scales[_scaleIndex]}×';
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Download', style: theme.textTheme.titleLarge),
+                ),
+                Text(
+                  options.sizeLabel(widget.draft.width, widget.draft.height),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text('File type', style: theme.textTheme.labelLarge),
+            const SizedBox(height: 8),
+            SegmentedButton<ExportFormat>(
+              segments: const [
+                ButtonSegment(value: ExportFormat.png, label: Text('PNG')),
+                ButtonSegment(value: ExportFormat.jpg, label: Text('JPG')),
+              ],
+              selected: {_format},
+              onSelectionChanged: _busy
+                  ? null
+                  : (s) => setState(() => _format = s.first),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Text('Size', style: theme.textTheme.labelLarge),
+                const Spacer(),
+                Text(
+                  scaleText,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+            Slider(
+              value: _scaleIndex.toDouble(),
+              min: 0,
+              max: (_scales.length - 1).toDouble(),
+              divisions: _scales.length - 1,
+              label: scaleText,
+              onChanged: _busy
+                  ? null
+                  : (v) => setState(() => _scaleIndex = v.round()),
+            ),
+            if (_format == ExportFormat.jpg) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Text('Quality', style: theme.textTheme.labelLarge),
+                  const Spacer(),
+                  Text(
+                    '$_quality% · $_qualityLabel',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              Slider(
+                value: _quality.toDouble(),
+                min: 10,
+                max: 100,
+                divisions: 18,
+                label: '$_quality%',
+                onChanged: _busy
+                    ? null
+                    : (v) => setState(() => _quality = v.round()),
+              ),
+            ] else ...[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Transparent background'),
+                value: _transparent,
+                onChanged: _busy
+                    ? null
+                    : (v) => setState(() => _transparent = v),
+              ),
+            ],
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _busy ? null : () => _run(widget.onDownload),
+              icon: _busy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Icon(PhosphorIconsRegular.downloadSimple, size: 20),
+              label: Text(_busy ? 'Exporting…' : 'Download ${options.format.name.toUpperCase()}'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => _run(widget.onShare),
+              icon: const Icon(PhosphorIconsRegular.shareNetwork, size: 18),
+              label: const Text('Share'),
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(vertical: 13),
+              ),
+            ),
           ],
         ),
       ),

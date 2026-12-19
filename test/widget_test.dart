@@ -169,4 +169,30 @@ void main() {
     final drafts = await DraftStore.load();
     expect(drafts.single.elements.single.fontFamily, 'Mukta');
   });
+
+  testWidgets('editor export sheet shows format, size, and JPG quality controls', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Instagram post'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Export'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('1080 × 1080 px'), findsOneWidget);
+    expect(find.text('Transparent background'), findsOneWidget);
+
+    await tester.tap(find.text('JPG'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quality'), findsOneWidget);
+    expect(find.text('90% · Best quality'), findsOneWidget);
+    expect(find.text('Download JPG'), findsOneWidget);
+    expect(find.text('Share'), findsOneWidget);
+  });
 }

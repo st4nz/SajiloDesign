@@ -193,6 +193,21 @@ abstract final class PhosphorIconsRegular {
     fontFamily: 'PhosphorRegular',
     matchTextDirection: true,
   );
+  static const downloadSimple = IconData(
+    0xe20c,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const export = IconData(
+    0xeaf0,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const shareNetwork = IconData(
+    0xe408,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
 }
 
 abstract final class PhosphorIconsBold {
