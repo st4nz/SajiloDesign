@@ -1,3 +1,4 @@
+import 'package:design_maker/data/catalog.dart';
 import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/main.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
@@ -105,6 +106,7 @@ void main() {
     expect(find.text('News Template 1'), findsOneWidget);
     expect(find.text('News Template 2'), findsOneWidget);
     expect(find.text('News Template 3'), findsOneWidget);
+    expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
     await tester.tap(find.text('Sports').last);
     await tester.pumpAndSettle();
     expect(find.text('No Sports templates yet.'), findsOneWidget);
