@@ -978,7 +978,7 @@ class _ElementViewState extends State<_ElementView> {
     final top = e.y * s;
     final w = e.width * s;
     final h = e.height * s;
-    final passThrough = e.locked && e.type == ElementType.shape && e.gradientEndColor != null;
+    final passThrough = e.locked && e.type == ElementType.shape && (e.gradientEndColor != null || e.color.a == 0);
     return Positioned(
       left: left,
       top: top,
