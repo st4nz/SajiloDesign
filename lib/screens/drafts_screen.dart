@@ -26,7 +26,7 @@ class DraftsScreen extends StatelessWidget {
         child: drafts.isEmpty
             ? _Empty(onCreate: onCreate)
             : ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                 children: [
                   Row(
                     children: [
@@ -34,14 +34,15 @@ class DraftsScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(alpha: .1),
-                          borderRadius: BorderRadius.circular(20),
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: theme.colorScheme.outlineVariant),
                         ),
                         child: Text(
                           '${drafts.length}',
                           style: theme.textTheme.labelMedium?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onSurface,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -81,35 +82,27 @@ class _DraftCard extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: theme.cardTheme.color,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: theme.brightness == Brightness.dark ? .3 : .05),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
         ),
         child: Row(
           children: [
             Container(
-              width: 64,
-              height: 64,
+              width: 58,
+              height: 58,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
               ),
               child: Center(
                 child: Container(
-                  width: 34,
-                  height: 34 * aspect.clamp(.6, 1.2),
+                  width: 32,
+                  height: 32 * aspect.clamp(.6, 1.2),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .9),
-                    borderRadius: BorderRadius.circular(4),
+                    color: draft.backgroundColor,
+                    borderRadius: BorderRadius.circular(3),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                 ),
               ),
@@ -164,18 +157,14 @@ class _Empty extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 96,
-              height: 96,
+              width: 84,
+              height: 84,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    theme.colorScheme.primary.withValues(alpha: .15),
-                    theme.colorScheme.tertiary.withValues(alpha: .15),
-                  ],
-                ),
-                shape: BoxShape.circle,
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
               ),
-              child: Icon(PhosphorIconsRegular.folderOpen, size: 42, color: theme.colorScheme.primary),
+              child: Icon(PhosphorIconsRegular.folderOpen, size: 38, color: theme.colorScheme.onSurface),
             ),
             const SizedBox(height: 20),
             Text('No drafts yet', style: theme.textTheme.titleLarge),

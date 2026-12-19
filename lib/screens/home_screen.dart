@@ -16,7 +16,7 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
             Row(
               children: [
@@ -36,25 +36,22 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    shape: BoxShape.circle,
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(PhosphorIconsRegular.sparkle, color: theme.colorScheme.onPrimary, size: 22),
+                  child: Icon(PhosphorIconsRegular.sparkle, color: theme.colorScheme.onPrimary, size: 20),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             _HeroCard(
               title: 'Start creating',
               subtitle: 'Blank canvas, your size',
-              gradient: [theme.colorScheme.primary, theme.colorScheme.tertiary],
+              color: theme.colorScheme.secondary,
+              accent: theme.colorScheme.primary,
               onTap: () => onUseTemplate(templates.first),
             ),
             const SizedBox(height: 28),
@@ -121,13 +118,15 @@ class _HeroCard extends StatelessWidget {
   const _HeroCard({
     required this.title,
     required this.subtitle,
-    required this.gradient,
+    required this.color,
+    required this.accent,
     required this.onTap,
   });
 
   final String title;
   final String subtitle;
-  final List<Color> gradient;
+  final Color color;
+  final Color accent;
   final VoidCallback onTap;
 
   @override
@@ -135,22 +134,11 @@ class _HeroCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 150,
-        padding: const EdgeInsets.all(22),
+        height: 148,
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: gradient,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(26),
-          boxShadow: [
-            BoxShadow(
-              color: gradient.first.withValues(alpha: .3),
-              blurRadius: 30,
-              offset: const Offset(0, 14),
-            ),
-          ],
+          color: color,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
@@ -164,27 +152,27 @@ class _HeroCard extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.3,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -.4,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 13),
+                    style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 13),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      color: accent,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Create now',
                       style: TextStyle(
-                        color: gradient.first,
-                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
                         fontSize: 12,
                       ),
                     ),
@@ -192,7 +180,7 @@ class _HeroCard extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(PhosphorIconsRegular.sparkle, color: Colors.white.withValues(alpha: .35), size: 72),
+            Icon(PhosphorIconsRegular.sparkle, color: Colors.white.withValues(alpha: .28), size: 64),
           ],
         ),
       ),
@@ -210,45 +198,34 @@ class _FeaturedCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 150,
+        width: 148,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [template.color, template.color.withValues(alpha: .7)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: template.color.withValues(alpha: .25),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: template.color,
+          borderRadius: BorderRadius.circular(12),
         ),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .18),
-                borderRadius: BorderRadius.circular(12),
+                color: Colors.black.withValues(alpha: .16),
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(template.icon, color: Colors.white, size: 22),
+              child: Icon(template.icon, color: Colors.white, size: 20),
             ),
             const Spacer(),
             Text(
               template.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15, height: 1.2),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 3),
             Text(
               template.category,
-              style: TextStyle(color: Colors.white.withValues(alpha: .75), fontSize: 11),
+              style: TextStyle(color: Colors.white.withValues(alpha: .82), fontSize: 11, fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -270,14 +247,8 @@ class _TemplateCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: theme.cardTheme.color,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: theme.brightness == Brightness.dark ? .3 : .05),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,18 +256,14 @@ class _TemplateCard extends StatelessWidget {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [template.color, template.color.withValues(alpha: .65)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+                  color: template.color,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(11)),
                 ),
-                child: Center(child: Icon(template.icon, color: Colors.white, size: 42)),
+                child: Center(child: Icon(template.icon, color: Colors.white, size: 40)),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -304,7 +271,7 @@ class _TemplateCard extends StatelessWidget {
                     template.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 2),
                   Text(

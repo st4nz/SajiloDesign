@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -956,36 +955,27 @@ class _EditorBottomBar extends StatelessWidget {
       (_Tool.layers, PhosphorIconsRegular.stack, 'Layers'),
     ];
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(26),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-            decoration: BoxDecoration(
-              color: (isDark ? const Color(0xFF141419) : Colors.white).withValues(alpha: .82),
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: (isDark ? Colors.white : Colors.black).withValues(alpha: .06)),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: isDark ? .35 : .08), blurRadius: 20, offset: const Offset(0, 8)),
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
+        border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final item in items)
+                  _BottomTool(
+                    icon: item.$2,
+                    label: item.$3,
+                    selected: activeTool == item.$1,
+                    onTap: () => onTool(item.$1),
+                  ),
               ],
-            ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final item in items)
-                    _BottomTool(
-                      icon: item.$2,
-                      label: item.$3,
-                      selected: activeTool == item.$1,
-                      onTap: () => onTool(item.$1),
-                    ),
-                ],
-              ),
             ),
           ),
         ),

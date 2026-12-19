@@ -1,10 +1,8 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../icons/phosphor_icons.dart';
 
-/// Floating, translucent bottom bar: Home · Templates · Create · Library · Drafts.
+/// Docked flat bottom bar: Home · Templates · Create · Library · Drafts.
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({
     super.key,
@@ -21,38 +19,25 @@ class AppBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + MediaQuery.of(context).padding.bottom),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: Container(
-            height: 68,
-            decoration: BoxDecoration(
-              color: (isDark ? const Color(0xFF141419) : Colors.white).withValues(alpha: .82),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(
-                color: (isDark ? Colors.white : Colors.black).withValues(alpha: .06),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? .35 : .08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                _tab(context, 0, PhosphorIconsRegular.house, PhosphorIconsBold.house, 'Home'),
-                _tab(context, 1, PhosphorIconsRegular.squaresFour, PhosphorIconsRegular.squaresFour, 'Templates'),
-                _createButton(context),
-                _tab(context, 2, PhosphorIconsRegular.images, PhosphorIconsBold.images, 'Library'),
-                _tab(context, 3, PhosphorIconsRegular.folder, PhosphorIconsBold.folder, 'Drafts'),
-              ],
-            ),
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 68,
+          child: Row(
+            children: [
+              _tab(context, 0, PhosphorIconsRegular.house, PhosphorIconsBold.house, 'Home'),
+              _tab(context, 1, PhosphorIconsRegular.squaresFour, PhosphorIconsBold.squaresFour, 'Templates'),
+              _createButton(context),
+              _tab(context, 2, PhosphorIconsRegular.images, PhosphorIconsBold.images, 'Library'),
+              _tab(context, 3, PhosphorIconsRegular.folder, PhosphorIconsBold.folder, 'Drafts'),
+            ],
           ),
         ),
       ),
@@ -79,21 +64,20 @@ class AppBottomBar extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
                 decoration: BoxDecoration(
-                  color: selected ? theme.colorScheme.primary.withValues(alpha: .12) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
+                  color: selected ? theme.colorScheme.primary.withValues(alpha: .10) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(selected ? selectedIcon : icon, size: 22, color: color),
+                child: Icon(selected ? selectedIcon : icon, size: 21, color: color),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  fontSize: 10.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: color,
                 ),
               ),
@@ -112,34 +96,26 @@ class AppBottomBar extends StatelessWidget {
         label: 'Create a design',
         child: InkWell(
           onTap: onCreate,
-          customBorder: const CircleBorder(),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: 44,
+                height: 36,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: theme.colorScheme.primary.withValues(alpha: .35),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: theme.colorScheme.primary,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(PhosphorIconsBold.plus, size: 26, color: theme.colorScheme.onPrimary),
+                child: Icon(PhosphorIconsBold.plus, size: 22, color: theme.colorScheme.onPrimary),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               Text(
                 'Create',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: theme.colorScheme.primary),
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.onSurface,
+                ),
               ),
             ],
           ),

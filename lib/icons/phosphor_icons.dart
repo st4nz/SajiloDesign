@@ -221,6 +221,11 @@ abstract final class PhosphorIconsBold {
     fontFamily: 'PhosphorBold',
     matchTextDirection: true,
   );
+  static const squaresFour = IconData(
+    0xe464,
+    fontFamily: 'PhosphorBold',
+    matchTextDirection: true,
+  );
 }
 
 abstract final class PhosphorIconsFill {
