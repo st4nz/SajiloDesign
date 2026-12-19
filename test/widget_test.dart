@@ -16,7 +16,7 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    for (final label in ['Home', 'Search', 'Create', 'Library', 'Drafts']) {
+    for (final label in ['Home', 'Templates', 'Create', 'Library', 'Drafts']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     expect(find.byIcon(PhosphorIconsBold.plus), findsOneWidget);

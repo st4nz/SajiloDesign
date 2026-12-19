@@ -33,7 +33,7 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final results = _results;
     return Scaffold(
-      appBar: AppBar(title: const Text('Search')),
+      appBar: AppBar(title: const Text('Templates')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

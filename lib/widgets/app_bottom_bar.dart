@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../icons/phosphor_icons.dart';
 
-/// Bottom menu bar: Home · Search · Create (+) · Library · Drafts.
+/// Bottom menu bar: Home · Templates · Create (+) · Library · Drafts.
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({
     super.key,
@@ -11,7 +11,7 @@ class AppBottomBar extends StatelessWidget {
     required this.onCreate,
   });
 
-  /// Index among the four tabs (0=Home, 1=Search, 2=Library, 3=Drafts).
+  /// Index among the four tabs (0=Home, 1=Templates, 2=Library, 3=Drafts).
   final int selectedIndex;
   final ValueChanged<int> onSelect;
   final VoidCallback onCreate;
@@ -42,9 +42,9 @@ class AppBottomBar extends StatelessWidget {
               _tab(
                 context,
                 1,
-                PhosphorIconsRegular.magnifyingGlass,
-                PhosphorIconsBold.magnifyingGlass,
-                'Search',
+                PhosphorIconsRegular.squaresFour,
+                PhosphorIconsRegular.squaresFour,
+                'Templates',
               ),
               _createButton(context),
               _tab(
