@@ -35,8 +35,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   List<EditorElement> get _elements => _draft.elements;
-  EditorElement? get _selected =>
-      _selectedId == null ? null : _elements.firstWhere((e) => e.id == _selectedId, orElse: () => _elements.first);
+  EditorElement? get _selected {
+    if (_selectedId == null) return null;
+    for (final e in _elements) {
+      if (e.id == _selectedId) return e;
+    }
+    return null;
+  }
 
   void _pushHistory() {
     _undo.add(_elements.map((e) => e.copy()).toList());
@@ -269,8 +274,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 child: ReorderableListView(
                   onReorderItem: (oldIndex, newIndex) {
                     _mutate(() {
-                      final item = _elements.removeAt(oldIndex);
-                      _elements.insert(newIndex, item);
+                      final display = _elements.reversed.toList();
+                      final item = display.removeAt(oldIndex);
+                      display.insert(newIndex, item);
+                      _elements
+                        ..clear()
+                        ..addAll(display.reversed);
                       for (int i = 0; i < _elements.length; i++) {
                         _elements[i].zIndex = i;
                       }
