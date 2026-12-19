@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../icons/phosphor_icons.dart';
 
-/// Clean modern bottom navigation bar: Home · Templates · Create · Library · Drafts.
+/// Sleek minimal bottom bar: Home · Templates · Create (+) · Library · Drafts.
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({
     super.key,
@@ -23,13 +23,20 @@ class AppBottomBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         border: Border(
-          top: BorderSide(color: theme.colorScheme.outlineVariant, width: 1),
+          top: BorderSide(color: theme.colorScheme.outlineVariant, width: 0.7),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .04),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 70,
+          height: 68,
           child: Row(
             children: [
               _tab(context, 0, PhosphorIconsRegular.house, PhosphorIconsBold.house, 'Home'),
@@ -53,7 +60,9 @@ class AppBottomBar extends StatelessWidget {
   ) {
     final theme = Theme.of(context);
     final selected = selectedIndex == index;
-    final color = selected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
+    final color = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
     return Expanded(
       child: Semantics(
         button: true,
@@ -61,23 +70,23 @@ class AppBottomBar extends StatelessWidget {
         label: label,
         child: InkResponse(
           onTap: () => onSelect(index),
-          radius: 32,
+          radius: 30,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOut,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                width: selected ? 18 : 0,
+                height: 2.5,
+                margin: const EdgeInsets.only(bottom: 7),
                 decoration: BoxDecoration(
-                  color: selected
-                      ? theme.colorScheme.primary.withValues(alpha: .10)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
+                  color: selected ? theme.colorScheme.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(99),
                 ),
-                child: Icon(selected ? selectedIcon : icon, size: 22, color: color),
               ),
-              const SizedBox(height: 3),
+              Icon(selected ? selectedIcon : icon, size: 23, color: color),
+              const SizedBox(height: 4),
               Text(
                 label,
                 maxLines: 1,
@@ -85,6 +94,7 @@ class AppBottomBar extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10.5,
+                  height: 1.1,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: color,
                 ),
@@ -104,32 +114,37 @@ class AppBottomBar extends StatelessWidget {
         label: 'Create a design',
         child: InkResponse(
           onTap: onCreate,
-          radius: 32,
+          radius: 30,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(14),
+                  shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: theme.colorScheme.primary.withValues(alpha: .28),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                      color: theme.colorScheme.primary.withValues(alpha: .22),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
-                child: Icon(PhosphorIconsBold.plus, size: 22, color: theme.colorScheme.onPrimary),
+                child: Icon(
+                  PhosphorIconsBold.plus,
+                  size: 20,
+                  color: theme.colorScheme.onPrimary,
+                ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Text(
                 'Create',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 10,
+                  fontSize: 10.5,
+                  height: 1.1,
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onSurface,
                 ),
