@@ -12,6 +12,7 @@ import 'screens/drafts_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/search_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
 import 'widgets/glass_surface.dart';
@@ -245,7 +246,7 @@ class DesignMakerApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: _buildTheme(Brightness.light),
         themeMode: ThemeMode.light,
-        home: const AppShell(),
+        home: const SplashGate(child: AppShell()),
       ),
     );
   }

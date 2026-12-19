@@ -15,6 +15,19 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  testWidgets('splash shows the wordmark before the app shell', (tester) async {
+    await tester.pumpWidget(const DesignMakerApp());
+
+    expect(find.text('सजिलो'), findsOneWidget);
+    expect(find.text('Design.'), findsOneWidget);
+    expect(find.text('Home'), findsNothing);
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('सजिलो'), findsNothing);
+    expect(find.text('Home'), findsAtLeastNWidgets(1));
+  });
+
   testWidgets('bottom bar shows all five items with Create in the middle', (
     tester,
   ) async {
