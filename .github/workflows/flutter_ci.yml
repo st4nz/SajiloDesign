@@ -7,10 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  build-and-test:
+  analyze-and-test:
     runs-on: ubuntu-latest
-    android-emulator: false
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,8 +16,9 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.22.2"
-          channel: "stable"
+          flutter-version: "3.47.5"
+          channel: stable
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get
@@ -30,5 +29,36 @@ jobs:
       - name: Test
         run: flutter test
 
-      - name: Build Android app bundle
-        run: flutter build appbundle --release
+  build-apk:
+    needs: analyze-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.5"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # One smaller APK per CPU architecture: armeabi-v7a, arm64-v8a, x86_64.
+      - name: Build release APKs (split per ABI)
+        run: flutter build apk --release --split-per-abi
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apks
+          path: build/app/outputs/flutter-apk/*-release.apk
+          if-no-files-found: error
