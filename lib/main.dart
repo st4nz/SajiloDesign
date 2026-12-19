@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'icons/phosphor_icons.dart';
 
@@ -14,6 +15,69 @@ import 'screens/search_screen.dart';
 import 'services/draft_store.dart';
 import 'widgets/app_bottom_bar.dart';
 
+ThemeData _buildTheme(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+  final seed = const Color(0xFF5B5CE2);
+  final scheme = ColorScheme.fromSeed(
+    seedColor: seed,
+    brightness: brightness,
+    surface: isDark ? const Color(0xFF0B0B0F) : const Color(0xFFF7F7FA),
+  );
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    brightness: brightness,
+    scaffoldBackgroundColor: scheme.surface,
+    textTheme: GoogleFonts.interTextTheme(
+      (isDark ? ThemeData.dark() : ThemeData.light()).textTheme,
+    ).copyWith(
+      headlineLarge: GoogleFonts.inter(fontWeight: FontWeight.w700, letterSpacing: -0.5),
+      headlineMedium: GoogleFonts.inter(fontWeight: FontWeight.w700, letterSpacing: -0.4),
+      headlineSmall: GoogleFonts.inter(fontWeight: FontWeight.w600, letterSpacing: -0.3),
+      titleLarge: GoogleFonts.inter(fontWeight: FontWeight.w600, letterSpacing: -0.2),
+      bodyLarge: GoogleFonts.inter(fontWeight: FontWeight.w400, height: 1.4),
+    ),
+    appBarTheme: AppBarTheme(
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      backgroundColor: Colors.transparent,
+      foregroundColor: scheme.onSurface,
+      centerTitle: false,
+      titleTextStyle: GoogleFonts.inter(
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        color: scheme.onSurface,
+        letterSpacing: -0.3,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: isDark ? const Color(0xFF16161C) : Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      margin: EdgeInsets.zero,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: isDark ? const Color(0xFF1C1C24) : const Color(0xFFF1F1F6),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: scheme.primary, width: 1.5)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        textStyle: GoogleFonts.inter(fontWeight: FontWeight.w600),
+      ),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    ),
+  );
+  return base;
+}
+
 void main() {
   runApp(const DesignMakerApp());
 }
@@ -26,10 +90,9 @@ class DesignMakerApp extends StatelessWidget {
     return MaterialApp(
       title: 'SajiloDesign',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6C3CE9)),
-        useMaterial3: true,
-      ),
+      theme: _buildTheme(Brightness.light),
+      darkTheme: _buildTheme(Brightness.dark),
+      themeMode: ThemeMode.system,
       home: const AppShell(),
     );
   }

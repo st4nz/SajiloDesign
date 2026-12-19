@@ -1,8 +1,10 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../icons/phosphor_icons.dart';
 
-/// Bottom menu bar: Home · Templates · Create (+) · Library · Drafts.
+/// Floating, translucent bottom bar: Home · Templates · Create · Library · Drafts.
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({
     super.key,
@@ -19,49 +21,38 @@ class AppBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border(
-          top: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 76,
-          child: Row(
-            children: [
-              _tab(
-                context,
-                0,
-                PhosphorIconsRegular.house,
-                PhosphorIconsBold.house,
-                'Home',
+    final isDark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + MediaQuery.of(context).padding.bottom),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            height: 68,
+            decoration: BoxDecoration(
+              color: (isDark ? const Color(0xFF141419) : Colors.white).withValues(alpha: .82),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: (isDark ? Colors.white : Colors.black).withValues(alpha: .06),
               ),
-              _tab(
-                context,
-                1,
-                PhosphorIconsRegular.squaresFour,
-                PhosphorIconsRegular.squaresFour,
-                'Templates',
-              ),
-              _createButton(context),
-              _tab(
-                context,
-                2,
-                PhosphorIconsRegular.images,
-                PhosphorIconsBold.images,
-                'Library',
-              ),
-              _tab(
-                context,
-                3,
-                PhosphorIconsRegular.folder,
-                PhosphorIconsBold.folder,
-                'Drafts',
-              ),
-            ],
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? .35 : .08),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                _tab(context, 0, PhosphorIconsRegular.house, PhosphorIconsBold.house, 'Home'),
+                _tab(context, 1, PhosphorIconsRegular.squaresFour, PhosphorIconsRegular.squaresFour, 'Templates'),
+                _createButton(context),
+                _tab(context, 2, PhosphorIconsRegular.images, PhosphorIconsBold.images, 'Library'),
+                _tab(context, 3, PhosphorIconsRegular.folder, PhosphorIconsBold.folder, 'Drafts'),
+              ],
+            ),
           ),
         ),
       ),
@@ -77,9 +68,7 @@ class AppBottomBar extends StatelessWidget {
   ) {
     final theme = Theme.of(context);
     final selected = selectedIndex == index;
-    final color = selected
-        ? theme.colorScheme.primary
-        : theme.colorScheme.onSurfaceVariant;
+    final color = selected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
     return Expanded(
       child: Semantics(
         button: true,
@@ -90,13 +79,21 @@ class AppBottomBar extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(selected ? selectedIcon : icon, size: 24, color: color),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  color: selected ? theme.colorScheme.primary.withValues(alpha: .12) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(selected ? selectedIcon : icon, size: 22, color: color),
+              ),
               const SizedBox(height: 2),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  fontSize: 10,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: color,
                 ),
               ),
@@ -120,33 +117,29 @@ class AppBottomBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: theme.colorScheme.primary,
+                  gradient: LinearGradient(
+                    colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: theme.colorScheme.primary.withValues(alpha: .35),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
-                child: Icon(
-                  PhosphorIconsBold.plus,
-                  size: 30,
-                  color: theme.colorScheme.onPrimary,
-                ),
+                child: Icon(PhosphorIconsBold.plus, size: 26, color: theme.colorScheme.onPrimary),
               ),
               const SizedBox(height: 2),
               Text(
                 'Create',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.primary,
-                ),
+                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: theme.colorScheme.primary),
               ),
             ],
           ),

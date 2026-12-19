@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -434,6 +435,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
         ElementType.shape => e.shape?.name ?? 'Shape',
       };
 
+  Widget _roundIcon(IconData icon, VoidCallback onTap, String tooltip) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        shape: const CircleBorder(),
+        child: IconButton(icon: Icon(icon, size: 18), onPressed: onTap, tooltip: tooltip, padding: const EdgeInsets.all(8), constraints: const BoxConstraints()),
+      ),
+    );
+  }
+
   Future<void> _handleTool(_Tool tool) async {
     setState(() => _activeTool = tool);
     switch (tool) {
@@ -587,9 +599,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
           ],
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.undo), onPressed: _undoAction, tooltip: 'Undo'),
-          IconButton(icon: const Icon(Icons.redo), onPressed: _redoAction, tooltip: 'Redo'),
-          IconButton(icon: const Icon(Icons.layers), onPressed: _showLayersSheet, tooltip: 'Layers'),
+          _roundIcon(Icons.undo, _undoAction, 'Undo'),
+          _roundIcon(Icons.redo, _redoAction, 'Redo'),
         ],
       ),
       body: LayoutBuilder(
@@ -947,26 +958,38 @@ class _EditorBottomBar extends StatelessWidget {
       (_Tool.background, Icons.palette, 'BG color'),
       (_Tool.layers, Icons.layers, 'Layers'),
     ];
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final item in items)
-                _BottomTool(
-                  icon: item.$2,
-                  label: item.$3,
-                  selected: activeTool == item.$1,
-                  onTap: () => onTool(item.$1),
-                ),
-            ],
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            decoration: BoxDecoration(
+              color: (isDark ? const Color(0xFF141419) : Colors.white).withValues(alpha: .82),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: (isDark ? Colors.white : Colors.black).withValues(alpha: .06)),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: isDark ? .35 : .08), blurRadius: 20, offset: const Offset(0, 8)),
+              ],
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final item in items)
+                    _BottomTool(
+                      icon: item.$2,
+                      label: item.$3,
+                      selected: activeTool == item.$1,
+                      onTap: () => onTool(item.$1),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

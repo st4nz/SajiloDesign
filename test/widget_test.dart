@@ -32,7 +32,7 @@ void main() {
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
-    expect(find.text('Start with a template'), findsOneWidget);
+    expect(find.text('Start creating'), findsOneWidget);
   });
 
   testWidgets('Create (+) opens the size sheet and creates a saved draft', (
