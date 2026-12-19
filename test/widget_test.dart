@@ -333,7 +333,10 @@ void main() {
     expect(find.text('Matched to your 1080 × 1080 canvas'), findsOneWidget);
 
     // Tapping Sports under Browse categories opens Templates pre-filtered.
-    expect(find.text('What are you designing today?'), findsOneWidget);
+    expect(
+      find.textContaining('What are you designing today?', findRichText: true),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.text('Quick sizes'),
       250,

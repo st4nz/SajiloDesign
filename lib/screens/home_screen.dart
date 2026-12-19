@@ -70,8 +70,23 @@ class HomeScreen extends StatelessWidget {
           // Centered greeting headline above the search bar.
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              'What are you designing today?',
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(text: 'What are you '),
+                  TextSpan(
+                    text: 'designing',
+                    style: TextStyle(
+                      color: theme.colorScheme.primary,
+                      decoration: TextDecoration.underline,
+                      decorationStyle: TextDecorationStyle.wavy,
+                      decorationColor: theme.colorScheme.primary,
+                      decorationThickness: 2,
+                    ),
+                  ),
+                  const TextSpan(text: ' today?'),
+                ],
+              ),
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontSize: 24,
