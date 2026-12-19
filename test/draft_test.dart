@@ -26,13 +26,16 @@ void main() {
           y: 20,
           text: 'SALE',
           fontFamily: 'Mukta',
+          textAlign: 'left',
+          lineHeight: 1.15,
           bold: true,
         ),
         EditorElement(
           id: 'el_2',
           type: ElementType.shape,
           shape: ShapeType.circle,
-          color: const Color(0xFFEC5F8F),
+          color: const Color(0x00C40D1E),
+          gradientEndColor: const Color(0xFFC40D1E),
         ),
       ],
     );
@@ -50,8 +53,11 @@ void main() {
     expect(restored.elements.first.id, 'el_1');
     expect(restored.elements.first.text, 'SALE');
     expect(restored.elements.first.fontFamily, 'Mukta');
+    expect(restored.elements.first.textAlign, 'left');
+    expect(restored.elements.first.lineHeight, 1.15);
     expect(restored.elements.first.bold, isTrue);
     expect(restored.elements.last.shape, ShapeType.circle);
+    expect(restored.elements.last.gradientEndColor, const Color(0xFFC40D1E));
   });
 
   test('DraftStore.upsert serializes concurrent writes without losing drafts', () async {

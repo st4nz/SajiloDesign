@@ -60,7 +60,7 @@ void main() {
     expect(find.textContaining('1080 × 1080'), findsOneWidget);
   });
 
-  testWidgets('Home and Templates show News and Sports categories when empty', (
+  testWidgets('Home and Templates show News Template 1 and empty Sports state', (
     tester,
   ) async {
     await tester.pumpWidget(const DesignMakerApp());
@@ -68,16 +68,26 @@ void main() {
 
     expect(find.text('News'), findsOneWidget);
     expect(find.text('Sports'), findsOneWidget);
-    expect(find.text('No templates yet.'), findsOneWidget);
+    expect(find.text('News Template 1'), findsOneWidget);
 
     await tester.tap(find.text('Templates'));
     await tester.pumpAndSettle();
     expect(find.text('All'), findsOneWidget);
-    expect(find.text('News'), findsOneWidget);
-    expect(find.text('Sports'), findsOneWidget);
+    expect(find.text('News Template 1'), findsOneWidget);
     await tester.tap(find.text('Sports').last);
     await tester.pumpAndSettle();
     expect(find.text('No Sports templates yet.'), findsOneWidget);
+
+    await tester.tap(find.text('News').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('News Template 1'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('चालू आर्थिक वर्षको बजेट'), findsOneWidget);
+
+    final drafts = await DraftStore.load();
+    expect(drafts, hasLength(1));
+    expect(drafts.single.elements, hasLength(7));
+    expect(drafts.single.elements.map((e) => e.id).toSet(), hasLength(7));
   });
 
   testWidgets('editor elements assign unique IDs and persist across reopen', (
@@ -89,17 +99,6 @@ void main() {
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CanvasScreen),
-        matching: find.text('Templates'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('No templates yet.'), findsOneWidget);
-    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
 
     await tester.tap(

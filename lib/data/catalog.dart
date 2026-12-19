@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../icons/phosphor_icons.dart';
+import '../models/editor_element.dart';
 
 class CanvasPreset {
   const CanvasPreset(this.name, this.width, this.height);
@@ -19,6 +20,8 @@ class TemplateItem {
     required this.width,
     required this.height,
     required this.color,
+    this.backgroundColor = const Color(0xFFFFFFFF),
+    this.buildElements,
   });
 
   final String name;
@@ -26,6 +29,9 @@ class TemplateItem {
   final int width;
   final int height;
   final Color color;
+  final Color backgroundColor;
+  final List<EditorElement> Function(double w, double h, String Function() id)?
+      buildElements;
 
   String get sizeLabel => '$width × $height';
 
@@ -77,5 +83,112 @@ const canvasPresets = <CanvasPreset>[
 /// Template categories shown in Home and Templates.
 const templateCategories = <String>['News', 'Sports'];
 
-/// Starter templates (populated once exact designs are added).
-const templates = <TemplateItem>[];
+/// Starter templates (populated from exact user-provided layouts).
+final templates = <TemplateItem>[
+  TemplateItem(
+    name: 'News Template 1',
+    category: 'News',
+    width: 1080,
+    height: 1350,
+    color: const Color(0xFFC40D1E),
+    backgroundColor: const Color(0xFFC40D1E),
+    buildElements: (w, h, id) => [
+      // Main background photo slot.
+      EditorElement(
+        id: id(),
+        type: ElementType.shape,
+        shape: ShapeType.rectangle,
+        x: 0,
+        y: 0,
+        width: w,
+        height: h * 0.78,
+        zIndex: 0,
+        color: const Color(0xFFD9DEE3),
+      ),
+      // Bottom crimson fade overlay.
+      EditorElement(
+        id: id(),
+        type: ElementType.shape,
+        shape: ShapeType.rectangle,
+        x: 0,
+        y: h * 0.28,
+        width: w,
+        height: h * 0.72,
+        zIndex: 1,
+        color: const Color(0x00C40D1E),
+        gradientEndColor: const Color(0xFFC40D1E),
+      ),
+      // Inset circular photo slot on the left.
+      EditorElement(
+        id: id(),
+        type: ElementType.shape,
+        shape: ShapeType.circle,
+        x: w * 0.095,
+        y: h * 0.305,
+        width: w * 0.33,
+        height: w * 0.33,
+        zIndex: 2,
+        color: const Color(0xFFF6C644),
+        strokeColor: Colors.white,
+        strokeWidth: w * 0.013,
+      ),
+      // Vertical white accent line.
+      EditorElement(
+        id: id(),
+        type: ElementType.shape,
+        shape: ShapeType.rectangle,
+        x: w * 0.105,
+        y: h * 0.625,
+        width: w * 0.006,
+        height: h * 0.245,
+        zIndex: 3,
+        color: Colors.white,
+      ),
+      // Accent dot at top of line.
+      EditorElement(
+        id: id(),
+        type: ElementType.shape,
+        shape: ShapeType.circle,
+        x: w * 0.097,
+        y: h * 0.617,
+        width: w * 0.022,
+        height: w * 0.022,
+        zIndex: 4,
+        color: Colors.white,
+      ),
+      // Headline.
+      EditorElement(
+        id: id(),
+        type: ElementType.text,
+        x: w * 0.145,
+        y: h * 0.60,
+        width: w * 0.79,
+        height: h * 0.165,
+        zIndex: 5,
+        text: 'चालू आर्थिक वर्षको बजेट\nकार्यान्वयन तीव्र',
+        fontFamily: 'Mukta',
+        fontSize: w * 0.072,
+        bold: true,
+        color: Colors.white,
+        textAlign: 'left',
+        lineHeight: 1.15,
+      ),
+      // Summary line.
+      EditorElement(
+        id: id(),
+        type: ElementType.text,
+        x: w * 0.145,
+        y: h * 0.768,
+        width: w * 0.79,
+        height: h * 0.115,
+        zIndex: 6,
+        text: 'राष्ट्रिय गौरवका आयोजनाहरू समयमै सम्पन्न\nगर्न मन्त्रालयद्वारा उच्चस्तरीय टोली परिचालन',
+        fontFamily: 'Mukta',
+        fontSize: w * 0.039,
+        color: Colors.white,
+        textAlign: 'left',
+        lineHeight: 1.32,
+      ),
+    ],
+  ),
+];

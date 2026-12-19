@@ -162,13 +162,24 @@ class _AppShellState extends State<AppShell> {
     required String title,
     required int width,
     required int height,
+    TemplateItem? template,
   }) async {
+    final baseId = DateTime.now().microsecondsSinceEpoch;
+    var counter = 0;
+    final built = template?.buildElements?.call(
+          width.toDouble(),
+          height.toDouble(),
+          () => '${baseId}_${counter++}',
+        ) ??
+        const [];
     final draft = Draft(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: baseId.toString(),
       title: title,
       width: width,
       height: height,
       createdAt: DateTime.now(),
+      backgroundColor: template?.backgroundColor ?? const Color(0xFFFFFFFF),
+      elements: built,
     );
     setState(() => _drafts = [draft, ..._drafts]);
     await DraftStore.save(_drafts);
@@ -243,6 +254,7 @@ class _AppShellState extends State<AppShell> {
                 title: template.name,
                 width: template.width,
                 height: template.height,
+                template: template,
               ),
             ),
             onCreate: _showCreateSheet,
@@ -254,6 +266,7 @@ class _AppShellState extends State<AppShell> {
                 title: template.name,
                 width: template.width,
                 height: template.height,
+                template: template,
               ),
             ),
           ),

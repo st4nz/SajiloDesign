@@ -14,15 +14,6 @@ import '../services/font_store.dart';
 
 enum _Tool { templates, elements, text, cameraRoll, uploads, background, layers }
 
-class _EditorTemplate {
-  const _EditorTemplate(this.name, this.background, this.build);
-  final String name;
-  final Color background;
-  final List<EditorElement> Function(double w, double h, String Function() id) build;
-}
-
-final List<_EditorTemplate> _editorTemplates = [];
-
 class CanvasScreen extends StatefulWidget {
   const CanvasScreen({super.key, required this.draft});
 
@@ -184,16 +175,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
     ));
   }
 
-  void _applyTemplate(_EditorTemplate template) {
+  void _applyTemplate(TemplateItem template) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    final built = template.build(w, h, _newId);
+    final built = template.buildElements?.call(w, h, _newId) ?? <EditorElement>[];
     for (int i = 0; i < built.length; i++) {
       built[i].zIndex = i;
     }
     _mutate(() {
-      _draft = _draft.copyWith(elements: built, backgroundColor: template.background);
-      _background = template.background;
+      _draft = _draft.copyWith(elements: built, backgroundColor: template.backgroundColor);
+      _background = template.backgroundColor;
       _selectedId = null;
     });
   }
@@ -589,7 +580,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
           children: [
             Padding(padding: const EdgeInsets.all(16), child: Text('Templates', style: Theme.of(context).textTheme.titleLarge)),
             Expanded(
-              child: _editorTemplates.isEmpty
+              child: templates.isEmpty
                   ? Center(
                       child: Text(
                         'No templates yet.',
@@ -600,10 +591,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     )
                   : ListView(
                       children: [
-                        for (final t in _editorTemplates)
+                        for (final t in templates)
                           ListTile(
-                            leading: Container(width: 44, height: 44, decoration: BoxDecoration(color: t.background, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.grey.shade300))),
+                            leading: Container(width: 44, height: 44, decoration: BoxDecoration(color: t.backgroundColor, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.grey.shade300))),
                             title: Text(t.name),
+                            subtitle: Text('${t.category} · ${t.sizeLabel}'),
                             onTap: () { Navigator.pop(context); _applyTemplate(t); },
                           ),
                       ],
@@ -904,16 +896,27 @@ class _ElementViewState extends State<_ElementView> {
         final isVariable = editorFonts.any(
           (f) => f.family == e.fontFamily && f.variableWeight,
         );
+        final align = switch (e.textAlign) {
+          'left' => TextAlign.left,
+          'right' => TextAlign.right,
+          _ => TextAlign.center,
+        };
+        final boxAlign = switch (e.textAlign) {
+          'left' => Alignment.centerLeft,
+          'right' => Alignment.centerRight,
+          _ => Alignment.center,
+        };
         return Container(
           width: w,
           height: h,
-          alignment: Alignment.center,
+          alignment: boxAlign,
           child: Text(
             e.text,
-            textAlign: TextAlign.center,
+            textAlign: align,
             style: TextStyle(
               fontSize: e.fontSize * widget.scale,
               fontFamily: e.fontFamily,
+              height: e.lineHeight,
               fontVariations: isVariable
                   ? [FontVariation('wght', e.bold ? 700 : 400)]
                   : null,
@@ -926,7 +929,7 @@ class _ElementViewState extends State<_ElementView> {
       case ElementType.shape:
         return CustomPaint(
           size: Size(w, h),
-          painter: _ShapePainter(e),
+          painter: _ShapePainter(e, widget.scale),
         );
       case ElementType.image:
         if (e.imagePath == null) return const SizedBox();
@@ -936,27 +939,38 @@ class _ElementViewState extends State<_ElementView> {
 }
 
 class _ShapePainter extends CustomPainter {
-  _ShapePainter(this.e);
+  _ShapePainter(this.e, this.scale);
   final EditorElement e;
+  final double scale;
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = e.color..style = PaintingStyle.fill;
+    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
+    final paint = Paint()..style = PaintingStyle.fill;
+    if (e.gradientEndColor != null) {
+      paint.shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [e.color, e.gradientEndColor!],
+      ).createShader(rect);
+    } else {
+      paint.color = e.color;
+    }
+    final scaledStroke = e.strokeWidth * scale;
     final stroke = Paint()
       ..color = e.strokeColor ?? Colors.transparent
       ..style = PaintingStyle.stroke
-      ..strokeWidth = e.strokeWidth;
+      ..strokeWidth = scaledStroke;
     switch (e.shape) {
       case ShapeType.rectangle:
-        final r = Rect.fromLTWH(0, 0, size.width, size.height);
-        canvas.drawRect(r, paint);
-        if (e.strokeWidth > 0) {
-          canvas.drawRect(r, stroke);
+        canvas.drawRect(rect, paint);
+        if (scaledStroke > 0) {
+          canvas.drawRect(rect, stroke);
         }
         break;
       case ShapeType.circle:
-        canvas.drawOval(Rect.fromLTWH(0, 0, size.width, size.height), paint);
-        if (e.strokeWidth > 0) {
-          canvas.drawOval(Rect.fromLTWH(0, 0, size.width, size.height), stroke);
+        canvas.drawOval(rect, paint);
+        if (scaledStroke > 0) {
+          canvas.drawOval(rect, stroke);
         }
         break;
       case ShapeType.triangle:
@@ -966,23 +980,23 @@ class _ShapePainter extends CustomPainter {
           ..lineTo(0, size.height)
           ..close();
         canvas.drawPath(path, paint);
-        if (e.strokeWidth > 0) {
+        if (scaledStroke > 0) {
           canvas.drawPath(path, stroke);
         }
         break;
       case ShapeType.line:
         canvas.drawLine(Offset(0, size.height / 2), Offset(size.width, size.height / 2),
-            Paint()..color = e.color..strokeWidth = e.strokeWidth == 0 ? 4 : e.strokeWidth);
+            Paint()..color = e.color..strokeWidth = scaledStroke == 0 ? 4 * scale : scaledStroke);
         break;
       case ShapeType.star:
         final path = _starPath(size);
         canvas.drawPath(path, paint);
-        if (e.strokeWidth > 0) {
+        if (scaledStroke > 0) {
           canvas.drawPath(path, stroke);
         }
         break;
       default:
-        canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), paint);
+        canvas.drawRect(rect, paint);
     }
   }
 

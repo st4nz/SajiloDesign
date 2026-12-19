@@ -20,9 +20,12 @@ class EditorElement {
     this.text = 'Text',
     this.fontSize = 32,
     this.fontFamily,
+    this.textAlign = 'center',
+    this.lineHeight = 1.2,
     this.bold = false,
     this.italic = false,
     this.color = const Color(0xFF111111),
+    this.gradientEndColor,
     this.strokeColor,
     this.strokeWidth = 0,
     this.shape = ShapeType.rectangle,
@@ -43,9 +46,12 @@ class EditorElement {
   String text;
   double fontSize;
   String? fontFamily;
+  String textAlign;
+  double lineHeight;
   bool bold;
   bool italic;
   Color color;
+  Color? gradientEndColor;
   Color? strokeColor;
   double strokeWidth;
   ShapeType? shape;
@@ -66,9 +72,12 @@ class EditorElement {
         text: text,
         fontSize: fontSize,
         fontFamily: fontFamily,
+        textAlign: textAlign,
+        lineHeight: lineHeight,
         bold: bold,
         italic: italic,
         color: color,
+        gradientEndColor: gradientEndColor,
         strokeColor: strokeColor,
         strokeWidth: strokeWidth,
         shape: shape,
@@ -90,9 +99,12 @@ class EditorElement {
         'text': text,
         'fontSize': fontSize,
         'fontFamily': fontFamily,
+        'textAlign': textAlign,
+        'lineHeight': lineHeight,
         'bold': bold,
         'italic': italic,
         'color': color.toARGB32(),
+        'gradientEndColor': gradientEndColor?.toARGB32(),
         'strokeColor': strokeColor?.toARGB32(),
         'strokeWidth': strokeWidth,
         'shape': shape?.name,
@@ -120,9 +132,14 @@ class EditorElement {
       text: json['text'] as String? ?? 'Text',
       fontSize: (json['fontSize'] as num?)?.toDouble() ?? 32,
       fontFamily: json['fontFamily'] as String?,
+      textAlign: json['textAlign'] as String? ?? 'center',
+      lineHeight: (json['lineHeight'] as num?)?.toDouble() ?? 1.2,
       bold: json['bold'] as bool? ?? false,
       italic: json['italic'] as bool? ?? false,
       color: c(json['color'] as int?, const Color(0xFF111111)),
+      gradientEndColor: json['gradientEndColor'] == null
+          ? null
+          : Color(json['gradientEndColor'] as int),
       strokeColor: json['strokeColor'] == null
           ? null
           : Color(json['strokeColor'] as int),
