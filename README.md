@@ -7,28 +7,36 @@ No accounts, no backend, no ads or tracking — your designs live on your phone.
 
 MVP in progress, built bottom-bar-first:
 
-- [x] Bottom menu bar: **Home · Templates · Create (+) · Library · Drafts**
-- [x] Home: pick from included templates
-- [x] Templates: filter templates by name/category/size
-- [x] Create (+, centre of the bar): blank canvas sizes (Instagram post, Story, Poster, Presentation, thumbnail)
-- [x] Drafts: designs saved locally on the phone (tap to reopen, swipe-free delete button included)
-- [x] Editor: text, photo uploads, shapes, backgrounds, layers, undo/redo
+- [x] Bottom bar: **Home · Templates · Create (+) · Library · Drafts**
+- [x] Home: continue editing your last draft, suggested templates, browse categories, quick sizes
+- [x] Templates: filter by name/category/size; open to edit live
+- [x] Create (+, centre of bar): blank canvas sizes (1:1, 9:16, A4, 16:9)
+- [x] Drafts: saved locally on the phone; tap to reopen; confirmation before delete
+- [x] Editor: text (Mukta, Poppins, Noto Serif Devanagari...), photo uploads, shapes, backgrounds, layers, undo/redo
 - [ ] High-quality export + share (next step)
 
 ## Run
 
 ```sh
 flutter pub get
-flutter run            # needs an Android device/emulator
-flutter test           # navigation, draft storage + editor tests
+flutter run        # needs an Android device/emulator
+flutter test       # navigation, draft storage + editor tests
 ```
 
-Android only for now (see `android/`). iOS/web can be added later with
-`flutter create --platforms=ios,web .` if wanted.
+Android only for now (see `android/`). iOS/web can be added later if wanted.
+
+## Tech
+
+- Flutter 3.x / Dart 3.x, Material 3
+- `shared_preferences` for local draft storage (`drafts_v1`)
+- `liquid_glass_widgets` with `GlassThemeData.minimal()` (shader-free, runs on budget Android)
+- `image_picker` / `file_picker` / `path_provider` for local photo handling
+- Phosphor icon fonts (vendored); Mukta / Poppins / Noto Devanagari / Yatra One fonts
+
+## Conventions
+
+Changes are committed with Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `style:`), one logical change per commit. Tests must pass (`flutter test`) before committing.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Icons are Phosphor (MIT, vendored fonts in
-`assets/fonts/`, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
-Bundled templates/fonts must stay openly licensed; keep credits in this
-repo when adding assets.
+MIT — see [LICENSE](LICENSE). Icons are Phosphor (MIT, vendored fonts in `assets/fonts/`); bundled templates/fonts must stay openly licensed — keep credits in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) when adding assets.
