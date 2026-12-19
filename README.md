@@ -7,12 +7,12 @@ No accounts, no backend, no ads or tracking — your designs live on your phone.
 
 MVP in progress, built bottom-bar-first:
 
-- [x] Bottom menu bar: **Home · Search · Create (+) · Library · Drafts**
+- [x] Bottom menu bar: **Home · Templates · Create (+) · Library · Drafts**
 - [x] Home: pick from included templates
-- [x] Search: filter templates by name/category/size
+- [x] Templates: filter templates by name/category/size
 - [x] Create (+, centre of the bar): blank canvas sizes (Instagram post, Story, Poster, Presentation, thumbnail)
 - [x] Drafts: designs saved locally on the phone (tap to reopen, swipe-free delete button included)
-- [ ] Editor: text, photo uploads, shapes, layers (next step)
+- [x] Editor: text, photo uploads, shapes, backgrounds, layers, undo/redo
 - [ ] High-quality export + share (next step)
 
 ## Run
@@ -20,7 +20,7 @@ MVP in progress, built bottom-bar-first:
 ```sh
 flutter pub get
 flutter run            # needs an Android device/emulator
-flutter test           # navigation + draft storage tests
+flutter test           # navigation, draft storage + editor tests
 ```
 
 Android only for now (see `android/`). iOS/web can be added later with

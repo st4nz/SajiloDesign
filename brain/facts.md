@@ -15,11 +15,12 @@ Durable facts about me and the project. Update when something becomes true.
 - Flutter app, Android only for now, Material 3.
 - Local-only: no accounts, no backend, no ads, no tracking.
 - Drafts stored with `shared_preferences` under key `drafts_v1`.
-- Bottom bar: Home · Search · Create (+) · Library · Drafts.
-- Tests: `flutter test` (navigation + draft storage).
+- Bottom bar: Home · Templates · Create (+) · Library · Drafts.
+- Android `applicationId`: `com.sajilodesign.app`.
+- Tests: `flutter test` (navigation, draft storage, and editor persistence).
 - Fonts: Phosphor icon fonts in `assets/fonts/`.
 
 ## Status
 
-- Done: bottom bar, home templates, search, create canvas sizes, drafts.
-- Next: editor (text, photos, shapes, layers), then export/share.
+- Done: bottom bar, home templates, templates filter, create canvas sizes, drafts, canvas editor (text, shapes, photos, backgrounds, layers, undo/redo).
+- Next: high-quality export/share.
