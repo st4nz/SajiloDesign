@@ -603,35 +603,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
-  Future<void> _editText(EditorElement el) async {
-    final controller = TextEditingController(text: el.text);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit text'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLines: 3,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Done'),
-          ),
-        ],
-      ),
-    );
-    if (result != null) {
-      el.text = result;
-      _updateElement(el);
-    }
-  }
-
   Future<void> _pickBackground() async {
     final colors = <Color>[
       Colors.white,
@@ -1257,14 +1228,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                             onChanged: _updateElementLive,
                                             onGestureStart: _startGesture,
                                             onGestureEnd: _endGesture,
-                                            onEdit: () {
-                                              if (e.type == ElementType.text) {
-                                                _editText(e);
-                                              } else if (e.type ==
-                                                  ElementType.image) {
-                                                _replaceImage(e);
-                                              }
-                                            },
+                                            onEdit: () => _replaceImage(e),
                                             designSize: Size(
                                               _draft.width.toDouble(),
                                               _draft.height.toDouble(),
@@ -1392,6 +1356,54 @@ class _ElementViewState extends State<_ElementView> {
   double _startRotation = 0;
   double _startWidth = 0;
   double _startHeight = 0;
+  bool _editing = false;
+  TextEditingController? _textController;
+  FocusNode? _focusNode;
+
+  @override
+  void dispose() {
+    _textController?.dispose();
+    _focusNode?.dispose();
+    super.dispose();
+  }
+
+  /// Canva-style inline editing: the text layer becomes a field in place,
+  /// and every keystroke updates the element (one undo step per session).
+  void _beginEdit() {
+    final e = widget.element;
+    widget.onSelect();
+    widget.onGestureStart();
+    final controller = TextEditingController(text: e.text);
+    controller.addListener(() {
+      e.text = controller.text;
+      widget.onChanged(e);
+    });
+    final focus = FocusNode()..addListener(_handleFocusChange);
+    setState(() {
+      _editing = true;
+      _textController = controller;
+      _focusNode = focus;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => focus.requestFocus());
+  }
+
+  void _handleFocusChange() {
+    if (_editing && _focusNode?.hasFocus == false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_editing) _finishEdit();
+      });
+    }
+  }
+
+  void _finishEdit() {
+    widget.onGestureEnd();
+    _focusNode?.removeListener(_handleFocusChange);
+    _textController?.dispose();
+    _focusNode?.dispose();
+    _textController = null;
+    _focusNode = null;
+    if (mounted) setState(() => _editing = false);
+  }
 
   Offset? _elementCenter() {
     final box = context.findRenderObject() as RenderBox?;
@@ -1458,23 +1470,32 @@ class _ElementViewState extends State<_ElementView> {
         ignoring: passThrough,
         child: GestureDetector(
           onTap: widget.onSelect,
-          onDoubleTap:
-              (e.type == ElementType.text || e.type == ElementType.image)
-              ? widget.onEdit
-              : null,
-          onPanStart: (_) {
-            widget.onSelect();
-            widget.onGestureStart();
-          },
-          onPanUpdate: (d) {
-            if (e.locked) return;
-            e.x += d.delta.dx / s;
-            e.y += d.delta.dy / s;
-            _snapToCanvas(e, s);
-            widget.onChanged(e);
-          },
-          onPanEnd: (_) => widget.onGestureEnd(),
-          onPanCancel: widget.onGestureEnd,
+          onDoubleTap: _editing
+              ? null
+              : () {
+                  if (e.type == ElementType.text) {
+                    _beginEdit();
+                  } else if (e.type == ElementType.image) {
+                    widget.onEdit();
+                  }
+                },
+          onPanStart: _editing
+              ? null
+              : (_) {
+                  widget.onSelect();
+                  widget.onGestureStart();
+                },
+          onPanUpdate: _editing
+              ? null
+              : (d) {
+                  if (e.locked) return;
+                  e.x += d.delta.dx / s;
+                  e.y += d.delta.dy / s;
+                  _snapToCanvas(e, s);
+                  widget.onChanged(e);
+                },
+          onPanEnd: _editing ? null : (_) => widget.onGestureEnd(),
+          onPanCancel: _editing ? null : widget.onGestureEnd,
           child: Transform.rotate(
             angle: e.rotation,
             child: Opacity(
@@ -1482,8 +1503,8 @@ class _ElementViewState extends State<_ElementView> {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  _render(e, w, h),
-                  if (widget.selected && !e.locked) ...[
+                  _editing ? _buildTextEditor(e, w, h) : _render(e, w, h),
+                  if (!_editing && widget.selected && !e.locked) ...[
                     Positioned.fill(
                       child: Container(
                         decoration: BoxDecoration(
@@ -1613,6 +1634,49 @@ class _ElementViewState extends State<_ElementView> {
   int _decodeWidth(double w) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return (w * dpr).round().clamp(64, 2048);
+  }
+
+  Widget _buildTextEditor(EditorElement e, double w, double h) {
+    final isVariable = editorFonts.any(
+      (f) => f.family == e.fontFamily && f.variableWeight,
+    );
+    return SizedBox(
+      width: w,
+      height: h,
+      child: TextField(
+        controller: _textController,
+        focusNode: _focusNode,
+        expands: true,
+        maxLines: null,
+        textAlign: switch (e.textAlign) {
+          'left' => TextAlign.left,
+          'right' => TextAlign.right,
+          _ => TextAlign.center,
+        },
+        textAlignVertical: TextAlignVertical.center,
+        cursorColor: e.color,
+        onTapOutside: (_) => _focusNode?.unfocus(),
+        style: TextStyle(
+          fontSize: e.fontSize * widget.scale,
+          fontFamily: e.fontFamily,
+          height: e.lineHeight,
+          fontVariations: isVariable
+              ? [FontVariation('wght', e.bold ? 700 : 400)]
+              : null,
+          color: e.color,
+          fontWeight: e.bold ? FontWeight.bold : FontWeight.normal,
+          fontStyle: e.italic ? FontStyle.italic : FontStyle.normal,
+        ),
+        decoration: const InputDecoration(
+          isDense: true,
+          filled: false,
+          contentPadding: EdgeInsets.zero,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+        ),
+      ),
+    );
   }
 
   Widget _render(EditorElement e, double w, double h) {

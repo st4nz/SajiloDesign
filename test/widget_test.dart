@@ -3,7 +3,7 @@ import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/main.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/draft_store.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -246,6 +246,59 @@ void main() {
     await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
     await tester.pumpAndSettle();
     expect((await DraftStore.load()).single.elements, isEmpty);
+  });
+
+  testWidgets('double-tap edits text inline and undo restores it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassTabBar),
+        matching: find.byIcon(PhosphorIconsBold.plus),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Instagram post'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CanvasScreen),
+        matching: find.text('Text'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final canvasText = find.descendant(
+      of: find.byType(InteractiveViewer),
+      matching: find.text('Double-tap to edit'),
+    );
+    await tester.tap(canvasText, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(canvasText, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Hello Nepal');
+    await tester.pumpAndSettle();
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(
+      (await DraftStore.load()).single.elements.single.text,
+      'Hello Nepal',
+    );
+
+    // The whole inline session is one undo step.
+    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.pumpAndSettle();
+    expect(
+      (await DraftStore.load()).single.elements.single.text,
+      'Double-tap to edit',
+    );
   });
 
   testWidgets(
