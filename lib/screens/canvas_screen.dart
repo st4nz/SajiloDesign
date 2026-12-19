@@ -896,21 +896,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
           draft: _draft,
           onDownload: (options) async {
             final bytes = await _renderExport(options);
-            final saved = await CanvasExporter.saveToDevice(
+            await CanvasExporter.saveToGallery(
               title: _draft.title,
               bytes: bytes,
               options: options,
             );
             if (!mounted) return;
-            if (saved != null) {
-              ScaffoldMessenger.of(this.context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Saved ${options.format.name.toUpperCase()} (${options.sizeLabel(_draft.width, _draft.height)})',
-                  ),
+            ScaffoldMessenger.of(this.context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Saved ${options.format.name.toUpperCase()} to Gallery '
+                  '(${options.sizeLabel(_draft.width, _draft.height)})',
                 ),
-              );
-            }
+              ),
+            );
           },
           onShare: (options) async {
             final bytes = await _renderExport(options);
@@ -1746,7 +1745,7 @@ class _ExportSheetState extends State<_ExportSheet> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Download', style: theme.textTheme.titleLarge),
+                  child: Text('Export', style: theme.textTheme.titleLarge),
                 ),
                 Text(
                   options.sizeLabel(widget.draft.width, widget.draft.height),
@@ -1844,7 +1843,7 @@ class _ExportSheetState extends State<_ExportSheet> {
               label: Text(
                 _busy
                     ? 'Exporting…'
-                    : 'Download ${options.format.name.toUpperCase()}',
+                    : 'Save ${options.format.name.toUpperCase()} to Gallery',
               ),
             ),
             const SizedBox(height: 10),

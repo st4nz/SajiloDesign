@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:gal/gal.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -87,19 +87,15 @@ class CanvasExporter {
     );
   }
 
-  /// Opens the native save dialog so the user chooses where to store the file.
-  static Future<Uri?> saveToDevice({
+  /// Saves the encoded image into the device gallery so it shows up in
+  /// Gallery apps (and photo pickers) right away.
+  static Future<void> saveToGallery({
     required String title,
     required Uint8List bytes,
     required ExportOptions options,
   }) {
-    final fileName = buildFileName(title, options);
-    return FilePicker.saveFile(
-      dialogTitle: 'Export design',
-      fileName: fileName,
-      bytes: bytes,
-      mimeType: options.mimeType,
-    );
+    final name = buildFileName(title, options).split('.').first;
+    return Gal.putImageBytes(bytes, name: name);
   }
 
   /// Writes [bytes] to a temporary file and opens Android's share sheet.

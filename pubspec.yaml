@@ -43,6 +43,7 @@ dependencies:
   liquid_glass_widgets: ^1.31.0
   http: ^1.7.0
   package_info_plus: ^10.2.2
+  gal: ^3.0.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

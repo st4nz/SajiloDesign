@@ -2,6 +2,10 @@
     <!-- In-app updater: fetch the APK from this repo's GitHub Releases. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- Saving exports to the gallery on Android 9 and older (gal). -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
     <application
         android:label="SajiloDesign"
         android:name="${applicationName}"

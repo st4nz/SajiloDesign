@@ -254,7 +254,7 @@ void main() {
       await tester.tap(find.byTooltip('Export'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Download'), findsOneWidget);
+      expect(find.text('Export'), findsOneWidget);
       expect(find.text('1080 × 1080 px'), findsOneWidget);
       expect(find.text('Transparent background'), findsOneWidget);
 
@@ -262,7 +262,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Quality'), findsOneWidget);
       expect(find.text('90% · Best quality'), findsOneWidget);
-      expect(find.text('Download JPG'), findsOneWidget);
+      expect(find.text('Save JPG to Gallery'), findsOneWidget);
       expect(find.text('Share'), findsOneWidget);
     },
   );
