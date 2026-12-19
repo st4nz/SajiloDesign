@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'icons/phosphor_icons.dart';
 
@@ -28,14 +27,12 @@ ThemeData _buildTheme(Brightness brightness) {
     colorScheme: scheme,
     brightness: brightness,
     scaffoldBackgroundColor: scheme.surface,
-    textTheme: GoogleFonts.interTextTheme(
-      (isDark ? ThemeData.dark() : ThemeData.light()).textTheme,
-    ).copyWith(
-      headlineLarge: GoogleFonts.inter(fontWeight: FontWeight.w700, letterSpacing: -0.5),
-      headlineMedium: GoogleFonts.inter(fontWeight: FontWeight.w700, letterSpacing: -0.4),
-      headlineSmall: GoogleFonts.inter(fontWeight: FontWeight.w600, letterSpacing: -0.3),
-      titleLarge: GoogleFonts.inter(fontWeight: FontWeight.w600, letterSpacing: -0.2),
-      bodyLarge: GoogleFonts.inter(fontWeight: FontWeight.w400, height: 1.4),
+    textTheme: (isDark ? ThemeData.dark() : ThemeData.light()).textTheme.copyWith(
+      headlineLarge: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.5),
+      headlineMedium: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.4),
+      headlineSmall: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: -0.3),
+      titleLarge: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: -0.2),
+      bodyLarge: const TextStyle(fontWeight: FontWeight.w400, height: 1.4),
     ),
     appBarTheme: AppBarTheme(
       elevation: 0,
@@ -43,7 +40,7 @@ ThemeData _buildTheme(Brightness brightness) {
       backgroundColor: Colors.transparent,
       foregroundColor: scheme.onSurface,
       centerTitle: false,
-      titleTextStyle: GoogleFonts.inter(
+      titleTextStyle: TextStyle(
         fontSize: 22,
         fontWeight: FontWeight.w700,
         color: scheme.onSurface,
@@ -68,7 +65,7 @@ ThemeData _buildTheme(Brightness brightness) {
       style: FilledButton.styleFrom(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        textStyle: GoogleFonts.inter(fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
