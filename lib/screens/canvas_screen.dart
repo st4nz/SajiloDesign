@@ -124,7 +124,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       width: w * 0.4,
       height: h * 0.25,
       shape: shape,
-      color: const Color(0xFF6C3CE9),
+      color: const Color(0xFFD62828),
     ));
   }
 

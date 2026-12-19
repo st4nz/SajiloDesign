@@ -17,8 +17,8 @@ import 'widgets/app_bottom_bar.dart';
 
 ThemeData _buildTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
-  const violet = Color(0xFF7D2AE8);
-  const cyan = Color(0xFF00C4CC);
+  const red = Color(0xFFD62828);
+  const brightRed = Color(0xFFE63946);
   const surface = Color(0xFFF7F8FA);
   const ink = Color(0xFF0E1318);
   const mutedInk = Color(0xFF5B616E);
@@ -26,14 +26,14 @@ ThemeData _buildTheme(Brightness brightness) {
   const hairline = Color(0xFFE1E4EA);
 
   final scheme = ColorScheme.fromSeed(
-    seedColor: violet,
+    seedColor: red,
     brightness: brightness,
   ).copyWith(
-    primary: violet,
+    primary: red,
     onPrimary: Colors.white,
-    secondary: cyan,
+    secondary: brightRed,
     onSecondary: Colors.white,
-    tertiary: const Color(0xFF2D68FF),
+    tertiary: const Color(0xFF9B1C1C),
     surface: isDark ? const Color(0xFF14161A) : surface,
     onSurface: isDark ? const Color(0xFFF4F6F9) : ink,
     onSurfaceVariant: isDark ? const Color(0xFFA0A7B4) : mutedInk,
