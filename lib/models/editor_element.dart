@@ -30,6 +30,8 @@ class EditorElement {
     this.strokeWidth = 0,
     this.shape = ShapeType.rectangle,
     this.imagePath,
+    this.imageFit = 'cover',
+    this.lockAspect = false,
   });
 
   final String id;
@@ -56,6 +58,8 @@ class EditorElement {
   double strokeWidth;
   ShapeType? shape;
   String? imagePath;
+  String imageFit;
+  bool lockAspect;
 
   EditorElement copy({String? id}) => EditorElement(
     id: id ?? this.id,
@@ -82,6 +86,8 @@ class EditorElement {
     strokeWidth: strokeWidth,
     shape: shape,
     imagePath: imagePath,
+    imageFit: imageFit,
+    lockAspect: lockAspect,
   );
 
   Map<String, dynamic> toJson() => {
@@ -109,6 +115,8 @@ class EditorElement {
     'strokeWidth': strokeWidth,
     'shape': shape?.name,
     'imagePath': imagePath,
+    'imageFit': imageFit,
+    'lockAspect': lockAspect,
   };
 
   factory EditorElement.fromJson(Map<String, dynamic> json) {
@@ -150,6 +158,8 @@ class EditorElement {
               orElse: () => ShapeType.rectangle,
             ),
       imagePath: json['imagePath'] as String?,
+      imageFit: json['imageFit'] as String? ?? 'cover',
+      lockAspect: json['lockAspect'] as bool? ?? false,
     );
   }
 }

@@ -203,6 +203,51 @@ void main() {
     expect(find.text('Double-tap to edit'), findsNWidgets(2));
   });
 
+  testWidgets('one drag is one undo step', (tester) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassTabBar),
+        matching: find.byIcon(PhosphorIconsBold.plus),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Instagram post'));
+    await tester.pumpAndSettle();
+
+    // Add one text element.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CanvasScreen),
+        matching: find.text('Text'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final canvasText = find.descendant(
+      of: find.byType(InteractiveViewer),
+      matching: find.text('Double-tap to edit'),
+    );
+    expect(canvasText, findsOneWidget);
+    final startX = (await DraftStore.load()).single.elements.single.x;
+
+    await tester.drag(canvasText, const Offset(60, 40), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect((await DraftStore.load()).single.elements.single.x, isNot(startX));
+
+    // One drag must be exactly one history entry: first undo restores the
+    // position, second undo removes the element entirely.
+    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.pumpAndSettle();
+    expect((await DraftStore.load()).single.elements.single.x, startX);
+
+    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.pumpAndSettle();
+    expect((await DraftStore.load()).single.elements, isEmpty);
+  });
+
   testWidgets(
     'text font picker lists Devanagari fonts and persists selection',
     (tester) async {

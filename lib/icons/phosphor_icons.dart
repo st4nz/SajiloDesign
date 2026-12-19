@@ -213,6 +213,51 @@ abstract final class PhosphorIconsRegular {
     fontFamily: 'PhosphorRegular',
     matchTextDirection: true,
   );
+  static const lockSimple = IconData(
+    0xe308,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const textB = IconData(
+    0xe5be,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const textItalic = IconData(
+    0xe5c0,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const textAlignLeft = IconData(
+    0xe484,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const textAlignCenter = IconData(
+    0xe480,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const textAlignRight = IconData(
+    0xe486,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const arrowsOutSimple = IconData(
+    0xe0a6,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const arrowsInSimple = IconData(
+    0xe09e,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const cornersOut = IconData(
+    0xe1d0,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
 }
 
 abstract final class PhosphorIconsBold {

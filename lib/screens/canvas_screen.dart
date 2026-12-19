@@ -28,6 +28,14 @@ enum _Tool {
   layers,
 }
 
+/// What undo/redo restores: elements plus the canvas background.
+class _EditorSnapshot {
+  _EditorSnapshot(this.elements, this.background);
+
+  final List<EditorElement> elements;
+  final Color background;
+}
+
 class CanvasScreen extends StatefulWidget {
   const CanvasScreen({super.key, required this.draft});
 
@@ -40,14 +48,17 @@ class CanvasScreen extends StatefulWidget {
 class _CanvasScreenState extends State<CanvasScreen> {
   late Draft _draft;
   String? _selectedId;
-  final List<List<EditorElement>> _undo = [];
-  final List<List<EditorElement>> _redo = [];
+  final List<_EditorSnapshot> _undo = [];
+  final List<_EditorSnapshot> _redo = [];
+  bool _gestureOpen = false;
+  bool _gestureDirty = false;
   Color _background = const Color(0xFFFFFFFF);
   final ImagePicker _picker = ImagePicker();
   _Tool? _activeTool;
   List<File> _uploads = const [];
   int _idCounter = 0;
   final GlobalKey _canvasKey = GlobalKey();
+  final TransformationController _zoom = TransformationController();
   bool _exportTransparent = false;
 
   @override
@@ -56,6 +67,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _draft = widget.draft;
     _background = _draft.backgroundColor;
     _loadUploads();
+  }
+
+  @override
+  void dispose() {
+    // Safety net: persist a gesture that was interrupted by leaving.
+    if (_gestureOpen && _gestureDirty) _save();
+    _zoom.dispose();
+    super.dispose();
   }
 
   List<EditorElement> get _elements => _draft.elements;
@@ -67,13 +86,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
     return null;
   }
 
+  _EditorSnapshot _snapshot() =>
+      _EditorSnapshot(_elements.map((e) => e.copy()).toList(), _background);
+
   void _pushHistory() {
-    _undo.add(_elements.map((e) => e.copy()).toList());
+    _undo.add(_snapshot());
     if (_undo.length > 50) _undo.removeAt(0);
     _redo.clear();
   }
 
-  Future<void> _save() async {
+  Future<void> _saveQueue = Future<void>.value();
+
+  /// Persists the current draft. Writes are queued so a fast gesture-end save
+  /// can never be overwritten by an earlier, slower one.
+  void _save() {
     final now = DateTime.now();
     final snapshot = _draft.copyWith(
       updatedAt: now,
@@ -81,29 +107,70 @@ class _CanvasScreenState extends State<CanvasScreen> {
       backgroundColor: _background,
     );
     _draft = _draft.copyWith(updatedAt: now, backgroundColor: _background);
-    await DraftStore.upsert(snapshot);
+    _saveQueue = _saveQueue
+        .then((_) => DraftStore.upsert(snapshot))
+        .catchError((Object _) {});
   }
 
-  void _mutate(void Function() fn, {bool history = true}) {
+  void _mutate(void Function() fn, {bool history = true, bool persist = true}) {
     if (history) _pushHistory();
     setState(fn);
+    if (persist) _save();
+  }
+
+  /// Starts a continuous interaction (drag, resize, rotate, slider). History
+  /// is captured here because the element is mutated before the callback.
+  void _startGesture() {
+    if (_gestureOpen) return;
+    _gestureOpen = true;
+    _gestureDirty = false;
+    _pushHistory();
+  }
+
+  /// Updates during a gesture: no history entry and no disk write per frame.
+  void _updateGesture(void Function() fn) {
+    if (!_gestureOpen) _startGesture();
+    _gestureDirty = true;
+    setState(fn);
+  }
+
+  /// Ends a gesture: persist once if anything changed.
+  void _endGesture() {
+    if (_gestureOpen) {
+      if (_gestureDirty) {
+        _save();
+      } else if (_undo.isNotEmpty) {
+        _undo.removeLast(); // no-op gesture: don't leave a dead undo step
+      }
+    }
+    _gestureOpen = false;
+    _gestureDirty = false;
+  }
+
+  void _restore(_EditorSnapshot snapshot) {
+    setState(() {
+      _draft = _draft.copyWith(
+        elements: snapshot.elements.map((e) => e.copy()).toList(),
+      );
+      _background = snapshot.background;
+      if (_selectedId != null &&
+          !_draft.elements.any((e) => e.id == _selectedId)) {
+        _selectedId = null;
+      }
+    });
     _save();
   }
 
   void _undoAction() {
     if (_undo.isEmpty) return;
-    _redo.add(_elements.map((e) => e.copy()).toList());
-    final prev = _undo.removeLast();
-    setState(() => _draft = _draft.copyWith(elements: prev));
-    _save();
+    _redo.add(_snapshot());
+    _restore(_undo.removeLast());
   }
 
   void _redoAction() {
     if (_redo.isEmpty) return;
-    _undo.add(_elements.map((e) => e.copy()).toList());
-    final next = _redo.removeLast();
-    setState(() => _draft = _draft.copyWith(elements: next));
-    _save();
+    _undo.add(_snapshot());
+    _restore(_redo.removeLast());
   }
 
   String _newId() => '${DateTime.now().microsecondsSinceEpoch}_${_idCounter++}';
@@ -281,15 +348,25 @@ class _CanvasScreenState extends State<CanvasScreen> {
       );
       _selectedId = null;
     });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Element deleted'),
+        action: SnackBarAction(label: 'Undo', onPressed: _undoAction),
+      ),
+    );
+  }
+
+  void _duplicateElement(EditorElement sel) {
+    final copy = sel.copy(id: _newId())
+      ..x += 20
+      ..y += 20;
+    _addElement(copy);
   }
 
   void _duplicateSelected() {
     final sel = _selected;
     if (sel == null) return;
-    final copy = sel.copy(id: _newId())
-      ..x += 20
-      ..y += 20;
-    _addElement(copy);
+    _duplicateElement(sel);
   }
 
   void _bringFront() {
@@ -517,6 +594,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
+  /// Same as [_updateElement] but coalesced into the active gesture.
+  void _updateElementLive(EditorElement el) {
+    _updateGesture(() {
+      final idx = _elements.indexWhere((e) => e.id == el.id);
+      if (idx >= 0) _elements[idx] = el;
+      _draft = _draft.copyWith(elements: [..._elements]);
+    });
+  }
+
   Future<void> _editText(EditorElement el) async {
     final controller = TextEditingController(text: el.text);
     final result = await showDialog<String>(
@@ -587,6 +673,70 @@ class _CanvasScreenState extends State<CanvasScreen> {
     }
   }
 
+  void _cycleTextAlign() {
+    final e = _selected;
+    if (e == null) return;
+    _mutate(() {
+      e.textAlign = switch (e.textAlign) {
+        'left' => 'center',
+        'center' => 'right',
+        _ => 'left',
+      };
+    });
+  }
+
+  Future<void> _showAlignSheet(EditorElement el) async {
+    final width = _draft.width.toDouble();
+    final height = _draft.height.toDouble();
+    final options = <(String, double?, double?)>[
+      ('Left', 0, null),
+      ('Center', (width - el.width) / 2, null),
+      ('Right', width - el.width, null),
+      ('Top', null, 0),
+      ('Middle', null, (height - el.height) / 2),
+      ('Bottom', null, height - el.height),
+    ];
+    await GlassModalSheet.show<void>(
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Align to canvas',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (label, x, y) in options)
+                    OutlinedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        _mutate(() {
+                          if (x != null) el.x = x;
+                          if (y != null) el.y = y;
+                        });
+                      },
+                      child: Text(label),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showLayersSheet() {
     showModalBottomSheet(
       context: context,
@@ -638,6 +788,24 @@ class _CanvasScreenState extends State<CanvasScreen> {
                               onPressed: () {
                                 e.visible = !e.visible;
                                 _updateElement(e);
+                                setModal(() {});
+                              },
+                            ),
+                            IconButton(
+                              isSelected: e.locked,
+                              icon: const Icon(PhosphorIconsRegular.lockSimple),
+                              tooltip: e.locked ? 'Unlock' : 'Lock',
+                              onPressed: () {
+                                e.locked = !e.locked;
+                                _updateElement(e);
+                                setModal(() {});
+                              },
+                            ),
+                            IconButton(
+                              icon: const Icon(PhosphorIconsRegular.copy),
+                              tooltip: 'Duplicate',
+                              onPressed: () {
+                                _duplicateElement(e);
                                 setModal(() {});
                               },
                             ),
@@ -1034,66 +1202,102 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 children: [
                   Expanded(
                     child: Center(
-                      child: Container(
-                        width: canvasWidth,
-                        height: canvasHeight,
-                        decoration: BoxDecoration(
-                          color: _background,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: .06),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
+                      child: InteractiveViewer(
+                        transformationController: _zoom,
+                        minScale: 0.8,
+                        maxScale: 4,
+                        child: GestureDetector(
+                          onDoubleTap: () => _zoom.value = Matrix4.identity(),
+                          child: Container(
+                            width: canvasWidth,
+                            height: canvasHeight,
+                            decoration: BoxDecoration(
+                              color: _background,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: .06),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: .10),
+                                  blurRadius: 28,
+                                  offset: const Offset(0, 12),
+                                ),
+                              ],
                             ),
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: .10),
-                              blurRadius: 28,
-                              offset: const Offset(0, 12),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: RepaintBoundary(
-                            key: _canvasKey,
-                            child: ColoredBox(
-                              color: _exportTransparent
-                                  ? Colors.transparent
-                                  : _background,
-                              child: Stack(
-                                children: [
-                                  for (final e
-                                      in [..._elements]..sort(
-                                        (a, b) => a.zIndex.compareTo(b.zIndex),
-                                      ))
-                                    if (e.visible)
-                                      _ElementView(
-                                        element: e,
-                                        scale: scale,
-                                        selected: e.id == _selectedId,
-                                        canvasSize: Size(
-                                          canvasWidth,
-                                          canvasHeight,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: RepaintBoundary(
+                                key: _canvasKey,
+                                child: ColoredBox(
+                                  color: _exportTransparent
+                                      ? Colors.transparent
+                                      : _background,
+                                  child: Stack(
+                                    children: [
+                                      for (final e
+                                          in [..._elements]..sort(
+                                            (a, b) =>
+                                                a.zIndex.compareTo(b.zIndex),
+                                          ))
+                                        if (e.visible)
+                                          _ElementView(
+                                            element: e,
+                                            scale: scale,
+                                            selected: e.id == _selectedId,
+                                            canvasSize: Size(
+                                              canvasWidth,
+                                              canvasHeight,
+                                            ),
+                                            onSelect: () => setState(
+                                              () => _selectedId = e.id,
+                                            ),
+                                            onChanged: _updateElementLive,
+                                            onGestureStart: _startGesture,
+                                            onGestureEnd: _endGesture,
+                                            onEdit: () {
+                                              if (e.type == ElementType.text) {
+                                                _editText(e);
+                                              } else if (e.type ==
+                                                  ElementType.image) {
+                                                _replaceImage(e);
+                                              }
+                                            },
+                                            designSize: Size(
+                                              _draft.width.toDouble(),
+                                              _draft.height.toDouble(),
+                                            ),
+                                          ),
+                                      if (_elements.isEmpty)
+                                        Positioned.fill(
+                                          child: IgnorePointer(
+                                            child: Center(
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  24,
+                                                ),
+                                                child: Text(
+                                                  'Tap Text, Elements or '
+                                                  'Templates below to start',
+                                                  textAlign: TextAlign.center,
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .bodyMedium
+                                                      ?.copyWith(
+                                                        color: Theme.of(context)
+                                                            .colorScheme
+                                                            .onSurfaceVariant,
+                                                      ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                        onSelect: () =>
-                                            setState(() => _selectedId = e.id),
-                                        onChanged: (updated) =>
-                                            _updateElement(updated),
-                                        onEdit: () {
-                                          if (e.type == ElementType.text) {
-                                            _editText(e);
-                                          } else if (e.type ==
-                                              ElementType.image) {
-                                            _replaceImage(e);
-                                          }
-                                        },
-                                        designSize: Size(
-                                          _draft.width.toDouble(),
-                                          _draft.height.toDouble(),
-                                        ),
-                                      ),
-                                ],
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -1109,8 +1313,32 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       onReplaceImage: () => _replaceImage(_selected!),
                       onFontSize: (v) {
                         _selected!.fontSize = v;
-                        _updateElement(_selected!);
+                        _updateElementLive(_selected!);
                       },
+                      onFontSizeStart: _startGesture,
+                      onFontSizeEnd: _endGesture,
+                      onBold: () => _mutate(() {
+                        _selected!.bold = !_selected!.bold;
+                      }),
+                      onItalic: () => _mutate(() {
+                        _selected!.italic = !_selected!.italic;
+                      }),
+                      onTextAlign: _cycleTextAlign,
+                      onImageFit: () => _mutate(() {
+                        _selected!.imageFit = _selected!.imageFit == 'cover'
+                            ? 'contain'
+                            : 'cover';
+                      }),
+                      onOpacity: (v) {
+                        _selected!.opacity = v;
+                        _updateElementLive(_selected!);
+                      },
+                      onOpacityStart: _startGesture,
+                      onOpacityEnd: _endGesture,
+                      onAspectLock: () => _mutate(() {
+                        _selected!.lockAspect = !_selected!.lockAspect;
+                      }),
+                      onAlign: () => _showAlignSheet(_selected!),
                       onDuplicate: _duplicateSelected,
                       onBringFront: _bringFront,
                       onSendBack: _sendBack,
@@ -1138,6 +1366,8 @@ class _ElementView extends StatefulWidget {
     required this.canvasSize,
     required this.onSelect,
     required this.onChanged,
+    required this.onGestureStart,
+    required this.onGestureEnd,
     required this.onEdit,
     required this.designSize,
   });
@@ -1148,6 +1378,8 @@ class _ElementView extends StatefulWidget {
   final Size canvasSize;
   final VoidCallback onSelect;
   final ValueChanged<EditorElement> onChanged;
+  final VoidCallback onGestureStart;
+  final VoidCallback onGestureEnd;
   final VoidCallback onEdit;
   final Size designSize;
 
@@ -1156,6 +1388,57 @@ class _ElementView extends StatefulWidget {
 }
 
 class _ElementViewState extends State<_ElementView> {
+  double _startAngle = 0;
+  double _startRotation = 0;
+  double _startWidth = 0;
+  double _startHeight = 0;
+
+  Offset? _elementCenter() {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null) return null;
+    return box.localToGlobal(box.size.center(Offset.zero));
+  }
+
+  void _rotateStart(DragStartDetails details) {
+    widget.onSelect();
+    widget.onGestureStart();
+    final center = _elementCenter();
+    if (center == null) return;
+    final vector = details.globalPosition - center;
+    _startAngle = math.atan2(vector.dy, vector.dx);
+    _startRotation = widget.element.rotation;
+  }
+
+  void _rotateUpdate(DragUpdateDetails details) {
+    final e = widget.element;
+    if (e.locked) return;
+    final center = _elementCenter();
+    if (center == null) return;
+    final vector = details.globalPosition - center;
+    final angle = math.atan2(vector.dy, vector.dx);
+    e.rotation = _startRotation + (angle - _startAngle);
+    widget.onChanged(e);
+  }
+
+  /// Soft-snaps to canvas edges and centre while dragging.
+  void _snapToCanvas(EditorElement e, double s) {
+    final threshold = 8 / s;
+    final maxX = widget.designSize.width - e.width;
+    final maxY = widget.designSize.height - e.height;
+    for (final target in [0.0, maxX / 2, maxX]) {
+      if ((e.x - target).abs() < threshold) {
+        e.x = target;
+        break;
+      }
+    }
+    for (final target in [0.0, maxY / 2, maxY]) {
+      if ((e.y - target).abs() < threshold) {
+        e.y = target;
+        break;
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final e = widget.element;
@@ -1179,13 +1462,19 @@ class _ElementViewState extends State<_ElementView> {
               (e.type == ElementType.text || e.type == ElementType.image)
               ? widget.onEdit
               : null,
-          onPanStart: (_) => widget.onSelect(),
+          onPanStart: (_) {
+            widget.onSelect();
+            widget.onGestureStart();
+          },
           onPanUpdate: (d) {
             if (e.locked) return;
             e.x += d.delta.dx / s;
             e.y += d.delta.dy / s;
+            _snapToCanvas(e, s);
             widget.onChanged(e);
           },
+          onPanEnd: (_) => widget.onGestureEnd(),
+          onPanCancel: widget.onGestureEnd,
           child: Transform.rotate(
             angle: e.rotation,
             child: Opacity(
@@ -1206,6 +1495,7 @@ class _ElementViewState extends State<_ElementView> {
                     _handle(Alignment.topRight, s),
                     _handle(Alignment.bottomLeft, s),
                     _handle(Alignment.bottomRight, s),
+                    _rotateHandle(w),
                   ],
                 ],
               ),
@@ -1217,14 +1507,20 @@ class _ElementViewState extends State<_ElementView> {
   }
 
   Widget _handle(Alignment align, double s) {
-    const size = 12.0;
-    const half = size / 2;
+    const hit = 32.0;
+    const half = hit / 2;
     return Positioned(
       left: align.x < 0 ? -half : null,
       right: align.x > 0 ? -half : null,
       top: align.y < 0 ? -half : null,
       bottom: align.y > 0 ? -half : null,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onPanStart: (_) {
+          _startWidth = widget.element.width;
+          _startHeight = widget.element.height;
+          widget.onGestureStart();
+        },
         onPanUpdate: (d) {
           final e = widget.element;
           if (e.locked) return;
@@ -1247,19 +1543,76 @@ class _ElementViewState extends State<_ElementView> {
             e.width = (e.width + dx).clamp(20.0, 10000.0);
             e.height = (e.height + dy).clamp(20.0, 10000.0);
           }
+          if (e.lockAspect && _startHeight > 0) {
+            final height = (e.width * (_startHeight / _startWidth)).clamp(
+              20.0,
+              10000.0,
+            );
+            if (align.y < 0) e.y += e.height - height;
+            e.height = height;
+          }
           widget.onChanged(e);
         },
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.blue),
-            shape: BoxShape.circle,
+        onPanEnd: (_) => widget.onGestureEnd(),
+        onPanCancel: widget.onGestureEnd,
+        child: SizedBox(
+          width: hit,
+          height: hit,
+          child: Center(
+            child: Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.blue),
+                shape: BoxShape.circle,
+              ),
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _rotateHandle(double w) {
+    return Positioned(
+      left: w / 2 - 17,
+      top: -34,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onPanStart: _rotateStart,
+        onPanUpdate: _rotateUpdate,
+        onPanEnd: (_) => widget.onGestureEnd(),
+        onPanCancel: widget.onGestureEnd,
+        child: SizedBox(
+          width: 34,
+          height: 34,
+          child: Center(
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.blue),
+              ),
+              child: const Icon(
+                PhosphorIconsRegular.arrowClockwise,
+                size: 13,
+                color: Colors.blue,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Decode photos near their on-screen size instead of full resolution,
+  /// which keeps large camera images from janking or running out of memory.
+  int _decodeWidth(double w) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return (w * dpr).round().clamp(64, 2048);
   }
 
   Widget _render(EditorElement e, double w, double h) {
@@ -1343,13 +1696,15 @@ class _ElementViewState extends State<_ElementView> {
                 e.imagePath!.substring(6),
                 width: w,
                 height: h,
-                fit: BoxFit.cover,
+                fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
+                cacheWidth: _decodeWidth(w),
               )
             : Image.file(
                 File(e.imagePath!),
                 width: w,
                 height: h,
-                fit: BoxFit.cover,
+                fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
+                cacheWidth: _decodeWidth(w),
               );
         final clipped = isCircle
             ? ClipOval(
@@ -1477,7 +1832,18 @@ class _SelectionActions extends StatelessWidget {
     required this.onColor,
     required this.onFont,
     required this.onReplaceImage,
+    required this.onImageFit,
     required this.onFontSize,
+    required this.onFontSizeStart,
+    required this.onFontSizeEnd,
+    required this.onBold,
+    required this.onItalic,
+    required this.onTextAlign,
+    required this.onOpacity,
+    required this.onOpacityStart,
+    required this.onOpacityEnd,
+    required this.onAspectLock,
+    required this.onAlign,
     required this.onDuplicate,
     required this.onBringFront,
     required this.onSendBack,
@@ -1488,7 +1854,18 @@ class _SelectionActions extends StatelessWidget {
   final VoidCallback onColor;
   final VoidCallback onFont;
   final VoidCallback onReplaceImage;
+  final VoidCallback onImageFit;
   final ValueChanged<double> onFontSize;
+  final VoidCallback onFontSizeStart;
+  final VoidCallback onFontSizeEnd;
+  final VoidCallback onBold;
+  final VoidCallback onItalic;
+  final VoidCallback onTextAlign;
+  final ValueChanged<double> onOpacity;
+  final VoidCallback onOpacityStart;
+  final VoidCallback onOpacityEnd;
+  final VoidCallback onAspectLock;
+  final VoidCallback onAlign;
   final VoidCallback onDuplicate;
   final VoidCallback onBringFront;
   final VoidCallback onSendBack;
@@ -1510,13 +1887,24 @@ class _SelectionActions extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                if (element.type == ElementType.image)
+                if (element.type == ElementType.image) ...[
                   IconButton(
                     onPressed: onReplaceImage,
                     icon: const Icon(PhosphorIconsRegular.images),
                     tooltip: 'Add or replace photo',
                     iconSize: 20,
                   ),
+                  IconButton(
+                    onPressed: onImageFit,
+                    icon: Icon(
+                      element.imageFit == 'cover'
+                          ? PhosphorIconsRegular.arrowsOutSimple
+                          : PhosphorIconsRegular.arrowsInSimple,
+                    ),
+                    tooltip: element.imageFit == 'cover' ? 'Fill' : 'Fit',
+                    iconSize: 20,
+                  ),
+                ],
                 IconButton(
                   onPressed: onColor,
                   icon: const Icon(PhosphorIconsRegular.paintBrush),
@@ -1530,16 +1918,67 @@ class _SelectionActions extends StatelessWidget {
                     tooltip: 'Font',
                     iconSize: 20,
                   ),
+                  IconButton(
+                    onPressed: onBold,
+                    isSelected: element.bold,
+                    icon: const Icon(PhosphorIconsRegular.textB),
+                    tooltip: 'Bold',
+                    iconSize: 20,
+                  ),
+                  IconButton(
+                    onPressed: onItalic,
+                    isSelected: element.italic,
+                    icon: const Icon(PhosphorIconsRegular.textItalic),
+                    tooltip: 'Italic',
+                    iconSize: 20,
+                  ),
+                  IconButton(
+                    onPressed: onTextAlign,
+                    icon: Icon(switch (element.textAlign) {
+                      'left' => PhosphorIconsRegular.textAlignLeft,
+                      'right' => PhosphorIconsRegular.textAlignRight,
+                      _ => PhosphorIconsRegular.textAlignCenter,
+                    }),
+                    tooltip: 'Text align',
+                    iconSize: 20,
+                  ),
                   SizedBox(
                     width: 120,
                     child: Slider(
                       value: element.fontSize.clamp(8, 120),
                       min: 8,
                       max: 120,
+                      onChangeStart: (_) => onFontSizeStart(),
                       onChanged: onFontSize,
+                      onChangeEnd: (_) => onFontSizeEnd(),
                     ),
                   ),
                 ],
+                Tooltip(
+                  message: 'Opacity',
+                  child: SizedBox(
+                    width: 110,
+                    child: Slider(
+                      value: element.opacity.clamp(0.0, 1.0),
+                      onChangeStart: (_) => onOpacityStart(),
+                      onChanged: onOpacity,
+                      onChangeEnd: (_) => onOpacityEnd(),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: onAspectLock,
+                  isSelected: element.lockAspect,
+                  icon: const Icon(PhosphorIconsRegular.lockSimple),
+                  tooltip: 'Lock aspect ratio',
+                  iconSize: 20,
+                ),
+                IconButton(
+                  onPressed: onAlign,
+                  icon: const Icon(PhosphorIconsRegular.cornersOut),
+                  tooltip: 'Align to canvas',
+                  iconSize: 20,
+                ),
                 IconButton(
                   onPressed: onDuplicate,
                   icon: const Icon(PhosphorIconsRegular.copy),
