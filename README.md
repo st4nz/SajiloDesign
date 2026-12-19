@@ -1,4 +1,4 @@
-# Design Maker
+# SajiloDesign
 
 A small, local-only, open-source design app for Android, built with Flutter.
 No accounts, no backend, no ads or tracking — your designs live on your phone.
