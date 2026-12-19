@@ -254,4 +254,39 @@ void main() {
     expect(find.text('Download JPG'), findsOneWidget);
     expect(find.text('Share'), findsOneWidget);
   });
+
+  testWidgets('deleting a draft asks for confirmation before removing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassTabBar),
+        matching: find.byIcon(PhosphorIconsBold.plus),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Instagram post'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
+    await tester.pumpAndSettle();
+    expect(find.text('Instagram post'), findsOneWidget);
+
+    await tester.tap(find.byIcon(PhosphorIconsRegular.trash));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete draft?'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Instagram post'), findsOneWidget);
+
+    await tester.tap(find.byIcon(PhosphorIconsRegular.trash));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('No drafts yet'), findsOneWidget);
+  });
 }

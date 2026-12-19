@@ -275,6 +275,23 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _deleteDraft(Draft draft) async {
+    final confirmed = await GlassDialog.show<bool>(
+      context: context,
+      title: 'Delete draft?',
+      message: 'Delete "${draft.title}"? This cannot be undone.',
+      actions: [
+        GlassDialogAction(
+          label: 'Cancel',
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        GlassDialogAction(
+          label: 'Delete',
+          isDestructive: true,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    );
+    if (confirmed != true || !mounted) return;
     setState(() => _drafts = _drafts.where((d) => d.id != draft.id).toList());
     await DraftStore.save(_drafts);
   }
