@@ -100,20 +100,24 @@ class AppBottomBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 44,
-                height: 36,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(10),
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [theme.colorScheme.secondary, theme.colorScheme.primary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
                 child: Icon(PhosphorIconsBold.plus, size: 22, color: theme.colorScheme.onPrimary),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 'Create',
                 style: TextStyle(
                   fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onSurface,
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
+import '../widgets/template_preview.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, required this.onUseTemplate});
@@ -80,7 +81,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     selectedColor: theme.colorScheme.primary,
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
                     side: BorderSide.none,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   );
                 },
               ),
@@ -132,14 +133,13 @@ class _TemplateListTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: template.color,
+            SizedBox(
+              width: 56,
+              height: 68,
+              child: TemplatePreview(
+                template: template,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(template.icon, color: Colors.white, size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(

@@ -11,6 +11,7 @@ import '../models/draft.dart';
 import '../models/editor_element.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
+import '../widgets/template_preview.dart';
 
 enum _Tool { templates, elements, text, cameraRoll, uploads, background, layers }
 
@@ -626,7 +627,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       children: [
                         for (final t in templates)
                           ListTile(
-                            leading: Container(width: 44, height: 44, decoration: BoxDecoration(color: t.backgroundColor, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.grey.shade300))),
+                            leading: SizedBox(
+                              width: 44,
+                              height: 54,
+                              child: TemplatePreview(
+                                template: t,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
                             title: Text(t.name),
                             subtitle: Text('${t.category} · ${t.sizeLabel}'),
                             onTap: () { Navigator.pop(context); _applyTemplate(t); },
@@ -729,7 +737,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
+      backgroundColor: const Color(0xFFEBEDF0),
       appBar: AppBar(
+        backgroundColor: Colors.white,
+        shape: Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant)),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

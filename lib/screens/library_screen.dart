@@ -94,7 +94,7 @@ class _LibraryCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: theme.cardTheme.color,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: theme.colorScheme.outlineVariant),
         ),
         child: Row(
@@ -104,7 +104,7 @@ class _LibraryCard extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: .12),
-                borderRadius: BorderRadius.circular(8),
+                shape: BoxShape.circle,
               ),
               child: Icon(icon, color: color, size: 22),
             ),

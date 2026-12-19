@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+
+import '../data/catalog.dart';
+import '../icons/phosphor_icons.dart';
+import '../models/editor_element.dart';
+
+/// Renders a scaled miniature preview of a [TemplateItem]'s actual layers.
+class TemplatePreview extends StatelessWidget {
+  const TemplatePreview({
+    super.key,
+    required this.template,
+    this.borderRadius = BorderRadius.zero,
+  });
+
+  final TemplateItem template;
+  final BorderRadius borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    final builder = template.buildElements;
+    if (builder == null) {
+      return ClipRRect(
+        borderRadius: borderRadius,
+        child: Container(
+          color: template.color,
+          alignment: Alignment.center,
+          child: Icon(template.icon, color: Colors.white, size: 36),
+        ),
+      );
+    }
+
+    var idx = 0;
+    final w = template.width.toDouble();
+    final h = template.height.toDouble();
+    final elements = builder(w, h, () => 'preview_${idx++}')
+      ..sort((a, b) => a.zIndex.compareTo(b.zIndex));
+
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: Container(
+        color: template.backgroundColor,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final scaleX = constraints.maxWidth / w;
+            final scaleY = constraints.maxHeight / h;
+            final scale = scaleX < scaleY ? scaleX : scaleY;
+            final offsetX = (constraints.maxWidth - w * scale) / 2;
+            final offsetY = (constraints.maxHeight - h * scale) / 2;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned(
+                  left: offsetX,
+                  top: offsetY,
+                  width: w * scale,
+                  height: h * scale,
+                  child: ClipRect(
+                    child: Stack(
+                      children: [
+                        for (final e in elements)
+                          if (e.visible)
+                            Positioned(
+                              left: e.x * scale,
+                              top: e.y * scale,
+                              width: e.width * scale,
+                              height: e.height * scale,
+                              child: _PreviewLayer(element: e, scale: scale),
+                            ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _PreviewLayer extends StatelessWidget {
+  const _PreviewLayer({required this.element, required this.scale});
+
+  final EditorElement element;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = element;
+    switch (e.type) {
+      case ElementType.text:
+        final isVariable = editorFonts.any(
+          (f) => f.family == e.fontFamily && f.variableWeight,
+        );
+        final align = switch (e.textAlign) {
+          'left' => TextAlign.left,
+          'right' => TextAlign.right,
+          _ => TextAlign.center,
+        };
+        final boxAlign = switch (e.textAlign) {
+          'left' => Alignment.centerLeft,
+          'right' => Alignment.centerRight,
+          _ => Alignment.center,
+        };
+        return Container(
+          alignment: boxAlign,
+          child: Text(
+            e.text,
+            textAlign: align,
+            style: TextStyle(
+              fontSize: e.fontSize * scale,
+              fontFamily: e.fontFamily,
+              height: e.lineHeight,
+              fontVariations: isVariable
+                  ? [FontVariation('wght', e.bold ? 700 : 400)]
+                  : null,
+              color: e.color,
+              fontWeight: e.bold ? FontWeight.bold : FontWeight.normal,
+              fontStyle: e.italic ? FontStyle.italic : FontStyle.normal,
+            ),
+          ),
+        );
+      case ElementType.shape:
+        return CustomPaint(painter: _PreviewShapePainter(e, scale));
+      case ElementType.image:
+        final isCircle = e.shape == ShapeType.circle;
+        final stroke = e.strokeWidth * scale;
+        final placeholder = Container(
+          color: e.color,
+          alignment: (!isCircle && e.height > e.width * 0.9)
+              ? const Alignment(0, -0.58)
+              : Alignment.center,
+          child: Icon(
+            PhosphorIconsRegular.image,
+            size: (e.width * scale * (isCircle ? 0.34 : 0.16)).clamp(8.0, 28.0),
+            color: const Color(0xFF171513).withValues(alpha: .42),
+          ),
+        );
+        final clipped = isCircle ? ClipOval(child: placeholder) : placeholder;
+        if (stroke <= 0 || e.strokeColor == null) return clipped;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            clipped,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+                border: Border.all(color: e.strokeColor!, width: stroke),
+              ),
+            ),
+          ],
+        );
+    }
+  }
+}
+
+class _PreviewShapePainter extends CustomPainter {
+  _PreviewShapePainter(this.e, this.scale);
+  final EditorElement e;
+  final double scale;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
+    final paint = Paint()..style = PaintingStyle.fill;
+    if (e.gradientEndColor != null) {
+      final start = e.color;
+      final end = e.gradientEndColor!;
+      paint.shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: const [0.0, 0.30, 0.56, 0.72, 1.0],
+        colors: [
+          start,
+          Color.lerp(start, end, 0.22)!,
+          Color.lerp(start, end, 0.88)!,
+          end,
+          end,
+        ],
+      ).createShader(rect);
+    } else {
+      paint.color = e.color;
+    }
+    final scaledStroke = e.strokeWidth * scale;
+    final strokeRect = scaledStroke > 0 ? rect.deflate(scaledStroke / 2) : rect;
+    final stroke = Paint()
+      ..color = e.strokeColor ?? Colors.transparent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = scaledStroke;
+    if (e.shape == ShapeType.circle) {
+      canvas.drawOval(rect, paint);
+      if (scaledStroke > 0) canvas.drawOval(strokeRect, stroke);
+    } else {
+      canvas.drawRect(rect, paint);
+      if (scaledStroke > 0) canvas.drawRect(strokeRect, stroke);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PreviewShapePainter oldDelegate) =>
+      oldDelegate.e != e || oldDelegate.scale != scale;
+}

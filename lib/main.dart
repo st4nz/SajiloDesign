@@ -17,27 +17,28 @@ import 'widgets/app_bottom_bar.dart';
 
 ThemeData _buildTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
-  const accent = Color(0xFFD6382E);
-  const paper = Color(0xFFFAF9F6);
-  const ink = Color(0xFF171513);
-  const mutedInk = Color(0xFF6B655D);
-  const sand = Color(0xFFF0ECE4);
-  const hairline = Color(0xFFE4E0D8);
+  const violet = Color(0xFF7D2AE8);
+  const cyan = Color(0xFF00C4CC);
+  const surface = Color(0xFFF7F8FA);
+  const ink = Color(0xFF0E1318);
+  const mutedInk = Color(0xFF5B616E);
+  const chipBg = Color(0xFFEDF0F5);
+  const hairline = Color(0xFFE1E4EA);
 
   final scheme = ColorScheme.fromSeed(
-    seedColor: accent,
+    seedColor: violet,
     brightness: brightness,
   ).copyWith(
-    primary: accent,
+    primary: violet,
     onPrimary: Colors.white,
-    secondary: ink,
+    secondary: cyan,
     onSecondary: Colors.white,
-    tertiary: const Color(0xFF214E8A),
-    surface: isDark ? const Color(0xFF121110) : paper,
-    onSurface: isDark ? const Color(0xFFF4F1EB) : ink,
-    onSurfaceVariant: isDark ? const Color(0xFFACA59A) : mutedInk,
-    surfaceContainerHighest: isDark ? const Color(0xFF22201D) : sand,
-    outlineVariant: isDark ? const Color(0xFF2F2C27) : hairline,
+    tertiary: const Color(0xFF2D68FF),
+    surface: isDark ? const Color(0xFF14161A) : surface,
+    onSurface: isDark ? const Color(0xFFF4F6F9) : ink,
+    onSurfaceVariant: isDark ? const Color(0xFFA0A7B4) : mutedInk,
+    surfaceContainerHighest: isDark ? const Color(0xFF23272F) : chipBg,
+    outlineVariant: isDark ? const Color(0xFF2F343E) : hairline,
   );
   return ThemeData(
     useMaterial3: true,
@@ -47,7 +48,7 @@ ThemeData _buildTheme(Brightness brightness) {
     dividerColor: scheme.outlineVariant,
     textTheme: (isDark ? ThemeData.dark() : ThemeData.light()).textTheme.copyWith(
       headlineLarge: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.6, color: scheme.onSurface),
-      headlineMedium: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.5, color: scheme.onSurface),
+      headlineMedium: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.4, color: scheme.onSurface),
       headlineSmall: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.3, color: scheme.onSurface),
       titleLarge: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.2, color: scheme.onSurface),
       bodyLarge: TextStyle(fontWeight: FontWeight.w400, height: 1.4, color: scheme.onSurface),
@@ -55,42 +56,42 @@ ThemeData _buildTheme(Brightness brightness) {
     appBarTheme: AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
-      backgroundColor: scheme.surface,
+      backgroundColor: isDark ? const Color(0xFF1B1E24) : Colors.white,
       foregroundColor: scheme.onSurface,
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: FontWeight.w700,
         color: scheme.onSurface,
-        letterSpacing: -0.3,
+        letterSpacing: -0.2,
       ),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: isDark ? const Color(0xFF1A1816) : Colors.white,
+      color: isDark ? const Color(0xFF1D2026) : Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: scheme.outlineVariant),
       ),
       margin: EdgeInsets.zero,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: isDark ? const Color(0xFF1A1816) : Colors.white,
+      fillColor: isDark ? const Color(0xFF1D2026) : Colors.white,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: scheme.outlineVariant),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: scheme.outlineVariant),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: scheme.primary, width: 1.5),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -103,10 +104,10 @@ ThemeData _buildTheme(Brightness brightness) {
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: isDark ? const Color(0xFF1A1816) : Colors.white,
+      backgroundColor: isDark ? const Color(0xFF1D2026) : Colors.white,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
     ),
   );
