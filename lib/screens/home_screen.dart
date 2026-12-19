@@ -65,7 +65,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 80),
 
           // Centered greeting headline above the search bar.
           Padding(
