@@ -21,7 +21,7 @@ ThemeData _buildTheme(Brightness brightness) {
   final scheme = ColorScheme.fromSeed(
     seedColor: seed,
     brightness: brightness,
-    surface: isDark ? const Color(0xFF0B0B0F) : const Color(0xFFF7F7FA),
+    surface: isDark ? const Color(0xFF0B0B0F) : Colors.white,
   );
   final base = ThemeData(
     useMaterial3: true,
