@@ -15,6 +15,7 @@ import 'screens/search_screen.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
 import 'widgets/glass_surface.dart';
+import 'widgets/update_prompt.dart';
 
 ThemeData _buildTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
@@ -189,6 +190,9 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     _loadDrafts();
     unawaited(FontStore.loadAll());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(UpdatePrompt.checkAndShow(context));
+    });
   }
 
   Future<void> _loadDrafts() async {

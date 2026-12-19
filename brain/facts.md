@@ -19,8 +19,13 @@ Durable facts about me and the project. Update when something becomes true.
 - Android `applicationId`: `com.sajilodesign.app`.
 - Tests: `flutter test` (navigation, draft storage, and editor persistence).
 - Fonts: Phosphor icon fonts in `assets/fonts/`.
+- Distribution: sideloaded APK from GitHub Releases (no Play Store).
+- In-app updater: checks GitHub Releases at startup (throttled to once an
+  hour), downloads the ABI-matched APK to the cache and opens Android's
+  package installer.
 
 ## Status
 
-- Done: bottom bar, home templates, templates filter, create canvas sizes, drafts, canvas editor (text, shapes, photos, backgrounds, layers, undo/redo).
+- Beta: version restarted at `0.1.0` (`v1.0.0` release deleted).
+- Done: bottom bar, home templates, templates filter, create canvas sizes, drafts, canvas editor (text, shapes, photos, backgrounds, layers, undo/redo), CI with per-ABI APKs on GitHub Releases, in-app updater.
 - Next: high-quality export/share.

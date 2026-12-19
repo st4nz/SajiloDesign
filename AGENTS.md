@@ -15,7 +15,9 @@ this repository. Read it before making changes.
 ## Hard rules
 
 1. **Local-only.** Never add network calls, accounts, analytics, or tracking.
-   Drafts persist via `shared_preferences` only.
+   The one exception is the in-app updater, which may call this repo's
+   GitHub Releases API to download a newer APK. Drafts persist via
+   `shared_preferences` only.
 2. **No backend.** Do not introduce servers, auth, or cloud sync.
 3. **Android-first.** iOS/web are optional later; do not break Android builds.
 4. **Conventional Commits.** Every change is committed with a conventional

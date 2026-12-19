@@ -26,6 +26,14 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-19 — Always use `GlassThemeData.minimal()` (shader-free glass).**
   Because heavy fragment shaders hurt GPU/battery on budget Android devices and web. Alternative considered: default `GlassThemeData()` / `GlassQuality.premium` (rejected: unnecessary shader cost while `GlassSurfaceStyle.solid` covers cards and a solid docked toolbar covers the editor).
 
+- **2026-12-19 — Version restarts at `0.1.0` beta; `v1.0.0` release deleted.**
+  Because the app is still beta and a 1.0 tag overstated its maturity.
+- **2026-12-19 — Updates ship through GitHub Releases, not the Play Store.**
+  The app is sideloaded, so the in-app updater reads this repo's GitHub
+  Releases API (only network call allowed), throttled to once an hour.
+  Alternative considered: Play in-app updates (rejected: requires Play
+  distribution and Play services).
+
 ## Format for new entries
 
 ```
