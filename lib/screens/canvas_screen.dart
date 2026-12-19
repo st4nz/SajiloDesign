@@ -1165,20 +1165,8 @@ class _ShapePainter extends CustomPainter {
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     final paint = Paint()..style = PaintingStyle.fill;
     if (e.gradientEndColor != null) {
-      final start = e.color;
-      final end = e.gradientEndColor!;
-      paint.shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: const [0.0, 0.30, 0.56, 0.72, 1.0],
-        colors: [
-          start,
-          Color.lerp(start, end, 0.22)!,
-          Color.lerp(start, end, 0.88)!,
-          end,
-          end,
-        ],
-      ).createShader(rect);
+      paint.shader =
+          buildSmoothFadeGradient(e.color, e.gradientEndColor!).createShader(rect);
     } else {
       paint.color = e.color;
     }

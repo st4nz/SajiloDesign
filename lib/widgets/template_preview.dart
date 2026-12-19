@@ -7,6 +7,29 @@ import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
 
+/// Smooth cubic-eased vertical scrim gradient (eliminates banding/kinks).
+LinearGradient buildSmoothFadeGradient(Color start, Color end) {
+  const steps = 11;
+  const solidAt = 0.68;
+  final stops = <double>[];
+  final colors = <Color>[];
+  for (var i = 0; i < steps; i++) {
+    final t = (i / (steps - 1)) * solidAt;
+    final u = i / (steps - 1);
+    final eased = u * u * (3 - 2 * u); // smoothstep
+    stops.add(t);
+    colors.add(Color.lerp(start, end, eased)!);
+  }
+  stops.add(1.0);
+  colors.add(end);
+  return LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: stops,
+    colors: colors,
+  );
+}
+
 /// Renders a scaled miniature preview of a [TemplateItem]'s actual layers.
 class TemplatePreview extends StatelessWidget {
   const TemplatePreview({
@@ -221,20 +244,8 @@ class _PreviewShapePainter extends CustomPainter {
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     final paint = Paint()..style = PaintingStyle.fill;
     if (e.gradientEndColor != null) {
-      final start = e.color;
-      final end = e.gradientEndColor!;
-      paint.shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: const [0.0, 0.30, 0.56, 0.72, 1.0],
-        colors: [
-          start,
-          Color.lerp(start, end, 0.22)!,
-          Color.lerp(start, end, 0.88)!,
-          end,
-          end,
-        ],
-      ).createShader(rect);
+      paint.shader =
+          buildSmoothFadeGradient(e.color, e.gradientEndColor!).createShader(rect);
     } else {
       paint.color = e.color;
     }
