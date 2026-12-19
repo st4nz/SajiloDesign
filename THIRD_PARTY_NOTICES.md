@@ -27,3 +27,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Bundled Devanagari fonts
+
+The font files below in `assets/fonts/` are licensed under the SIL Open Font
+License, Version 1.1 (`https://openfontlicense.org`):
+
+- **Mukta** (`Mukta-Regular.ttf`, `Mukta-Bold.ttf`) —
+  Copyright (c) 2014, Girish Dalvi, Ek Type. All rights reserved.
+- **Poppins** (`Poppins-Regular.ttf`, `Poppins-Bold.ttf`) —
+  Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins).
+- **Noto Sans Devanagari** (`NotoSansDevanagari.ttf`) —
+  Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari).
+- **Noto Serif Devanagari** (`NotoSerifDevanagari.ttf`) —
+  Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari).
+- **Yatra One** (`YatraOne-Regular.ttf`) —
+  Copyright 2014 The Yatra Project Authors.

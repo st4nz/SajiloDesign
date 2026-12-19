@@ -2,6 +2,7 @@ import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/main.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/draft_store.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -92,5 +93,44 @@ void main() {
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
     expect(find.text('SALE'), findsOneWidget);
+  });
+
+  testWidgets('text font picker lists Devanagari fonts and persists selection', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Instagram post'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CanvasScreen),
+        matching: find.text('Text'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Font'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Noto Serif Devanagari'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Noto Serif Devanagari'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Mukta'),
+      -200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Mukta'));
+    await tester.pumpAndSettle();
+
+    final drafts = await DraftStore.load();
+    expect(drafts.single.elements.single.fontFamily, 'Mukta');
   });
 }

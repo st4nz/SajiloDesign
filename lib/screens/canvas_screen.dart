@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
@@ -289,6 +290,61 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
     if (picked != null) {
       el.color = picked;
+      _updateElement(el);
+    }
+  }
+
+  Future<void> _pickFont(EditorElement el) async {
+    final picked = await showModalBottomSheet<FontOption>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.7,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text('Font', style: Theme.of(context).textTheme.titleLarge),
+              ),
+              for (final font in editorFonts)
+                ListTile(
+                  title: Text(
+                    font.label,
+                    style: TextStyle(
+                      fontFamily: font.family,
+                      fontVariations: font.variableWeight
+                          ? const [FontVariation('wght', 500)]
+                          : null,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'नमस्ते · SajiloDesign',
+                    style: TextStyle(
+                      fontFamily: font.family,
+                      fontSize: 16,
+                      fontVariations: font.variableWeight
+                          ? const [FontVariation('wght', 400)]
+                          : null,
+                    ),
+                  ),
+                  selected: el.fontFamily == font.family,
+                  trailing: el.fontFamily == font.family
+                      ? Icon(PhosphorIconsRegular.caretRight,
+                          size: 16, color: Theme.of(context).colorScheme.primary)
+                      : null,
+                  onTap: () => Navigator.pop(context, font),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null) {
+      el.fontFamily = picked.family;
       _updateElement(el);
     }
   }
@@ -646,6 +702,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 _SelectionActions(
                   element: _selected!,
                   onColor: () => _pickColor(_selected!),
+                  onFont: () => _pickFont(_selected!),
                   onFontSize: (v) {
                     _selected!.fontSize = v;
                     _updateElement(_selected!);
@@ -781,6 +838,9 @@ class _ElementViewState extends State<_ElementView> {
   Widget _render(EditorElement e, double w, double h) {
     switch (e.type) {
       case ElementType.text:
+        final isVariable = editorFonts.any(
+          (f) => f.family == e.fontFamily && f.variableWeight,
+        );
         return Container(
           width: w,
           height: h,
@@ -790,6 +850,10 @@ class _ElementViewState extends State<_ElementView> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: e.fontSize * widget.scale,
+              fontFamily: e.fontFamily,
+              fontVariations: isVariable
+                  ? [FontVariation('wght', e.bold ? 700 : 400)]
+                  : null,
               color: e.color,
               fontWeight: e.bold ? FontWeight.bold : FontWeight.normal,
               fontStyle: e.italic ? FontStyle.italic : FontStyle.normal,
@@ -888,6 +952,7 @@ class _SelectionActions extends StatelessWidget {
   const _SelectionActions({
     required this.element,
     required this.onColor,
+    required this.onFont,
     required this.onFontSize,
     required this.onDuplicate,
     required this.onBringFront,
@@ -897,6 +962,7 @@ class _SelectionActions extends StatelessWidget {
 
   final EditorElement element;
   final VoidCallback onColor;
+  final VoidCallback onFont;
   final ValueChanged<double> onFontSize;
   final VoidCallback onDuplicate;
   final VoidCallback onBringFront;
@@ -916,7 +982,8 @@ class _SelectionActions extends StatelessWidget {
         child: Row(
           children: [
             IconButton(onPressed: onColor, icon: const Icon(PhosphorIconsRegular.paintBrush), tooltip: 'Color', iconSize: 20),
-            if (element.type == ElementType.text)
+            if (element.type == ElementType.text) ...[
+              IconButton(onPressed: onFont, icon: const Icon(PhosphorIconsRegular.textAa), tooltip: 'Font', iconSize: 20),
               SizedBox(
                 width: 120,
                 child: Slider(
@@ -926,6 +993,7 @@ class _SelectionActions extends StatelessWidget {
                   onChanged: onFontSize,
                 ),
               ),
+            ],
             IconButton(onPressed: onDuplicate, icon: const Icon(PhosphorIconsRegular.copy), tooltip: 'Duplicate', iconSize: 20),
             IconButton(onPressed: onBringFront, icon: const Icon(PhosphorIconsRegular.selectionForeground), tooltip: 'Bring to front', iconSize: 20),
             IconButton(onPressed: onSendBack, icon: const Icon(PhosphorIconsRegular.selectionBackground), tooltip: 'Send to back', iconSize: 20),

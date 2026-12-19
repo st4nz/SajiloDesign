@@ -39,6 +39,36 @@ class TemplateItem {
   };
 }
 
+class FontOption {
+  const FontOption({
+    required this.label,
+    required this.family,
+    this.variableWeight = false,
+  });
+
+  final String label;
+  final String? family;
+  final bool variableWeight;
+}
+
+/// Bundled open-licensed Devanagari + Latin fonts (see THIRD_PARTY_NOTICES.md).
+const editorFonts = <FontOption>[
+  FontOption(label: 'System', family: null),
+  FontOption(label: 'Mukta', family: 'Mukta'),
+  FontOption(label: 'Poppins', family: 'Poppins'),
+  FontOption(
+    label: 'Noto Sans Devanagari',
+    family: 'NotoSansDevanagari',
+    variableWeight: true,
+  ),
+  FontOption(
+    label: 'Noto Serif Devanagari',
+    family: 'NotoSerifDevanagari',
+    variableWeight: true,
+  ),
+  FontOption(label: 'Yatra One', family: 'YatraOne'),
+];
+
 const canvasPresets = <CanvasPreset>[
   CanvasPreset('Instagram post', 1080, 1080),
   CanvasPreset('Story / Reel', 1080, 1920),

@@ -19,6 +19,7 @@ class EditorElement {
     this.locked = false,
     this.text = 'Text',
     this.fontSize = 32,
+    this.fontFamily,
     this.bold = false,
     this.italic = false,
     this.color = const Color(0xFF111111),
@@ -41,6 +42,7 @@ class EditorElement {
   bool locked;
   String text;
   double fontSize;
+  String? fontFamily;
   bool bold;
   bool italic;
   Color color;
@@ -63,6 +65,7 @@ class EditorElement {
         locked: locked,
         text: text,
         fontSize: fontSize,
+        fontFamily: fontFamily,
         bold: bold,
         italic: italic,
         color: color,
@@ -86,6 +89,7 @@ class EditorElement {
         'locked': locked,
         'text': text,
         'fontSize': fontSize,
+        'fontFamily': fontFamily,
         'bold': bold,
         'italic': italic,
         'color': color.toARGB32(),
@@ -115,6 +119,7 @@ class EditorElement {
       locked: json['locked'] as bool? ?? false,
       text: json['text'] as String? ?? 'Text',
       fontSize: (json['fontSize'] as num?)?.toDouble() ?? 32,
+      fontFamily: json['fontFamily'] as String?,
       bold: json['bold'] as bool? ?? false,
       italic: json['italic'] as bool? ?? false,
       color: c(json['color'] as int?, const Color(0xFF111111)),

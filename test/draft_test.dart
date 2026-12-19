@@ -25,6 +25,7 @@ void main() {
           x: 10,
           y: 20,
           text: 'SALE',
+          fontFamily: 'Mukta',
           bold: true,
         ),
         EditorElement(
@@ -48,6 +49,7 @@ void main() {
     expect(restored.elements.length, 2);
     expect(restored.elements.first.id, 'el_1');
     expect(restored.elements.first.text, 'SALE');
+    expect(restored.elements.first.fontFamily, 'Mukta');
     expect(restored.elements.first.bold, isTrue);
     expect(restored.elements.last.shape, ShapeType.circle);
   });
