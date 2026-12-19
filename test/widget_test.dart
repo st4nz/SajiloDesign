@@ -1,6 +1,8 @@
-import 'package:design_maker/main.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:design_maker/icons/phosphor_icons.dart';
+import 'package:design_maker/main.dart';
+import 'package:design_maker/screens/canvas_screen.dart';
+import 'package:design_maker/services/draft_store.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -55,5 +57,40 @@ void main() {
     // Back lands on Drafts, where the saved draft is listed.
     expect(find.text('Instagram post'), findsOneWidget);
     expect(find.textContaining('1080 × 1080'), findsOneWidget);
+  });
+
+  testWidgets('editor template assigns unique IDs and persists across reopen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Instagram post'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CanvasScreen),
+        matching: find.text('Templates'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sale badge'));
+    await tester.pumpAndSettle();
+    expect(find.text('SALE'), findsOneWidget);
+
+    final drafts = await DraftStore.load();
+    expect(drafts, hasLength(1));
+    final ids = drafts.single.elements.map((e) => e.id).toList();
+    expect(ids, hasLength(3));
+    expect(ids.toSet(), hasLength(3));
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Instagram post'));
+    await tester.pumpAndSettle();
+    expect(find.text('SALE'), findsOneWidget);
   });
 }

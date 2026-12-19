@@ -1,14 +1,39 @@
 import 'package:design_maker/models/draft.dart';
+import 'package:design_maker/models/editor_element.dart';
+import 'package:design_maker/services/draft_store.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('Draft JSON round-trips', () {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('Draft JSON round-trips with elements and backgroundColor', () {
     final draft = Draft(
       id: '42',
       title: 'Bakery Sale Post',
       width: 1080,
       height: 1080,
       createdAt: DateTime(2026, 12, 19, 10, 30),
+      backgroundColor: const Color(0xFFFFE4EC),
+      elements: [
+        EditorElement(
+          id: 'el_1',
+          type: ElementType.text,
+          x: 10,
+          y: 20,
+          text: 'SALE',
+          bold: true,
+        ),
+        EditorElement(
+          id: 'el_2',
+          type: ElementType.shape,
+          shape: ShapeType.circle,
+          color: const Color(0xFFEC5F8F),
+        ),
+      ],
     );
 
     final restored = Draft.fromJson(draft.toJson());
@@ -19,5 +44,29 @@ void main() {
     expect(restored.height, 1080);
     expect(restored.createdAt, draft.createdAt);
     expect(restored.sizeLabel, '1080 × 1080');
+    expect(restored.backgroundColor, const Color(0xFFFFE4EC));
+    expect(restored.elements.length, 2);
+    expect(restored.elements.first.id, 'el_1');
+    expect(restored.elements.first.text, 'SALE');
+    expect(restored.elements.first.bold, isTrue);
+    expect(restored.elements.last.shape, ShapeType.circle);
+  });
+
+  test('DraftStore.upsert serializes concurrent writes without losing drafts', () async {
+    await Future.wait([
+      for (var i = 0; i < 5; i++)
+        DraftStore.upsert(
+          Draft(
+            id: 'd_$i',
+            title: 'Draft $i',
+            width: 1080,
+            height: 1080,
+            createdAt: DateTime(2026, 12, 19, 10, i),
+          ),
+        ),
+    ]);
+
+    final saved = await DraftStore.load();
+    expect(saved.map((d) => d.id).toSet(), {'d_0', 'd_1', 'd_2', 'd_3', 'd_4'});
   });
 }
