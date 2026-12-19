@@ -60,7 +60,27 @@ void main() {
     expect(find.textContaining('1080 × 1080'), findsOneWidget);
   });
 
-  testWidgets('editor template assigns unique IDs and persists across reopen', (
+  testWidgets('Home and Templates show News and Sports categories when empty', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('News'), findsOneWidget);
+    expect(find.text('Sports'), findsOneWidget);
+    expect(find.text('No templates yet.'), findsOneWidget);
+
+    await tester.tap(find.text('Templates'));
+    await tester.pumpAndSettle();
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('News'), findsOneWidget);
+    expect(find.text('Sports'), findsOneWidget);
+    await tester.tap(find.text('Sports').last);
+    await tester.pumpAndSettle();
+    expect(find.text('No Sports templates yet.'), findsOneWidget);
+  });
+
+  testWidgets('editor elements assign unique IDs and persist across reopen', (
     tester,
   ) async {
     await tester.pumpWidget(const DesignMakerApp());
@@ -78,21 +98,37 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sale badge'));
+    expect(find.text('No templates yet.'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    expect(find.text('SALE'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CanvasScreen),
+        matching: find.text('Text'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CanvasScreen),
+        matching: find.text('Text'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Double-tap to edit'), findsNWidgets(2));
 
     final drafts = await DraftStore.load();
     expect(drafts, hasLength(1));
     final ids = drafts.single.elements.map((e) => e.id).toList();
-    expect(ids, hasLength(3));
-    expect(ids.toSet(), hasLength(3));
+    expect(ids, hasLength(2));
+    expect(ids.toSet(), hasLength(2));
 
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
-    expect(find.text('SALE'), findsOneWidget);
+    expect(find.text('Double-tap to edit'), findsNWidgets(2));
   });
 
   testWidgets('text font picker lists Devanagari fonts and persists selection', (

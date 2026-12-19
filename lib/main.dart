@@ -245,6 +245,8 @@ class _AppShellState extends State<AppShell> {
                 height: template.height,
               ),
             ),
+            onCreate: _showCreateSheet,
+            onOpenTemplates: () => setState(() => _tab = 1),
           ),
           SearchScreen(
             onUseTemplate: (template) => unawaited(

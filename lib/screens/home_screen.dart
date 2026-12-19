@@ -4,14 +4,20 @@ import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onUseTemplate});
+  const HomeScreen({
+    super.key,
+    required this.onUseTemplate,
+    required this.onCreate,
+    required this.onOpenTemplates,
+  });
 
   final ValueChanged<TemplateItem> onUseTemplate;
+  final VoidCallback onCreate;
+  final VoidCallback onOpenTemplates;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final featured = templates.take(3).toList();
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -52,41 +58,65 @@ class HomeScreen extends StatelessWidget {
               subtitle: 'Blank canvas, your size',
               color: theme.colorScheme.secondary,
               accent: theme.colorScheme.primary,
-              onTap: () => onUseTemplate(templates.first),
+              onTap: onCreate,
             ),
             const SizedBox(height: 28),
-            _SectionHeader(title: 'Featured', action: 'See all'),
+            _SectionHeader(title: 'Categories', action: '${templateCategories.length}'),
             const SizedBox(height: 12),
-            SizedBox(
-              height: 190,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: featured.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (context, i) => _FeaturedCard(
-                  template: featured[i],
-                  onTap: () => onUseTemplate(featured[i]),
-                ),
-              ),
+            Row(
+              children: [
+                for (var i = 0; i < templateCategories.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(
+                    child: _CategoryCard(
+                      label: templateCategories[i],
+                      icon: templateCategories[i] == 'News'
+                          ? PhosphorIconsRegular.article
+                          : PhosphorIconsRegular.squaresFour,
+                      color: templateCategories[i] == 'News'
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.tertiary,
+                      onTap: onOpenTemplates,
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 28),
             _SectionHeader(title: 'All templates', action: '${templates.length}'),
             const SizedBox(height: 12),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: templates.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: .88,
+            if (templates.isEmpty)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
+                decoration: BoxDecoration(
+                  color: theme.cardTheme.color,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: theme.colorScheme.outlineVariant),
+                ),
+                child: Text(
+                  'No templates yet.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              )
+            else
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: templates.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: .88,
+                ),
+                itemBuilder: (context, index) => _TemplateCard(
+                  template: templates[index],
+                  onTap: () => onUseTemplate(templates[index]),
+                ),
               ),
-              itemBuilder: (context, index) => _TemplateCard(
-                template: templates[index],
-                onTap: () => onUseTemplate(templates[index]),
-              ),
-            ),
           ],
         ),
       ),
@@ -188,22 +218,31 @@ class _HeroCard extends StatelessWidget {
   }
 }
 
-class _FeaturedCard extends StatelessWidget {
-  const _FeaturedCard({required this.template, required this.onTap});
-  final TemplateItem template;
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 148,
+        height: 112,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: template.color,
+          color: color,
           borderRadius: BorderRadius.circular(12),
         ),
-        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -213,19 +252,15 @@ class _FeaturedCard extends StatelessWidget {
                 color: Colors.black.withValues(alpha: .16),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(template.icon, color: Colors.white, size: 20),
+              child: Icon(icon, color: Colors.white, size: 20),
             ),
             const Spacer(),
             Text(
-              template.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15, height: 1.2),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              template.category,
-              style: TextStyle(color: Colors.white.withValues(alpha: .82), fontSize: 11, fontWeight: FontWeight.w500),
+              label,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),

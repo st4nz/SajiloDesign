@@ -16,7 +16,10 @@ class _SearchScreenState extends State<SearchScreen> {
   String _query = '';
   String _category = 'All';
 
-  List<String> get _categories => ['All', ...{for (final t in templates) t.category}];
+  List<String> get _categories => [
+    'All',
+    ...{...templateCategories, for (final t in templates) t.category},
+  ];
 
   List<TemplateItem> get _results {
     final q = _query.trim().toLowerCase();
@@ -86,7 +89,17 @@ class _SearchScreenState extends State<SearchScreen> {
             if (results.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 48),
-                child: Text('No templates match "${_query.trim()}".', textAlign: TextAlign.center),
+                child: Text(
+                  _query.trim().isNotEmpty
+                      ? 'No templates match "${_query.trim()}".'
+                      : _category == 'All'
+                          ? 'No templates yet.'
+                          : 'No $_category templates yet.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               )
             else
               for (final template in results) ...[

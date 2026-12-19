@@ -30,11 +30,8 @@ class TemplateItem {
   String get sizeLabel => '$width × $height';
 
   IconData get icon => switch (category) {
-    'Story' => PhosphorIconsRegular.deviceMobile,
-    'Poster' => PhosphorIconsRegular.article,
-    'Presentation' => PhosphorIconsRegular.presentation,
-    'Menu' => PhosphorIconsRegular.forkKnife,
-    'Video' => PhosphorIconsFill.playCircle,
+    'News' => PhosphorIconsRegular.article,
+    'Sports' => PhosphorIconsRegular.squaresFour,
     _ => PhosphorIconsRegular.square,
   };
 }
@@ -77,61 +74,8 @@ const canvasPresets = <CanvasPreset>[
   CanvasPreset('Video thumbnail', 1280, 720),
 ];
 
-const templates = <TemplateItem>[
-  TemplateItem(
-    name: 'Bakery Sale Post',
-    category: 'Social post',
-    width: 1080,
-    height: 1080,
-    color: Color(0xFFE8833A),
-  ),
-  TemplateItem(
-    name: 'Summer Story',
-    category: 'Story',
-    width: 1080,
-    height: 1920,
-    color: Color(0xFFEC5F8F),
-  ),
-  TemplateItem(
-    name: 'Music Event Poster',
-    category: 'Poster',
-    width: 1240,
-    height: 1754,
-    color: Color(0xFF6C3CE9),
-  ),
-  TemplateItem(
-    name: 'Portfolio Cover',
-    category: 'Presentation',
-    width: 1920,
-    height: 1080,
-    color: Color(0xFF2F6FED),
-  ),
-  TemplateItem(
-    name: 'Coffee Shop Menu',
-    category: 'Menu',
-    width: 1240,
-    height: 1754,
-    color: Color(0xFF8A5A2B),
-  ),
-  TemplateItem(
-    name: 'New Arrival Post',
-    category: 'Social post',
-    width: 1080,
-    height: 1080,
-    color: Color(0xFF0FA3A3),
-  ),
-  TemplateItem(
-    name: 'Fitness Class Story',
-    category: 'Story',
-    width: 1080,
-    height: 1920,
-    color: Color(0xFF43AA8B),
-  ),
-  TemplateItem(
-    name: 'Workshop Thumbnail',
-    category: 'Video',
-    width: 1280,
-    height: 720,
-    color: Color(0xFFEF476F),
-  ),
-];
+/// Template categories shown in Home and Templates.
+const templateCategories = <String>['News', 'Sports'];
+
+/// Starter templates (populated once exact designs are added).
+const templates = <TemplateItem>[];

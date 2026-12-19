@@ -21,26 +21,7 @@ class _EditorTemplate {
   final List<EditorElement> Function(double w, double h, String Function() id) build;
 }
 
-final List<_EditorTemplate> _editorTemplates = [
-  _EditorTemplate('Bold headline', const Color(0xFF111111), (w, h, id) => [
-        EditorElement(id: id(), type: ElementType.text, x: w * .1, y: h * .34, width: w * .8, height: h * .18, text: 'YOUR BIG IDEA', fontSize: w * .09, bold: true, color: Colors.white),
-        EditorElement(id: id(), type: ElementType.text, x: w * .1, y: h * .54, width: w * .8, height: h * .1, text: 'Say it in one line.', fontSize: w * .035, color: const Color(0xFFBBBBBB)),
-      ]),
-  _EditorTemplate('Quote', const Color(0xFFFFF3E0), (w, h, id) => [
-        EditorElement(id: id(), type: ElementType.text, x: w * .12, y: h * .3, width: w * .76, height: h * .3, text: '“Simplicity is the ultimate sophistication.”', fontSize: w * .055, italic: true, color: const Color(0xFF4E342E)),
-        EditorElement(id: id(), type: ElementType.text, x: w * .12, y: h * .66, width: w * .76, height: h * .08, text: '— Leonardo da Vinci', fontSize: w * .03, color: const Color(0xFF8D6E63)),
-      ]),
-  _EditorTemplate('Sale badge', const Color(0xFFFFE4EC), (w, h, id) => [
-        EditorElement(id: id(), type: ElementType.shape, x: w * .22, y: h * .22, width: w * .56, height: w * .56, shape: ShapeType.circle, color: const Color(0xFFEC5F8F)),
-        EditorElement(id: id(), type: ElementType.text, x: w * .2, y: h * .4, width: w * .6, height: h * .14, text: 'SALE', fontSize: w * .11, bold: true, color: Colors.white),
-        EditorElement(id: id(), type: ElementType.text, x: w * .2, y: h * .55, width: w * .6, height: h * .08, text: '50% OFF', fontSize: w * .04, bold: true, color: Colors.white),
-      ]),
-  _EditorTemplate('Minimal poster', const Color(0xFF1A1A2E), (w, h, id) => [
-        EditorElement(id: id(), type: ElementType.shape, x: w * .1, y: h * .1, width: w * .8, height: h * .8, shape: ShapeType.rectangle, color: const Color(0xFF16213E), strokeColor: const Color(0xFF6C3CE9), strokeWidth: w * .006),
-        EditorElement(id: id(), type: ElementType.text, x: w * .18, y: h * .3, width: w * .64, height: h * .2, text: 'EVENT\nNIGHT', fontSize: w * .1, bold: true, color: Colors.white),
-        EditorElement(id: id(), type: ElementType.text, x: w * .18, y: h * .62, width: w * .64, height: h * .08, text: 'FRIDAY · 8 PM', fontSize: w * .032, color: const Color(0xFF9D8DF1)),
-      ]),
-];
+final List<_EditorTemplate> _editorTemplates = [];
 
 class CanvasScreen extends StatefulWidget {
   const CanvasScreen({super.key, required this.draft});
@@ -608,16 +589,25 @@ class _CanvasScreenState extends State<CanvasScreen> {
           children: [
             Padding(padding: const EdgeInsets.all(16), child: Text('Templates', style: Theme.of(context).textTheme.titleLarge)),
             Expanded(
-              child: ListView(
-                children: [
-                  for (final t in _editorTemplates)
-                    ListTile(
-                      leading: Container(width: 44, height: 44, decoration: BoxDecoration(color: t.background, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.grey.shade300))),
-                      title: Text(t.name),
-                      onTap: () { Navigator.pop(context); _applyTemplate(t); },
+              child: _editorTemplates.isEmpty
+                  ? Center(
+                      child: Text(
+                        'No templates yet.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    )
+                  : ListView(
+                      children: [
+                        for (final t in _editorTemplates)
+                          ListTile(
+                            leading: Container(width: 44, height: 44, decoration: BoxDecoration(color: t.background, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.grey.shade300))),
+                            title: Text(t.name),
+                            onTap: () { Navigator.pop(context); _applyTemplate(t); },
+                          ),
+                      ],
                     ),
-                ],
-              ),
             ),
           ],
         ),
