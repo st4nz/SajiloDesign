@@ -159,7 +159,7 @@ class DesignMakerApp extends StatelessWidget {
       adaptiveQuality: true,
       respectSystemAccessibility: true,
       brightnessResolver: Theme.maybeBrightnessOf,
-      theme: const GlassThemeData(),
+      theme: const GlassThemeData.minimal(),
       child: MaterialApp(
         title: 'SajiloDesign',
         debugShowCheckedModeBanner: false,
