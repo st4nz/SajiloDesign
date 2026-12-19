@@ -93,35 +93,37 @@ final templates = <TemplateItem>[
     color: const Color(0xFFC40D1E),
     backgroundColor: const Color(0xFFC40D1E),
     buildElements: (w, h, id) => [
-      // Main background photo slot.
+      // Main background photo slot (full height so no seam below gradient).
       EditorElement(
         id: id(),
-        type: ElementType.shape,
+        type: ElementType.image,
         shape: ShapeType.rectangle,
         x: 0,
         y: 0,
         width: w,
-        height: h * 0.78,
+        height: h,
         zIndex: 0,
         color: const Color(0xFFD9DEE3),
+        text: 'Add photo',
       ),
-      // Bottom crimson fade overlay.
+      // Bottom crimson fade overlay (locked so taps reach the photo slot).
       EditorElement(
         id: id(),
         type: ElementType.shape,
         shape: ShapeType.rectangle,
         x: 0,
-        y: h * 0.28,
+        y: h * 0.25,
         width: w,
-        height: h * 0.72,
+        height: h * 0.75,
         zIndex: 1,
+        locked: true,
         color: const Color(0x00C40D1E),
         gradientEndColor: const Color(0xFFC40D1E),
       ),
       // Inset circular photo slot on the left.
       EditorElement(
         id: id(),
-        type: ElementType.shape,
+        type: ElementType.image,
         shape: ShapeType.circle,
         x: w * 0.095,
         y: h * 0.305,
@@ -130,7 +132,8 @@ final templates = <TemplateItem>[
         zIndex: 2,
         color: const Color(0xFFF6C644),
         strokeColor: Colors.white,
-        strokeWidth: w * 0.013,
+        strokeWidth: w * 0.014,
+        text: 'Add photo',
       ),
       // Vertical white accent line.
       EditorElement(
@@ -165,7 +168,7 @@ final templates = <TemplateItem>[
         width: w * 0.79,
         height: h * 0.165,
         zIndex: 5,
-        text: 'चालू आर्थिक वर्षको बजेट\nकार्यान्वयन तीव्र',
+        text: 'तपाईंको मुख्य समाचार\nशीर्षक यहाँ लेख्नुहोस्',
         fontFamily: 'Mukta',
         fontSize: w * 0.072,
         bold: true,
@@ -182,7 +185,7 @@ final templates = <TemplateItem>[
         width: w * 0.79,
         height: h * 0.115,
         zIndex: 6,
-        text: 'राष्ट्रिय गौरवका आयोजनाहरू समयमै सम्पन्न\nगर्न मन्त्रालयद्वारा उच्चस्तरीय टोली परिचालन',
+        text: 'छोटो विवरण र महत्त्वपूर्ण जानकारी\nयहाँ राख्नुहोस् — सम्पादन गर्न डबल-ट्याप गर्नुहोस्',
         fontFamily: 'Mukta',
         fontSize: w * 0.039,
         color: Colors.white,

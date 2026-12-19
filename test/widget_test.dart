@@ -82,7 +82,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('News Template 1'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('चालू आर्थिक वर्षको बजेट'), findsOneWidget);
+    expect(find.textContaining('तपाईंको मुख्य समाचार'), findsOneWidget);
+    expect(find.text('Add photo'), findsNWidgets(2));
 
     final drafts = await DraftStore.load();
     expect(drafts, hasLength(1));

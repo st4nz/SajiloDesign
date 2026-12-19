@@ -150,15 +150,48 @@ class _CanvasScreenState extends State<CanvasScreen> {
     }
   }
 
-  Future<void> _addImage(ImageSource source) async {
+  Future<String?> _pickAndStoreImage(ImageSource source) async {
     final picked = await _picker.pickImage(source: source);
-    if (picked == null) return;
+    if (picked == null) return null;
     final folder = await _uploadsDir();
     final ext = picked.path.split('.').last.toLowerCase();
     final dest = File('${folder.path}/${_newId()}.${ext.isEmpty ? 'png' : ext}');
     await File(picked.path).copy(dest.path);
     await _loadUploads();
-    _addImagePath(dest.path);
+    return dest.path;
+  }
+
+  Future<void> _addImage(ImageSource source) async {
+    final path = await _pickAndStoreImage(source);
+    if (path != null) _addImagePath(path);
+  }
+
+  Future<void> _replaceImage(EditorElement el) async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(PhosphorIconsRegular.camera),
+              title: const Text('Take photo'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(PhosphorIconsRegular.images),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    final path = await _pickAndStoreImage(source);
+    if (path == null) return;
+    el.imagePath = path;
+    _updateElement(el);
   }
 
   void _addImagePath(String path) {
@@ -744,7 +777,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                 canvasSize: Size(canvasWidth, canvasHeight),
                                 onSelect: () => setState(() => _selectedId = e.id),
                                 onChanged: (updated) => _updateElement(updated),
-                                onEdit: () => _editText(e),
+                                onEdit: () {
+                                  if (e.type == ElementType.text) {
+                                    _editText(e);
+                                  } else if (e.type == ElementType.image) {
+                                    _replaceImage(e);
+                                  }
+                                },
                                 designSize: Size(_draft.width.toDouble(), _draft.height.toDouble()),
                               ),
                         ],
@@ -758,6 +797,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                   element: _selected!,
                   onColor: () => _pickColor(_selected!),
                   onFont: () => _pickFont(_selected!),
+                  onReplaceImage: () => _replaceImage(_selected!),
                   onFontSize: (v) {
                     _selected!.fontSize = v;
                     _updateElement(_selected!);
@@ -813,35 +853,39 @@ class _ElementViewState extends State<_ElementView> {
     final top = e.y * s;
     final w = e.width * s;
     final h = e.height * s;
+    final passThrough = e.locked && e.type == ElementType.shape && e.gradientEndColor != null;
     return Positioned(
       left: left,
       top: top,
-      child: GestureDetector(
-        onTap: widget.onSelect,
-        onDoubleTap: e.type == ElementType.text ? widget.onEdit : null,
-        onPanStart: (_) => widget.onSelect(),
-        onPanUpdate: (d) {
-          if (e.locked) return;
-          e.x += d.delta.dx / s;
-          e.y += d.delta.dy / s;
-          widget.onChanged(e);
-        },
-        child: Transform.rotate(
-          angle: e.rotation,
-          child: Opacity(
-            opacity: e.opacity,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                _render(e, w, h),
-                if (widget.selected && !e.locked) ...[
-                  Positioned.fill(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.blue, width: 1.5)))),
-                  _handle(Alignment.topLeft, (dx, dy) => _resize(e, s, dx, dy, topLeft: true), s),
-                  _handle(Alignment.topRight, (dx, dy) => _resize(e, s, dx, dy, topRight: true), s),
-                  _handle(Alignment.bottomLeft, (dx, dy) => _resize(e, s, dx, dy, bottomLeft: true), s),
-                  _handle(Alignment.bottomRight, (dx, dy) => _resize(e, s, dx, dy, bottomRight: true), s),
+      child: IgnorePointer(
+        ignoring: passThrough,
+        child: GestureDetector(
+          onTap: widget.onSelect,
+          onDoubleTap: (e.type == ElementType.text || e.type == ElementType.image) ? widget.onEdit : null,
+          onPanStart: (_) => widget.onSelect(),
+          onPanUpdate: (d) {
+            if (e.locked) return;
+            e.x += d.delta.dx / s;
+            e.y += d.delta.dy / s;
+            widget.onChanged(e);
+          },
+          child: Transform.rotate(
+            angle: e.rotation,
+            child: Opacity(
+              opacity: e.opacity,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _render(e, w, h),
+                  if (widget.selected && !e.locked) ...[
+                    Positioned.fill(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.blue, width: 1.5)))),
+                    _handle(Alignment.topLeft, s),
+                    _handle(Alignment.topRight, s),
+                    _handle(Alignment.bottomLeft, s),
+                    _handle(Alignment.bottomRight, s),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -849,13 +893,14 @@ class _ElementViewState extends State<_ElementView> {
     );
   }
 
-  void _resize(EditorElement e, double s, double dx, double dy, {bool topLeft = false, bool topRight = false, bool bottomLeft = false, bool bottomRight = false}) {
-    // handled via drag delta on handle
-  }
-
-  Widget _handle(Alignment align, void Function(double, double) onDrag, double s) {
-    return Align(
-      alignment: align,
+  Widget _handle(Alignment align, double s) {
+    const size = 12.0;
+    const half = size / 2;
+    return Positioned(
+      left: align.x < 0 ? -half : null,
+      right: align.x > 0 ? -half : null,
+      top: align.y < 0 ? -half : null,
+      bottom: align.y > 0 ? -half : null,
       child: GestureDetector(
         onPanUpdate: (d) {
           final e = widget.element;
@@ -882,8 +927,8 @@ class _ElementViewState extends State<_ElementView> {
           widget.onChanged(e);
         },
         child: Container(
-          width: 12,
-          height: 12,
+          width: size,
+          height: size,
           decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.blue), shape: BoxShape.circle),
         ),
       ),
@@ -932,8 +977,56 @@ class _ElementViewState extends State<_ElementView> {
           painter: _ShapePainter(e, widget.scale),
         );
       case ElementType.image:
-        if (e.imagePath == null) return const SizedBox();
-        return Image.file(File(e.imagePath!), width: w, height: h, fit: BoxFit.cover);
+        final isCircle = e.shape == ShapeType.circle;
+        final scaledStroke = e.strokeWidth * widget.scale;
+        final content = e.imagePath == null
+            ? Container(
+                width: w,
+                height: h,
+                color: e.color,
+                alignment: (!isCircle && h > w * 0.9)
+                    ? const Alignment(0, -0.58)
+                    : Alignment.center,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      PhosphorIconsRegular.image,
+                      size: (math.min(w, h) * (isCircle ? 0.28 : 0.14)).clamp(16.0, 44.0),
+                      color: const Color(0xFF171513).withValues(alpha: .55),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      e.text.isEmpty ? 'Add photo' : e.text,
+                      style: TextStyle(
+                        fontSize: (math.min(w, h) * (isCircle ? 0.1 : 0.042)).clamp(9.0, 14.0),
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF171513).withValues(alpha: .65),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : Image.file(File(e.imagePath!), width: w, height: h, fit: BoxFit.cover);
+        final clipped = isCircle
+            ? ClipOval(child: SizedBox(width: w, height: h, child: content))
+            : SizedBox(width: w, height: h, child: content);
+        if (scaledStroke <= 0 || e.strokeColor == null) return clipped;
+        return Stack(
+          children: [
+            clipped,
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+                    border: Border.all(color: e.strokeColor!, width: scaledStroke),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
     }
   }
 }
@@ -947,15 +1040,25 @@ class _ShapePainter extends CustomPainter {
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     final paint = Paint()..style = PaintingStyle.fill;
     if (e.gradientEndColor != null) {
+      final start = e.color;
+      final end = e.gradientEndColor!;
       paint.shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [e.color, e.gradientEndColor!],
+        stops: const [0.0, 0.30, 0.56, 0.72, 1.0],
+        colors: [
+          start,
+          Color.lerp(start, end, 0.22)!,
+          Color.lerp(start, end, 0.88)!,
+          end,
+          end,
+        ],
       ).createShader(rect);
     } else {
       paint.color = e.color;
     }
     final scaledStroke = e.strokeWidth * scale;
+    final strokeRect = scaledStroke > 0 ? rect.deflate(scaledStroke / 2) : rect;
     final stroke = Paint()
       ..color = e.strokeColor ?? Colors.transparent
       ..style = PaintingStyle.stroke
@@ -964,13 +1067,13 @@ class _ShapePainter extends CustomPainter {
       case ShapeType.rectangle:
         canvas.drawRect(rect, paint);
         if (scaledStroke > 0) {
-          canvas.drawRect(rect, stroke);
+          canvas.drawRect(strokeRect, stroke);
         }
         break;
       case ShapeType.circle:
         canvas.drawOval(rect, paint);
         if (scaledStroke > 0) {
-          canvas.drawOval(rect, stroke);
+          canvas.drawOval(strokeRect, stroke);
         }
         break;
       case ShapeType.triangle:
@@ -1030,6 +1133,7 @@ class _SelectionActions extends StatelessWidget {
     required this.element,
     required this.onColor,
     required this.onFont,
+    required this.onReplaceImage,
     required this.onFontSize,
     required this.onDuplicate,
     required this.onBringFront,
@@ -1040,6 +1144,7 @@ class _SelectionActions extends StatelessWidget {
   final EditorElement element;
   final VoidCallback onColor;
   final VoidCallback onFont;
+  final VoidCallback onReplaceImage;
   final ValueChanged<double> onFontSize;
   final VoidCallback onDuplicate;
   final VoidCallback onBringFront;
@@ -1058,6 +1163,13 @@ class _SelectionActions extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
+            if (element.type == ElementType.image)
+              IconButton(
+                onPressed: onReplaceImage,
+                icon: const Icon(PhosphorIconsRegular.images),
+                tooltip: 'Add or replace photo',
+                iconSize: 20,
+              ),
             IconButton(onPressed: onColor, icon: const Icon(PhosphorIconsRegular.paintBrush), tooltip: 'Color', iconSize: 20),
             if (element.type == ElementType.text) ...[
               IconButton(onPressed: onFont, icon: const Icon(PhosphorIconsRegular.textAa), tooltip: 'Font', iconSize: 20),
