@@ -25,7 +25,7 @@ class LibraryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             _LibraryCard(
-              icon: Icons.cloud_upload_outlined,
+              icon: PhosphorIconsRegular.cloudArrowUp,
               title: 'My uploads',
               subtitle: 'Images added from the editor',
               color: theme.colorScheme.primary,
@@ -33,7 +33,7 @@ class LibraryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _LibraryCard(
-              icon: Icons.dashboard_customize_outlined,
+              icon: PhosphorIconsRegular.layout,
               title: 'Templates',
               subtitle: '${templates.length} included templates',
               color: theme.colorScheme.tertiary,
@@ -41,7 +41,7 @@ class LibraryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _LibraryCard(
-              icon: Icons.wallpaper_outlined,
+              icon: PhosphorIconsRegular.wall,
               title: 'Backgrounds',
               subtitle: 'Arrives with the editor',
               color: const Color(0xFF43AA8B),
@@ -49,7 +49,7 @@ class LibraryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _LibraryCard(
-              icon: Icons.emoji_emotions_outlined,
+              icon: PhosphorIconsRegular.smiley,
               title: 'Stickers & shapes',
               subtitle: 'Arrives with the editor',
               color: const Color(0xFFEF476F),
@@ -57,7 +57,7 @@ class LibraryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _LibraryCard(
-              icon: Icons.font_download_outlined,
+              icon: PhosphorIconsRegular.textAa,
               title: 'Fonts',
               subtitle: 'Open-licensed fonts only',
               color: const Color(0xFF8A5A2B),

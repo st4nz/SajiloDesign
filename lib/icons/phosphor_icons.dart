@@ -103,6 +103,96 @@ abstract final class PhosphorIconsRegular {
     fontFamily: 'PhosphorRegular',
     matchTextDirection: true,
   );
+  static const arrowClockwise = IconData(
+    0xe036,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const arrowCounterClockwise = IconData(
+    0xe038,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const camera = IconData(
+    0xe10e,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const cloudArrowUp = IconData(
+    0xe1ae,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const copy = IconData(
+    0xe1ca,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const eye = IconData(
+    0xe220,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const eyeSlash = IconData(
+    0xe224,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const layout = IconData(
+    0xe6d6,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const paintBrush = IconData(
+    0xe6f0,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const palette = IconData(
+    0xe6c8,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const selectionBackground = IconData(
+    0xeaf8,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const selectionForeground = IconData(
+    0xeaf6,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const shapes = IconData(
+    0xec5e,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const smiley = IconData(
+    0xe436,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const sparkle = IconData(
+    0xe6a2,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const stack = IconData(
+    0xe466,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const textT = IconData(
+    0xe48a,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
+  static const wall = IconData(
+    0xe688,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
 }
 
 abstract final class PhosphorIconsBold {

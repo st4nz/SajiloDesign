@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
+import '../icons/phosphor_icons.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onUseTemplate});
@@ -45,7 +46,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.auto_awesome, color: theme.colorScheme.onPrimary, size: 22),
+                  child: Icon(PhosphorIconsRegular.sparkle, color: theme.colorScheme.onPrimary, size: 22),
                 ),
               ],
             ),
@@ -191,7 +192,7 @@ class _HeroCard extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.auto_awesome, color: Colors.white.withValues(alpha: .35), size: 72),
+            Icon(PhosphorIconsRegular.sparkle, color: Colors.white.withValues(alpha: .35), size: 72),
           ],
         ),
       ),

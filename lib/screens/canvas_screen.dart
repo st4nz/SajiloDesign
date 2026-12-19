@@ -385,7 +385,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              icon: Icon(e.visible ? Icons.visibility : Icons.visibility_off),
+                              icon: Icon(e.visible ? PhosphorIconsRegular.eye : PhosphorIconsRegular.eyeSlash),
                               onPressed: () {
                                 e.visible = !e.visible;
                                 _updateElement(e);
@@ -421,7 +421,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   IconData _iconFor(EditorElement e) => switch (e.type) {
-        ElementType.text => Icons.text_fields,
+        ElementType.text => PhosphorIconsRegular.textT,
         ElementType.image => PhosphorIconsRegular.image,
         ElementType.shape => PhosphorIconsRegular.square,
       };
@@ -507,8 +507,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
           runSpacing: 12,
           children: [
             for (final shape in ShapeType.values)
-              _sheetTile(Icons.category, shape.name, () { Navigator.pop(context); _addShape(shape); }),
-            _sheetTile(Icons.text_fields, 'Text', () { Navigator.pop(context); _addText(); }),
+              _sheetTile(PhosphorIconsRegular.shapes, shape.name, () { Navigator.pop(context); _addShape(shape); }),
+            _sheetTile(PhosphorIconsRegular.textT, 'Text', () { Navigator.pop(context); _addText(); }),
             for (final e in ['😀', '🔥', '✨', '❤️', '⭐', '🎉', '📸', '🚀'])
               _sheetTile(null, e, () { Navigator.pop(context); _addEmoji(e); }, labelAsIcon: true),
           ],
@@ -544,8 +544,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(leading: const Icon(Icons.camera_alt), title: const Text('Take photo'), onTap: () { Navigator.pop(context); _addImage(ImageSource.camera); }),
-            ListTile(leading: const Icon(Icons.photo_library), title: const Text('Choose from gallery'), onTap: () { Navigator.pop(context); _addImage(ImageSource.gallery); }),
+            ListTile(leading: const Icon(PhosphorIconsRegular.camera), title: const Text('Take photo'), onTap: () { Navigator.pop(context); _addImage(ImageSource.camera); }),
+            ListTile(leading: const Icon(PhosphorIconsRegular.images), title: const Text('Choose from gallery'), onTap: () { Navigator.pop(context); _addImage(ImageSource.gallery); }),
           ],
         ),
       ),
@@ -596,8 +596,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
           ],
         ),
         actions: [
-          _roundIcon(Icons.undo, _undoAction, 'Undo'),
-          _roundIcon(Icons.redo, _redoAction, 'Redo'),
+          _roundIcon(PhosphorIconsRegular.arrowCounterClockwise, _undoAction, 'Undo'),
+          _roundIcon(PhosphorIconsRegular.arrowClockwise, _redoAction, 'Redo'),
         ],
       ),
       body: LayoutBuilder(
@@ -916,7 +916,7 @@ class _SelectionActions extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            IconButton(onPressed: onColor, icon: const Icon(Icons.brush), tooltip: 'Color', iconSize: 20),
+            IconButton(onPressed: onColor, icon: const Icon(PhosphorIconsRegular.paintBrush), tooltip: 'Color', iconSize: 20),
             if (element.type == ElementType.text)
               SizedBox(
                 width: 120,
@@ -927,10 +927,10 @@ class _SelectionActions extends StatelessWidget {
                   onChanged: onFontSize,
                 ),
               ),
-            IconButton(onPressed: onDuplicate, icon: const Icon(Icons.copy), tooltip: 'Duplicate', iconSize: 20),
-            IconButton(onPressed: onBringFront, icon: const Icon(Icons.flip_to_front), tooltip: 'Bring to front', iconSize: 20),
-            IconButton(onPressed: onSendBack, icon: const Icon(Icons.flip_to_back), tooltip: 'Send to back', iconSize: 20),
-            IconButton(onPressed: onDelete, icon: const Icon(Icons.delete_outline), tooltip: 'Delete', iconSize: 20),
+            IconButton(onPressed: onDuplicate, icon: const Icon(PhosphorIconsRegular.copy), tooltip: 'Duplicate', iconSize: 20),
+            IconButton(onPressed: onBringFront, icon: const Icon(PhosphorIconsRegular.selectionForeground), tooltip: 'Bring to front', iconSize: 20),
+            IconButton(onPressed: onSendBack, icon: const Icon(PhosphorIconsRegular.selectionBackground), tooltip: 'Send to back', iconSize: 20),
+            IconButton(onPressed: onDelete, icon: const Icon(PhosphorIconsRegular.trash), tooltip: 'Delete', iconSize: 20),
           ],
         ),
       ),
@@ -947,13 +947,13 @@ class _EditorBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(_Tool, IconData, String)>[
-      (_Tool.templates, Icons.dashboard_customize, 'Templates'),
-      (_Tool.elements, Icons.category, 'Elements'),
-      (_Tool.text, Icons.text_fields, 'Text'),
-      (_Tool.cameraRoll, Icons.photo_camera, 'Camera roll'),
-      (_Tool.uploads, Icons.cloud_upload, 'Uploads'),
-      (_Tool.background, Icons.palette, 'BG color'),
-      (_Tool.layers, Icons.layers, 'Layers'),
+      (_Tool.templates, PhosphorIconsRegular.layout, 'Templates'),
+      (_Tool.elements, PhosphorIconsRegular.shapes, 'Elements'),
+      (_Tool.text, PhosphorIconsRegular.textT, 'Text'),
+      (_Tool.cameraRoll, PhosphorIconsRegular.camera, 'Camera roll'),
+      (_Tool.uploads, PhosphorIconsRegular.cloudArrowUp, 'Uploads'),
+      (_Tool.background, PhosphorIconsRegular.palette, 'BG color'),
+      (_Tool.layers, PhosphorIconsRegular.stack, 'Layers'),
     ];
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
