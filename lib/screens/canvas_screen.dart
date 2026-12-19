@@ -1132,7 +1132,14 @@ class _ElementViewState extends State<_ElementView> {
                   ],
                 ),
               )
-            : Image.file(File(e.imagePath!), width: w, height: h, fit: BoxFit.cover);
+            : e.imagePath!.startsWith('asset:')
+                ? Image.asset(
+                    e.imagePath!.substring(6),
+                    width: w,
+                    height: h,
+                    fit: BoxFit.cover,
+                  )
+                : Image.file(File(e.imagePath!), width: w, height: h, fit: BoxFit.cover);
         final clipped = isCircle
             ? ClipOval(child: SizedBox(width: w, height: h, child: content))
             : SizedBox(width: w, height: h, child: content);

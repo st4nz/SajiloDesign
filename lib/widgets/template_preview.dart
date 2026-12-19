@@ -203,19 +203,22 @@ class _PreviewLayer extends StatelessWidget {
       case ElementType.image:
         final isCircle = e.shape == ShapeType.circle;
         final stroke = e.strokeWidth * scale;
-        final content = (e.imagePath != null && File(e.imagePath!).existsSync())
-            ? Image.file(File(e.imagePath!), fit: BoxFit.cover)
-            : Container(
-                color: e.color,
-                alignment: (!isCircle && e.height > e.width * 0.9)
-                    ? const Alignment(0, -0.58)
-                    : Alignment.center,
-                child: Icon(
-                  PhosphorIconsRegular.image,
-                  size: (e.width * scale * (isCircle ? 0.34 : 0.16)).clamp(8.0, 28.0),
-                  color: const Color(0xFF171513).withValues(alpha: .38),
-                ),
-              );
+        final path = e.imagePath;
+        final content = path != null && path.startsWith('asset:')
+            ? Image.asset(path.substring(6), fit: BoxFit.cover)
+            : (path != null && File(path).existsSync())
+                ? Image.file(File(path), fit: BoxFit.cover)
+                : Container(
+                    color: e.color,
+                    alignment: (!isCircle && e.height > e.width * 0.9)
+                        ? const Alignment(0, -0.58)
+                        : Alignment.center,
+                    child: Icon(
+                      PhosphorIconsRegular.image,
+                      size: (e.width * scale * (isCircle ? 0.34 : 0.16)).clamp(8.0, 28.0),
+                      color: const Color(0xFF171513).withValues(alpha: .38),
+                    ),
+                  );
         final clipped = isCircle ? ClipOval(child: content) : content;
         if (stroke <= 0 || e.strokeColor == null) return clipped;
         return Stack(

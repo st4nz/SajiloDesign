@@ -116,11 +116,18 @@ void main() {
     await tester.tap(find.text('News Template 1').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('तपाईंको मुख्य समाचार'), findsOneWidget);
-    expect(find.text('Add photo'), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(CanvasScreen),
+        matching: find.byType(Image),
+      ),
+      findsNWidgets(2),
+    );
 
     final drafts = await DraftStore.load();
     expect(drafts, hasLength(1));
     expect(drafts.single.elements, hasLength(7));
+    expect(drafts.single.elements.first.imagePath, startsWith('asset:'));
     expect(drafts.single.elements.map((e) => e.id).toSet(), hasLength(7));
   });
 

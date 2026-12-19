@@ -63,6 +63,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Bundled template preview images.
+  assets:
+    - assets/templates/images/
+
   # Phosphor icon fonts (MIT, see THIRD_PARTY_NOTICES.md). Vendored instead
   # of the phosphor_flutter package, which no longer compiles on current
   # Flutter (it extends the now-final IconData class).
