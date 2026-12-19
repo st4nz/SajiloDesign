@@ -91,8 +91,7 @@ class DesignMakerApp extends StatelessWidget {
       title: 'SajiloDesign',
       debugShowCheckedModeBanner: false,
       theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.light,
       home: const AppShell(),
     );
   }
