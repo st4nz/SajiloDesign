@@ -10,6 +10,36 @@ import '../models/draft.dart';
 import '../models/editor_element.dart';
 import '../services/draft_store.dart';
 
+enum _Tool { templates, elements, text, cameraRoll, uploads, background, layers }
+
+class _EditorTemplate {
+  const _EditorTemplate(this.name, this.background, this.build);
+  final String name;
+  final Color background;
+  final List<EditorElement> Function(double w, double h, String Function() id) build;
+}
+
+final List<_EditorTemplate> _editorTemplates = [
+  _EditorTemplate('Bold headline', const Color(0xFF111111), (w, h, id) => [
+        EditorElement(id: id(), type: ElementType.text, x: w * .1, y: h * .34, width: w * .8, height: h * .18, text: 'YOUR BIG IDEA', fontSize: w * .09, bold: true, color: Colors.white),
+        EditorElement(id: id(), type: ElementType.text, x: w * .1, y: h * .54, width: w * .8, height: h * .1, text: 'Say it in one line.', fontSize: w * .035, color: const Color(0xFFBBBBBB)),
+      ]),
+  _EditorTemplate('Quote', const Color(0xFFFFF3E0), (w, h, id) => [
+        EditorElement(id: id(), type: ElementType.text, x: w * .12, y: h * .3, width: w * .76, height: h * .3, text: '“Simplicity is the ultimate sophistication.”', fontSize: w * .055, italic: true, color: const Color(0xFF4E342E)),
+        EditorElement(id: id(), type: ElementType.text, x: w * .12, y: h * .66, width: w * .76, height: h * .08, text: '— Leonardo da Vinci', fontSize: w * .03, color: const Color(0xFF8D6E63)),
+      ]),
+  _EditorTemplate('Sale badge', const Color(0xFFFFE4EC), (w, h, id) => [
+        EditorElement(id: id(), type: ElementType.shape, x: w * .22, y: h * .22, width: w * .56, height: w * .56, shape: ShapeType.circle, color: const Color(0xFFEC5F8F)),
+        EditorElement(id: id(), type: ElementType.text, x: w * .2, y: h * .4, width: w * .6, height: h * .14, text: 'SALE', fontSize: w * .11, bold: true, color: Colors.white),
+        EditorElement(id: id(), type: ElementType.text, x: w * .2, y: h * .55, width: w * .6, height: h * .08, text: '50% OFF', fontSize: w * .04, bold: true, color: Colors.white),
+      ]),
+  _EditorTemplate('Minimal poster', const Color(0xFF1A1A2E), (w, h, id) => [
+        EditorElement(id: id(), type: ElementType.shape, x: w * .1, y: h * .1, width: w * .8, height: h * .8, shape: ShapeType.rectangle, color: const Color(0xFF16213E), strokeColor: const Color(0xFF6C3CE9), strokeWidth: w * .006),
+        EditorElement(id: id(), type: ElementType.text, x: w * .18, y: h * .3, width: w * .64, height: h * .2, text: 'EVENT\nNIGHT', fontSize: w * .1, bold: true, color: Colors.white),
+        EditorElement(id: id(), type: ElementType.text, x: w * .18, y: h * .62, width: w * .64, height: h * .08, text: 'FRIDAY · 8 PM', fontSize: w * .032, color: const Color(0xFF9D8DF1)),
+      ]),
+];
+
 class CanvasScreen extends StatefulWidget {
   const CanvasScreen({super.key, required this.draft});
 
@@ -26,12 +56,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
   final List<List<EditorElement>> _redo = [];
   Color _background = const Color(0xFFFFFFFF);
   final ImagePicker _picker = ImagePicker();
+  _Tool? _activeTool;
+  List<File> _uploads = const [];
 
   @override
   void initState() {
     super.initState();
     _draft = widget.draft;
     _background = _draft.backgroundColor;
+    _loadUploads();
   }
 
   List<EditorElement> get _elements => _draft.elements;
@@ -123,14 +156,41 @@ class _CanvasScreenState extends State<CanvasScreen> {
     ));
   }
 
-  Future<void> _addImage() async {
-    final picked = await _picker.pickImage(source: ImageSource.gallery);
-    if (picked == null) return;
+  Future<Directory> _uploadsDir() async {
     final dir = await getApplicationDocumentsDirectory();
-    final folder = Directory('${dir.path}/designs/${_draft.id}');
+    final folder = Directory('${dir.path}/uploads');
     await folder.create(recursive: true);
-    final dest = File('${folder.path}/${_newId()}.png');
+    return folder;
+  }
+
+  Future<void> _loadUploads() async {
+    try {
+      final folder = await _uploadsDir();
+      final files = folder
+          .listSync()
+          .whereType<File>()
+          .where((f) => !f.path.endsWith('.tmp'))
+          .toList()
+        ..sort((a, b) => b.path.compareTo(a.path));
+      if (!mounted) return;
+      setState(() => _uploads = files);
+    } catch (_) {
+      // Uploads are best-effort outside a real device (e.g. widget tests).
+    }
+  }
+
+  Future<void> _addImage(ImageSource source) async {
+    final picked = await _picker.pickImage(source: source);
+    if (picked == null) return;
+    final folder = await _uploadsDir();
+    final ext = picked.path.split('.').last.toLowerCase();
+    final dest = File('${folder.path}/${_newId()}.${ext.isEmpty ? 'png' : ext}');
     await File(picked.path).copy(dest.path);
+    await _loadUploads();
+    _addImagePath(dest.path);
+  }
+
+  void _addImagePath(String path) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
     _addElement(EditorElement(
@@ -140,7 +200,37 @@ class _CanvasScreenState extends State<CanvasScreen> {
       y: h * 0.2,
       width: w * 0.6,
       height: h * 0.4,
-      imagePath: dest.path,
+      imagePath: path,
+    ));
+  }
+
+  void _applyTemplate(_EditorTemplate template) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final built = template.build(w, h, _newId);
+    for (int i = 0; i < built.length; i++) {
+      built[i].zIndex = i;
+    }
+    _mutate(() {
+      _draft = _draft.copyWith(elements: built, backgroundColor: template.background);
+      _background = template.background;
+      _selectedId = null;
+    });
+  }
+
+  void _addEmoji(String emoji) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    _addElement(EditorElement(
+      id: _newId(),
+      type: ElementType.text,
+      x: w * 0.35,
+      y: h * 0.35,
+      width: w * 0.3,
+      height: w * 0.3,
+      text: emoji,
+      fontSize: w * 0.2,
+      color: Colors.black,
     ));
   }
 
@@ -181,6 +271,31 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
+  Future<void> _pickColor(EditorElement el) async {
+    final colors = <Color>[
+      Colors.black, Colors.white, const Color(0xFF6C3CE9), Colors.red, Colors.orange,
+      Colors.yellow, Colors.green, Colors.blue, Colors.pink, Colors.brown, Colors.grey,
+    ];
+    final picked = await showModalBottomSheet<Color>(
+      context: context,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: colors.map((c) => GestureDetector(
+            onTap: () => Navigator.pop(context, c),
+            child: Container(width: 40, height: 40, decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: Colors.grey))),
+          )).toList(),
+        ),
+      ),
+    );
+    if (picked != null) {
+      el.color = picked;
+      _updateElement(el);
+    }
+  }
+
   void _updateElement(EditorElement el) {
     _mutate(() {
       final idx = _elements.indexWhere((e) => e.id == el.id);
@@ -204,31 +319,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
     if (result != null) {
       el.text = result;
-      _updateElement(el);
-    }
-  }
-
-  Future<void> _pickColor(EditorElement el) async {
-    final colors = <Color>[
-      Colors.black, Colors.white, const Color(0xFF6C3CE9), Colors.red, Colors.orange,
-      Colors.yellow, Colors.green, Colors.blue, Colors.pink, Colors.brown, Colors.grey,
-    ];
-    final picked = await showModalBottomSheet<Color>(
-      context: context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: colors.map((c) => GestureDetector(
-            onTap: () => Navigator.pop(context, c),
-            child: Container(width: 40, height: 40, decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: Colors.grey))),
-          )).toList(),
-        ),
-      ),
-    );
-    if (picked != null) {
-      el.color = picked;
       _updateElement(el);
     }
   }
@@ -344,6 +434,145 @@ class _CanvasScreenState extends State<CanvasScreen> {
         ElementType.shape => e.shape?.name ?? 'Shape',
       };
 
+  Future<void> _handleTool(_Tool tool) async {
+    setState(() => _activeTool = tool);
+    switch (tool) {
+      case _Tool.templates:
+        await _showTemplatesSheet();
+        break;
+      case _Tool.elements:
+        await _showElementsSheet();
+        break;
+      case _Tool.text:
+        _addText();
+        break;
+      case _Tool.cameraRoll:
+        await _showCameraRollSheet();
+        break;
+      case _Tool.uploads:
+        await _showUploadsSheet();
+        break;
+      case _Tool.background:
+        await _pickBackground();
+        break;
+      case _Tool.layers:
+        _showLayersSheet();
+        break;
+    }
+  }
+
+  Future<void> _showTemplatesSheet() async {
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SizedBox(
+        height: MediaQuery.of(context).size.height * 0.55,
+        child: Column(
+          children: [
+            Padding(padding: const EdgeInsets.all(16), child: Text('Templates', style: Theme.of(context).textTheme.titleLarge)),
+            Expanded(
+              child: ListView(
+                children: [
+                  for (final t in _editorTemplates)
+                    ListTile(
+                      leading: Container(width: 44, height: 44, decoration: BoxDecoration(color: t.background, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.grey.shade300))),
+                      title: Text(t.name),
+                      onTap: () { Navigator.pop(context); _applyTemplate(t); },
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showElementsSheet() async {
+    await showModalBottomSheet(
+      context: context,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            for (final shape in ShapeType.values)
+              _sheetTile(Icons.category, shape.name, () { Navigator.pop(context); _addShape(shape); }),
+            _sheetTile(Icons.text_fields, 'Text', () { Navigator.pop(context); _addText(); }),
+            for (final e in ['😀', '🔥', '✨', '❤️', '⭐', '🎉', '📸', '🚀'])
+              _sheetTile(null, e, () { Navigator.pop(context); _addEmoji(e); }, labelAsIcon: true),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sheetTile(IconData? icon, String label, VoidCallback onTap, {bool labelAsIcon = false}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 56, height: 56,
+            decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(12)),
+            child: Center(
+              child: labelAsIcon ? Text(label, style: const TextStyle(fontSize: 26)) : Icon(icon, size: 26),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(label, style: const TextStyle(fontSize: 10)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showCameraRollSheet() async {
+    await showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(leading: const Icon(Icons.camera_alt), title: const Text('Take photo'), onTap: () { Navigator.pop(context); _addImage(ImageSource.camera); }),
+            ListTile(leading: const Icon(Icons.photo_library), title: const Text('Choose from gallery'), onTap: () { Navigator.pop(context); _addImage(ImageSource.gallery); }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showUploadsSheet() async {
+    await _loadUploads();
+    if (!mounted) return;
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SizedBox(
+        height: MediaQuery.of(context).size.height * 0.6,
+        child: Column(
+          children: [
+            Padding(padding: const EdgeInsets.all(16), child: Text('Uploads', style: Theme.of(context).textTheme.titleLarge)),
+            Expanded(
+              child: _uploads.isEmpty
+                  ? const Center(child: Text('No uploads yet'))
+                  : GridView.builder(
+                      padding: const EdgeInsets.all(12),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 8, mainAxisSpacing: 8),
+                      itemCount: _uploads.length,
+                      itemBuilder: (context, i) => GestureDetector(
+                        onTap: () { Navigator.pop(context); _addImagePath(_uploads[i].path); },
+                        child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(_uploads[i], fit: BoxFit.cover)),
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -406,22 +635,22 @@ class _CanvasScreenState extends State<CanvasScreen> {
                   ),
                 ),
               ),
-              _Toolbar(
-                onText: _addText,
-                onShape: (s) => _addShape(s),
-                onImage: _addImage,
-                onBackground: _pickBackground,
-                selected: _selected,
-                onDelete: _deleteSelected,
-                onDuplicate: _duplicateSelected,
-                onBringFront: _bringFront,
-                onSendBack: _sendBack,
-                onColor: () => _selected != null ? _pickColor(_selected!) : null,
-                onFontSize: (v) {
-                  if (_selected == null || _selected!.type != ElementType.text) return;
-                  _selected!.fontSize = v;
-                  _updateElement(_selected!);
-                },
+              if (_selected != null)
+                _SelectionActions(
+                  element: _selected!,
+                  onColor: () => _pickColor(_selected!),
+                  onFontSize: (v) {
+                    _selected!.fontSize = v;
+                    _updateElement(_selected!);
+                  },
+                  onDuplicate: _duplicateSelected,
+                  onBringFront: _bringFront,
+                  onSendBack: _sendBack,
+                  onDelete: _deleteSelected,
+                ),
+              _EditorBottomBar(
+                activeTool: _activeTool,
+                onTool: (tool) => _handleTool(tool),
               ),
             ],
           );
@@ -648,100 +877,126 @@ class _ShapePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
 
-class _Toolbar extends StatelessWidget {
-  const _Toolbar({
-    required this.onText,
-    required this.onShape,
-    required this.onImage,
-    required this.onBackground,
-    required this.selected,
-    required this.onDelete,
+class _SelectionActions extends StatelessWidget {
+  const _SelectionActions({
+    required this.element,
+    required this.onColor,
+    required this.onFontSize,
     required this.onDuplicate,
     required this.onBringFront,
     required this.onSendBack,
-    required this.onColor,
-    required this.onFontSize,
+    required this.onDelete,
   });
 
-  final VoidCallback onText;
-  final ValueChanged<ShapeType> onShape;
-  final VoidCallback onImage;
-  final VoidCallback onBackground;
-  final EditorElement? selected;
-  final VoidCallback onDelete;
+  final EditorElement element;
+  final VoidCallback onColor;
+  final ValueChanged<double> onFontSize;
   final VoidCallback onDuplicate;
   final VoidCallback onBringFront;
   final VoidCallback onSendBack;
-  final VoidCallback onColor;
-  final ValueChanged<double> onFontSize;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _btn(Icons.text_fields, 'Text', onText),
-            _shapeMenu(context),
-            _btn(PhosphorIconsRegular.image, 'Image', onImage),
-            _btn(Icons.palette, 'BG', onBackground),
-            const SizedBox(width: 8),
-            if (selected != null) ...[
-              _btn(Icons.brush, 'Color', onColor),
-              if (selected!.type == ElementType.text)
-                SizedBox(
-                  width: 120,
-                  child: Slider(
-                    value: selected!.fontSize.clamp(8, 120),
-                    min: 8,
-                    max: 120,
-                    onChanged: onFontSize,
-                  ),
+            IconButton(onPressed: onColor, icon: const Icon(Icons.brush), tooltip: 'Color', iconSize: 20),
+            if (element.type == ElementType.text)
+              SizedBox(
+                width: 120,
+                child: Slider(
+                  value: element.fontSize.clamp(8, 120),
+                  min: 8,
+                  max: 120,
+                  onChanged: onFontSize,
                 ),
-              _btn(Icons.copy, 'Dup', onDuplicate),
-              _btn(Icons.flip_to_front, 'Front', onBringFront),
-              _btn(Icons.flip_to_back, 'Back', onSendBack),
-              _btn(PhosphorIconsRegular.trash, 'Del', onDelete),
-            ],
+              ),
+            IconButton(onPressed: onDuplicate, icon: const Icon(Icons.copy), tooltip: 'Duplicate', iconSize: 20),
+            IconButton(onPressed: onBringFront, icon: const Icon(Icons.flip_to_front), tooltip: 'Bring to front', iconSize: 20),
+            IconButton(onPressed: onSendBack, icon: const Icon(Icons.flip_to_back), tooltip: 'Send to back', iconSize: 20),
+            IconButton(onPressed: onDelete, icon: const Icon(Icons.delete_outline), tooltip: 'Delete', iconSize: 20),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _btn(IconData icon, String label, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(onPressed: onTap, icon: Icon(icon), iconSize: 22),
-          Text(label, style: const TextStyle(fontSize: 10)),
-        ],
+class _EditorBottomBar extends StatelessWidget {
+  const _EditorBottomBar({required this.activeTool, required this.onTool});
+
+  final _Tool? activeTool;
+  final ValueChanged<_Tool> onTool;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = <(_Tool, IconData, String)>[
+      (_Tool.templates, Icons.dashboard_customize, 'Templates'),
+      (_Tool.elements, Icons.category, 'Elements'),
+      (_Tool.text, Icons.text_fields, 'Text'),
+      (_Tool.cameraRoll, Icons.photo_camera, 'Camera roll'),
+      (_Tool.uploads, Icons.cloud_upload, 'Uploads'),
+      (_Tool.background, Icons.palette, 'BG color'),
+      (_Tool.layers, Icons.layers, 'Layers'),
+    ];
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final item in items)
+                _BottomTool(
+                  icon: item.$2,
+                  label: item.$3,
+                  selected: activeTool == item.$1,
+                  onTap: () => onTool(item.$1),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
+}
 
-  Widget _shapeMenu(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: PopupMenuButton<ShapeType>(
-        icon: const Icon(PhosphorIconsRegular.square),
-        tooltip: 'Shape',
-        onSelected: onShape,
-        itemBuilder: (context) => const [
-          PopupMenuItem(value: ShapeType.rectangle, child: Text('Rectangle')),
-          PopupMenuItem(value: ShapeType.circle, child: Text('Circle')),
-          PopupMenuItem(value: ShapeType.triangle, child: Text('Triangle')),
-          PopupMenuItem(value: ShapeType.line, child: Text('Line')),
-          PopupMenuItem(value: ShapeType.star, child: Text('Star')),
-        ],
+class _BottomTool extends StatelessWidget {
+  const _BottomTool({required this.icon, required this.label, required this.selected, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 24, color: color),
+            const SizedBox(height: 2),
+            Text(label, style: TextStyle(fontSize: 10, color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.w400)),
+          ],
+        ),
       ),
     );
   }
