@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../data/catalog.dart';
@@ -808,7 +809,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return BackdropGroup(
+    return GlassBackdropGroup(
       child: GlassBackdrop(
         child: Scaffold(
         backgroundColor: Colors.transparent,

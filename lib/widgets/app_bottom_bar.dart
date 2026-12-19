@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../icons/phosphor_icons.dart';
 import 'glass_surface.dart';
@@ -23,19 +23,24 @@ class AppBottomBar extends StatelessWidget {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset > 0 ? bottomInset : 14),
-      child: LiquidGlassLayer(
-        settings: appGlassSettings,
-        useBackdropGroup: true,
-        child: LiquidGlass(
-          shape: const LiquidRoundedSuperellipse(borderRadius: 32),
-          appearance: const LiquidGlassAppearance(tint: Color(0x99FFFFFF)),
-          shadows: [
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: .10),
               blurRadius: 24,
               offset: const Offset(0, 10),
             ),
           ],
+        ),
+        child: AdaptiveGlass(
+          shape: const LiquidRoundedSuperellipse(borderRadius: 32),
+          settings: appGlassSettings.copyWith(
+            glassColor: const Color(0x99FFFFFF),
+            blur: 16,
+          ),
+          useOwnLayer: true,
           child: SizedBox(
             height: 68,
             child: Padding(

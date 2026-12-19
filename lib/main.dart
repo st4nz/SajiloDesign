@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'icons/phosphor_icons.dart';
 
@@ -151,12 +152,16 @@ class DesignMakerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'SajiloDesign',
-      debugShowCheckedModeBanner: false,
-      theme: _buildTheme(Brightness.light),
-      themeMode: ThemeMode.light,
-      home: const AppShell(),
+    return LiquidGlassWidgets.wrap(
+      adaptiveQuality: true,
+      brightnessResolver: Theme.maybeBrightnessOf,
+      child: MaterialApp(
+        title: 'SajiloDesign',
+        debugShowCheckedModeBanner: false,
+        theme: _buildTheme(Brightness.light),
+        themeMode: ThemeMode.light,
+        home: const AppShell(),
+      ),
     );
   }
 }
@@ -272,10 +277,9 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return BackdropGroup(
-      child: Scaffold(
-        extendBody: true,
-        body: IndexedStack(
+    return Scaffold(
+      extendBody: true,
+      body: IndexedStack(
         index: _tab,
         children: [
           HomeScreen(
@@ -313,7 +317,6 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: _tab,
         onSelect: (index) => setState(() => _tab = index),
         onCreate: _showCreateSheet,
-      ),
       ),
     );
   }

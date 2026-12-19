@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// Shared liquid-glass optical settings tuned for SajiloDesign's light theme.
 const appGlassSettings = LiquidGlassSettings(
-  refractionHeight: 16,
-  refractionAmount: 36,
-  frost: 10,
-  highlight: 0.65,
-  contourStrength: 0.38,
-  bevelShadowStrength: 0.04,
+  thickness: 16,
+  blur: 12,
+  glassColor: Color(0x88FFFFFF),
+  lightIntensity: 0.7,
+  ambientStrength: 0.25,
 );
 
 /// Soft atmospheric light backdrop so liquid-glass surfaces visibly refract
@@ -39,7 +38,7 @@ class GlassBackdrop extends StatelessWidget {
   }
 }
 
-/// Reusable liquid-glass card/pill surface.
+/// Reusable adaptive liquid-glass card/pill surface (works on Android, iOS, and Web).
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -58,21 +57,26 @@ class GlassSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = padding != null ? Padding(padding: padding!, child: child) : child;
-    return LiquidGlass.auto(
-      shape: LiquidRoundedSuperellipse(borderRadius: borderRadius),
-      settings: appGlassSettings,
-      useBackdropGroup: true,
-      appearance: LiquidGlassAppearance(tint: tint),
-      shadows: shadows ??
-          [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .06),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-      child: content,
+    final content =
+        padding != null ? Padding(padding: padding!, child: child) : child;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(borderRadius),
+        boxShadow: shadows ??
+            [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .06),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+      ),
+      child: AdaptiveGlass(
+        shape: LiquidRoundedSuperellipse(borderRadius: borderRadius),
+        settings: appGlassSettings.copyWith(glassColor: tint),
+        useOwnLayer: true,
+        child: content,
+      ),
     );
   }
 }
