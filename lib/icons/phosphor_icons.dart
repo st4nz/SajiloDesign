@@ -58,6 +58,11 @@ abstract final class PhosphorIconsRegular {
     fontFamily: 'PhosphorRegular',
     matchTextDirection: true,
   );
+  static const caretLeft = IconData(
+    0xe138,
+    fontFamily: 'PhosphorRegular',
+    matchTextDirection: true,
+  );
   static const deviceMobile = IconData(
     0xe1e0,
     fontFamily: 'PhosphorRegular',

@@ -2,9 +2,9 @@ import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/main.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/draft_store.dart';
-import 'package:design_maker/widgets/app_bottom_bar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -20,19 +20,19 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    for (final label in ['Home', 'Templates', 'Create', 'Library', 'Drafts']) {
+    for (final label in ['Home', 'Templates', 'Library', 'Drafts']) {
       expect(
         find.descendant(
-          of: find.byType(AppBottomBar),
+          of: find.byType(GlassTabBar),
           matching: find.text(label),
         ),
-        findsOneWidget,
+        findsAtLeastNWidgets(1),
         reason: label,
       );
     }
     expect(
       find.descendant(
-        of: find.byType(AppBottomBar),
+        of: find.byType(GlassTabBar),
         matching: find.byIcon(PhosphorIconsBold.plus),
       ),
       findsOneWidget,
@@ -58,7 +58,12 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Create'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassTabBar),
+        matching: find.byIcon(PhosphorIconsBold.plus),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Instagram post'), findsOneWidget);
 
@@ -67,7 +72,7 @@ void main() {
     // Canvas placeholder for the new draft.
     expect(find.text('1080 × 1080'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
     await tester.pumpAndSettle();
     // Back lands on Drafts, where the saved draft is listed.
     expect(find.text('Instagram post'), findsOneWidget);
@@ -91,9 +96,9 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(AppBottomBar),
+        of: find.byType(GlassTabBar),
         matching: find.text('Templates'),
-      ),
+      ).first,
     );
     await tester.pumpAndSettle();
     expect(find.text('All'), findsOneWidget);
@@ -123,7 +128,12 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Create'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassTabBar),
+        matching: find.byIcon(PhosphorIconsBold.plus),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
@@ -150,7 +160,7 @@ void main() {
     expect(ids, hasLength(2));
     expect(ids.toSet(), hasLength(2));
 
-    await tester.pageBack();
+    await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Instagram post'));
     await tester.tap(find.text('Instagram post'));
@@ -164,7 +174,12 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Create'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassTabBar),
+        matching: find.byIcon(PhosphorIconsBold.plus),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
@@ -203,7 +218,12 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Create'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassTabBar),
+        matching: find.byIcon(PhosphorIconsBold.plus),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();

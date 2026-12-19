@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-/// Shared liquid-glass optical settings tuned for SajiloDesign's light theme.
+/// Shared liquid-glass optical settings for floating chrome only.
 const appGlassSettings = LiquidGlassSettings(
   thickness: 16,
   blur: 12,
@@ -10,12 +10,12 @@ const appGlassSettings = LiquidGlassSettings(
   ambientStrength: 0.25,
 );
 
-/// Soft atmospheric light backdrop so liquid-glass surfaces visibly refract
-/// light and subtle crimson/slate tones instead of sitting on flat white.
+/// Soft atmospheric light backdrop behind [GlassScaffold] screens so floating
+/// glass chrome refracts subtle crimson/slate light instead of flat white.
 class GlassBackdrop extends StatelessWidget {
-  const GlassBackdrop({super.key, required this.child});
+  const GlassBackdrop({super.key, this.child});
 
-  final Widget child;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -33,50 +33,37 @@ class GlassBackdrop extends StatelessWidget {
           stops: [0.0, 0.35, 0.72, 1.0],
         ),
       ),
-      child: child,
+      child: child ?? const SizedBox.expand(),
     );
   }
 }
 
-/// Reusable adaptive liquid-glass card/pill surface (works on Android, iOS, and Web).
+/// Content card helper obeying liquid_glass_widgets Rule 1:
+/// scrolling content cards use [GlassSurfaceStyle.solid] with zero shader cost.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
     required this.child,
     this.borderRadius = 20,
-    this.tint = const Color(0x88FFFFFF),
+    this.tint,
     this.padding,
     this.shadows,
   });
 
   final Widget child;
   final double borderRadius;
-  final Color tint;
+  final Color? tint;
   final EdgeInsetsGeometry? padding;
   final List<BoxShadow>? shadows;
 
   @override
   Widget build(BuildContext context) {
-    final content =
-        padding != null ? Padding(padding: padding!, child: child) : child;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(borderRadius),
-        boxShadow: shadows ??
-            [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .06),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-      ),
-      child: AdaptiveGlass(
-        shape: LiquidRoundedSuperellipse(borderRadius: borderRadius),
-        settings: appGlassSettings.copyWith(glassColor: tint),
-        useOwnLayer: true,
-        child: content,
-      ),
+    return GlassContainer.card(
+      surfaceStyle: GlassSurfaceStyle.solid,
+      useOwnLayer: false,
+      shape: LiquidRoundedSuperellipse(borderRadius: borderRadius),
+      padding: padding ?? EdgeInsets.zero,
+      child: child,
     );
   }
 }

@@ -20,13 +20,10 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackdrop(
-        child: SafeArea(
-          bottom: false,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
           children: [
             // Brand wordmark header.
             Row(
@@ -164,9 +161,7 @@ class HomeScreen extends StatelessWidget {
                   onTap: () => onUseTemplate(templates[index]),
                 ),
               ),
-          ],
-          ),
-        ),
+        ],
       ),
     );
   }

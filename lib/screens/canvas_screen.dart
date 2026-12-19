@@ -573,17 +573,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
         ElementType.shape => e.shape?.name ?? 'Shape',
       };
 
-  Widget _roundIcon(IconData icon, VoidCallback onTap, String tooltip) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: Material(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        shape: const CircleBorder(),
-        child: IconButton(icon: Icon(icon, size: 18), onPressed: onTap, tooltip: tooltip, padding: const EdgeInsets.all(8), constraints: const BoxConstraints()),
-      ),
-    );
-  }
-
   Future<void> _handleTool(_Tool tool) async {
     setState(() => _activeTool = tool);
     switch (tool) {
@@ -741,10 +730,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showExportSheet() async {
-    await showModalBottomSheet<void>(
+    await GlassModalSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      builder: (context) => _ExportSheet(
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (context) => Material(
+        type: MaterialType.transparency,
+        child: _ExportSheet(
         draft: _draft,
         onDownload: (options) async {
           final bytes = await _renderExport(options);
@@ -772,6 +764,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
             options: options,
           );
         },
+      ),
       ),
     );
   }
@@ -810,48 +803,54 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return GlassBackdropGroup(
-      child: GlassBackdrop(
-        child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: .72),
-          shape: Border(bottom: BorderSide(color: Colors.black.withValues(alpha: .06))),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _draft.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium,
+      child: GlassScaffold(
+        background: const GlassBackdrop(),
+        extendBody: false,
+        appBarHeight: 54,
+        appBar: GlassAppBar(
+          toolbarHeight: 54,
+          centerTitle: false,
+          leading: GlassIconButton(
+            icon: const Icon(PhosphorIconsRegular.caretLeft),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _draft.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium,
+              ),
+              Text(_draft.sizeLabel, style: theme.textTheme.labelSmall),
+            ],
+          ),
+          actions: [
+            GlassIconButton(
+              icon: const Icon(PhosphorIconsRegular.arrowCounterClockwise),
+              onPressed: _undoAction,
             ),
-            Text(_draft.sizeLabel, style: theme.textTheme.labelSmall),
-          ],
-        ),
-        actions: [
-          _roundIcon(PhosphorIconsRegular.arrowCounterClockwise, _undoAction, 'Undo'),
-          _roundIcon(PhosphorIconsRegular.arrowClockwise, _redoAction, 'Redo'),
-          Padding(
-            padding: const EdgeInsets.only(right: 12, left: 4),
-            child: Tooltip(
+            GlassIconButton(
+              icon: const Icon(PhosphorIconsRegular.arrowClockwise),
+              onPressed: _redoAction,
+            ),
+            Tooltip(
               message: 'Export',
-              child: FilledButton.icon(
-                onPressed: _showExportSheet,
-                icon: const Icon(PhosphorIconsRegular.export, size: 17),
-                label: const Text('Export'),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-                  minimumSize: const Size(0, 36),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-                  textStyle: const TextStyle(fontFamily: 'Poppins', fontSize: 12.5, fontWeight: FontWeight.w600),
-                ),
+              child: GlassButton(
+                label: 'Export',
+                icon: const Icon(PhosphorIconsRegular.export, size: 16),
+                style: GlassButtonStyle.prominent,
+                tintColor: theme.colorScheme.primary,
+                onTap: _showExportSheet,
               ),
             ),
-          ),
-        ],
-      ),
-      body: LayoutBuilder(
+          ],
+        ),
+      body: Material(
+        type: MaterialType.transparency,
+        child: LayoutBuilder(
         builder: (context, constraints) {
           final maxWidth = constraints.maxWidth - 36;
           final maxHeight = constraints.maxHeight - 160;
@@ -1281,39 +1280,42 @@ class _SelectionActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-      child: GlassSurface(
-        borderRadius: 22,
-        tint: const Color(0xAAFFFFFF),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              if (element.type == ElementType.image)
-                IconButton(
-                  onPressed: onReplaceImage,
-                  icon: const Icon(PhosphorIconsRegular.images),
-                  tooltip: 'Add or replace photo',
-                  iconSize: 20,
-                ),
-              IconButton(onPressed: onColor, icon: const Icon(PhosphorIconsRegular.paintBrush), tooltip: 'Color', iconSize: 20),
-              if (element.type == ElementType.text) ...[
-                IconButton(onPressed: onFont, icon: const Icon(PhosphorIconsRegular.textAa), tooltip: 'Font', iconSize: 20),
-                SizedBox(
-                  width: 120,
-                  child: Slider(
-                    value: element.fontSize.clamp(8, 120),
-                    min: 8,
-                    max: 120,
-                    onChanged: onFontSize,
+      child: AdaptiveGlass(
+        shape: const LiquidRoundedSuperellipse(borderRadius: 22),
+        settings: appGlassSettings.copyWith(glassColor: const Color(0xAAFFFFFF)),
+        useOwnLayer: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                if (element.type == ElementType.image)
+                  IconButton(
+                    onPressed: onReplaceImage,
+                    icon: const Icon(PhosphorIconsRegular.images),
+                    tooltip: 'Add or replace photo',
+                    iconSize: 20,
                   ),
-                ),
+                IconButton(onPressed: onColor, icon: const Icon(PhosphorIconsRegular.paintBrush), tooltip: 'Color', iconSize: 20),
+                if (element.type == ElementType.text) ...[
+                  IconButton(onPressed: onFont, icon: const Icon(PhosphorIconsRegular.textAa), tooltip: 'Font', iconSize: 20),
+                  SizedBox(
+                    width: 120,
+                    child: Slider(
+                      value: element.fontSize.clamp(8, 120),
+                      min: 8,
+                      max: 120,
+                      onChanged: onFontSize,
+                    ),
+                  ),
+                ],
+                IconButton(onPressed: onDuplicate, icon: const Icon(PhosphorIconsRegular.copy), tooltip: 'Duplicate', iconSize: 20),
+                IconButton(onPressed: onBringFront, icon: const Icon(PhosphorIconsRegular.selectionForeground), tooltip: 'Bring to front', iconSize: 20),
+                IconButton(onPressed: onSendBack, icon: const Icon(PhosphorIconsRegular.selectionBackground), tooltip: 'Send to back', iconSize: 20),
+                IconButton(onPressed: onDelete, icon: const Icon(PhosphorIconsRegular.trash), tooltip: 'Delete', iconSize: 20),
               ],
-              IconButton(onPressed: onDuplicate, icon: const Icon(PhosphorIconsRegular.copy), tooltip: 'Duplicate', iconSize: 20),
-              IconButton(onPressed: onBringFront, icon: const Icon(PhosphorIconsRegular.selectionForeground), tooltip: 'Bring to front', iconSize: 20),
-              IconButton(onPressed: onSendBack, icon: const Icon(PhosphorIconsRegular.selectionBackground), tooltip: 'Send to back', iconSize: 20),
-              IconButton(onPressed: onDelete, icon: const Icon(PhosphorIconsRegular.trash), tooltip: 'Delete', iconSize: 20),
-            ],
+            ),
           ),
         ),
       ),
@@ -1341,22 +1343,25 @@ class _EditorBottomBar extends StatelessWidget {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset : 12),
-      child: GlassSurface(
-        borderRadius: 28,
-        tint: const Color(0x99FFFFFF),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final item in items)
-                _BottomTool(
-                  icon: item.$2,
-                  label: item.$3,
-                  selected: activeTool == item.$1,
-                  onTap: () => onTool(item.$1),
-                ),
-            ],
+      child: AdaptiveGlass(
+        shape: const LiquidRoundedSuperellipse(borderRadius: 28),
+        settings: appGlassSettings.copyWith(glassColor: const Color(0x99FFFFFF)),
+        useOwnLayer: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final item in items)
+                  _BottomTool(
+                    icon: item.$2,
+                    label: item.$3,
+                    selected: activeTool == item.$1,
+                    onTap: () => onTool(item.$1),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

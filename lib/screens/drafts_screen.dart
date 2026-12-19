@@ -22,15 +22,12 @@ class DraftsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackdrop(
-        child: SafeArea(
-          bottom: false,
-          child: drafts.isEmpty
-              ? _Empty(onCreate: onCreate)
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
+    return SafeArea(
+      bottom: false,
+      child: drafts.isEmpty
+          ? _Empty(onCreate: onCreate)
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
                 children: [
                   Row(
                     children: [
@@ -79,8 +76,6 @@ class DraftsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-        ),
-      ),
     );
   }
 }

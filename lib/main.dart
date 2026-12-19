@@ -14,7 +14,7 @@ import 'screens/library_screen.dart';
 import 'screens/search_screen.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
-import 'widgets/app_bottom_bar.dart';
+import 'widgets/glass_surface.dart';
 
 ThemeData _buildTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
@@ -143,7 +143,10 @@ ThemeData _buildTheme(Brightness brightness) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await FontStore.loadAll();
+  await Future.wait([
+    FontStore.loadAll(),
+    LiquidGlassWidgets.initialize(),
+  ]);
   runApp(const DesignMakerApp());
 }
 
@@ -154,7 +157,9 @@ class DesignMakerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return LiquidGlassWidgets.wrap(
       adaptiveQuality: true,
+      respectSystemAccessibility: true,
       brightnessResolver: Theme.maybeBrightnessOf,
+      theme: const GlassThemeData(),
       child: MaterialApp(
         title: 'SajiloDesign',
         debugShowCheckedModeBanner: false,
@@ -226,38 +231,44 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _showCreateSheet() {
-    showModalBottomSheet<void>(
+    GlassModalSheet.show<void>(
       context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
       builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                'Create a design',
-                style: Theme.of(context).textTheme.titleLarge,
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: Text(
+                  'Create a design',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
-            ),
-            for (final preset in canvasPresets)
-              ListTile(
-                leading: const Icon(PhosphorIconsRegular.imageSquare),
-                title: Text(preset.name),
-                subtitle: Text(preset.sizeLabel),
-                trailing: const Icon(PhosphorIconsRegular.caretRight, size: 16),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  unawaited(
-                    _createDesign(
-                      title: preset.name,
-                      width: preset.width,
-                      height: preset.height,
-                    ),
-                  );
-                },
-              ),
-            const SizedBox(height: 8),
-          ],
+              for (final preset in canvasPresets)
+                GlassListTile(
+                  leading: const Icon(PhosphorIconsRegular.imageSquare),
+                  title: Text(preset.name),
+                  subtitle: Text(preset.sizeLabel),
+                  trailing: GlassListTile.chevron,
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    unawaited(
+                      _createDesign(
+                        title: preset.name,
+                        width: preset.width,
+                        height: preset.height,
+                      ),
+                    );
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -277,9 +288,11 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      body: IndexedStack(
+    return GlassScaffold(
+      background: const GlassBackdrop(),
+      body: Material(
+        type: MaterialType.transparency,
+        child: IndexedStack(
         index: _tab,
         children: [
           HomeScreen(
@@ -312,11 +325,39 @@ class _AppShellState extends State<AppShell> {
             onDelete: (draft) => unawaited(_deleteDraft(draft)),
           ),
         ],
+        ),
       ),
-      bottomNavigationBar: AppBottomBar(
+      bottomBar: GlassTabBar.bottom(
         selectedIndex: _tab,
-        onSelect: (index) => setState(() => _tab = index),
-        onCreate: _showCreateSheet,
+        onTabSelected: (index) => setState(() => _tab = index),
+        tabs: const [
+          GlassTab(
+            icon: Icon(PhosphorIconsRegular.house),
+            activeIcon: Icon(PhosphorIconsBold.house),
+            label: 'Home',
+          ),
+          GlassTab(
+            icon: Icon(PhosphorIconsRegular.squaresFour),
+            activeIcon: Icon(PhosphorIconsBold.squaresFour),
+            label: 'Templates',
+          ),
+          GlassTab(
+            icon: Icon(PhosphorIconsRegular.images),
+            activeIcon: Icon(PhosphorIconsBold.images),
+            label: 'Library',
+          ),
+          GlassTab(
+            icon: Icon(PhosphorIconsRegular.folder),
+            activeIcon: Icon(PhosphorIconsBold.folder),
+            label: 'Drafts',
+          ),
+        ],
+        extraButton: GlassTabBarExtraButton(
+          icon: const Icon(PhosphorIconsBold.plus),
+          iconColor: Theme.of(context).colorScheme.primary,
+          label: 'Create',
+          onTap: _showCreateSheet,
+        ),
       ),
     );
   }
