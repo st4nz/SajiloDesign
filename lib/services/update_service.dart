@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -43,7 +44,8 @@ class UpdateService {
   /// Returns the newer release, or null when up to date, offline, throttled
   /// or not running on Android.
   static Future<AppUpdate?> check({bool force = false}) async {
-    if (_checking || !Platform.isAndroid) return null;
+    // dart:io's Platform throws on web, so bail out before touching it.
+    if (_checking || kIsWeb || !Platform.isAndroid) return null;
     _checking = true;
     try {
       if (!force && await isSnoozed()) return null;
