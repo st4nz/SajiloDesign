@@ -1,0 +1,59 @@
+import 'package:design_maker/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:design_maker/icons/phosphor_icons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('bottom bar shows all five items with Create in the middle', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    for (final label in ['Home', 'Search', 'Create', 'Library', 'Drafts']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    expect(find.byIcon(PhosphorIconsBold.plus), findsOneWidget);
+  });
+
+  testWidgets('tapping a tab switches the visible screen', (tester) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Drafts'));
+    await tester.pumpAndSettle();
+    expect(find.text('No drafts yet'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start with a template'), findsOneWidget);
+  });
+
+  testWidgets('Create (+) opens the size sheet and creates a saved draft', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('Instagram post'), findsOneWidget);
+
+    await tester.tap(find.text('Instagram post'));
+    await tester.pumpAndSettle();
+    // Canvas placeholder for the new draft.
+    expect(find.text('1080 × 1080'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    // Back lands on Drafts, where the saved draft is listed.
+    expect(find.text('Instagram post'), findsOneWidget);
+    expect(find.textContaining('1080 × 1080'), findsOneWidget);
+  });
+}
