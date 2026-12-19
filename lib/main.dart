@@ -322,6 +322,13 @@ class _AppShellState extends State<AppShell> {
               ),
             ),
             onCreate: _showCreateSheet,
+            onCreatePreset: (preset) => unawaited(
+              _createDesign(
+                title: preset.name,
+                width: preset.width,
+                height: preset.height,
+              ),
+            ),
             onOpenTemplates: () => setState(() => _tab = 1),
           ),
           SearchScreen(

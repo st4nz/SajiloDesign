@@ -10,11 +10,13 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.onUseTemplate,
     required this.onCreate,
+    required this.onCreatePreset,
     required this.onOpenTemplates,
   });
 
   final ValueChanged<TemplateItem> onUseTemplate;
   final VoidCallback onCreate;
+  final ValueChanged<CanvasPreset> onCreatePreset;
   final VoidCallback onOpenTemplates;
 
   @override
@@ -86,18 +88,19 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            // Visual quick-create canvas ratios row.
+            // Visual quick-create canvas size cards (one tap opens canvas).
             Text('Quick sizes', style: theme.textTheme.titleMedium),
             const SizedBox(height: 12),
             SizedBox(
-              height: 92,
+              height: 112,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: canvasPresets.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
                 itemBuilder: (context, i) => _QuickSizeChip(
                   preset: canvasPresets[i],
-                  onTap: onCreate,
+                  index: i,
+                  onTap: () => onCreatePreset(canvasPresets[i]),
                 ),
               ),
             ),
@@ -351,52 +354,116 @@ class _HeroCard extends StatelessWidget {
 }
 
 class _QuickSizeChip extends StatelessWidget {
-  const _QuickSizeChip({required this.preset, required this.onTap});
+  const _QuickSizeChip({
+    required this.preset,
+    required this.index,
+    required this.onTap,
+  });
+
   final CanvasPreset preset;
+  final int index;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final meta = switch (index) {
+      0 => (const Color(0xFFD62828), const Color(0xFFFDF2F2), '1:1', 'Post'),
+      1 => (const Color(0xFFDB2777), const Color(0xFFFDF2F8), '9:16', 'Story'),
+      2 => (const Color(0xFFD97706), const Color(0xFFFFFBEB), 'A4', 'Poster'),
+      3 => (const Color(0xFF2563EB), const Color(0xFFEFF6FF), '16:9', 'Slides'),
+      _ => (const Color(0xFF0D9488), const Color(0xFFF0FDFA), '16:9', 'Thumb'),
+    };
+    final accent = meta.$1;
+    final bg = meta.$2;
+    final ratioLabel = meta.$3;
+    final shortName = meta.$4;
+
     final aspect = preset.width / preset.height;
-    final boxW = aspect >= 1 ? 34.0 : 34.0 * aspect;
-    final boxH = aspect >= 1 ? 34.0 / aspect : 34.0;
+    final frameW = aspect >= 1 ? 26.0 : 26.0 * aspect;
+    final frameH = aspect >= 1 ? 26.0 / aspect : 26.0;
+
     return GestureDetector(
       onTap: onTap,
-      child: SizedBox(
-        width: 78,
+      child: Container(
+        width: 126,
+        padding: const EdgeInsets.all(11),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .04),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GlassSurface(
-              borderRadius: 18,
-              child: SizedBox(
-                width: 60,
-                height: 60,
-                child: Center(
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  alignment: Alignment.center,
                   child: Container(
-                    width: boxW,
-                    height: boxH,
+                    width: frameW,
+                    height: frameH,
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(5),
-                      border: Border.all(
-                        color: theme.colorScheme.primary.withValues(alpha: .7),
-                        width: 1.6,
+                      color: accent.withValues(alpha: .16),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: accent, width: 1.5),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: bg,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        ratioLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: accent,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 7),
+            const Spacer(),
             Text(
-              preset.name.split(' ').first,
+              shortName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurface,
-                fontWeight: FontWeight.w500,
-              ),
+              style: theme.textTheme.titleSmall?.copyWith(fontSize: 13),
+            ),
+            Text(
+              preset.sizeLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
             ),
           ],
         ),
