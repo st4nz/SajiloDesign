@@ -305,11 +305,11 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return GlassScaffold(
-      background: const GlassBackdrop(),
-      body: Material(
-        type: MaterialType.transparency,
-        child: IndexedStack(
+    return Material(
+      type: MaterialType.transparency,
+      child: GlassScaffold(
+        background: const GlassBackdrop(),
+        body: IndexedStack(
         index: _tab,
         children: [
           HomeScreen(
@@ -334,7 +334,17 @@ class _AppShellState extends State<AppShell> {
               ),
             ),
           ),
-          LibraryScreen(onShowTemplates: () => setState(() => _tab = 0)),
+          LibraryScreen(
+            onShowTemplates: () => setState(() => _tab = 1),
+            onUseTemplate: (template) => unawaited(
+              _createDesign(
+                title: template.name,
+                width: template.width,
+                height: template.height,
+                template: template,
+              ),
+            ),
+          ),
           DraftsScreen(
             drafts: _drafts,
             onCreate: _showCreateSheet,
@@ -342,7 +352,6 @@ class _AppShellState extends State<AppShell> {
             onDelete: (draft) => unawaited(_deleteDraft(draft)),
           ),
         ],
-        ),
       ),
       bottomBar: GlassTabBar.bottom(
         selectedIndex: _tab,
@@ -375,6 +384,7 @@ class _AppShellState extends State<AppShell> {
           label: 'Create',
           onTap: _showCreateSheet,
         ),
+      ),
       ),
     );
   }
