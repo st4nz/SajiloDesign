@@ -414,7 +414,7 @@ final templates = <TemplateItem>[
     color: const Color(0xFFF03A24),
     backgroundColor: const Color(0xFF000000),
     buildElements: (w, h, id) => [
-      // Full-bleed background photo slot (drop news_4_bg.jpg in assets/templates/images/).
+      // Full-bleed background photo slot.
       EditorElement(
         id: id(),
         type: ElementType.image,
@@ -425,6 +425,7 @@ final templates = <TemplateItem>[
         height: h,
         zIndex: 0,
         color: const Color(0xFF7A6D63),
+        imagePath: 'asset:assets/templates/images/news_4_bg.jpg',
         text: 'Add photo',
       ),
       // Smooth bottom black fade overlay (locked so taps reach the photo slot).
