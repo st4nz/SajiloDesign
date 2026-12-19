@@ -272,8 +272,10 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
+    return BackdropGroup(
+      child: Scaffold(
+        extendBody: true,
+        body: IndexedStack(
         index: _tab,
         children: [
           HomeScreen(
@@ -311,6 +313,7 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: _tab,
         onSelect: (index) => setState(() => _tab = index),
         onCreate: _showCreateSheet,
+      ),
       ),
     );
   }

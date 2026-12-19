@@ -21,7 +21,14 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final label in ['Home', 'Templates', 'Create', 'Library', 'Drafts']) {
-      expect(find.text(label), findsOneWidget, reason: label);
+      expect(
+        find.descendant(
+          of: find.byType(AppBottomBar),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+        reason: label,
+      );
     }
     expect(
       find.descendant(

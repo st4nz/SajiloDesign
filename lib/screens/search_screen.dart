@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -39,10 +40,12 @@ class _SearchScreenState extends State<SearchScreen> {
     final theme = Theme.of(context);
     final results = _results;
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+      backgroundColor: Colors.transparent,
+      body: GlassBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
           children: [
             Text('Templates', style: theme.textTheme.headlineMedium),
             const SizedBox(height: 2),
@@ -53,12 +56,16 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search templates',
-                prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass, size: 19),
+            GlassSurface(
+              borderRadius: 18,
+              child: TextField(
+                decoration: const InputDecoration(
+                  hintText: 'Search templates',
+                  fillColor: Colors.transparent,
+                  prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass, size: 19),
+                ),
+                onChanged: (v) => setState(() => _query = v),
               ),
-              onChanged: (v) => setState(() => _query = v),
             ),
             const SizedBox(height: 14),
             SizedBox(
@@ -142,6 +149,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
           ],
+          ),
         ),
       ),
     );

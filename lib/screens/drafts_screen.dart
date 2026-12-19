@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
 class DraftsScreen extends StatelessWidget {
@@ -22,12 +23,14 @@ class DraftsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: drafts.isEmpty
-            ? _Empty(onCreate: onCreate)
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+      backgroundColor: Colors.transparent,
+      body: GlassBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: drafts.isEmpty
+              ? _Empty(onCreate: onCreate)
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
                 children: [
                   Row(
                     children: [
@@ -66,7 +69,7 @@ class DraftsScreen extends StatelessWidget {
                       crossAxisCount: 2,
                       crossAxisSpacing: 14,
                       mainAxisSpacing: 16,
-                      childAspectRatio: .80,
+                      childAspectRatio: .96,
                     ),
                     itemBuilder: (context, i) => _DraftGridCard(
                       draft: drafts[i],
@@ -76,6 +79,7 @@ class DraftsScreen extends StatelessWidget {
                   ),
                 ],
               ),
+        ),
       ),
     );
   }
@@ -103,23 +107,14 @@ class _DraftGridCard extends StatelessWidget {
           Expanded(
             child: Stack(
               children: [
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: .06),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
+                GlassSurface(
+                  borderRadius: 18,
                   padding: const EdgeInsets.all(8),
-                  child: DraftPreview(
-                    draft: draft,
-                    borderRadius: BorderRadius.circular(10),
+                  child: SizedBox.expand(
+                    child: DraftPreview(
+                      draft: draft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 ),
                 Positioned(
@@ -183,17 +178,16 @@ class _Empty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Icon(
-                PhosphorIconsRegular.folderOpen,
-                size: 38,
-                color: theme.colorScheme.primary,
+            GlassSurface(
+              borderRadius: 24,
+              child: SizedBox(
+                width: 84,
+                height: 84,
+                child: Icon(
+                  PhosphorIconsRegular.folderOpen,
+                  size: 38,
+                  color: theme.colorScheme.primary,
+                ),
               ),
             ),
             const SizedBox(height: 20),

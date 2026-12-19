@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
+import '../widgets/glass_surface.dart';
 
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({super.key, required this.onShowTemplates});
@@ -50,42 +51,41 @@ class LibraryScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-          children: [
-            Text('Library', style: theme.textTheme.headlineMedium),
-            const SizedBox(height: 2),
-            Text(
-              'Assets stored locally on this phone.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+      backgroundColor: Colors.transparent,
+      body: GlassBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
+            children: [
+              Text('Library', style: theme.textTheme.headlineMedium),
+              const SizedBox(height: 2),
+              Text(
+                'Assets stored locally on this phone.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (var i = 0; i < items.length; i++) ...[
-                    _LibraryRow(item: items[i]),
-                    if (i < items.length - 1)
-                      Divider(
-                        height: 1,
-                        indent: 72,
-                        endIndent: 16,
-                        color: theme.colorScheme.outlineVariant,
-                      ),
+              const SizedBox(height: 20),
+              GlassSurface(
+                borderRadius: 22,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < items.length; i++) ...[
+                      _LibraryRow(item: items[i]),
+                      if (i < items.length - 1)
+                        Divider(
+                          height: 1,
+                          indent: 72,
+                          endIndent: 16,
+                          color: Colors.black.withValues(alpha: .06),
+                        ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

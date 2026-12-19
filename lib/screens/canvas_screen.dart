@@ -14,6 +14,7 @@ import '../models/editor_element.dart';
 import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
 enum _Tool { templates, elements, text, cameraRoll, uploads, background, layers }
@@ -807,11 +808,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: const Color(0xFFEBEDF0),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        shape: Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant)),
+    return BackdropGroup(
+      child: GlassBackdrop(
+        child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: .72),
+          shape: Border(bottom: BorderSide(color: Colors.black.withValues(alpha: .06))),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -934,6 +937,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
             ],
           );
         },
+      ),
+      ),
       ),
     );
   }
@@ -1273,51 +1278,42 @@ class _SelectionActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .08),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            if (element.type == ElementType.image)
-              IconButton(
-                onPressed: onReplaceImage,
-                icon: const Icon(PhosphorIconsRegular.images),
-                tooltip: 'Add or replace photo',
-                iconSize: 20,
-              ),
-            IconButton(onPressed: onColor, icon: const Icon(PhosphorIconsRegular.paintBrush), tooltip: 'Color', iconSize: 20),
-            if (element.type == ElementType.text) ...[
-              IconButton(onPressed: onFont, icon: const Icon(PhosphorIconsRegular.textAa), tooltip: 'Font', iconSize: 20),
-              SizedBox(
-                width: 120,
-                child: Slider(
-                  value: element.fontSize.clamp(8, 120),
-                  min: 8,
-                  max: 120,
-                  onChanged: onFontSize,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+      child: GlassSurface(
+        borderRadius: 22,
+        tint: const Color(0xAAFFFFFF),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              if (element.type == ElementType.image)
+                IconButton(
+                  onPressed: onReplaceImage,
+                  icon: const Icon(PhosphorIconsRegular.images),
+                  tooltip: 'Add or replace photo',
+                  iconSize: 20,
                 ),
-              ),
+              IconButton(onPressed: onColor, icon: const Icon(PhosphorIconsRegular.paintBrush), tooltip: 'Color', iconSize: 20),
+              if (element.type == ElementType.text) ...[
+                IconButton(onPressed: onFont, icon: const Icon(PhosphorIconsRegular.textAa), tooltip: 'Font', iconSize: 20),
+                SizedBox(
+                  width: 120,
+                  child: Slider(
+                    value: element.fontSize.clamp(8, 120),
+                    min: 8,
+                    max: 120,
+                    onChanged: onFontSize,
+                  ),
+                ),
+              ],
+              IconButton(onPressed: onDuplicate, icon: const Icon(PhosphorIconsRegular.copy), tooltip: 'Duplicate', iconSize: 20),
+              IconButton(onPressed: onBringFront, icon: const Icon(PhosphorIconsRegular.selectionForeground), tooltip: 'Bring to front', iconSize: 20),
+              IconButton(onPressed: onSendBack, icon: const Icon(PhosphorIconsRegular.selectionBackground), tooltip: 'Send to back', iconSize: 20),
+              IconButton(onPressed: onDelete, icon: const Icon(PhosphorIconsRegular.trash), tooltip: 'Delete', iconSize: 20),
             ],
-            IconButton(onPressed: onDuplicate, icon: const Icon(PhosphorIconsRegular.copy), tooltip: 'Duplicate', iconSize: 20),
-            IconButton(onPressed: onBringFront, icon: const Icon(PhosphorIconsRegular.selectionForeground), tooltip: 'Bring to front', iconSize: 20),
-            IconButton(onPressed: onSendBack, icon: const Icon(PhosphorIconsRegular.selectionBackground), tooltip: 'Send to back', iconSize: 20),
-            IconButton(onPressed: onDelete, icon: const Icon(PhosphorIconsRegular.trash), tooltip: 'Delete', iconSize: 20),
-          ],
+          ),
         ),
       ),
     );
@@ -1341,29 +1337,25 @@ class _EditorBottomBar extends StatelessWidget {
       (_Tool.background, PhosphorIconsRegular.palette, 'BG color'),
       (_Tool.layers, PhosphorIconsRegular.stack, 'Layers'),
     ];
-    final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final item in items)
-                  _BottomTool(
-                    icon: item.$2,
-                    label: item.$3,
-                    selected: activeTool == item.$1,
-                    onTap: () => onTool(item.$1),
-                  ),
-              ],
-            ),
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset : 12),
+      child: GlassSurface(
+        borderRadius: 28,
+        tint: const Color(0x99FFFFFF),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final item in items)
+                _BottomTool(
+                  icon: item.$2,
+                  label: item.$3,
+                  selected: activeTool == item.$1,
+                  onTap: () => onTool(item.$1),
+                ),
+            ],
           ),
         ),
       ),

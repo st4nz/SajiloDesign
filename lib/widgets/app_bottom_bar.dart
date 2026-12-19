@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import '../icons/phosphor_icons.dart';
+import 'glass_surface.dart';
 
-/// Sleek minimal bottom bar: Home · Templates · Create (+) · Library · Drafts.
+/// Floating Liquid Glass bottom bar: Home · Templates · Create (+) · Library · Drafts.
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({
     super.key,
@@ -18,33 +20,36 @@ class AppBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border(
-          top: BorderSide(color: theme.colorScheme.outlineVariant, width: 0.7),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .04),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 68,
-          child: Row(
-            children: [
-              _tab(context, 0, PhosphorIconsRegular.house, PhosphorIconsBold.house, 'Home'),
-              _tab(context, 1, PhosphorIconsRegular.squaresFour, PhosphorIconsBold.squaresFour, 'Templates'),
-              _createButton(context),
-              _tab(context, 2, PhosphorIconsRegular.images, PhosphorIconsBold.images, 'Library'),
-              _tab(context, 3, PhosphorIconsRegular.folder, PhosphorIconsBold.folder, 'Drafts'),
-            ],
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset > 0 ? bottomInset : 14),
+      child: LiquidGlassLayer(
+        settings: appGlassSettings,
+        useBackdropGroup: true,
+        child: LiquidGlass(
+          shape: const LiquidRoundedSuperellipse(borderRadius: 32),
+          appearance: const LiquidGlassAppearance(tint: Color(0x99FFFFFF)),
+          shadows: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .10),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+          child: SizedBox(
+            height: 68,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(
+                children: [
+                  _tab(context, 0, PhosphorIconsRegular.house, PhosphorIconsBold.house, 'Home'),
+                  _tab(context, 1, PhosphorIconsRegular.squaresFour, PhosphorIconsBold.squaresFour, 'Templates'),
+                  _createButton(context),
+                  _tab(context, 2, PhosphorIconsRegular.images, PhosphorIconsBold.images, 'Library'),
+                  _tab(context, 3, PhosphorIconsRegular.folder, PhosphorIconsBold.folder, 'Drafts'),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -62,7 +67,7 @@ class AppBottomBar extends StatelessWidget {
     final selected = selectedIndex == index;
     final color = selected
         ? theme.colorScheme.primary
-        : theme.colorScheme.onSurfaceVariant;
+        : theme.colorScheme.onSurface.withValues(alpha: .62);
     return Expanded(
       child: Semantics(
         button: true,
@@ -77,23 +82,23 @@ class AppBottomBar extends StatelessWidget {
               AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOut,
-                width: selected ? 18 : 0,
-                height: 2.5,
-                margin: const EdgeInsets.only(bottom: 7),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
                 decoration: BoxDecoration(
-                  color: selected ? theme.colorScheme.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(99),
+                  color: selected
+                      ? theme.colorScheme.primary.withValues(alpha: .12)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
                 ),
+                child: Icon(selected ? selectedIcon : icon, size: 22, color: color),
               ),
-              Icon(selected ? selectedIcon : icon, size: 23, color: color),
-              const SizedBox(height: 4),
+              const SizedBox(height: 3),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 10.5,
+                  fontSize: 10,
                   height: 1.1,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: color,
@@ -119,31 +124,31 @@ class AppBottomBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
+                  color: theme.colorScheme.primary.withValues(alpha: .94),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: theme.colorScheme.primary.withValues(alpha: .22),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      color: theme.colorScheme.primary.withValues(alpha: .32),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
                 child: Icon(
                   PhosphorIconsBold.plus,
-                  size: 20,
+                  size: 21,
                   color: theme.colorScheme.onPrimary,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 'Create',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 10.5,
+                  fontSize: 10,
                   height: 1.1,
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onSurface,

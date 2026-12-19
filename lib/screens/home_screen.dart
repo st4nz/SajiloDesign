@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -20,10 +21,12 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+      backgroundColor: Colors.transparent,
+      body: GlassBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
           children: [
             // Brand wordmark header.
             Row(
@@ -50,15 +53,12 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Modern soft-surface search bar jumping straight to Templates.
+            // Liquid glass search bar jumping straight to Templates.
             GestureDetector(
               onTap: onOpenTemplates,
-              child: Container(
+              child: GlassSurface(
+                borderRadius: 18,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(16),
-                ),
                 child: Row(
                   children: [
                     Icon(
@@ -165,6 +165,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
           ],
+          ),
         ),
       ),
     );
@@ -371,23 +372,23 @@ class _QuickSizeChip extends StatelessWidget {
         width: 78,
         child: Column(
           children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              alignment: Alignment.center,
-              child: Container(
-                width: boxW,
-                height: boxH,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(5),
-                  border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: .65),
-                    width: 1.6,
+            GlassSurface(
+              borderRadius: 18,
+              child: SizedBox(
+                width: 60,
+                height: 60,
+                child: Center(
+                  child: Container(
+                    width: boxW,
+                    height: boxH,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(5),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(alpha: .7),
+                        width: 1.6,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -427,12 +428,10 @@ class _CategoryTile extends StatelessWidget {
     final theme = Theme.of(context);
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: GlassSurface(
+        borderRadius: 18,
+        tint: tint.withValues(alpha: .10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: BoxDecoration(
-          color: tint.withValues(alpha: .08),
-          borderRadius: BorderRadius.circular(18),
-        ),
         child: Row(
           children: [
             Container(
