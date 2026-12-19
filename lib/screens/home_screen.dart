@@ -65,14 +65,28 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 22),
+
+          // Centered greeting headline above the search bar.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              'What are you designing today?',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontSize: 24,
+                height: 1.22,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
 
           // Solid-glass search bar jumping straight to Templates.
           GestureDetector(
             onTap: onOpenTemplates,
             child: GlassSurface(
               borderRadius: 18,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
                   Icon(
@@ -93,7 +107,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 30),
 
           // Top dynamic section: Continue designing (last edited) or Start creating.
           if (recentDrafts.isNotEmpty) ...[

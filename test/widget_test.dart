@@ -332,8 +332,9 @@ void main() {
     );
 
     // Tapping Sports under Browse categories opens Templates pre-filtered.
+    expect(find.text('What are you designing today?'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Sports'),
+      find.text('Quick sizes'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
