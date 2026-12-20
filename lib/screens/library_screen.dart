@@ -8,6 +8,7 @@ import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/editor_element.dart';
 import '../services/font_store.dart';
+import '../widgets/element_image.dart';
 import '../widgets/template_preview.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -91,7 +92,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         ),
                     itemBuilder: (context, i) => ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: Image.file(_uploads[i], fit: BoxFit.cover),
+                      child: ElementImage(
+                        path: _uploads[i].path,
+                        fit: BoxFit.cover,
+                        checkFileExists: true,
+                        cacheWidth: 300,
+                      ),
                     ),
                   ),
                 ),

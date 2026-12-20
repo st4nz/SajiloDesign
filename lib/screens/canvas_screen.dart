@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -274,12 +275,28 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<String?> _pickAndStoreImage(ImageSource source) async {
     final picked = await _picker.pickImage(source: source);
     if (picked == null) return null;
+    if (kIsWeb) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Adding device photos is supported on the Android app.',
+            ),
+          ),
+        );
+      }
+      return null;
+    }
+    final bytes = await picked.readAsBytes();
     final folder = await _uploadsDir();
-    final ext = picked.path.split('.').last.toLowerCase();
-    final dest = File(
-      '${folder.path}/${_newId()}.${ext.isEmpty ? 'png' : ext}',
-    );
-    await File(picked.path).copy(dest.path);
+    final name = picked.name.isNotEmpty ? picked.name : picked.path;
+    final dot = name.lastIndexOf('.');
+    final rawExt = dot >= 0 ? name.substring(dot + 1).toLowerCase() : '';
+    final ext = const {'jpg', 'jpeg', 'png', 'webp', 'gif'}.contains(rawExt)
+        ? rawExt
+        : 'png';
+    final dest = File('${folder.path}/${_newId()}.$ext');
+    await dest.writeAsBytes(bytes, flush: true);
     await _loadUploads();
     return dest.path;
   }
@@ -312,9 +329,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
     if (source == null) return;
     final path = await _pickAndStoreImage(source);
-    if (path == null) return;
-    el.imagePath = path;
-    _updateElement(el);
+    if (path == null || !mounted) return;
+    _mutate(() {
+      el.imagePath = path;
+    });
   }
 
   Future<void> _removeBackground(EditorElement el) async {
@@ -1121,7 +1139,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         },
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: Image.file(_uploads[i], fit: BoxFit.cover),
+                          child: ElementImage(
+                            path: _uploads[i].path,
+                            fit: BoxFit.cover,
+                            checkFileExists: true,
+                            cacheWidth: 300,
+                          ),
                         ),
                       ),
                     ),
@@ -1388,10 +1411,31 @@ class _ElementViewState extends State<_ElementView> {
   TextEditingController? _textController;
   FocusNode? _focusNode;
 
+  void _releaseEditorControllers({required bool deferDispose}) {
+    final controller = _textController;
+    final focus = _focusNode;
+    _textController = null;
+    _focusNode = null;
+    focus?.removeListener(_handleFocusChange);
+    void disposeAll() {
+      controller?.dispose();
+      focus?.dispose();
+    }
+
+    if (deferDispose) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => disposeAll());
+    } else {
+      disposeAll();
+    }
+  }
+
   @override
   void dispose() {
-    _textController?.dispose();
-    _focusNode?.dispose();
+    if (_editing) {
+      _editing = false;
+      widget.onGestureEnd();
+    }
+    _releaseEditorControllers(deferDispose: false);
     super.dispose();
   }
 
@@ -1403,6 +1447,7 @@ class _ElementViewState extends State<_ElementView> {
     widget.onGestureStart();
     final controller = TextEditingController(text: e.text);
     controller.addListener(() {
+      if (!_editing || !mounted) return;
       e.text = controller.text;
       widget.onChanged(e);
     });
@@ -1412,25 +1457,25 @@ class _ElementViewState extends State<_ElementView> {
       _textController = controller;
       _focusNode = focus;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => focus.requestFocus());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _focusNode == focus) focus.requestFocus();
+    });
   }
 
   void _handleFocusChange() {
     if (_editing && _focusNode?.hasFocus == false) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_editing) _finishEdit();
+        if (mounted && _editing) _finishEdit();
       });
     }
   }
 
   void _finishEdit() {
+    if (!_editing) return;
+    _editing = false;
     widget.onGestureEnd();
-    _focusNode?.removeListener(_handleFocusChange);
-    _textController?.dispose();
-    _focusNode?.dispose();
-    _textController = null;
-    _focusNode = null;
-    if (mounted) setState(() => _editing = false);
+    _releaseEditorControllers(deferDispose: true);
+    if (mounted) setState(() {});
   }
 
   Offset? _elementCenter() {

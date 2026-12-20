@@ -120,7 +120,16 @@ class DesignPreview extends StatelessWidget {
                               top: e.y * scale,
                               width: e.width * scale,
                               height: e.height * scale,
-                              child: _PreviewLayer(element: e, scale: scale),
+                              child: Transform.rotate(
+                                angle: e.rotation,
+                                child: Opacity(
+                                  opacity: e.opacity.clamp(0.0, 1.0),
+                                  child: _PreviewLayer(
+                                    element: e,
+                                    scale: scale,
+                                  ),
+                                ),
+                              ),
                             ),
                       ],
                     ),

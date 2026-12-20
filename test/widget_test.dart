@@ -2,8 +2,10 @@ import 'package:design_maker/data/catalog.dart';
 import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/main.dart';
 import 'package:design_maker/models/draft.dart';
+import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/draft_store.dart';
+import 'package:design_maker/widgets/template_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -589,4 +591,74 @@ void main() {
       expect(find.text('Double-tap to edit'), findsOneWidget);
     },
   );
+
+  testWidgets('DesignPreview applies element rotation and opacity', (
+    tester,
+  ) async {
+    final el = EditorElement(
+      id: 'rot_op',
+      type: ElementType.shape,
+      shape: ShapeType.rectangle,
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 200,
+      rotation: 0.5,
+      opacity: 0.4,
+      color: const Color(0xFFD62828),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SizedBox(
+          width: 200,
+          height: 200,
+          child: DesignPreview(
+            width: 1000,
+            height: 1000,
+            backgroundColor: Colors.white,
+            elements: [el],
+          ),
+        ),
+      ),
+    );
+
+    final opacity = tester.widget<Opacity>(find.byType(Opacity));
+    expect(opacity.opacity, closeTo(0.4, 1e-4));
+    final transform = tester.widget<Transform>(find.byType(Transform));
+    expect(transform.transform.storage[1], isNot(0));
+  });
+
+  testWidgets('deleting a text layer while inline editing does not crash', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'edit_del',
+      title: 'Edit delete test',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Double-tap to edit'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Double-tap to edit'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(PhosphorIconsRegular.trash).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Element deleted'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
