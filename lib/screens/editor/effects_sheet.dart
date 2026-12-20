@@ -3,6 +3,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/color_picker_sheet.dart';
+import '../../widgets/element_style_helpers.dart';
 
 const _strokeSwatches = <Color?>[
   null,
@@ -65,6 +66,11 @@ class _EffectsSheetState extends State<EffectsSheet> {
       e.brightness = 0;
       e.contrast = 1;
       e.blur = 0;
+      e.saturation = 1;
+      e.temperature = 0;
+      e.tint = 0;
+      e.vignette = 0;
+      e.duotoneColor = null;
       e.flipX = false;
       e.flipY = false;
       e.borderRadius = 0;
@@ -108,6 +114,25 @@ class _EffectsSheetState extends State<EffectsSheet> {
               ),
               const SizedBox(height: 8),
               if (isImage) ...[
+                SizedBox(
+                  height: 38,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: imageFilterPresets.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (context, i) {
+                      final preset = imageFilterPresets[i];
+                      return ActionChip(
+                        label: Text(preset.label),
+                        onPressed: () {
+                          widget.onToggle(() => preset.applyTo(e));
+                          setState(() {});
+                        },
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   children: [
@@ -153,6 +178,50 @@ class _EffectsSheetState extends State<EffectsSheet> {
                   },
                 ),
                 _sliderRow(
+                  label: 'Saturation',
+                  valueText: '${(e.saturation * 100).round()}%',
+                  value: e.saturation.clamp(0.0, 2.0),
+                  min: 0.0,
+                  max: 2.0,
+                  onChanged: (v) {
+                    setState(() => e.saturation = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _sliderRow(
+                  label: 'Temperature',
+                  valueText: e.temperature.toStringAsFixed(2),
+                  value: e.temperature.clamp(-1.0, 1.0),
+                  min: -1.0,
+                  max: 1.0,
+                  onChanged: (v) {
+                    setState(() => e.temperature = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _sliderRow(
+                  label: 'Tint',
+                  valueText: e.tint.toStringAsFixed(2),
+                  value: e.tint.clamp(-1.0, 1.0),
+                  min: -1.0,
+                  max: 1.0,
+                  onChanged: (v) {
+                    setState(() => e.tint = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _sliderRow(
+                  label: 'Vignette',
+                  valueText: '${(e.vignette * 100).round()}%',
+                  value: e.vignette.clamp(0.0, 0.85),
+                  min: 0.0,
+                  max: 0.85,
+                  onChanged: (v) {
+                    setState(() => e.vignette = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _sliderRow(
                   label: 'Blur',
                   valueText: e.blur.toStringAsFixed(1),
                   value: e.blur.clamp(0.0, 16.0),
@@ -162,6 +231,52 @@ class _EffectsSheetState extends State<EffectsSheet> {
                     setState(() => e.blur = v);
                     widget.onLiveUpdate();
                   },
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      const Text(
+                        'Duotone',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () async {
+                          final picked = await ColorPickerSheet.show(
+                            context,
+                            initial: e.duotoneColor ?? const Color(0xFFFFB36B),
+                            allowGradient: false,
+                            title: 'Duotone',
+                          );
+                          if (picked == null) return;
+                          widget.onToggle(() => e.duotoneColor = picked.color);
+                          setState(() {});
+                        },
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: e.duotoneColor ?? Colors.grey.shade200,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.black26),
+                          ),
+                          child: e.duotoneColor == null
+                              ? const Icon(Icons.block, size: 16)
+                              : null,
+                        ),
+                      ),
+                      if (e.duotoneColor != null)
+                        IconButton(
+                          icon: const Icon(Icons.close, size: 18),
+                          tooltip: 'Clear duotone',
+                          onPressed: () {
+                            widget.onToggle(() => e.duotoneColor = null);
+                            setState(() {});
+                          },
+                        ),
+                    ],
+                  ),
                 ),
               ],
               if (canRound)

@@ -63,7 +63,195 @@ TextStyle buildElementTextStyle(EditorElement e, double scale) {
   );
 }
 
-/// Applies brightness, contrast, blur, flip H/V, and rounded corners to an
+/// A named look made only of the adjustable image fields, Canva-style.
+class ImageFilterPreset {
+  const ImageFilterPreset(
+    this.id,
+    this.label, {
+    this.brightness = 0,
+    this.contrast = 1,
+    this.saturation = 1,
+    this.temperature = 0,
+    this.tint = 0,
+    this.vignette = 0,
+    this.duotoneColor,
+  });
+
+  final String id;
+  final String label;
+  final double brightness;
+  final double contrast;
+  final double saturation;
+  final double temperature;
+  final double tint;
+  final double vignette;
+  final Color? duotoneColor;
+
+  void applyTo(EditorElement e) {
+    e.brightness = brightness;
+    e.contrast = contrast;
+    e.saturation = saturation;
+    e.temperature = temperature;
+    e.tint = tint;
+    e.vignette = vignette;
+    e.duotoneColor = duotoneColor;
+  }
+}
+
+const imageFilterPresets = <ImageFilterPreset>[
+  ImageFilterPreset('natural', 'Natural'),
+  ImageFilterPreset(
+    'warm',
+    'Warm',
+    brightness: 0.02,
+    contrast: 1.02,
+    saturation: 1.08,
+    temperature: 0.35,
+  ),
+  ImageFilterPreset(
+    'cool',
+    'Cool',
+    contrast: 1.02,
+    saturation: 1.05,
+    temperature: -0.35,
+  ),
+  ImageFilterPreset('mono', 'Mono', contrast: 1.05, saturation: 0),
+  ImageFilterPreset(
+    'faded',
+    'Faded',
+    brightness: 0.08,
+    contrast: 0.85,
+    saturation: 0.85,
+    temperature: 0.1,
+    vignette: 0.2,
+  ),
+  ImageFilterPreset(
+    'vivid',
+    'Vivid',
+    contrast: 1.15,
+    saturation: 1.35,
+    temperature: 0.05,
+  ),
+  ImageFilterPreset(
+    'dramatic',
+    'Dramatic',
+    contrast: 1.25,
+    saturation: 0.9,
+    vignette: 0.4,
+  ),
+  ImageFilterPreset(
+    'sunset',
+    'Sunset',
+    contrast: 1.05,
+    saturation: 1.15,
+    temperature: 0.4,
+    tint: 0.1,
+    duotoneColor: Color(0xFFFFB36B),
+  ),
+];
+
+List<double> _identityMatrix() => <double>[
+  1, 0, 0, 0, 0, //
+  0, 1, 0, 0, 0,
+  0, 0, 1, 0, 0,
+  0, 0, 0, 1, 0,
+];
+
+/// Composes two 4x5 color matrices: `first` is applied after `second`.
+List<double> _multiplyMatrix(List<double> first, List<double> second) {
+  final out = List<double>.filled(20, 0);
+  for (var row = 0; row < 4; row++) {
+    for (var col = 0; col < 5; col++) {
+      var sum = 0.0;
+      for (var k = 0; k < 4; k++) {
+        sum += first[row * 5 + k] * second[k * 5 + col];
+      }
+      if (col == 4) sum += first[row * 5 + 4];
+      out[row * 5 + col] = sum;
+    }
+  }
+  return out;
+}
+
+List<double> _contrastBrightness(double contrast, double brightness) {
+  final c = contrast.clamp(0.2, 2.5);
+  final b = brightness.clamp(-0.8, 0.8) * 255.0;
+  final t = 128.0 * (1.0 - c) + b;
+  return <double>[
+    c, 0, 0, 0, t, //
+    0, c, 0, 0, t,
+    0, 0, c, 0, t,
+    0, 0, 0, 1, 0,
+  ];
+}
+
+List<double> _saturationMatrix(double saturation) {
+  const r = 0.2126, g = 0.7152, b = 0.0722;
+  final s = saturation.clamp(0.0, 3.0);
+  final inv = 1 - s;
+  return <double>[
+    r * inv + s, g * inv, b * inv, 0, 0, //
+    r * inv, g * inv + s, b * inv, 0, 0,
+    r * inv, g * inv, b * inv + s, 0, 0,
+    0, 0, 0, 1, 0,
+  ];
+}
+
+List<double> _whiteBalanceMatrix(double temperature, double tint) {
+  final t = temperature.clamp(-1.0, 1.0);
+  final g = tint.clamp(-1.0, 1.0);
+  final r = 1 + t * 0.20 + g * 0.05;
+  final green = 1 - g * 0.10;
+  final b = 1 - t * 0.20 + g * 0.05;
+  return <double>[
+    r, 0, 0, 0, 0, //
+    0, green, 0, 0, 0,
+    0, 0, b, 0, 0,
+    0, 0, 0, 1, 0,
+  ];
+}
+
+List<double> _duotoneMatrix(Color light) {
+  const r = 0.2126, g = 0.7152, b = 0.0722;
+  final lr = light.r, lg = light.g, lb = light.b;
+  return <double>[
+    lr * r, lr * g, lr * b, 0, 0, //
+    lg * r, lg * g, lg * b, 0, 0,
+    lb * r, lb * g, lb * b, 0, 0,
+    0, 0, 0, 1, 0,
+  ];
+}
+
+List<double>? _imageMatrix(EditorElement e) {
+  var matrix = _identityMatrix();
+  var changed = false;
+  if (e.brightness.abs() > 0.005 || (e.contrast - 1.0).abs() > 0.005) {
+    matrix = _multiplyMatrix(
+      _contrastBrightness(e.contrast, e.brightness),
+      matrix,
+    );
+    changed = true;
+  }
+  if ((e.saturation - 1.0).abs() > 0.005) {
+    matrix = _multiplyMatrix(_saturationMatrix(e.saturation), matrix);
+    changed = true;
+  }
+  if (e.temperature.abs() > 0.005 || e.tint.abs() > 0.005) {
+    matrix = _multiplyMatrix(
+      _whiteBalanceMatrix(e.temperature, e.tint),
+      matrix,
+    );
+    changed = true;
+  }
+  final duotone = e.duotoneColor;
+  if (duotone != null) {
+    matrix = _multiplyMatrix(_duotoneMatrix(duotone), matrix);
+    changed = true;
+  }
+  return changed ? matrix : null;
+}
+
+/// Applies color adjusts, blur, flip H/V, rounded corners and vignette to an
 /// image widget consistently across the editor and previews.
 Widget applyElementImageEffects(
   Widget child,
@@ -72,21 +260,9 @@ Widget applyElementImageEffects(
   required bool isCircle,
 }) {
   Widget out = child;
-  final hasColorAdjust =
-      (e.brightness).abs() > 0.005 || (e.contrast - 1.0).abs() > 0.005;
-  if (hasColorAdjust) {
-    final c = e.contrast.clamp(0.2, 2.5);
-    final b = e.brightness.clamp(-0.8, 0.8) * 255.0;
-    final t = 128.0 * (1.0 - c) + b;
-    out = ColorFiltered(
-      colorFilter: ColorFilter.matrix(<double>[
-        c, 0, 0, 0, t, //
-        0, c, 0, 0, t,
-        0, 0, c, 0, t,
-        0, 0, 0, 1, 0,
-      ]),
-      child: out,
-    );
+  final matrix = _imageMatrix(e);
+  if (matrix != null) {
+    out = ColorFiltered(colorFilter: ColorFilter.matrix(matrix), child: out);
   }
   if (e.blur > 0.05) {
     final sigma = e.blur * scale;
@@ -103,12 +279,35 @@ Widget applyElementImageEffects(
     );
   }
   if (isCircle) {
-    return ClipOval(child: out);
-  }
-  if (e.borderRadius > 0.1) {
-    return ClipRRect(
+    out = ClipOval(child: out);
+  } else if (e.borderRadius > 0.1) {
+    out = ClipRRect(
       borderRadius: BorderRadius.circular(e.borderRadius * scale),
       child: out,
+    );
+  }
+  if (e.vignette > 0.01) {
+    out = Stack(
+      fit: StackFit.passthrough,
+      children: [
+        out,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  radius: 0.9,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: e.vignette.clamp(0.0, 0.85)),
+                  ],
+                  stops: const [0.55, 1],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
   return out;

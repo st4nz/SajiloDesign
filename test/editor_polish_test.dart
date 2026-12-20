@@ -38,6 +38,46 @@ void main() {
     expect(decoded.blur, 4.5);
   });
 
+  test('EditorElement serializes image filter fields', () {
+    final original = EditorElement(
+      id: 'img',
+      type: ElementType.image,
+      saturation: 1.4,
+      temperature: -0.3,
+      tint: 0.2,
+      vignette: 0.5,
+      duotoneColor: const Color(0xFFFFB36B),
+    );
+    final decoded = EditorElement.fromJson(original.toJson());
+    expect(decoded.saturation, 1.4);
+    expect(decoded.temperature, -0.3);
+    expect(decoded.tint, 0.2);
+    expect(decoded.vignette, 0.5);
+    expect(decoded.duotoneColor, const Color(0xFFFFB36B));
+  });
+
+  testWidgets('image filter preset applies and effect pipeline renders', (
+    tester,
+  ) async {
+    final e = EditorElement(id: 'i', type: ElementType.image);
+    imageFilterPresets.firstWhere((p) => p.id == 'mono').applyTo(e);
+    expect(e.saturation, 0);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: applyElementImageEffects(
+            const SizedBox(width: 20, height: 20),
+            e,
+            1,
+            isCircle: false,
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(ColorFiltered), findsOneWidget);
+  });
+
   test('EditorElement serializes text outline, shadow, and decoration', () {
     final original = EditorElement(
       id: 'txt',

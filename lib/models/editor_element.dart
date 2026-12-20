@@ -69,6 +69,11 @@ class EditorElement {
     this.brightness = 0,
     this.contrast = 1,
     this.blur = 0,
+    this.saturation = 1.0,
+    this.temperature = 0.0,
+    this.tint = 0.0,
+    this.vignette = 0.0,
+    this.duotoneColor,
     this.shape = ShapeType.rectangle,
     this.imagePath,
     this.imageFit = 'cover',
@@ -117,6 +122,11 @@ class EditorElement {
   double brightness;
   double contrast;
   double blur;
+  double saturation;
+  double temperature;
+  double tint;
+  double vignette;
+  Color? duotoneColor;
   ShapeType? shape;
   String? imagePath;
   String imageFit;
@@ -165,6 +175,11 @@ class EditorElement {
     brightness: brightness,
     contrast: contrast,
     blur: blur,
+    saturation: saturation,
+    temperature: temperature,
+    tint: tint,
+    vignette: vignette,
+    duotoneColor: duotoneColor,
     shape: shape,
     imagePath: imagePath,
     imageFit: imageFit,
@@ -214,6 +229,11 @@ class EditorElement {
     'brightness': brightness,
     'contrast': contrast,
     'blur': blur,
+    'saturation': saturation,
+    'temperature': temperature,
+    'tint': tint,
+    'vignette': vignette,
+    'duotoneColor': duotoneColor?.toARGB32(),
     'shape': shape?.name,
     'imagePath': imagePath,
     'imageFit': imageFit,
@@ -276,6 +296,13 @@ class EditorElement {
       brightness: (json['brightness'] as num?)?.toDouble() ?? 0,
       contrast: (json['contrast'] as num?)?.toDouble() ?? 1,
       blur: (json['blur'] as num?)?.toDouble() ?? 0,
+      saturation: (json['saturation'] as num?)?.toDouble() ?? 1.0,
+      temperature: (json['temperature'] as num?)?.toDouble() ?? 0.0,
+      tint: (json['tint'] as num?)?.toDouble() ?? 0.0,
+      vignette: (json['vignette'] as num?)?.toDouble() ?? 0.0,
+      duotoneColor: json['duotoneColor'] == null
+          ? null
+          : Color(json['duotoneColor'] as int),
       shape: json['shape'] == null
           ? null
           : ShapeType.values.firstWhere(
