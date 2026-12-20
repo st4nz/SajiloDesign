@@ -37,6 +37,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-20 — Single changelog in `brain/changelog.md`, auto-categorized from Conventional Commits.**
   Because project context lives in `brain/`, and generating categorized release notes via `tool/update_changelog.dart` (and on `v*` tags in CI) removes manual copy/paste drift between releases and GitHub Release notes. Alternative considered: keeping a duplicate root `CHANGELOG.md` (rejected: two sources of truth).
 
+- **2026-12-20 — Allow Wikimedia Commons / Openverse photo search in Elements.**
+  Because the user wanted online photo search inside Elements without accounts, API keys, or fragile Google Images scraping. Selected photos are saved locally into `uploads/` on device so drafts remain offline-readable. Alternative considered: strict local-only picker (rejected by user).
+
 ## Format for new entries
 
 ```

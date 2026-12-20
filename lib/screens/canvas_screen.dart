@@ -9,13 +9,17 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../data/catalog.dart';
+import '../data/element_catalog.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
 import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
+import '../services/recent_elements_store.dart';
+import '../widgets/elements_sheet.dart';
 import '../widgets/glass_surface.dart';
+import '../widgets/shape_painter.dart';
 import '../widgets/template_preview.dart';
 
 enum _Tool {
@@ -204,18 +208,47 @@ class _CanvasScreenState extends State<CanvasScreen> {
   void _addShape(ShapeType shape) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
+    final base = math.min(w, h);
+    final isLine =
+        shape == ShapeType.line ||
+        shape == ShapeType.dashedLine ||
+        shape == ShapeType.arrowLine;
+    final isWide =
+        shape == ShapeType.arrowRight ||
+        shape == ShapeType.arrowLeft ||
+        shape == ShapeType.doubleArrow;
+    final ew = isLine ? w * 0.55 : (isWide ? base * 0.42 : base * 0.34);
+    final eh = isLine
+        ? math.max(base * 0.05, 36.0)
+        : (isWide ? base * 0.24 : base * 0.34);
     _addElement(
       EditorElement(
         id: _newId(),
         type: ElementType.shape,
-        x: w * 0.3,
-        y: h * 0.3,
-        width: w * 0.4,
-        height: h * 0.25,
+        x: (w - ew) / 2,
+        y: (h - eh) / 2,
+        width: ew,
+        height: eh,
         shape: shape,
         color: const Color(0xFFD62828),
       ),
     );
+  }
+
+  void _addGrid(GridDefinition grid) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final cells = grid.buildElements(w, h, _newId);
+    _mutate(() {
+      var nextZ = _elements.isEmpty
+          ? 0
+          : _elements.map((e) => e.zIndex).reduce(math.max) + 1;
+      for (final cell in cells) {
+        cell.zIndex = nextZ++;
+      }
+      _draft = _draft.copyWith(elements: [..._elements, ...cells]);
+      _selectedId = cells.isEmpty ? null : cells.first.id;
+    });
   }
 
   Future<Directory> _uploadsDir() async {
@@ -905,62 +938,28 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showElementsSheet() async {
-    await showModalBottomSheet(
-      context: context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            for (final shape in ShapeType.values)
-              _sheetTile(PhosphorIconsRegular.shapes, shape.name, () {
-                Navigator.pop(context);
-                _addShape(shape);
-              }),
-            _sheetTile(PhosphorIconsRegular.textT, 'Text', () {
-              Navigator.pop(context);
-              _addText();
-            }),
-            for (final e in ['😀', '🔥', '✨', '❤️', '⭐', '🎉', '📸', '🚀'])
-              _sheetTile(null, e, () {
-                Navigator.pop(context);
-                _addEmoji(e);
-              }, labelAsIcon: true),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _sheetTile(
-    IconData? icon,
-    String label,
-    VoidCallback onTap, {
-    bool labelAsIcon = false,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: labelAsIcon
-                  ? Text(label, style: const TextStyle(fontSize: 26))
-                  : Icon(icon, size: 26),
-            ),
+    await ElementsSheet.show(
+      context,
+      onAddShape: _addShape,
+      onAddGrid: _addGrid,
+      onAddText: _addText,
+      onAddEmoji: _addEmoji,
+      onAddPhotoPath: (path) {
+        _addImagePath(path);
+        _loadUploads();
+      },
+      onPickGallery: () async {
+        final path = await _pickAndStoreImage(ImageSource.gallery);
+        if (path == null) return;
+        _addImagePath(path);
+        RecentElementsStore.record(
+          RecentElementEntry(
+            kind: RecentElementKind.photo,
+            value: path,
+            label: 'Photo',
           ),
-          const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 10)),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -1762,6 +1761,28 @@ class _ElementViewState extends State<_ElementView> {
                 height: h,
                 fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
                 cacheWidth: _decodeWidth(w),
+                errorBuilder: (_, _, _) => Container(
+                  width: w,
+                  height: h,
+                  color: e.color,
+                  alignment: Alignment.center,
+                  child: const Icon(PhosphorIconsRegular.image),
+                ),
+              )
+            : (e.imagePath!.startsWith('http://') ||
+                  e.imagePath!.startsWith('https://'))
+            ? Image.network(
+                e.imagePath!,
+                width: w,
+                height: h,
+                fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(
+                  width: w,
+                  height: h,
+                  color: e.color,
+                  alignment: Alignment.center,
+                  child: const Icon(PhosphorIconsRegular.image),
+                ),
               )
             : Image.file(
                 File(e.imagePath!),
@@ -1804,90 +1825,21 @@ class _ShapePainter extends CustomPainter {
   final double scale;
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
-    final paint = Paint()..style = PaintingStyle.fill;
-    if (e.gradientEndColor != null) {
-      paint.shader = buildSmoothFadeGradient(
-        e.color,
-        e.gradientEndColor!,
-      ).createShader(rect);
-    } else {
-      paint.color = e.color;
-    }
-    final scaledStroke = e.strokeWidth * scale;
-    final strokeRect = scaledStroke > 0 ? rect.deflate(scaledStroke / 2) : rect;
-    final stroke = Paint()
-      ..color = e.strokeColor ?? Colors.transparent
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = scaledStroke;
-    switch (e.shape) {
-      case ShapeType.rectangle:
-        canvas.drawRect(rect, paint);
-        if (scaledStroke > 0) {
-          canvas.drawRect(strokeRect, stroke);
-        }
-        break;
-      case ShapeType.circle:
-        canvas.drawOval(rect, paint);
-        if (scaledStroke > 0) {
-          canvas.drawOval(strokeRect, stroke);
-        }
-        break;
-      case ShapeType.triangle:
-        final path = Path()
-          ..moveTo(size.width / 2, 0)
-          ..lineTo(size.width, size.height)
-          ..lineTo(0, size.height)
-          ..close();
-        canvas.drawPath(path, paint);
-        if (scaledStroke > 0) {
-          canvas.drawPath(path, stroke);
-        }
-        break;
-      case ShapeType.line:
-        canvas.drawLine(
-          Offset(0, size.height / 2),
-          Offset(size.width, size.height / 2),
-          Paint()
-            ..color = e.color
-            ..strokeWidth = scaledStroke == 0 ? 4 * scale : scaledStroke,
-        );
-        break;
-      case ShapeType.star:
-        final path = _starPath(size);
-        canvas.drawPath(path, paint);
-        if (scaledStroke > 0) {
-          canvas.drawPath(path, stroke);
-        }
-        break;
-      default:
-        canvas.drawRect(rect, paint);
-    }
-  }
-
-  Path _starPath(Size size) {
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-    final r = math.min(size.width, size.height) / 2;
-    final inner = r * 0.4;
-    final path = Path();
-    for (int i = 0; i < 10; i++) {
-      final angle = (i * math.pi / 5) - math.pi / 2;
-      final rad = i.isEven ? r : inner;
-      final x = cx + rad * math.cos(angle);
-      final y = cy + rad * math.sin(angle);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    path.close();
-    return path;
+    paintEditorShape(
+      canvas,
+      size,
+      shape: e.shape ?? ShapeType.rectangle,
+      color: e.color,
+      gradientEndColor: e.gradientEndColor,
+      strokeColor: e.strokeColor,
+      strokeWidth: e.strokeWidth,
+      scale: scale,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _ShapePainter oldDelegate) =>
+      oldDelegate.e != e || oldDelegate.scale != scale;
 }
 
 class _SelectionActions extends StatelessWidget {

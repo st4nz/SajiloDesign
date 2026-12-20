@@ -1,0 +1,211 @@
+import 'package:design_maker/data/element_catalog.dart';
+import 'package:design_maker/models/editor_element.dart';
+import 'package:design_maker/services/photo_search_service.dart';
+import 'package:design_maker/services/recent_elements_store.dart';
+import 'package:design_maker/widgets/elements_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('every ShapeType has a matching catalog definition', () {
+    for (final shape in ShapeType.values) {
+      expect(
+        findShapeDefinition(shape),
+        isNotNull,
+        reason: 'Missing catalog entry for $shape',
+      );
+    }
+    expect(
+      elementShapes.where((s) => s.matches('arrow')).length,
+      greaterThanOrEqualTo(3),
+    );
+    expect(
+      elementGrids.where((g) => g.matches('collage')).length,
+      greaterThanOrEqualTo(3),
+    );
+  });
+
+  test('GridDefinition builds bounded image slot elements', () {
+    var counter = 0;
+    final grid = findGridDefinition('grid_2x2')!;
+    final cells = grid.buildElements(1080, 1350, () => 'cell_${counter++}');
+    expect(cells.length, 4);
+    for (final cell in cells) {
+      expect(cell.type, ElementType.image);
+      expect(cell.x, greaterThanOrEqualTo(0));
+      expect(cell.y, greaterThanOrEqualTo(0));
+      expect(cell.x + cell.width, lessThanOrEqualTo(1080.01));
+      expect(cell.y + cell.height, lessThanOrEqualTo(1350.01));
+      expect(cell.width, greaterThan(400));
+      expect(cell.height, greaterThan(500));
+    }
+  });
+
+  test(
+    'RecentElementsStore deduplicates, orders MRU, and caps length',
+    () async {
+      await RecentElementsStore.record(
+        const RecentElementEntry(
+          kind: RecentElementKind.shape,
+          value: 'star',
+          label: 'Star',
+        ),
+      );
+      await RecentElementsStore.record(
+        const RecentElementEntry(
+          kind: RecentElementKind.grid,
+          value: '2_cols',
+          label: '2 Columns',
+        ),
+      );
+      await RecentElementsStore.record(
+        const RecentElementEntry(
+          kind: RecentElementKind.shape,
+          value: 'star',
+          label: 'Star',
+        ),
+      );
+
+      final recents = await RecentElementsStore.load();
+      expect(recents.length, 2);
+      expect(recents.first.value, 'star');
+      expect(recents.last.value, '2_cols');
+
+      for (var i = 0; i < 15; i++) {
+        await RecentElementsStore.record(
+          RecentElementEntry(
+            kind: RecentElementKind.emoji,
+            value: '$i',
+            label: 'E$i',
+          ),
+        );
+      }
+      final capped = await RecentElementsStore.load();
+      expect(capped.length, RecentElementsStore.maxItems);
+      expect(capped.first.value, '14');
+    },
+  );
+
+  test(
+    'PhotoSearchService parses Wikimedia and Openverse payloads cleanly',
+    () {
+      const wikimediaJson = '''
+    {
+      "query": {
+        "pages": {
+          "101": {
+            "pageid": 101,
+            "title": "File:Kathmandu_Durbar_Square.jpg",
+            "imageinfo": [{
+              "url": "https://upload.wikimedia.org/full.jpg",
+              "thumburl": "https://upload.wikimedia.org/thumb.jpg",
+              "mime": "image/jpeg",
+              "width": 1200,
+              "height": 800
+            }]
+          },
+          "102": {
+            "pageid": 102,
+            "title": "File:Icon.svg",
+            "imageinfo": [{
+              "url": "https://upload.wikimedia.org/icon.svg",
+              "mime": "image/svg+xml"
+            }]
+          }
+        }
+      }
+    }
+    ''';
+      final wiki = PhotoSearchService.parseWikimediaResponse(wikimediaJson);
+      expect(wiki.length, 1);
+      expect(wiki.first.title, 'Kathmandu Durbar Square');
+      expect(wiki.first.thumbnailUrl, 'https://upload.wikimedia.org/thumb.jpg');
+      expect(wiki.first.source, 'Wikimedia Commons');
+
+      const openverseJson = '''
+    {
+      "results": [
+        {
+          "id": "abc",
+          "title": "Mountain sunrise",
+          "url": "https://example.com/full.jpg",
+          "thumbnail": "https://example.com/thumb.jpg",
+          "width": 1600,
+          "height": 1000
+        }
+      ]
+    }
+    ''';
+      final ov = PhotoSearchService.parseOpenverseResponse(openverseJson);
+      expect(ov.length, 1);
+      expect(ov.first.title, 'Mountain sunrise');
+      expect(ov.first.source, 'Openverse');
+    },
+  );
+
+  testWidgets('ElementsSheet shows search, recents, and browse categories', (
+    tester,
+  ) async {
+    await RecentElementsStore.record(
+      const RecentElementEntry(
+        kind: RecentElementKind.shape,
+        value: 'heart',
+        label: 'Heart',
+      ),
+    );
+
+    ShapeType? addedShape;
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => ElementsSheet.show(
+                  context,
+                  onAddShape: (s) => addedShape = s,
+                  onAddGrid: (_) {},
+                  onAddText: () {},
+                  onAddEmoji: (_) {},
+                  onAddPhotoPath: (_) {},
+                  onPickGallery: () {},
+                ),
+                child: const Text('Open Elements'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open Elements'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recently used'), findsOneWidget);
+    expect(find.text('Heart'), findsOneWidget);
+    expect(find.text('Browse categories'), findsOneWidget);
+    expect(find.text('Shapes'), findsAtLeastNWidgets(1));
+    expect(find.text('Photos'), findsOneWidget);
+    expect(find.text('Grids'), findsAtLeastNWidgets(1));
+
+    // Searching filters shapes live and surfaces online photo search callout.
+    await tester.enterText(find.byType(EditableText), 'star');
+    await tester.pumpAndSettle();
+    expect(find.text('Search online photos for "star"'), findsOneWidget);
+    expect(find.text('Star'), findsAtLeastNWidgets(1));
+
+    await tester.tap(find.text('Star').first);
+    await tester.pumpAndSettle();
+    expect(addedShape, ShapeType.star);
+  });
+}

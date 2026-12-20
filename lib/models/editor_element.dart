@@ -2,7 +2,28 @@ import 'package:flutter/material.dart';
 
 enum ElementType { text, shape, image }
 
-enum ShapeType { rectangle, circle, triangle, line, star }
+enum ShapeType {
+  rectangle,
+  roundedRect,
+  circle,
+  triangle,
+  rightTriangle,
+  diamond,
+  pentagon,
+  hexagon,
+  octagon,
+  star,
+  burst,
+  heart,
+  arrowRight,
+  arrowLeft,
+  doubleArrow,
+  speechBubble,
+  line,
+  dashedLine,
+  arrowLine,
+  cross,
+}
 
 class EditorElement {
   EditorElement({

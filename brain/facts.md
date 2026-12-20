@@ -13,7 +13,9 @@ Durable facts about me and the project. Update when something becomes true.
 - Repo: https://github.com/st4nz/SajiloDesign
 - Package name: `design_maker`; product name: SajiloDesign.
 - Flutter app, Android only for now, Material 3.
-- Local-only: no accounts, no backend, no ads, no tracking.
+- Local-first: no accounts, no backend, no ads, no tracking (allowed network
+  calls: GitHub Releases updater and Wikimedia Commons / Openverse photo
+  search inside Elements).
 - Drafts stored with `shared_preferences` under key `drafts_v1`.
 - Bottom bar: Home · Templates · Create (+) · Library · Drafts.
 - Android `applicationId`: `com.sajilodesign.app`.

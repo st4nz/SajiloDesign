@@ -6,29 +6,9 @@ import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
+import 'shape_painter.dart';
 
-/// Smooth cubic-eased vertical scrim gradient (eliminates banding/kinks).
-LinearGradient buildSmoothFadeGradient(Color start, Color end) {
-  const steps = 11;
-  const solidAt = 0.68;
-  final stops = <double>[];
-  final colors = <Color>[];
-  for (var i = 0; i < steps; i++) {
-    final t = (i / (steps - 1)) * solidAt;
-    final u = i / (steps - 1);
-    final eased = u * u * (3 - 2 * u); // smoothstep
-    stops.add(t);
-    colors.add(Color.lerp(start, end, eased)!);
-  }
-  stops.add(1.0);
-  colors.add(end);
-  return LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    stops: stops,
-    colors: colors,
-  );
-}
+export 'shape_painter.dart' show buildSmoothFadeGradient;
 
 /// Renders a scaled miniature preview of a [TemplateItem]'s actual layers.
 class TemplatePreview extends StatelessWidget {
@@ -205,7 +185,18 @@ class _PreviewLayer extends StatelessWidget {
         final stroke = e.strokeWidth * scale;
         final path = e.imagePath;
         final content = path != null && path.startsWith('asset:')
-            ? Image.asset(path.substring(6), fit: BoxFit.cover)
+            ? Image.asset(
+                path.substring(6),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(color: e.color),
+              )
+            : (path != null &&
+                  (path.startsWith('http://') || path.startsWith('https://')))
+            ? Image.network(
+                path,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(color: e.color),
+              )
             : (path != null && File(path).existsSync())
             ? Image.file(File(path), fit: BoxFit.cover)
             : Container(
@@ -247,29 +238,16 @@ class _PreviewShapePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
-    final paint = Paint()..style = PaintingStyle.fill;
-    if (e.gradientEndColor != null) {
-      paint.shader = buildSmoothFadeGradient(
-        e.color,
-        e.gradientEndColor!,
-      ).createShader(rect);
-    } else {
-      paint.color = e.color;
-    }
-    final scaledStroke = e.strokeWidth * scale;
-    final strokeRect = scaledStroke > 0 ? rect.deflate(scaledStroke / 2) : rect;
-    final stroke = Paint()
-      ..color = e.strokeColor ?? Colors.transparent
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = scaledStroke;
-    if (e.shape == ShapeType.circle) {
-      canvas.drawOval(rect, paint);
-      if (scaledStroke > 0) canvas.drawOval(strokeRect, stroke);
-    } else {
-      canvas.drawRect(rect, paint);
-      if (scaledStroke > 0) canvas.drawRect(strokeRect, stroke);
-    }
+    paintEditorShape(
+      canvas,
+      size,
+      shape: e.shape ?? ShapeType.rectangle,
+      color: e.color,
+      gradientEndColor: e.gradientEndColor,
+      strokeColor: e.strokeColor,
+      strokeWidth: e.strokeWidth,
+      scale: scale,
+    );
   }
 
   @override

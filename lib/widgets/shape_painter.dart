@@ -1,0 +1,350 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../models/editor_element.dart';
+
+/// Smooth cubic-eased vertical scrim gradient (eliminates banding/kinks).
+LinearGradient buildSmoothFadeGradient(Color start, Color end) {
+  const steps = 11;
+  const solidAt = 0.68;
+  final stops = <double>[];
+  final colors = <Color>[];
+  for (var i = 0; i < steps; i++) {
+    final t = (i / (steps - 1)) * solidAt;
+    final u = i / (steps - 1);
+    final eased = u * u * (3 - 2 * u); // smoothstep
+    stops.add(t);
+    colors.add(Color.lerp(start, end, eased)!);
+  }
+  stops.add(1.0);
+  colors.add(end);
+  return LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: stops,
+    colors: colors,
+  );
+}
+
+/// Shared vector renderer for every [ShapeType] across editor, previews,
+/// and the Elements picker.
+void paintEditorShape(
+  Canvas canvas,
+  Size size, {
+  required ShapeType shape,
+  required Color color,
+  Color? gradientEndColor,
+  Color? strokeColor,
+  double strokeWidth = 0,
+  double scale = 1.0,
+}) {
+  final rect = Rect.fromLTWH(0, 0, size.width, size.height);
+  final fill = Paint()..style = PaintingStyle.fill;
+  if (gradientEndColor != null) {
+    fill.shader = buildSmoothFadeGradient(
+      color,
+      gradientEndColor,
+    ).createShader(rect);
+  } else {
+    fill.color = color;
+  }
+
+  final scaledStroke = strokeWidth * scale;
+  final stroke = Paint()
+    ..color = strokeColor ?? Colors.transparent
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = scaledStroke
+    ..strokeJoin = StrokeJoin.round;
+
+  final lineWidth = scaledStroke == 0 ? 4.0 * scale : scaledStroke;
+
+  switch (shape) {
+    case ShapeType.rectangle:
+      canvas.drawRect(rect, fill);
+      if (scaledStroke > 0) {
+        canvas.drawRect(rect.deflate(scaledStroke / 2), stroke);
+      }
+      return;
+    case ShapeType.roundedRect:
+      final r = Radius.circular(math.min(size.width, size.height) * 0.22);
+      final rrect = RRect.fromRectAndRadius(rect, r);
+      canvas.drawRRect(rrect, fill);
+      if (scaledStroke > 0) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect.deflate(scaledStroke / 2), r),
+          stroke,
+        );
+      }
+      return;
+    case ShapeType.circle:
+      canvas.drawOval(rect, fill);
+      if (scaledStroke > 0) {
+        canvas.drawOval(rect.deflate(scaledStroke / 2), stroke);
+      }
+      return;
+    case ShapeType.line:
+      canvas.drawLine(
+        Offset(0, size.height / 2),
+        Offset(size.width, size.height / 2),
+        Paint()
+          ..color = color
+          ..strokeWidth = lineWidth
+          ..strokeCap = StrokeCap.round,
+      );
+      return;
+    case ShapeType.dashedLine:
+      final y = size.height / 2;
+      final dash = math.max(lineWidth * 2.2, 6.0 * scale);
+      final gap = math.max(lineWidth * 1.4, 4.0 * scale);
+      final paint = Paint()
+        ..color = color
+        ..strokeWidth = lineWidth
+        ..strokeCap = StrokeCap.round;
+      var x = 0.0;
+      while (x < size.width) {
+        final end = math.min(x + dash, size.width);
+        canvas.drawLine(Offset(x, y), Offset(end, y), paint);
+        x += dash + gap;
+      }
+      return;
+    case ShapeType.arrowLine:
+      final y = size.height / 2;
+      final head = math.min(size.height * 0.42, size.width * 0.28);
+      final paint = Paint()
+        ..color = color
+        ..strokeWidth = lineWidth
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
+      canvas.drawLine(Offset(0, y), Offset(size.width - head * 0.2, y), paint);
+      final tip = Path()
+        ..moveTo(size.width - head, y - head * 0.65)
+        ..lineTo(size.width, y)
+        ..lineTo(size.width - head, y + head * 0.65);
+      canvas.drawPath(tip, paint);
+      return;
+    case ShapeType.triangle:
+    case ShapeType.rightTriangle:
+    case ShapeType.diamond:
+    case ShapeType.pentagon:
+    case ShapeType.hexagon:
+    case ShapeType.octagon:
+    case ShapeType.star:
+    case ShapeType.burst:
+    case ShapeType.heart:
+    case ShapeType.arrowRight:
+    case ShapeType.arrowLeft:
+    case ShapeType.doubleArrow:
+    case ShapeType.speechBubble:
+    case ShapeType.cross:
+      final path = buildShapePath(shape, size);
+      canvas.drawPath(path, fill);
+      if (scaledStroke > 0) canvas.drawPath(path, stroke);
+      return;
+  }
+}
+
+/// Builds a closed vector [Path] for polygon/callout/symbol shapes.
+Path buildShapePath(ShapeType shape, Size size) {
+  final w = size.width;
+  final h = size.height;
+  switch (shape) {
+    case ShapeType.triangle:
+      return Path()
+        ..moveTo(w / 2, 0)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close();
+    case ShapeType.rightTriangle:
+      return Path()
+        ..moveTo(0, 0)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close();
+    case ShapeType.diamond:
+      return Path()
+        ..moveTo(w / 2, 0)
+        ..lineTo(w, h / 2)
+        ..lineTo(w / 2, h)
+        ..lineTo(0, h / 2)
+        ..close();
+    case ShapeType.pentagon:
+      return _regularPolygon(size, 5, startAngle: -math.pi / 2);
+    case ShapeType.hexagon:
+      return _regularPolygon(size, 6, startAngle: 0);
+    case ShapeType.octagon:
+      return _regularPolygon(size, 8, startAngle: math.pi / 8);
+    case ShapeType.star:
+      return _starPath(size, points: 5, innerRatio: 0.42);
+    case ShapeType.burst:
+      return _starPath(size, points: 12, innerRatio: 0.72);
+    case ShapeType.heart:
+      return Path()
+        ..moveTo(w * 0.5, h * 0.9)
+        ..cubicTo(w * 0.05, h * 0.62, 0, h * 0.25, w * 0.26, h * 0.14)
+        ..cubicTo(w * 0.4, h * 0.08, w * 0.5, h * 0.2, w * 0.5, h * 0.3)
+        ..cubicTo(w * 0.5, h * 0.2, w * 0.6, h * 0.08, w * 0.74, h * 0.14)
+        ..cubicTo(w, h * 0.25, w * 0.95, h * 0.62, w * 0.5, h * 0.9)
+        ..close();
+    case ShapeType.arrowRight:
+      return Path()
+        ..moveTo(0, h * 0.3)
+        ..lineTo(w * 0.58, h * 0.3)
+        ..lineTo(w * 0.58, h * 0.08)
+        ..lineTo(w, h * 0.5)
+        ..lineTo(w * 0.58, h * 0.92)
+        ..lineTo(w * 0.58, h * 0.7)
+        ..lineTo(0, h * 0.7)
+        ..close();
+    case ShapeType.arrowLeft:
+      return Path()
+        ..moveTo(w, h * 0.3)
+        ..lineTo(w * 0.42, h * 0.3)
+        ..lineTo(w * 0.42, h * 0.08)
+        ..lineTo(0, h * 0.5)
+        ..lineTo(w * 0.42, h * 0.92)
+        ..lineTo(w * 0.42, h * 0.7)
+        ..lineTo(w, h * 0.7)
+        ..close();
+    case ShapeType.doubleArrow:
+      return Path()
+        ..moveTo(0, h * 0.5)
+        ..lineTo(w * 0.26, h * 0.12)
+        ..lineTo(w * 0.26, h * 0.34)
+        ..lineTo(w * 0.74, h * 0.34)
+        ..lineTo(w * 0.74, h * 0.12)
+        ..lineTo(w, h * 0.5)
+        ..lineTo(w * 0.74, h * 0.88)
+        ..lineTo(w * 0.74, h * 0.66)
+        ..lineTo(w * 0.26, h * 0.66)
+        ..lineTo(w * 0.26, h * 0.88)
+        ..close();
+    case ShapeType.speechBubble:
+      final bubble = Rect.fromLTWH(0, 0, w, h * 0.76);
+      final r = Radius.circular(math.min(w, h) * 0.18);
+      final path = Path()..addRRect(RRect.fromRectAndRadius(bubble, r));
+      path
+        ..moveTo(w * 0.24, h * 0.72)
+        ..lineTo(w * 0.16, h)
+        ..lineTo(w * 0.42, h * 0.72)
+        ..close();
+      return path;
+    case ShapeType.cross:
+      return Path()
+        ..moveTo(w * 0.34, 0)
+        ..lineTo(w * 0.66, 0)
+        ..lineTo(w * 0.66, h * 0.34)
+        ..lineTo(w, h * 0.34)
+        ..lineTo(w, h * 0.66)
+        ..lineTo(w * 0.66, h * 0.66)
+        ..lineTo(w * 0.66, h)
+        ..lineTo(w * 0.34, h)
+        ..lineTo(w * 0.34, h * 0.66)
+        ..lineTo(0, h * 0.66)
+        ..lineTo(0, h * 0.34)
+        ..lineTo(w * 0.34, h * 0.34)
+        ..close();
+    case ShapeType.rectangle:
+    case ShapeType.roundedRect:
+    case ShapeType.circle:
+    case ShapeType.line:
+    case ShapeType.dashedLine:
+    case ShapeType.arrowLine:
+      return Path()..addRect(Rect.fromLTWH(0, 0, w, h));
+  }
+}
+
+Path _regularPolygon(Size size, int sides, {double startAngle = 0}) {
+  final cx = size.width / 2;
+  final cy = size.height / 2;
+  final rx = size.width / 2;
+  final ry = size.height / 2;
+  final path = Path();
+  for (var i = 0; i < sides; i++) {
+    final angle = startAngle + (2 * math.pi * i / sides);
+    final x = cx + rx * math.cos(angle);
+    final y = cy + ry * math.sin(angle);
+    if (i == 0) {
+      path.moveTo(x, y);
+    } else {
+      path.lineTo(x, y);
+    }
+  }
+  path.close();
+  return path;
+}
+
+Path _starPath(Size size, {required int points, required double innerRatio}) {
+  final cx = size.width / 2;
+  final cy = size.height / 2;
+  final rx = size.width / 2;
+  final ry = size.height / 2;
+  final total = points * 2;
+  final path = Path();
+  for (var i = 0; i < total; i++) {
+    final angle = (i * math.pi / points) - math.pi / 2;
+    final scale = i.isEven ? 1.0 : innerRatio;
+    final x = cx + rx * scale * math.cos(angle);
+    final y = cy + ry * scale * math.sin(angle);
+    if (i == 0) {
+      path.moveTo(x, y);
+    } else {
+      path.lineTo(x, y);
+    }
+  }
+  path.close();
+  return path;
+}
+
+/// Compact live thumbnail widget for any [ShapeType] in the Elements picker.
+class ShapeIconPreview extends StatelessWidget {
+  const ShapeIconPreview({
+    super.key,
+    required this.shape,
+    this.color = const Color(0xFF171513),
+    this.size = 38,
+  });
+
+  final ShapeType shape;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLine =
+        shape == ShapeType.line ||
+        shape == ShapeType.dashedLine ||
+        shape == ShapeType.arrowLine;
+    return SizedBox(
+      width: size,
+      height: isLine ? size * 0.6 : size,
+      child: CustomPaint(
+        painter: _IconShapePainter(shape: shape, color: color),
+      ),
+    );
+  }
+}
+
+class _IconShapePainter extends CustomPainter {
+  const _IconShapePainter({required this.shape, required this.color});
+
+  final ShapeType shape;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    paintEditorShape(
+      canvas,
+      size,
+      shape: shape,
+      color: color,
+      strokeWidth: 3.2,
+      scale: 1.0,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _IconShapePainter oldDelegate) =>
+      oldDelegate.shape != shape || oldDelegate.color != color;
+}

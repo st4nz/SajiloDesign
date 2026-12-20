@@ -14,10 +14,11 @@ this repository. Read it before making changes.
 
 ## Hard rules
 
-1. **Local-only.** Never add network calls, accounts, analytics, or tracking.
-   The one exception is the in-app updater, which may call this repo's
-   GitHub Releases API to download a newer APK. Drafts persist via
-   `shared_preferences` only.
+1. **Local-first.** Drafts persist via `shared_preferences` only; no
+   accounts, analytics, ads, tracking, or backend. The two allowed network
+   calls are the in-app updater (this repo's GitHub Releases API) and
+   Elements photo search (Wikimedia Commons / Openverse; selected photos
+   are downloaded locally on mobile so drafts stay offline-readable).
 2. **No backend.** Do not introduce servers, auth, or cloud sync.
 3. **Android-first.** iOS/web are optional later; do not break Android builds.
 4. **Conventional Commits.** Every change is committed with a conventional
