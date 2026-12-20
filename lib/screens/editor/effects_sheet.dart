@@ -113,6 +113,29 @@ class _EffectsSheetState extends State<EffectsSheet> {
                 ],
               ),
               const SizedBox(height: 8),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  FilterChip(
+                    label: const Text('Flip H'),
+                    selected: e.flipX,
+                    onSelected: (v) {
+                      widget.onToggle(() => e.flipX = v);
+                      setState(() {});
+                    },
+                  ),
+                  FilterChip(
+                    label: const Text('Flip V'),
+                    selected: e.flipY,
+                    onSelected: (v) {
+                      widget.onToggle(() => e.flipY = v);
+                      setState(() {});
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
               if (isImage) ...[
                 SizedBox(
                   height: 38,
@@ -131,28 +154,6 @@ class _EffectsSheetState extends State<EffectsSheet> {
                       );
                     },
                   ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    FilterChip(
-                      label: const Text('Flip H'),
-                      selected: e.flipX,
-                      onSelected: (v) {
-                        widget.onToggle(() => e.flipX = v);
-                        setState(() {});
-                      },
-                    ),
-                    FilterChip(
-                      label: const Text('Flip V'),
-                      selected: e.flipY,
-                      onSelected: (v) {
-                        widget.onToggle(() => e.flipY = v);
-                        setState(() {});
-                      },
-                    ),
-                  ],
                 ),
                 const SizedBox(height: 8),
                 _sliderRow(

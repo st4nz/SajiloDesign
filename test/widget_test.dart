@@ -751,6 +751,60 @@ void main() {
     }
   });
 
+  testWidgets('edge handles resize one dimension and fields apply exactly', (
+    tester,
+  ) async {
+    const draftId = 'edge_resize';
+    await pumpEditor(tester, draftId);
+    final start = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements
+        .single;
+
+    final center =
+        tester.getCenter(
+          find.byKey(const ValueKey('element-resize-topCenter')),
+        ) +
+        const Offset(0, 8);
+    final gesture = await tester.startGesture(center);
+    await gesture.moveBy(const Offset(40, 40));
+    await gesture.moveBy(const Offset(12, 12));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final resized = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements
+        .single;
+    expect(resized.width, start.width);
+    expect(resized.height, lessThan(start.height));
+    expect(resized.y, greaterThan(start.y));
+
+    await tester.tap(find.byTooltip('Align to canvas'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'W'), '321');
+    await tester.enterText(find.widgetWithText(TextField, 'H'), '123');
+    await tester.ensureVisible(find.text('Apply'));
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    final applied = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements
+        .single;
+    expect(applied.width, 321);
+    expect(applied.height, 123);
+
+    await tester.tap(find.text('+90°'));
+    await tester.pumpAndSettle();
+    final rotated = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements
+        .single;
+    expect(rotated.rotation, closeTo(3.141592653589793 / 2, 0.01));
+  });
+
   testWidgets('pinch zooms and rotates the selected element', (tester) async {
     await pumpEditor(tester, 'pinch_zoom');
     final before = (await DraftStore.load()).single.elements.single;

@@ -695,6 +695,50 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _showAlignSheet(EditorElement el) async {
     final width = _draft.width.toDouble();
     final height = _draft.height.toDouble();
+    final xCtrl = TextEditingController(text: el.x.toStringAsFixed(0));
+    final yCtrl = TextEditingController(text: el.y.toStringAsFixed(0));
+    final wCtrl = TextEditingController(text: el.width.toStringAsFixed(0));
+    final hCtrl = TextEditingController(text: el.height.toStringAsFixed(0));
+    final rotCtrl = TextEditingController(
+      text: (el.rotation * 180 / math.pi).toStringAsFixed(1),
+    );
+
+    double? read(TextEditingController c) => double.tryParse(c.text.trim());
+
+    void syncRotationField() {
+      rotCtrl.text = (el.rotation * 180 / math.pi).toStringAsFixed(1);
+    }
+
+    void applyFields() {
+      final x = read(xCtrl);
+      final y = read(yCtrl);
+      final w = read(wCtrl);
+      final h = read(hCtrl);
+      final rot = read(rotCtrl);
+      _mutate(() {
+        if (x != null) el.x = x;
+        if (y != null) el.y = y;
+        if (w != null) el.width = w.clamp(20.0, 10000.0);
+        if (h != null) el.height = h.clamp(20.0, 10000.0);
+        if (rot != null) el.rotation = rot * math.pi / 180;
+      });
+    }
+
+    Widget numberField(String label, TextEditingController c) => Expanded(
+      child: TextField(
+        controller: c,
+        keyboardType: const TextInputType.numberWithOptions(
+          decimal: true,
+          signed: true,
+        ),
+        decoration: InputDecoration(
+          labelText: label,
+          isDense: true,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      ),
+    );
+
     final options = <(String, double?, double?)>[
       ('Left', 0, null),
       ('Center', (width - el.width) / 2, null),
@@ -707,69 +751,136 @@ class _CanvasScreenState extends State<CanvasScreen> {
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (context) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Align to canvas',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+      builder: (context) => Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            child: StatefulBuilder(
+              builder: (context, setModal) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final (label, x, y) in options)
-                    OutlinedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        _mutate(() {
-                          if (x != null) el.x = x;
-                          if (y != null) el.y = y;
-                        });
-                      },
-                      child: Text(label),
+                  Text(
+                    'Position & size',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      numberField('X', xCtrl),
+                      const SizedBox(width: 8),
+                      numberField('Y', yCtrl),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      numberField('W', wCtrl),
+                      const SizedBox(width: 8),
+                      numberField('H', hCtrl),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      numberField('Rotation °', rotCtrl),
+                      const SizedBox(width: 8),
+                      OutlinedButton(
+                        onPressed: () {
+                          _mutate(() => el.rotation -= math.pi / 2);
+                          syncRotationField();
+                          setModal(() {});
+                        },
+                        child: const Text('−90°'),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton(
+                        onPressed: () {
+                          _mutate(() => el.rotation += math.pi / 2);
+                          syncRotationField();
+                          setModal(() {});
+                        },
+                        child: const Text('+90°'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: applyFields,
+                      child: const Text('Apply'),
                     ),
+                  ),
+                  const Divider(height: 24),
+                  Text(
+                    'Align to canvas',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (label, x, y) in options)
+                        OutlinedButton(
+                          onPressed: () {
+                            _mutate(() {
+                              if (x != null) el.x = x;
+                              if (y != null) el.y = y;
+                            });
+                            xCtrl.text = el.x.toStringAsFixed(0);
+                            yCtrl.text = el.y.toStringAsFixed(0);
+                            setModal(() {});
+                          },
+                          child: Text(label),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Text('Nudge', style: Theme.of(context).textTheme.labelLarge),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (label, dx, dy) in const [
+                        ('← 1', -1.0, 0.0),
+                        ('→ 1', 1.0, 0.0),
+                        ('↑ 1', 0.0, -1.0),
+                        ('↓ 1', 0.0, 1.0),
+                        ('← 10', -10.0, 0.0),
+                        ('→ 10', 10.0, 0.0),
+                        ('↑ 10', 0.0, -10.0),
+                        ('↓ 10', 0.0, 10.0),
+                      ])
+                        ActionChip(
+                          label: Text(label),
+                          onPressed: () {
+                            _mutate(() {
+                              el.x += dx;
+                              el.y += dy;
+                            });
+                            xCtrl.text = el.x.toStringAsFixed(0);
+                            yCtrl.text = el.y.toStringAsFixed(0);
+                            setModal(() {});
+                          },
+                        ),
+                    ],
+                  ),
                 ],
               ),
-              const SizedBox(height: 14),
-              Text(
-                'Nudge (1 px)',
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final (label, dx, dy) in const [
-                    ('← 1', -1.0, 0.0),
-                    ('→ 1', 1.0, 0.0),
-                    ('↑ 1', 0.0, -1.0),
-                    ('↓ 1', 0.0, 1.0),
-                    ('← 10', -10.0, 0.0),
-                    ('→ 10', 10.0, 0.0),
-                    ('↑ 10', 0.0, -10.0),
-                    ('↓ 10', 0.0, 10.0),
-                  ])
-                    ActionChip(
-                      label: Text(label),
-                      onPressed: () => _mutate(() {
-                        el.x += dx;
-                        el.y += dy;
-                      }),
-                    ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
+    xCtrl.dispose();
+    yCtrl.dispose();
+    wCtrl.dispose();
+    hCtrl.dispose();
+    rotCtrl.dispose();
   }
 
   void _showLayersSheet() {
@@ -1448,6 +1559,7 @@ class _ElementViewState extends State<_ElementView> {
   double _startHeight = 0;
   double _lastScale = 1;
   double _lastRotation = 0;
+  bool _rotationSnapped = false;
   bool _sizing = false;
   bool _editing = false;
   TextEditingController? _textController;
@@ -1529,6 +1641,7 @@ class _ElementViewState extends State<_ElementView> {
   void _rotateStart(DragStartDetails details) {
     widget.onSelect();
     widget.onGestureStart();
+    _rotationSnapped = false;
     final center = _elementCenter();
     if (center == null) return;
     final vector = details.globalPosition - center;
@@ -1543,7 +1656,20 @@ class _ElementViewState extends State<_ElementView> {
     if (center == null) return;
     final vector = details.globalPosition - center;
     final angle = math.atan2(vector.dy, vector.dx);
-    e.rotation = _startRotation + (angle - _startAngle);
+    var rotation = _startRotation + (angle - _startAngle);
+    // Soft-snap to 15° steps with a light tick when engaging.
+    const step = math.pi / 12;
+    final snapped = (rotation / step).round() * step;
+    if ((rotation - snapped).abs() < 0.06) {
+      rotation = snapped;
+      if (!_rotationSnapped) {
+        _rotationSnapped = true;
+        HapticFeedback.selectionClick();
+      }
+    } else {
+      _rotationSnapped = false;
+    }
+    e.rotation = rotation;
     widget.onChanged(e);
   }
 
@@ -1699,10 +1825,14 @@ class _ElementViewState extends State<_ElementView> {
                       ),
                     ),
                   ),
-                  _handle(Alignment.topLeft, s, 'topLeft'),
-                  _handle(Alignment.topRight, s, 'topRight'),
-                  _handle(Alignment.bottomLeft, s, 'bottomLeft'),
-                  _handle(Alignment.bottomRight, s, 'bottomRight'),
+                  _handle(Alignment.topLeft, s, 'topLeft', w, h),
+                  _handle(Alignment.topRight, s, 'topRight', w, h),
+                  _handle(Alignment.bottomLeft, s, 'bottomLeft', w, h),
+                  _handle(Alignment.bottomRight, s, 'bottomRight', w, h),
+                  _handle(Alignment.topCenter, s, 'topCenter', w, h),
+                  _handle(Alignment.bottomCenter, s, 'bottomCenter', w, h),
+                  _handle(Alignment.centerLeft, s, 'centerLeft', w, h),
+                  _handle(Alignment.centerRight, s, 'centerRight', w, h),
                   _rotateHandle(w),
                   if (_sizing) _sizeBadge(e),
                 ],
@@ -1744,13 +1874,21 @@ class _ElementViewState extends State<_ElementView> {
     );
   }
 
-  Widget _handle(Alignment align, double s, String id) {
-    const hit = 36.0;
-    const half = hit / 2;
+  Widget _handle(Alignment align, double s, String id, double w, double h) {
+    final isCorner = align.x != 0 && align.y != 0;
+    // Edge handles keep a smaller hit box so they don't swallow taps on the
+    // body of short elements.
+    final hit = isCorner ? 36.0 : 24.0;
+    final half = hit / 2;
+    final isVertical = align.x == 0;
     return Positioned(
-      left: align.x < 0 ? _pad - half : null,
+      left: align.x < 0
+          ? _pad - half
+          : (align.x == 0 ? _pad + w / 2 - half : null),
       right: align.x > 0 ? _pad - half : null,
-      top: align.y < 0 ? _pad - half : null,
+      top: align.y < 0
+          ? _pad - half
+          : (align.y == 0 ? _pad + h / 2 - half : null),
       bottom: align.y > 0 ? _pad - half : null,
       child: GestureDetector(
         key: ValueKey('element-resize-$id'),
@@ -1779,11 +1917,21 @@ class _ElementViewState extends State<_ElementView> {
             e.width = (e.width - dx).clamp(20.0, 10000.0);
             e.height = (e.height + dy).clamp(20.0, 10000.0);
             e.x += dx;
+          } else if (align == Alignment.topCenter) {
+            e.height = (e.height - dy).clamp(20.0, 10000.0);
+            e.y += dy;
+          } else if (align == Alignment.bottomCenter) {
+            e.height = (e.height + dy).clamp(20.0, 10000.0);
+          } else if (align == Alignment.centerLeft) {
+            e.width = (e.width - dx).clamp(20.0, 10000.0);
+            e.x += dx;
+          } else if (align == Alignment.centerRight) {
+            e.width = (e.width + dx).clamp(20.0, 10000.0);
           } else {
             e.width = (e.width + dx).clamp(20.0, 10000.0);
             e.height = (e.height + dy).clamp(20.0, 10000.0);
           }
-          if (e.lockAspect && _startHeight > 0 && _startWidth > 0) {
+          if (isCorner && e.lockAspect && _startHeight > 0 && _startWidth > 0) {
             final height = (e.width * (_startHeight / _startWidth)).clamp(
               20.0,
               10000.0,
@@ -1806,12 +1954,13 @@ class _ElementViewState extends State<_ElementView> {
           height: hit,
           child: Center(
             child: Container(
-              width: 14,
-              height: 14,
+              width: isCorner ? 14 : (isVertical ? 22 : 8),
+              height: isCorner ? 14 : (isVertical ? 8 : 22),
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border.all(color: Colors.blue),
-                shape: BoxShape.circle,
+                shape: isCorner ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: isCorner ? null : BorderRadius.circular(4),
               ),
             ),
           ),
@@ -1926,9 +2075,15 @@ class _ElementViewState extends State<_ElementView> {
           ),
         );
       case ElementType.shape:
-        return CustomPaint(
+        final painted = CustomPaint(
           size: Size(w, h),
           painter: EditorShapePainter(e, widget.scale),
+        );
+        if (!e.flipX && !e.flipY) return painted;
+        return Transform.scale(
+          scaleX: e.flipX ? -1.0 : 1.0,
+          scaleY: e.flipY ? -1.0 : 1.0,
+          child: painted,
         );
       case ElementType.image:
         final isCircle = e.shape == ShapeType.circle;
