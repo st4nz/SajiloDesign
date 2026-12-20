@@ -35,6 +35,7 @@ class BgRemovalService {
   static const _imagenetStd = <double>[0.229, 0.224, 0.225];
 
   static Interpreter? _interpreter;
+  static bool _runtimeReady = false;
   static bool _busy = false;
 
   /// Removes the background of the image referenced by [imagePath]
@@ -83,6 +84,21 @@ class BgRemovalService {
   static Future<Interpreter> _ensureInterpreter() async {
     final existing = _interpreter;
     if (existing != null) return existing;
+    if (!_runtimeReady) {
+      try {
+        final status = await initializeAndroidRuntime(enableGpu: false);
+        if (!status.isReady) {
+          throw const BgRemovalException(
+            'Background removal requires Google Play services on this device.',
+          );
+        }
+        _runtimeReady = true;
+      } on LiteRtRuntimeUnavailableException {
+        throw const BgRemovalException(
+          'Background removal requires Google Play services on this device.',
+        );
+      }
+    }
     final options = InterpreterOptions()..threads = 4;
     final created = await Interpreter.fromAsset(modelAsset, options: options);
     _interpreter = created;
