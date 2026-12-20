@@ -5,6 +5,7 @@ import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
 import 'element_image.dart';
+import 'element_style_helpers.dart';
 import 'shape_painter.dart';
 
 export 'shape_painter.dart' show buildSmoothFadeGradient;
@@ -155,9 +156,6 @@ class _PreviewLayer extends StatelessWidget {
     final e = element;
     switch (e.type) {
       case ElementType.text:
-        final isVariable = editorFonts.any(
-          (f) => f.family == e.fontFamily && f.variableWeight,
-        );
         final align = switch (e.textAlign) {
           'left' => TextAlign.left,
           'right' => TextAlign.right,
@@ -171,19 +169,9 @@ class _PreviewLayer extends StatelessWidget {
         return Container(
           alignment: boxAlign,
           child: Text(
-            e.text,
+            displayElementText(e),
             textAlign: align,
-            style: TextStyle(
-              fontSize: e.fontSize * scale,
-              fontFamily: e.fontFamily,
-              height: e.lineHeight,
-              fontVariations: isVariable
-                  ? [FontVariation('wght', e.bold ? 700 : 400)]
-                  : null,
-              color: e.color,
-              fontWeight: e.bold ? FontWeight.bold : FontWeight.normal,
-              fontStyle: e.italic ? FontStyle.italic : FontStyle.normal,
-            ),
+            style: buildElementTextStyle(e, scale),
           ),
         );
       case ElementType.shape:
@@ -215,7 +203,12 @@ class _PreviewLayer extends StatelessWidget {
                   color: const Color(0xFF171513).withValues(alpha: .38),
                 ),
               );
-        final clipped = isCircle ? ClipOval(child: content) : content;
+        final clipped = applyElementImageEffects(
+          content,
+          e,
+          scale,
+          isCircle: isCircle,
+        );
         if (stroke <= 0 || e.strokeColor == null) return clipped;
         return Stack(
           fit: StackFit.expand,
@@ -224,6 +217,9 @@ class _PreviewLayer extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: !isCircle && e.borderRadius > 0.1
+                    ? BorderRadius.circular(e.borderRadius * scale)
+                    : null,
                 border: Border.all(color: e.strokeColor!, width: stroke),
               ),
             ),

@@ -1,0 +1,76 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:design_maker/models/editor_element.dart';
+import 'package:design_maker/services/canvas_exporter.dart';
+import 'package:design_maker/widgets/element_style_helpers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('EditorElement serializes and restores new text & effect fields', () {
+    final original = EditorElement(
+      id: 'el_1',
+      type: ElementType.text,
+      text: 'Hello Nepal',
+      letterSpacing: 3.5,
+      uppercase: true,
+      textBgColor: const Color(0xFFFEF08A),
+      textShadow: true,
+      borderRadius: 18,
+      flipX: true,
+      flipY: true,
+      brightness: 0.2,
+      contrast: 1.3,
+      blur: 4.5,
+    );
+
+    final decoded = EditorElement.fromJson(original.toJson());
+    expect(decoded.letterSpacing, 3.5);
+    expect(decoded.uppercase, isTrue);
+    expect(decoded.textBgColor?.toARGB32(), const Color(0xFFFEF08A).toARGB32());
+    expect(decoded.textShadow, isTrue);
+    expect(decoded.borderRadius, 18);
+    expect(decoded.flipX, isTrue);
+    expect(decoded.flipY, isTrue);
+    expect(decoded.brightness, 0.2);
+    expect(decoded.contrast, 1.3);
+    expect(decoded.blur, 4.5);
+  });
+
+  test('displayElementText and buildElementTextStyle apply formatting', () {
+    final el = EditorElement(
+      id: 't1',
+      type: ElementType.text,
+      text: 'Breaking News',
+      fontSize: 40,
+      letterSpacing: 2.0,
+      uppercase: true,
+      textBgColor: const Color(0xFFE50914),
+      textShadow: true,
+    );
+
+    expect(displayElementText(el), 'BREAKING NEWS');
+    final style = buildElementTextStyle(el, 0.5);
+    expect(style.fontSize, 20);
+    expect(style.letterSpacing, 1.0);
+    expect(
+      style.backgroundColor?.toARGB32(),
+      const Color(0xFFE50914).toARGB32(),
+    );
+    expect(style.shadows, isNotEmpty);
+  });
+
+  test('buildSinglePagePdf emits a valid PDF 1.4 structure', () {
+    final fakeJpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
+    final pdf = CanvasExporter.buildSinglePagePdf(fakeJpeg, 1080, 1350);
+    final text = latin1.decode(pdf);
+
+    expect(text, startsWith('%PDF-1.4\n'));
+    expect(text, contains('/MediaBox [0 0 518.40 648.00]'));
+    expect(text, contains('/Filter /DCTDecode'));
+    expect(text, contains('/Width 1080 /Height 1350'));
+    expect(text, contains('xref\n0 6\n'));
+    expect(text, endsWith('%%EOF\n'));
+  });
+}

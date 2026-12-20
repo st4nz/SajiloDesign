@@ -20,13 +20,16 @@ import '../services/draft_store.dart';
 import '../services/font_store.dart';
 import '../services/recent_elements_store.dart';
 import '../widgets/element_image.dart';
+import '../widgets/element_style_helpers.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/shape_painter.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
+import 'editor/effects_sheet.dart';
 import 'editor/export_sheet.dart';
 import 'editor/selection_actions.dart';
+import 'editor/text_style_sheet.dart';
 
 /// What undo/redo restores: elements plus the canvas background.
 class _EditorSnapshot {
@@ -775,6 +778,34 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     ),
                 ],
               ),
+              const SizedBox(height: 14),
+              Text(
+                'Nudge (1 px)',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final (label, dx, dy) in const [
+                    ('← 1', -1.0, 0.0),
+                    ('→ 1', 1.0, 0.0),
+                    ('↑ 1', 0.0, -1.0),
+                    ('↓ 1', 0.0, 1.0),
+                    ('← 10', -10.0, 0.0),
+                    ('→ 10', 10.0, 0.0),
+                    ('↑ 10', 0.0, -10.0),
+                    ('↓ 10', 0.0, 10.0),
+                  ])
+                    ActionChip(
+                      label: Text(label),
+                      onPressed: () => _mutate(() {
+                        el.x += dx;
+                        el.y += dy;
+                      }),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
@@ -986,7 +1017,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
       onAddText: _addText,
       onAddEmoji: _addEmoji,
       onAddPhotoPath: (path) {
-        _addImagePath(path);
+        final sel = _selected;
+        if (sel != null && sel.type == ElementType.image && !sel.locked) {
+          _mutate(() => sel.imagePath = path);
+        } else {
+          _addImagePath(path);
+        }
         _loadUploads();
       },
       onPickGallery: () async {
@@ -1338,6 +1374,22 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           _selected!.italic = !_selected!.italic;
                         }),
                         onTextAlign: _cycleTextAlign,
+                        onTextStyle: () => TextStyleSheet.show(
+                          context,
+                          element: _selected!,
+                          onLiveUpdate: () => _updateElementLive(_selected!),
+                          onGestureStart: _startGesture,
+                          onGestureEnd: _endGesture,
+                          onToggle: (fn) => _mutate(fn),
+                        ),
+                        onEffects: () => EffectsSheet.show(
+                          context,
+                          element: _selected!,
+                          onLiveUpdate: () => _updateElementLive(_selected!),
+                          onGestureStart: _startGesture,
+                          onGestureEnd: _endGesture,
+                          onToggle: (fn) => _mutate(fn),
+                        ),
                         onImageFit: () => _mutate(() {
                           _selected!.imageFit = _selected!.imageFit == 'cover'
                               ? 'contain'
@@ -1505,23 +1557,36 @@ class _ElementViewState extends State<_ElementView> {
     widget.onChanged(e);
   }
 
-  /// Soft-snaps to canvas edges and centre while dragging.
+  bool _snappedX = false;
+  bool _snappedY = false;
+
+  /// Soft-snaps to canvas edges and centre while dragging, with a light haptic
+  /// tick when engaging a snap guide.
   void _snapToCanvas(EditorElement e, double s) {
     final threshold = 8 / s;
     final maxX = widget.designSize.width - e.width;
     final maxY = widget.designSize.height - e.height;
+    var hitX = false;
     for (final target in [0.0, maxX / 2, maxX]) {
       if ((e.x - target).abs() < threshold) {
         e.x = target;
+        hitX = true;
         break;
       }
     }
+    var hitY = false;
     for (final target in [0.0, maxY / 2, maxY]) {
       if ((e.y - target).abs() < threshold) {
         e.y = target;
+        hitY = true;
         break;
       }
     }
+    if ((hitX && !_snappedX) || (hitY && !_snappedY)) {
+      HapticFeedback.selectionClick();
+    }
+    _snappedX = hitX;
+    _snappedY = hitY;
   }
 
   @override
@@ -1710,9 +1775,6 @@ class _ElementViewState extends State<_ElementView> {
   }
 
   Widget _buildTextEditor(EditorElement e, double w, double h) {
-    final isVariable = editorFonts.any(
-      (f) => f.family == e.fontFamily && f.variableWeight,
-    );
     return SizedBox(
       width: w,
       height: h,
@@ -1729,17 +1791,7 @@ class _ElementViewState extends State<_ElementView> {
         textAlignVertical: TextAlignVertical.center,
         cursorColor: e.color,
         onTapOutside: (_) => _focusNode?.unfocus(),
-        style: TextStyle(
-          fontSize: e.fontSize * widget.scale,
-          fontFamily: e.fontFamily,
-          height: e.lineHeight,
-          fontVariations: isVariable
-              ? [FontVariation('wght', e.bold ? 700 : 400)]
-              : null,
-          color: e.color,
-          fontWeight: e.bold ? FontWeight.bold : FontWeight.normal,
-          fontStyle: e.italic ? FontStyle.italic : FontStyle.normal,
-        ),
+        style: buildElementTextStyle(e, widget.scale),
         decoration: const InputDecoration(
           isDense: true,
           filled: false,
@@ -1755,9 +1807,6 @@ class _ElementViewState extends State<_ElementView> {
   Widget _render(EditorElement e, double w, double h) {
     switch (e.type) {
       case ElementType.text:
-        final isVariable = editorFonts.any(
-          (f) => f.family == e.fontFamily && f.variableWeight,
-        );
         final align = switch (e.textAlign) {
           'left' => TextAlign.left,
           'right' => TextAlign.right,
@@ -1773,19 +1822,9 @@ class _ElementViewState extends State<_ElementView> {
           height: h,
           alignment: boxAlign,
           child: Text(
-            e.text,
+            displayElementText(e),
             textAlign: align,
-            style: TextStyle(
-              fontSize: e.fontSize * widget.scale,
-              fontFamily: e.fontFamily,
-              height: e.lineHeight,
-              fontVariations: isVariable
-                  ? [FontVariation('wght', e.bold ? 700 : 400)]
-                  : null,
-              color: e.color,
-              fontWeight: e.bold ? FontWeight.bold : FontWeight.normal,
-              fontStyle: e.italic ? FontStyle.italic : FontStyle.normal,
-            ),
+            style: buildElementTextStyle(e, widget.scale),
           ),
         );
       case ElementType.shape:
@@ -1836,11 +1875,12 @@ class _ElementViewState extends State<_ElementView> {
                 cacheWidth: _decodeWidth(w),
                 fallbackColor: e.color,
               );
-        final clipped = isCircle
-            ? ClipOval(
-                child: SizedBox(width: w, height: h, child: content),
-              )
-            : SizedBox(width: w, height: h, child: content);
+        final clipped = applyElementImageEffects(
+          SizedBox(width: w, height: h, child: content),
+          e,
+          widget.scale,
+          isCircle: isCircle,
+        );
         if (scaledStroke <= 0 || e.strokeColor == null) return clipped;
         return Stack(
           children: [
@@ -1850,6 +1890,9 @@ class _ElementViewState extends State<_ElementView> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+                    borderRadius: !isCircle && e.borderRadius > 0.1
+                        ? BorderRadius.circular(e.borderRadius * widget.scale)
+                        : null,
                     border: Border.all(
                       color: e.strokeColor!,
                       width: scaledStroke,

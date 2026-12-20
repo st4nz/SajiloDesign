@@ -43,12 +43,22 @@ class EditorElement {
     this.fontFamily,
     this.textAlign = 'center',
     this.lineHeight = 1.2,
+    this.letterSpacing = 0.0,
+    this.uppercase = false,
+    this.textBgColor,
+    this.textShadow = false,
     this.bold = false,
     this.italic = false,
     this.color = const Color(0xFF111111),
     this.gradientEndColor,
     this.strokeColor,
     this.strokeWidth = 0,
+    this.borderRadius = 0,
+    this.flipX = false,
+    this.flipY = false,
+    this.brightness = 0,
+    this.contrast = 1,
+    this.blur = 0,
     this.shape = ShapeType.rectangle,
     this.imagePath,
     this.imageFit = 'cover',
@@ -71,12 +81,22 @@ class EditorElement {
   String? fontFamily;
   String textAlign;
   double lineHeight;
+  double letterSpacing;
+  bool uppercase;
+  Color? textBgColor;
+  bool textShadow;
   bool bold;
   bool italic;
   Color color;
   Color? gradientEndColor;
   Color? strokeColor;
   double strokeWidth;
+  double borderRadius;
+  bool flipX;
+  bool flipY;
+  double brightness;
+  double contrast;
+  double blur;
   ShapeType? shape;
   String? imagePath;
   String imageFit;
@@ -99,12 +119,22 @@ class EditorElement {
     fontFamily: fontFamily,
     textAlign: textAlign,
     lineHeight: lineHeight,
+    letterSpacing: letterSpacing,
+    uppercase: uppercase,
+    textBgColor: textBgColor,
+    textShadow: textShadow,
     bold: bold,
     italic: italic,
     color: color,
     gradientEndColor: gradientEndColor,
     strokeColor: strokeColor,
     strokeWidth: strokeWidth,
+    borderRadius: borderRadius,
+    flipX: flipX,
+    flipY: flipY,
+    brightness: brightness,
+    contrast: contrast,
+    blur: blur,
     shape: shape,
     imagePath: imagePath,
     imageFit: imageFit,
@@ -128,12 +158,22 @@ class EditorElement {
     'fontFamily': fontFamily,
     'textAlign': textAlign,
     'lineHeight': lineHeight,
+    'letterSpacing': letterSpacing,
+    'uppercase': uppercase,
+    'textBgColor': textBgColor?.toARGB32(),
+    'textShadow': textShadow,
     'bold': bold,
     'italic': italic,
     'color': color.toARGB32(),
     'gradientEndColor': gradientEndColor?.toARGB32(),
     'strokeColor': strokeColor?.toARGB32(),
     'strokeWidth': strokeWidth,
+    'borderRadius': borderRadius,
+    'flipX': flipX,
+    'flipY': flipY,
+    'brightness': brightness,
+    'contrast': contrast,
+    'blur': blur,
     'shape': shape?.name,
     'imagePath': imagePath,
     'imageFit': imageFit,
@@ -162,6 +202,12 @@ class EditorElement {
       fontFamily: json['fontFamily'] as String?,
       textAlign: json['textAlign'] as String? ?? 'center',
       lineHeight: (json['lineHeight'] as num?)?.toDouble() ?? 1.2,
+      letterSpacing: (json['letterSpacing'] as num?)?.toDouble() ?? 0.0,
+      uppercase: json['uppercase'] as bool? ?? false,
+      textBgColor: json['textBgColor'] == null
+          ? null
+          : Color(json['textBgColor'] as int),
+      textShadow: json['textShadow'] as bool? ?? false,
       bold: json['bold'] as bool? ?? false,
       italic: json['italic'] as bool? ?? false,
       color: c(json['color'] as int?, const Color(0xFF111111)),
@@ -172,6 +218,12 @@ class EditorElement {
           ? null
           : Color(json['strokeColor'] as int),
       strokeWidth: (json['strokeWidth'] as num?)?.toDouble() ?? 0,
+      borderRadius: (json['borderRadius'] as num?)?.toDouble() ?? 0,
+      flipX: json['flipX'] as bool? ?? false,
+      flipY: json['flipY'] as bool? ?? false,
+      brightness: (json['brightness'] as num?)?.toDouble() ?? 0,
+      contrast: (json['contrast'] as num?)?.toDouble() ?? 1,
+      blur: (json['blur'] as num?)?.toDouble() ?? 0,
       shape: json['shape'] == null
           ? null
           : ShapeType.values.firstWhere(

@@ -22,6 +22,8 @@ class SelectionActions extends StatelessWidget {
     required this.onBold,
     required this.onItalic,
     required this.onTextAlign,
+    this.onTextStyle,
+    this.onEffects,
     required this.onOpacity,
     required this.onOpacityStart,
     required this.onOpacityEnd,
@@ -46,6 +48,8 @@ class SelectionActions extends StatelessWidget {
   final VoidCallback onBold;
   final VoidCallback onItalic;
   final VoidCallback onTextAlign;
+  final VoidCallback? onTextStyle;
+  final VoidCallback? onEffects;
   final ValueChanged<double> onOpacity;
   final VoidCallback onOpacityStart;
   final VoidCallback onOpacityEnd;
@@ -142,8 +146,15 @@ class SelectionActions extends StatelessWidget {
                     tooltip: 'Text align',
                     iconSize: 20,
                   ),
+                  if (onTextStyle != null)
+                    IconButton(
+                      onPressed: onTextStyle,
+                      icon: const Icon(Icons.tune_rounded),
+                      tooltip: 'Text style',
+                      iconSize: 20,
+                    ),
                   SizedBox(
-                    width: 120,
+                    width: 88,
                     child: Slider(
                       value: element.fontSize.clamp(8, 120),
                       min: 8,
@@ -154,10 +165,17 @@ class SelectionActions extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (element.type != ElementType.text && onEffects != null)
+                  IconButton(
+                    onPressed: onEffects,
+                    icon: const Icon(Icons.tune_rounded),
+                    tooltip: 'Effects & border',
+                    iconSize: 20,
+                  ),
                 Tooltip(
                   message: 'Opacity',
                   child: SizedBox(
-                    width: 110,
+                    width: 84,
                     child: Slider(
                       value: element.opacity.clamp(0.0, 1.0),
                       onChangeStart: (_) => onOpacityStart(),

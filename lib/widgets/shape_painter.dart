@@ -37,6 +37,7 @@ void paintEditorShape(
   Color? gradientEndColor,
   Color? strokeColor,
   double strokeWidth = 0,
+  double borderRadius = 0,
   double scale = 1.0,
 }) {
   final rect = Rect.fromLTWH(0, 0, size.width, size.height);
@@ -61,6 +62,17 @@ void paintEditorShape(
 
   switch (shape) {
     case ShapeType.rectangle:
+      if (borderRadius > 0.1) {
+        final r = Radius.circular(borderRadius * scale);
+        canvas.drawRRect(RRect.fromRectAndRadius(rect, r), fill);
+        if (scaledStroke > 0) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(rect.deflate(scaledStroke / 2), r),
+            stroke,
+          );
+        }
+        return;
+      }
       canvas.drawRect(rect, fill);
       if (scaledStroke > 0) {
         canvas.drawRect(rect.deflate(scaledStroke / 2), stroke);
@@ -344,6 +356,7 @@ class EditorShapePainter extends CustomPainter {
       gradientEndColor: element.gradientEndColor,
       strokeColor: element.strokeColor,
       strokeWidth: element.strokeWidth,
+      borderRadius: element.borderRadius,
       scale: scale,
     );
   }
