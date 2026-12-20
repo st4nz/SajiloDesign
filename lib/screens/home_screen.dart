@@ -207,27 +207,34 @@ class HomeScreen extends StatelessWidget {
             action: '${templateCategories.length}',
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              for (var i = 0; i < templateCategories.length; i++) ...[
-                if (i > 0) const SizedBox(width: 12),
-                Expanded(
-                  child: _CategoryTile(
-                    label: templateCategories[i],
-                    count: templates
-                        .where((t) => t.category == templateCategories[i])
-                        .length,
-                    icon: templateCategories[i] == 'News'
-                        ? PhosphorIconsRegular.article
-                        : PhosphorIconsRegular.squaresFour,
-                    tint: templateCategories[i] == 'News'
-                        ? const Color(0xFFD62828)
-                        : const Color(0xFF1D4ED8),
-                    onTap: () => onOpenCategory(templateCategories[i]),
-                  ),
-                ),
-              ],
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const spacing = 12.0;
+              final twoColWidth = (constraints.maxWidth - spacing) / 2;
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: [
+                  for (var i = 0; i < templateCategories.length; i++)
+                    SizedBox(
+                      width:
+                          (templateCategories.length.isOdd &&
+                              i == templateCategories.length - 1)
+                          ? constraints.maxWidth
+                          : twoColWidth,
+                      child: _CategoryTile(
+                        label: templateCategories[i],
+                        count: templates
+                            .where((t) => t.category == templateCategories[i])
+                            .length,
+                        icon: categoryIcon(templateCategories[i]),
+                        tint: categoryTint(templateCategories[i]),
+                        onTap: () => onOpenCategory(templateCategories[i]),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 26),
 

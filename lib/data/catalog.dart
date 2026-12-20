@@ -36,12 +36,22 @@ class TemplateItem {
 
   String get sizeLabel => '$width × $height';
 
-  IconData get icon => switch (category) {
-    'News' => PhosphorIconsRegular.article,
-    'Sports' => PhosphorIconsRegular.squaresFour,
-    _ => PhosphorIconsRegular.square,
-  };
+  IconData get icon => categoryIcon(category);
 }
+
+IconData categoryIcon(String category) => switch (category) {
+  'News' => PhosphorIconsRegular.article,
+  'Sports' => PhosphorIconsRegular.squaresFour,
+  'Marriage Invitation' => PhosphorIconsRegular.sparkle,
+  _ => PhosphorIconsRegular.square,
+};
+
+Color categoryTint(String category) => switch (category) {
+  'News' => const Color(0xFFD62828),
+  'Sports' => const Color(0xFF1D4ED8),
+  'Marriage Invitation' => const Color(0xFFBE185D),
+  _ => const Color(0xFF4B5563),
+};
 
 class FontOption {
   const FontOption({
@@ -82,7 +92,7 @@ const canvasPresets = <CanvasPreset>[
 ];
 
 /// Template categories shown in Home and Templates.
-const templateCategories = <String>['News', 'Sports'];
+const templateCategories = <String>['News', 'Sports', 'Marriage Invitation'];
 
 /// Starter templates (populated from exact user-provided layouts).
 final templates = <TemplateItem>[...newsTemplates];

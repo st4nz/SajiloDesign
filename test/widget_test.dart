@@ -109,6 +109,7 @@ void main() {
     expect(find.text('Browse categories'), findsOneWidget);
     expect(find.text('News'), findsOneWidget);
     expect(find.text('Sports'), findsOneWidget);
+    expect(find.text('Marriage Invitation'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Templates you might like'),
       -250,
