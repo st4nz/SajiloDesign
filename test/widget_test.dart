@@ -129,6 +129,20 @@ void main() {
     expect(w1Elements.any((e) => e.text == 'जन्ती आगमन'), isTrue);
     expect(w1Elements.any((e) => e.text == 'जन्ती बिदाई'), isTrue);
     expect(w1Elements.any((e) => e.text == 'प्रीतिभोज'), isTrue);
+    final wedding2 = templates.firstWhere(
+      (t) => t.name == 'Marriage Invitation 2',
+    );
+    expect(wedding2.category, 'Marriage Invitation');
+    var w2Id = 0;
+    final w2Elements = wedding2.buildElements!(
+      wedding2.width.toDouble(),
+      wedding2.height.toDouble(),
+      () => 'w2_${w2Id++}',
+    );
+    expect(w2Elements.any((e) => e.text == 'नबिन'), isTrue);
+    expect(w2Elements.any((e) => e.text == 'लक्ष्मी'), isTrue);
+    expect(w2Elements.any((e) => e.text.contains('आकाश')), isFalse);
+    expect(w2Elements.any((e) => e.text.contains('आयुशा')), isFalse);
     await tester.scrollUntilVisible(
       find.text('Templates you might like'),
       -250,
