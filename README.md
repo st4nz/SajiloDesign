@@ -39,4 +39,4 @@ Changes are committed with Conventional Commits (`feat:`, `fix:`, `docs:`, `chor
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Icons are Phosphor (MIT, vendored fonts in `assets/fonts/`); bundled templates/fonts must stay openly licensed — keep credits in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) when adding assets.
+GPL-3.0-only — see [LICENSE](LICENSE). Icons are Phosphor (MIT, vendored fonts in `assets/fonts/`); bundled templates/fonts must stay openly licensed — keep credits in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) when adding assets.

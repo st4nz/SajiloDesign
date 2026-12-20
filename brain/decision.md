@@ -43,6 +43,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-20 — Offline background removal via bundled U²-Net-P (`flutter_litert` Play services runtime).**
   Because `lapiz96/bg_model` ships no pre-trained weights, while official U²-Net-P (Apache-2.0, 4.58 MB) handles people and objects completely offline via Google AI Edge's `flutter_litert` (successor to discontinued `tflite_flutter`). Using `flutterLitert.runtime=playServices` avoids bundling native `.so` runtimes in the APK (only the ~4 MB model is added); devices without Google Play services show a friendly message. Alternatives considered: ML Kit Selfie Segmentation (rejected: portraits only) and bundled LiteRT runtime (rejected: adds ~8–14 MB per ABI).
 
+- **2026-12-20 — Switch project license from MIT to `GPL-3.0-only`.**
+  Because strong copyleft keeps forks and derivative builds open-source while remaining compatible with bundled third-party licenses (Phosphor Icons MIT, fonts SIL OFL 1.1, U²-Net-P Apache-2.0). Alternative considered: dual-licensing `GPL-3.0 OR BSD-3-Clause` (rejected: recipients could simply choose permissive BSD-3-Clause, defeating copyleft).
+
 ## Format for new entries
 
 ```
