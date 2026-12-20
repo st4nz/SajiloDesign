@@ -326,6 +326,33 @@ class ShapeIconPreview extends StatelessWidget {
   }
 }
 
+/// Shared [CustomPainter] for rendering an [EditorElement] shape in both the
+/// live editor canvas and scaled miniature previews.
+class EditorShapePainter extends CustomPainter {
+  const EditorShapePainter(this.element, this.scale);
+
+  final EditorElement element;
+  final double scale;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    paintEditorShape(
+      canvas,
+      size,
+      shape: element.shape ?? ShapeType.rectangle,
+      color: element.color,
+      gradientEndColor: element.gradientEndColor,
+      strokeColor: element.strokeColor,
+      strokeWidth: element.strokeWidth,
+      scale: scale,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant EditorShapePainter oldDelegate) =>
+      oldDelegate.element != element || oldDelegate.scale != scale;
+}
+
 class _IconShapePainter extends CustomPainter {
   const _IconShapePainter({required this.shape, required this.color});
 

@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
+import 'element_image.dart';
 import 'shape_painter.dart';
 
 export 'shape_painter.dart' show buildSmoothFadeGradient;
@@ -179,26 +178,20 @@ class _PreviewLayer extends StatelessWidget {
           ),
         );
       case ElementType.shape:
-        return CustomPaint(painter: _PreviewShapePainter(e, scale));
+        return CustomPaint(painter: EditorShapePainter(e, scale));
       case ElementType.image:
         final isCircle = e.shape == ShapeType.circle;
         final stroke = e.strokeWidth * scale;
         final path = e.imagePath;
-        final content = path != null && path.startsWith('asset:')
-            ? Image.asset(
-                path.substring(6),
+        final content = path != null && path.isNotEmpty
+            ? ElementImage(
+                path: path,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(color: e.color),
+                fallbackColor: e.color,
+                checkFileExists: true,
+                fallbackIconSize: (e.width * scale * (isCircle ? 0.34 : 0.16))
+                    .clamp(8.0, 28.0),
               )
-            : (path != null &&
-                  (path.startsWith('http://') || path.startsWith('https://')))
-            ? Image.network(
-                path,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(color: e.color),
-              )
-            : (path != null && File(path).existsSync())
-            ? Image.file(File(path), fit: BoxFit.cover)
             : Container(
                 color: e.color,
                 alignment: (!isCircle && e.height > e.width * 0.9)
@@ -229,28 +222,4 @@ class _PreviewLayer extends StatelessWidget {
         );
     }
   }
-}
-
-class _PreviewShapePainter extends CustomPainter {
-  _PreviewShapePainter(this.e, this.scale);
-  final EditorElement e;
-  final double scale;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    paintEditorShape(
-      canvas,
-      size,
-      shape: e.shape ?? ShapeType.rectangle,
-      color: e.color,
-      gradientEndColor: e.gradientEndColor,
-      strokeColor: e.strokeColor,
-      strokeWidth: e.strokeWidth,
-      scale: scale,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _PreviewShapePainter oldDelegate) =>
-      oldDelegate.e != e || oldDelegate.scale != scale;
 }

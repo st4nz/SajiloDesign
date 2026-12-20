@@ -1,0 +1,85 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+
+import '../icons/phosphor_icons.dart';
+
+/// Shared image resolver for design layers, previews, and recent thumbnails.
+/// Supports bundled `asset:` paths, remote `http(s)://` URLs, and local files
+/// with a safe fallback when a file or asset is missing.
+class ElementImage extends StatelessWidget {
+  const ElementImage({
+    super.key,
+    required this.path,
+    this.fit = BoxFit.cover,
+    this.width,
+    this.height,
+    this.cacheWidth,
+    this.fallbackColor = const Color(0xFFD9DEE3),
+    this.fallbackIconSize = 24,
+    this.checkFileExists = false,
+  });
+
+  final String? path;
+  final BoxFit fit;
+  final double? width;
+  final double? height;
+  final int? cacheWidth;
+  final Color fallbackColor;
+  final double fallbackIconSize;
+  final bool checkFileExists;
+
+  Widget _fallback() => Container(
+    width: width,
+    height: height,
+    color: fallbackColor,
+    alignment: Alignment.center,
+    child: Icon(
+      PhosphorIconsRegular.image,
+      size: fallbackIconSize,
+      color: const Color(0xFF171513).withValues(alpha: 0.38),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final p = path;
+    if (p == null || p.isEmpty) return _fallback();
+
+    if (p.startsWith('asset:')) {
+      return Image.asset(
+        p.substring(6),
+        width: width,
+        height: height,
+        fit: fit,
+        cacheWidth: cacheWidth,
+        errorBuilder: (_, _, _) => _fallback(),
+      );
+    }
+
+    if (p.startsWith('http://') || p.startsWith('https://')) {
+      return Image.network(
+        p,
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (_, _, _) => _fallback(),
+      );
+    }
+
+    if (kIsWeb) return _fallback();
+
+    final file = File(p);
+    if (checkFileExists && !file.existsSync()) return _fallback();
+
+    return Image.file(
+      file,
+      width: width,
+      height: height,
+      fit: fit,
+      cacheWidth: cacheWidth,
+      errorBuilder: (_, _, _) => _fallback(),
+    );
+  }
+}
