@@ -105,6 +105,32 @@ flutter:
     - family: YatraOne
       fonts:
         - asset: assets/fonts/YatraOne-Regular.ttf
+    - family: Khand
+      fonts:
+        - asset: assets/fonts/Khand-Regular.ttf
+        - asset: assets/fonts/Khand-Bold.ttf
+          weight: 700
+    - family: RozhaOne
+      fonts:
+        - asset: assets/fonts/RozhaOne-Regular.ttf
+    - family: Kalam
+      fonts:
+        - asset: assets/fonts/Kalam-Regular.ttf
+        - asset: assets/fonts/Kalam-Bold.ttf
+          weight: 700
+    - family: Hind
+      fonts:
+        - asset: assets/fonts/Hind-Regular.ttf
+        - asset: assets/fonts/Hind-Bold.ttf
+          weight: 700
+    - family: Martel
+      fonts:
+        - asset: assets/fonts/Martel-Regular.ttf
+        - asset: assets/fonts/Martel-Bold.ttf
+          weight: 700
+    - family: Baloo2
+      fonts:
+        - asset: assets/fonts/Baloo2.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

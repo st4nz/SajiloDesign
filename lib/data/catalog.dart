@@ -82,6 +82,12 @@ const editorFonts = <FontOption>[
     variableWeight: true,
   ),
   FontOption(label: 'Yatra One', family: 'YatraOne'),
+  FontOption(label: 'Khand', family: 'Khand'),
+  FontOption(label: 'Rozha One', family: 'RozhaOne'),
+  FontOption(label: 'Kalam', family: 'Kalam'),
+  FontOption(label: 'Hind', family: 'Hind'),
+  FontOption(label: 'Martel', family: 'Martel'),
+  FontOption(label: 'Baloo 2', family: 'Baloo2', variableWeight: true),
 ];
 
 const canvasPresets = <CanvasPreset>[

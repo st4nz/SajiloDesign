@@ -43,6 +43,18 @@ License, Version 1.1 (`https://openfontlicense.org`):
   Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari).
 - **Yatra One** (`YatraOne-Regular.ttf`) —
   Copyright 2014 The Yatra Project Authors.
+- **Khand** (`Khand-Regular.ttf`, `Khand-Bold.ttf`) —
+  Copyright 2014 Indian Type Foundry.
+- **Rozha One** (`RozhaOne-Regular.ttf`) —
+  Copyright 2014 Indian Type Foundry.
+- **Kalam** (`Kalam-Regular.ttf`, `Kalam-Bold.ttf`) —
+  Copyright 2014 Indian Type Foundry.
+- **Hind** (`Hind-Regular.ttf`, `Hind-Bold.ttf`) —
+  Copyright 2014 Indian Type Foundry.
+- **Martel** (`Martel-Regular.ttf`, `Martel-Bold.ttf`) —
+  Copyright 2015 Dan Reynolds.
+- **Baloo 2** (`Baloo2.ttf`) —
+  Copyright 2015 The Baloo Project Authors (Ek Type).
 
 ## U²-Net-P background removal model
 
