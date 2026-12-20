@@ -661,4 +661,117 @@ void main() {
     expect(find.text('Element deleted'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  Future<void> pumpEditor(WidgetTester tester, String draftId) async {
+    final draft = Draft(
+      id: draftId,
+      title: 'Gesture test',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: CanvasScreen(key: ValueKey(draftId), draft: draft),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('all four corner handles resize and show the size readout', (
+    tester,
+  ) async {
+    Future<Draft> storedDraft(String id) async {
+      for (var i = 0; i < 20; i++) {
+        final match = (await DraftStore.load()).where((d) => d.id == id);
+        if (match.isNotEmpty) return match.first;
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      throw StateError('draft $id was never stored');
+    }
+
+    const corners = {
+      'topLeft': Offset(-8, -8),
+      'topRight': Offset(8, -8),
+      'bottomLeft': Offset(-8, 8),
+      'bottomRight': Offset(8, 8),
+    };
+
+    for (final corner in corners.entries) {
+      final draftId = 'corner_${corner.key}';
+      await pumpEditor(tester, draftId);
+      final start = (await storedDraft(draftId)).elements.single;
+
+      final center =
+          tester.getCenter(
+            find.byKey(ValueKey('element-resize-${corner.key}')),
+          ) +
+          corner.value;
+      final gesture = await tester.startGesture(center);
+      // Flutter resets the drag baseline when the recognizer wins the arena,
+      // so cross the pan slop first, then apply the real resize.
+      await gesture.moveBy(const Offset(40, 40));
+      await gesture.moveBy(const Offset(12, 12));
+      await tester.pump();
+      expect(find.textContaining('h: '), findsOneWidget);
+      expect(find.textContaining('w: '), findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      final end = (await storedDraft(draftId)).elements.single;
+      final growsW = corner.key.endsWith('Right');
+      final growsH = corner.key.startsWith('bottom');
+      expect(
+        end.width,
+        growsW ? greaterThan(start.width) : lessThan(start.width),
+        reason: corner.key,
+      );
+      expect(
+        end.height,
+        growsH ? greaterThan(start.height) : lessThan(start.height),
+        reason: corner.key,
+      );
+      expect(
+        end.x,
+        corner.key.endsWith('Left') ? greaterThan(start.x) : start.x,
+        reason: corner.key,
+      );
+      expect(
+        end.y,
+        corner.key.startsWith('top') ? greaterThan(start.y) : start.y,
+        reason: corner.key,
+      );
+    }
+  });
+
+  testWidgets('pinch zooms and rotates the selected element', (tester) async {
+    await pumpEditor(tester, 'pinch_zoom');
+    final before = (await DraftStore.load()).single.elements.single;
+
+    final rect = tester.getRect(find.text('Double-tap to edit'));
+    final g1 = await tester.startGesture(rect.center - const Offset(15, 0));
+    final g2 = await tester.startGesture(rect.center + const Offset(15, 0));
+    // Cross the slop so the scale recognizer wins, then pinch out.
+    await g1.moveBy(const Offset(-5, 0));
+    await g2.moveBy(const Offset(5, 0));
+    await g1.moveBy(const Offset(-30, -10));
+    await g2.moveBy(const Offset(30, 10));
+    await tester.pump();
+    expect(find.textContaining('h: '), findsOneWidget);
+    await g1.up();
+    await g2.up();
+    await tester.pumpAndSettle();
+
+    final after = (await DraftStore.load()).single.elements.single;
+    expect(after.width, greaterThan(before.width));
+    expect(after.height, greaterThan(before.height));
+    expect(after.rotation, isNot(closeTo(before.rotation, 0.01)));
+  });
 }

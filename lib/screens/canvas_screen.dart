@@ -1459,6 +1459,9 @@ class _ElementViewState extends State<_ElementView> {
   double _startRotation = 0;
   double _startWidth = 0;
   double _startHeight = 0;
+  double _lastScale = 1;
+  double _lastRotation = 0;
+  bool _sizing = false;
   bool _editing = false;
   TextEditingController? _textController;
   FocusNode? _focusNode;
@@ -1557,6 +1560,54 @@ class _ElementViewState extends State<_ElementView> {
     widget.onChanged(e);
   }
 
+  void _scaleStart(ScaleStartDetails details) {
+    widget.onSelect();
+    widget.onGestureStart();
+    _lastScale = 1;
+    _lastRotation = 0;
+    _snappedX = false;
+    _snappedY = false;
+  }
+
+  /// One finger moves the element; two fingers pinch-zoom and rotate it in
+  /// place, like Canva. Text also scales its font so it zooms instead of
+  /// reflowing. Scale is applied incrementally because Flutter re-baselines
+  /// it whenever a finger is added or lifted.
+  void _scaleUpdate(ScaleUpdateDetails details) {
+    final e = widget.element;
+    if (e.locked) return;
+    final s = widget.scale;
+    if (details.pointerCount < 2) {
+      _sizing = false;
+      e.x += details.focalPointDelta.dx / s;
+      e.y += details.focalPointDelta.dy / s;
+      _snapToCanvas(e, s);
+      widget.onChanged(e);
+      return;
+    }
+    _sizing = true;
+    final ratio = _lastScale == 0 ? 1.0 : details.scale / _lastScale;
+    _lastScale = details.scale;
+    final center = Offset(e.x + e.width / 2, e.y + e.height / 2);
+    final w = (e.width * ratio).clamp(20.0, 10000.0);
+    final h = (e.height * ratio).clamp(20.0, 10000.0);
+    e.width = w;
+    e.height = h;
+    e.x = center.dx - w / 2;
+    e.y = center.dy - h / 2;
+    e.rotation += details.rotation - _lastRotation;
+    _lastRotation = details.rotation;
+    if (e.type == ElementType.text) {
+      e.fontSize = (e.fontSize * ratio).clamp(4.0, 400.0);
+    }
+    widget.onChanged(e);
+  }
+
+  void _scaleEnd(ScaleEndDetails details) {
+    if (_sizing) setState(() => _sizing = false);
+    widget.onGestureEnd();
+  }
+
   bool _snappedX = false;
   bool _snappedY = false;
 
@@ -1589,6 +1640,8 @@ class _ElementViewState extends State<_ElementView> {
     _snappedY = hitY;
   }
 
+  static const _pad = 36.0;
+
   @override
   Widget build(BuildContext context) {
     final e = widget.element;
@@ -1601,62 +1654,101 @@ class _ElementViewState extends State<_ElementView> {
         e.locked &&
         e.type == ElementType.shape &&
         (e.gradientEndColor != null || e.color.a == 0);
+    final showFrame = !_editing && widget.selected && !e.locked;
+    // Handles sit half outside the element, so the whole view is padded to
+    // keep their hit boxes inside this Stack (a Stack only hit-tests its
+    // own bounds, even with clipBehavior none).
     return Positioned(
-      left: left,
-      top: top,
+      left: left - _pad,
+      top: top - _pad,
       child: IgnorePointer(
         ignoring: passThrough,
-        child: GestureDetector(
-          onTap: widget.onSelect,
-          onDoubleTap: _editing
-              ? null
-              : () {
-                  if (e.type == ElementType.text) {
-                    _beginEdit();
-                  } else if (e.type == ElementType.image) {
-                    widget.onEdit();
-                  }
-                },
-          onPanStart: _editing
-              ? null
-              : (_) {
-                  widget.onSelect();
-                  widget.onGestureStart();
-                },
-          onPanUpdate: _editing
-              ? null
-              : (d) {
-                  if (e.locked) return;
-                  e.x += d.delta.dx / s;
-                  e.y += d.delta.dy / s;
-                  _snapToCanvas(e, s);
-                  widget.onChanged(e);
-                },
-          onPanEnd: _editing ? null : (_) => widget.onGestureEnd(),
-          onPanCancel: _editing ? null : widget.onGestureEnd,
-          child: Transform.rotate(
-            angle: e.rotation,
-            child: Opacity(
-              opacity: e.opacity,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  _editing ? _buildTextEditor(e, w, h) : _render(e, w, h),
-                  if (!_editing && widget.selected && !e.locked) ...[
-                    Positioned.fill(
+        child: Transform.rotate(
+          angle: e.rotation,
+          child: SizedBox(
+            width: w + _pad * 2,
+            height: h + _pad * 2,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: _pad,
+                  top: _pad,
+                  width: w,
+                  height: h,
+                  child: GestureDetector(
+                    onTap: widget.onSelect,
+                    onDoubleTap: _editing
+                        ? null
+                        : () {
+                            if (e.type == ElementType.text) {
+                              _beginEdit();
+                            } else if (e.type == ElementType.image) {
+                              widget.onEdit();
+                            }
+                          },
+                    onScaleStart: _editing ? null : _scaleStart,
+                    onScaleUpdate: _editing ? null : _scaleUpdate,
+                    onScaleEnd: _editing ? null : _scaleEnd,
+                    child: Opacity(
+                      opacity: e.opacity,
+                      child: _editing
+                          ? _buildTextEditor(e, w, h)
+                          : _render(e, w, h),
+                    ),
+                  ),
+                ),
+                if (showFrame) ...[
+                  Positioned(
+                    left: _pad,
+                    top: _pad,
+                    width: w,
+                    height: h,
+                    child: IgnorePointer(
                       child: Container(
                         decoration: BoxDecoration(
                           border: Border.all(color: Colors.blue, width: 1.5),
                         ),
                       ),
                     ),
-                    _handle(Alignment.topLeft, s),
-                    _handle(Alignment.topRight, s),
-                    _handle(Alignment.bottomLeft, s),
-                    _handle(Alignment.bottomRight, s),
-                    _rotateHandle(w),
-                  ],
+                  ),
+                  _handle(Alignment.topLeft, s, 'topLeft'),
+                  _handle(Alignment.topRight, s, 'topRight'),
+                  _handle(Alignment.bottomLeft, s, 'bottomLeft'),
+                  _handle(Alignment.bottomRight, s, 'bottomRight'),
+                  _rotateHandle(w),
+                  if (_sizing) _sizeBadge(e),
                 ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sizeBadge(EditorElement e) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: _pad + e.height * widget.scale + 6,
+      child: IgnorePointer(
+        child: Center(
+          child: Transform.rotate(
+            angle: -e.rotation,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: .72),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                'h: ${e.height.round()}  w: ${e.width.round()}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -1665,20 +1757,22 @@ class _ElementViewState extends State<_ElementView> {
     );
   }
 
-  Widget _handle(Alignment align, double s) {
-    const hit = 32.0;
+  Widget _handle(Alignment align, double s, String id) {
+    const hit = 36.0;
     const half = hit / 2;
     return Positioned(
-      left: align.x < 0 ? -half : null,
-      right: align.x > 0 ? -half : null,
-      top: align.y < 0 ? -half : null,
-      bottom: align.y > 0 ? -half : null,
+      left: align.x < 0 ? _pad - half : null,
+      right: align.x > 0 ? _pad - half : null,
+      top: align.y < 0 ? _pad - half : null,
+      bottom: align.y > 0 ? _pad - half : null,
       child: GestureDetector(
+        key: ValueKey('element-resize-$id'),
         behavior: HitTestBehavior.opaque,
         onPanStart: (_) {
           _startWidth = widget.element.width;
           _startHeight = widget.element.height;
           widget.onGestureStart();
+          setState(() => _sizing = true);
         },
         onPanUpdate: (d) {
           final e = widget.element;
@@ -1702,7 +1796,7 @@ class _ElementViewState extends State<_ElementView> {
             e.width = (e.width + dx).clamp(20.0, 10000.0);
             e.height = (e.height + dy).clamp(20.0, 10000.0);
           }
-          if (e.lockAspect && _startHeight > 0) {
+          if (e.lockAspect && _startHeight > 0 && _startWidth > 0) {
             final height = (e.width * (_startHeight / _startWidth)).clamp(
               20.0,
               10000.0,
@@ -1712,8 +1806,14 @@ class _ElementViewState extends State<_ElementView> {
           }
           widget.onChanged(e);
         },
-        onPanEnd: (_) => widget.onGestureEnd(),
-        onPanCancel: widget.onGestureEnd,
+        onPanEnd: (_) {
+          setState(() => _sizing = false);
+          widget.onGestureEnd();
+        },
+        onPanCancel: () {
+          setState(() => _sizing = false);
+          widget.onGestureEnd();
+        },
         child: SizedBox(
           width: hit,
           height: hit,
@@ -1735,8 +1835,8 @@ class _ElementViewState extends State<_ElementView> {
 
   Widget _rotateHandle(double w) {
     return Positioned(
-      left: w / 2 - 17,
-      top: -34,
+      left: _pad + w / 2 - 17,
+      top: 0,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onPanStart: _rotateStart,
