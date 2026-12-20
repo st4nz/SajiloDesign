@@ -29,7 +29,7 @@ Durable facts about me and the project. Update when something becomes true.
 
 ## Status
 
-- Beta: version restarted at `0.x`; current release is `0.2.0`
+- Beta: version restarted at `0.x`; current release is `0.3.0`
   (`v1.0.0` release deleted). Changelog in `brain/changelog.md`
   (auto-updated and categorized from Conventional Commits via
   `tool/update_changelog.dart`, and automatically written on `v*` tag releases in CI).

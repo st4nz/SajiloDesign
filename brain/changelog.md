@@ -9,6 +9,54 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+### Added
+
+- **drafts:** Add custom canvas size, rename, and duplicate (fe76eb4)
+- **export:** Add single-page printable PDF 1.4 export (bb6df04)
+- **editor:** Add text styles, image effects, borders, nudge, haptics, and slot-fill (6ac8ad9)
+- **templates:** Add Marriage Invitation 3 envelope cover layout (7e3f472)
+- **templates:** Add Marriage Invitation 2 crimson gold layout (8df6e1e)
+- **fonts:** Bundle 6 more Devanagari fonts for Nepali designs (6eb6adb)
+- **templates:** Add Marriage Invitation 1 with extracted maroon ornaments (773bf78)
+- **templates:** Add Marriage Invitation category (674c61e)
+- **editor:** Add offline U2-Net-P background removal (8154c34)
+- **elements:** Add Canva-style Elements hub with search, recents, shapes, grids, and photo search (c81a1e9)
+- **templates:** Wire news_8_bg.jpeg into News Template 8 (a9faa62)
+- **templates:** Add Sports Template 1 record card layout (349fb11)
+- **templates:** Add News Template 7 headline badge layout (1df599c)
+- **templates:** Add News Template 6 landscape quote layout (606d7f0)
+
+### Changed
+
+- **templates:** Refine Marriage Invitation 1 Devanagari font pairing (2080955)
+- **editor:** Extract EditorBottomBar, SelectionActions, and ExportSheet (59da91c)
+- **elements:** Split ElementsSheet tiles and photo search view (bed4f1c)
+- **templates:** Split news templates into lib/data/templates/ (75f3f87)
+- **widgets:** Extract shared ElementImage, SectionHeader, and EditorShapePainter (9903b4f)
+- **templates:** Move Sports Template 1 to News Template 8 (87b0281)
+
+### Fixed
+
+- **editor:** Resolve undo, preview, upload, and inline-edit bugs (b811034)
+- **ui:** Wrap GlassScaffold in Scaffold so SnackBars work (f6149f2)
+- **templates:** Use news_4_bg.jpg and placeholder copy for News Template 6 (ae6e850)
+
+### Performance
+
+- **assets:** Compress news template images (3.6 MB to 1.2 MB) (5ffb2df)
+- **android:** Use Play services LiteRT runtime to shrink APK (b81f3da)
+
+### Documentation
+
+- **readme:** Upgrade README to open-source project standard (100e169)
+
+### Maintenance
+
+- **license:** Switch project license from MIT to GPL-3.0-only (ef261f0)
+- **templates:** Update placeholder phone number to 9811111111 (7d3a1d6)
+
 ## [0.2.0] - 2026-12-20
 
 First beta release, published as split APKs on GitHub Releases.
@@ -55,5 +103,6 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.3.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.3.0
 [0.2.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.2.0
 [0.1.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.1.0
