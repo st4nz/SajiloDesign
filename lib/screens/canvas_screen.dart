@@ -1112,153 +1112,157 @@ class _CanvasScreenState extends State<CanvasScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GlassBackdropGroup(
-      child: GlassScaffold(
-        background: const GlassBackdrop(),
-        extendBody: false,
-        appBarHeight: 54,
-        appBar: GlassAppBar(
-          toolbarHeight: 54,
-          centerTitle: false,
-          leading: GlassIconButton(
-            icon: const Icon(PhosphorIconsRegular.caretLeft),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                _draft.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false,
+      body: GlassBackdropGroup(
+        child: GlassScaffold(
+          background: const GlassBackdrop(),
+          extendBody: false,
+          appBarHeight: 54,
+          appBar: GlassAppBar(
+            toolbarHeight: 54,
+            centerTitle: false,
+            leading: GlassIconButton(
+              icon: const Icon(PhosphorIconsRegular.caretLeft),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _draft.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium,
+                ),
+                Text(_draft.sizeLabel, style: theme.textTheme.labelSmall),
+              ],
+            ),
+            actions: [
+              GlassIconButton(
+                icon: const Icon(PhosphorIconsRegular.arrowCounterClockwise),
+                onPressed: _undoAction,
               ),
-              Text(_draft.sizeLabel, style: theme.textTheme.labelSmall),
+              GlassIconButton(
+                icon: const Icon(PhosphorIconsRegular.arrowClockwise),
+                onPressed: _redoAction,
+              ),
+              Tooltip(
+                message: 'Export',
+                child: GlassButton(
+                  label: 'Export',
+                  icon: const Icon(PhosphorIconsRegular.export, size: 16),
+                  style: GlassButtonStyle.prominent,
+                  tintColor: theme.colorScheme.primary,
+                  onTap: _showExportSheet,
+                ),
+              ),
             ],
           ),
-          actions: [
-            GlassIconButton(
-              icon: const Icon(PhosphorIconsRegular.arrowCounterClockwise),
-              onPressed: _undoAction,
-            ),
-            GlassIconButton(
-              icon: const Icon(PhosphorIconsRegular.arrowClockwise),
-              onPressed: _redoAction,
-            ),
-            Tooltip(
-              message: 'Export',
-              child: GlassButton(
-                label: 'Export',
-                icon: const Icon(PhosphorIconsRegular.export, size: 16),
-                style: GlassButtonStyle.prominent,
-                tintColor: theme.colorScheme.primary,
-                onTap: _showExportSheet,
-              ),
-            ),
-          ],
-        ),
-        body: Material(
-          type: MaterialType.transparency,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final maxWidth = constraints.maxWidth - 36;
-              final maxHeight = constraints.maxHeight - 160;
-              final aspect = _draft.width / _draft.height;
-              final canvasWidth = math.min(maxWidth, maxHeight * aspect);
-              final canvasHeight = canvasWidth / aspect;
-              final scale = canvasWidth / _draft.width;
-              return Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: InteractiveViewer(
-                        transformationController: _zoom,
-                        minScale: 0.8,
-                        maxScale: 4,
-                        child: GestureDetector(
-                          onDoubleTap: () => _zoom.value = Matrix4.identity(),
-                          child: Container(
-                            width: canvasWidth,
-                            height: canvasHeight,
-                            decoration: BoxDecoration(
-                              color: _background,
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: .06),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: .10),
-                                  blurRadius: 28,
-                                  offset: const Offset(0, 12),
-                                ),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: RepaintBoundary(
-                                key: _canvasKey,
-                                child: ColoredBox(
-                                  color: _exportTransparent
-                                      ? Colors.transparent
-                                      : _background,
-                                  child: Stack(
-                                    children: [
-                                      for (final e
-                                          in [..._elements]..sort(
-                                            (a, b) =>
-                                                a.zIndex.compareTo(b.zIndex),
-                                          ))
-                                        if (e.visible)
-                                          _ElementView(
-                                            element: e,
-                                            scale: scale,
-                                            selected: e.id == _selectedId,
-                                            canvasSize: Size(
-                                              canvasWidth,
-                                              canvasHeight,
+          body: Material(
+            type: MaterialType.transparency,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final maxWidth = constraints.maxWidth - 36;
+                final maxHeight = constraints.maxHeight - 160;
+                final aspect = _draft.width / _draft.height;
+                final canvasWidth = math.min(maxWidth, maxHeight * aspect);
+                final canvasHeight = canvasWidth / aspect;
+                final scale = canvasWidth / _draft.width;
+                return Column(
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: InteractiveViewer(
+                          transformationController: _zoom,
+                          minScale: 0.8,
+                          maxScale: 4,
+                          child: GestureDetector(
+                            onDoubleTap: () => _zoom.value = Matrix4.identity(),
+                            child: Container(
+                              width: canvasWidth,
+                              height: canvasHeight,
+                              decoration: BoxDecoration(
+                                color: _background,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: .06),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: .10),
+                                    blurRadius: 28,
+                                    offset: const Offset(0, 12),
+                                  ),
+                                ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: RepaintBoundary(
+                                  key: _canvasKey,
+                                  child: ColoredBox(
+                                    color: _exportTransparent
+                                        ? Colors.transparent
+                                        : _background,
+                                    child: Stack(
+                                      children: [
+                                        for (final e
+                                            in [..._elements]..sort(
+                                              (a, b) =>
+                                                  a.zIndex.compareTo(b.zIndex),
+                                            ))
+                                          if (e.visible)
+                                            _ElementView(
+                                              element: e,
+                                              scale: scale,
+                                              selected: e.id == _selectedId,
+                                              canvasSize: Size(
+                                                canvasWidth,
+                                                canvasHeight,
+                                              ),
+                                              onSelect: () => setState(
+                                                () => _selectedId = e.id,
+                                              ),
+                                              onChanged: _updateElementLive,
+                                              onGestureStart: _startGesture,
+                                              onGestureEnd: _endGesture,
+                                              onEdit: () => _replaceImage(e),
+                                              designSize: Size(
+                                                _draft.width.toDouble(),
+                                                _draft.height.toDouble(),
+                                              ),
                                             ),
-                                            onSelect: () => setState(
-                                              () => _selectedId = e.id,
-                                            ),
-                                            onChanged: _updateElementLive,
-                                            onGestureStart: _startGesture,
-                                            onGestureEnd: _endGesture,
-                                            onEdit: () => _replaceImage(e),
-                                            designSize: Size(
-                                              _draft.width.toDouble(),
-                                              _draft.height.toDouble(),
-                                            ),
-                                          ),
-                                      if (_elements.isEmpty)
-                                        Positioned.fill(
-                                          child: IgnorePointer(
-                                            child: Center(
-                                              child: Padding(
-                                                padding: const EdgeInsets.all(
-                                                  24,
-                                                ),
-                                                child: Text(
-                                                  'Tap Text, Elements or '
-                                                  'Templates below to start',
-                                                  textAlign: TextAlign.center,
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodyMedium
-                                                      ?.copyWith(
-                                                        color: Theme.of(context)
-                                                            .colorScheme
-                                                            .onSurfaceVariant,
-                                                      ),
+                                        if (_elements.isEmpty)
+                                          Positioned.fill(
+                                            child: IgnorePointer(
+                                              child: Center(
+                                                child: Padding(
+                                                  padding: const EdgeInsets.all(
+                                                    24,
+                                                  ),
+                                                  child: Text(
+                                                    'Tap Text, Elements or '
+                                                    'Templates below to start',
+                                                    textAlign: TextAlign.center,
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .bodyMedium
+                                                        ?.copyWith(
+                                                          color: Theme.of(context)
+                                                              .colorScheme
+                                                              .onSurfaceVariant,
+                                                        ),
+                                                  ),
                                                 ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1267,53 +1271,53 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         ),
                       ),
                     ),
-                  ),
-                  if (_selected != null)
-                    _SelectionActions(
-                      element: _selected!,
-                      onColor: () => _pickColor(_selected!),
-                      onFont: () => _pickFont(_selected!),
-                      onReplaceImage: () => _replaceImage(_selected!),
-                      onFontSize: (v) {
-                        _selected!.fontSize = v;
-                        _updateElementLive(_selected!);
-                      },
-                      onFontSizeStart: _startGesture,
-                      onFontSizeEnd: _endGesture,
-                      onBold: () => _mutate(() {
-                        _selected!.bold = !_selected!.bold;
-                      }),
-                      onItalic: () => _mutate(() {
-                        _selected!.italic = !_selected!.italic;
-                      }),
-                      onTextAlign: _cycleTextAlign,
-                      onImageFit: () => _mutate(() {
-                        _selected!.imageFit = _selected!.imageFit == 'cover'
-                            ? 'contain'
-                            : 'cover';
-                      }),
-                      onOpacity: (v) {
-                        _selected!.opacity = v;
-                        _updateElementLive(_selected!);
-                      },
-                      onOpacityStart: _startGesture,
-                      onOpacityEnd: _endGesture,
-                      onAspectLock: () => _mutate(() {
-                        _selected!.lockAspect = !_selected!.lockAspect;
-                      }),
-                      onAlign: () => _showAlignSheet(_selected!),
-                      onDuplicate: _duplicateSelected,
-                      onBringFront: _bringFront,
-                      onSendBack: _sendBack,
-                      onDelete: _deleteSelected,
+                    if (_selected != null)
+                      _SelectionActions(
+                        element: _selected!,
+                        onColor: () => _pickColor(_selected!),
+                        onFont: () => _pickFont(_selected!),
+                        onReplaceImage: () => _replaceImage(_selected!),
+                        onFontSize: (v) {
+                          _selected!.fontSize = v;
+                          _updateElementLive(_selected!);
+                        },
+                        onFontSizeStart: _startGesture,
+                        onFontSizeEnd: _endGesture,
+                        onBold: () => _mutate(() {
+                          _selected!.bold = !_selected!.bold;
+                        }),
+                        onItalic: () => _mutate(() {
+                          _selected!.italic = !_selected!.italic;
+                        }),
+                        onTextAlign: _cycleTextAlign,
+                        onImageFit: () => _mutate(() {
+                          _selected!.imageFit = _selected!.imageFit == 'cover'
+                              ? 'contain'
+                              : 'cover';
+                        }),
+                        onOpacity: (v) {
+                          _selected!.opacity = v;
+                          _updateElementLive(_selected!);
+                        },
+                        onOpacityStart: _startGesture,
+                        onOpacityEnd: _endGesture,
+                        onAspectLock: () => _mutate(() {
+                          _selected!.lockAspect = !_selected!.lockAspect;
+                        }),
+                        onAlign: () => _showAlignSheet(_selected!),
+                        onDuplicate: _duplicateSelected,
+                        onBringFront: _bringFront,
+                        onSendBack: _sendBack,
+                        onDelete: _deleteSelected,
+                      ),
+                    _EditorBottomBar(
+                      activeTool: _activeTool,
+                      onTool: (tool) => _handleTool(tool),
                     ),
-                  _EditorBottomBar(
-                    activeTool: _activeTool,
-                    onTool: (tool) => _handleTool(tool),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

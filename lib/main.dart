@@ -410,9 +410,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: GlassScaffold(
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false,
+      body: GlassScaffold(
         background: const GlassBackdrop(),
         body: IndexedStack(
           index: _tab,

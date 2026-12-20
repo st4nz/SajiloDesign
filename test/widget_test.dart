@@ -1,6 +1,7 @@
 import 'package:design_maker/data/catalog.dart';
 import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/main.dart';
+import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:flutter/material.dart';
@@ -93,119 +94,118 @@ void main() {
     expect(find.textContaining('1080 × 1080'), findsOneWidget);
   });
 
-  testWidgets(
-    'Home and Templates show News templates and empty Sports state',
-    (tester) async {
-      await tester.pumpWidget(const DesignMakerApp());
-      await tester.pumpAndSettle();
+  testWidgets('Home and Templates show News templates and empty Sports state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
 
-      expect(find.text('Templates you might like'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Browse categories'),
-        250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Browse categories'), findsOneWidget);
-      expect(find.text('News'), findsOneWidget);
-      expect(find.text('Sports'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Templates you might like'),
-        -250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Templates you might like'), findsOneWidget);
+    expect(find.text('Templates you might like'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Browse categories'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Browse categories'), findsOneWidget);
+    expect(find.text('News'), findsOneWidget);
+    expect(find.text('Sports'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Templates you might like'),
+      -250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Templates you might like'), findsOneWidget);
 
-      await tester.tap(
-        find
-            .descendant(
-              of: find.byType(GlassTabBar),
-              matching: find.text('Templates'),
-            )
-            .first,
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('All'), findsOneWidget);
-      expect(find.text('News Template 1'), findsOneWidget);
-      expect(find.text('News Template 2'), findsOneWidget);
-      expect(find.text('News Template 3'), findsOneWidget);
-      expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
-      expect(templates.any((t) => t.name == 'News Template 5'), isTrue);
-      final news6 = templates.firstWhere((t) => t.name == 'News Template 6');
-      var news6Id = 0;
-      final news6Elements = news6.buildElements!(
-        news6.width.toDouble(),
-        news6.height.toDouble(),
-        () => 'n6_${news6Id++}',
-      );
-      expect(news6Elements.any((e) => e.text.contains('नेपाली')), isFalse);
-      expect(news6Elements.any((e) => e.text.trim() == '>'), isFalse);
-      expect(
-        news6Elements.any(
-          (e) => e.imagePath == 'asset:assets/templates/images/news_4_bg.jpg',
-        ),
-        isTrue,
-      );
-      expect(news6Elements.any((e) => e.text.contains('रस्मिता')), isFalse);
-      final news7 = templates.firstWhere((t) => t.name == 'News Template 7');
-      var news7Id = 0;
-      final news7Elements = news7.buildElements!(
-        news7.width.toDouble(),
-        news7.height.toDouble(),
-        () => 'n7_${news7Id++}',
-      );
-      expect(
-        news7Elements.any(
-          (e) => e.imagePath == 'asset:assets/templates/images/news_1_bg.jpg',
-        ),
-        isTrue,
-      );
-      expect(
-        news7Elements.any((e) => e.text.toUpperCase().contains('NNQ')),
-        isFalse,
-      );
-      expect(news7Elements.any((e) => e.text.trim() == '>'), isFalse);
-      final news8 = templates.firstWhere((t) => t.name == 'News Template 8');
-      expect(news8.category, 'News');
-      var news8Id = 0;
-      final news8Elements = news8.buildElements!(
-        news8.width.toDouble(),
-        news8.height.toDouble(),
-        () => 'n8_${news8Id++}',
-      );
-      expect(news8Elements.any((e) => e.text == 'Brand Name'), isTrue);
-      expect(news8Elements.any((e) => e.text.contains('RONB')), isFalse);
-      expect(
-        news8Elements.any(
-          (e) => e.imagePath == 'asset:assets/templates/images/news_8_bg.jpeg',
-        ),
-        isTrue,
-      );
-      await tester.tap(find.text('Sports').last);
-      await tester.pumpAndSettle();
-      expect(find.text('No Sports templates yet.'), findsOneWidget);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(GlassTabBar),
+            matching: find.text('Templates'),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('News Template 1'), findsOneWidget);
+    expect(find.text('News Template 2'), findsOneWidget);
+    expect(find.text('News Template 3'), findsOneWidget);
+    expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
+    expect(templates.any((t) => t.name == 'News Template 5'), isTrue);
+    final news6 = templates.firstWhere((t) => t.name == 'News Template 6');
+    var news6Id = 0;
+    final news6Elements = news6.buildElements!(
+      news6.width.toDouble(),
+      news6.height.toDouble(),
+      () => 'n6_${news6Id++}',
+    );
+    expect(news6Elements.any((e) => e.text.contains('नेपाली')), isFalse);
+    expect(news6Elements.any((e) => e.text.trim() == '>'), isFalse);
+    expect(
+      news6Elements.any(
+        (e) => e.imagePath == 'asset:assets/templates/images/news_4_bg.jpg',
+      ),
+      isTrue,
+    );
+    expect(news6Elements.any((e) => e.text.contains('रस्मिता')), isFalse);
+    final news7 = templates.firstWhere((t) => t.name == 'News Template 7');
+    var news7Id = 0;
+    final news7Elements = news7.buildElements!(
+      news7.width.toDouble(),
+      news7.height.toDouble(),
+      () => 'n7_${news7Id++}',
+    );
+    expect(
+      news7Elements.any(
+        (e) => e.imagePath == 'asset:assets/templates/images/news_1_bg.jpg',
+      ),
+      isTrue,
+    );
+    expect(
+      news7Elements.any((e) => e.text.toUpperCase().contains('NNQ')),
+      isFalse,
+    );
+    expect(news7Elements.any((e) => e.text.trim() == '>'), isFalse);
+    final news8 = templates.firstWhere((t) => t.name == 'News Template 8');
+    expect(news8.category, 'News');
+    var news8Id = 0;
+    final news8Elements = news8.buildElements!(
+      news8.width.toDouble(),
+      news8.height.toDouble(),
+      () => 'n8_${news8Id++}',
+    );
+    expect(news8Elements.any((e) => e.text == 'Brand Name'), isTrue);
+    expect(news8Elements.any((e) => e.text.contains('RONB')), isFalse);
+    expect(
+      news8Elements.any(
+        (e) => e.imagePath == 'asset:assets/templates/images/news_8_bg.jpeg',
+      ),
+      isTrue,
+    );
+    await tester.tap(find.text('Sports').last);
+    await tester.pumpAndSettle();
+    expect(find.text('No Sports templates yet.'), findsOneWidget);
 
-      await tester.tap(find.text('News').last);
-      await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView).last, const Offset(0, -300));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('News Template 1').last);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('तपाईंको मुख्य समाचार'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(CanvasScreen),
-          matching: find.byType(Image),
-        ),
-        findsNWidgets(2),
-      );
+    await tester.tap(find.text('News').last);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('News Template 1').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('तपाईंको मुख्य समाचार'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CanvasScreen),
+        matching: find.byType(Image),
+      ),
+      findsNWidgets(2),
+    );
 
-      final drafts = await DraftStore.load();
-      expect(drafts, hasLength(1));
-      expect(drafts.single.elements, hasLength(7));
-      expect(drafts.single.elements.first.imagePath, startsWith('asset:'));
-      expect(drafts.single.elements.map((e) => e.id).toSet(), hasLength(7));
-    },
-  );
+    final drafts = await DraftStore.load();
+    expect(drafts, hasLength(1));
+    expect(drafts.single.elements, hasLength(7));
+    expect(drafts.single.elements.first.imagePath, startsWith('asset:'));
+    expect(drafts.single.elements.map((e) => e.id).toSet(), hasLength(7));
+  });
 
   testWidgets('editor elements assign unique IDs and persist across reopen', (
     tester,
@@ -507,4 +507,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No Sports templates yet.'), findsOneWidget);
   });
+
+  testWidgets(
+    'deleting an element shows Undo snackbar without Scaffold error',
+    (tester) async {
+      final draft = Draft(
+        id: 'snack_test',
+        title: 'Snack test',
+        width: 1080,
+        height: 1080,
+        createdAt: DateTime(2026, 12, 20),
+        updatedAt: DateTime(2026, 12, 20),
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(home: CanvasScreen(draft: draft)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Text'));
+      await tester.pumpAndSettle();
+      expect(find.text('Double-tap to edit'), findsOneWidget);
+
+      await tester.tap(find.byIcon(PhosphorIconsRegular.trash).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Element deleted'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Double-tap to edit'), findsOneWidget);
+    },
+  );
 }
