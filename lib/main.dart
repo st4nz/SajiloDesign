@@ -372,11 +372,137 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                     );
                   },
                 ),
+              GlassListTile(
+                leading: const Icon(PhosphorIconsRegular.cornersOut),
+                title: const Text('Custom size'),
+                subtitle: const Text('Enter width × height in px'),
+                trailing: GlassListTile.chevron,
+                onTap: () {
+                  Navigator.of(context).pop();
+                  unawaited(_showCustomSizeDialog());
+                },
+              ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _showCustomSizeDialog() async {
+    final wCtrl = TextEditingController(text: '1080');
+    final hCtrl = TextEditingController(text: '1080');
+    final titleCtrl = TextEditingController(text: 'Custom design');
+    final result = await showDialog<(String, int, int)>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Custom canvas size'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleCtrl,
+              decoration: const InputDecoration(labelText: 'Title'),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: wCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Width (px)'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: hCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Height (px)'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final w = (int.tryParse(wCtrl.text.trim()) ?? 1080).clamp(
+                200,
+                4000,
+              );
+              final h = (int.tryParse(hCtrl.text.trim()) ?? 1080).clamp(
+                200,
+                4000,
+              );
+              final title = titleCtrl.text.trim().isEmpty
+                  ? 'Custom design'
+                  : titleCtrl.text.trim();
+              Navigator.of(context).pop((title, w, h));
+            },
+            child: const Text('Create'),
+          ),
+        ],
+      ),
+    );
+    wCtrl.dispose();
+    hCtrl.dispose();
+    titleCtrl.dispose();
+    if (result == null || !mounted) return;
+    await _createDesign(title: result.$1, width: result.$2, height: result.$3);
+  }
+
+  Future<void> _renameDraft(Draft draft) async {
+    final controller = TextEditingController(text: draft.title);
+    final newTitle = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rename draft'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Design name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (newTitle == null || newTitle.isEmpty) return;
+    await DraftStore.upsert(
+      draft.copyWith(title: newTitle, updatedAt: DateTime.now()),
+    );
+    await _loadDrafts();
+  }
+
+  Future<void> _duplicateDraft(Draft draft) async {
+    final now = DateTime.now();
+    final copy = Draft(
+      id: now.microsecondsSinceEpoch.toString(),
+      title: '${draft.title} copy',
+      width: draft.width,
+      height: draft.height,
+      backgroundColor: draft.backgroundColor,
+      createdAt: now,
+      updatedAt: now,
+      elements: draft.elements.map((e) => e.copy()).toList(),
+    );
+    await DraftStore.upsert(copy);
+    await _loadDrafts();
   }
 
   Future<void> _deleteDraft(Draft draft) async {
@@ -476,6 +602,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onCreate: _showCreateSheet,
               onOpen: (draft) => unawaited(_openDraft(draft)),
               onDelete: (draft) => unawaited(_deleteDraft(draft)),
+              onRename: (draft) => unawaited(_renameDraft(draft)),
+              onDuplicate: (draft) => unawaited(_duplicateDraft(draft)),
             ),
           ],
         ),

@@ -12,12 +12,16 @@ class DraftsScreen extends StatelessWidget {
     required this.onCreate,
     required this.onOpen,
     required this.onDelete,
+    this.onRename,
+    this.onDuplicate,
   });
 
   final List<Draft> drafts;
   final VoidCallback onCreate;
   final ValueChanged<Draft> onOpen;
   final ValueChanged<Draft> onDelete;
+  final ValueChanged<Draft>? onRename;
+  final ValueChanged<Draft>? onDuplicate;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +82,12 @@ class DraftsScreen extends StatelessWidget {
                     draft: drafts[i],
                     onOpen: () => onOpen(drafts[i]),
                     onDelete: () => onDelete(drafts[i]),
+                    onRename: onRename == null
+                        ? null
+                        : () => onRename!(drafts[i]),
+                    onDuplicate: onDuplicate == null
+                        ? null
+                        : () => onDuplicate!(drafts[i]),
                   ),
                 ),
               ],
@@ -91,11 +101,15 @@ class _DraftGridCard extends StatelessWidget {
     required this.draft,
     required this.onOpen,
     required this.onDelete,
+    this.onRename,
+    this.onDuplicate,
   });
 
   final Draft draft;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
+  final VoidCallback? onRename;
+  final VoidCallback? onDuplicate;
 
   @override
   Widget build(BuildContext context) {
@@ -121,21 +135,58 @@ class _DraftGridCard extends StatelessWidget {
                 Positioned(
                   top: 6,
                   right: 6,
-                  child: Material(
-                    color: Colors.white.withValues(alpha: .92),
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      onTap: onDelete,
-                      customBorder: const CircleBorder(),
-                      child: const Padding(
-                        padding: EdgeInsets.all(6),
-                        child: Icon(
-                          PhosphorIconsRegular.trash,
-                          size: 16,
-                          color: Color(0xFF4B5563),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (onRename != null || onDuplicate != null) ...[
+                        Material(
+                          color: Colors.white.withValues(alpha: .92),
+                          shape: const CircleBorder(),
+                          child: PopupMenuButton<String>(
+                            padding: EdgeInsets.zero,
+                            iconSize: 16,
+                            icon: const Icon(
+                              Icons.more_horiz_rounded,
+                              size: 16,
+                              color: Color(0xFF4B5563),
+                            ),
+                            onSelected: (value) {
+                              if (value == 'rename') onRename?.call();
+                              if (value == 'duplicate') onDuplicate?.call();
+                            },
+                            itemBuilder: (_) => [
+                              if (onRename != null)
+                                const PopupMenuItem(
+                                  value: 'rename',
+                                  child: Text('Rename'),
+                                ),
+                              if (onDuplicate != null)
+                                const PopupMenuItem(
+                                  value: 'duplicate',
+                                  child: Text('Duplicate'),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      Material(
+                        color: Colors.white.withValues(alpha: .92),
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          onTap: onDelete,
+                          customBorder: const CircleBorder(),
+                          child: const Padding(
+                            padding: EdgeInsets.all(6),
+                            child: Icon(
+                              PhosphorIconsRegular.trash,
+                              size: 16,
+                              color: Color(0xFF4B5563),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ],
