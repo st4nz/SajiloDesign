@@ -17,20 +17,14 @@ import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
 import '../services/recent_elements_store.dart';
+import '../widgets/element_image.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/shape_painter.dart';
 import '../widgets/template_preview.dart';
-
-enum _Tool {
-  templates,
-  elements,
-  text,
-  cameraRoll,
-  uploads,
-  background,
-  layers,
-}
+import 'editor/editor_bottom_bar.dart';
+import 'editor/export_sheet.dart';
+import 'editor/selection_actions.dart';
 
 /// What undo/redo restores: elements plus the canvas background.
 class _EditorSnapshot {
@@ -58,7 +52,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   bool _gestureDirty = false;
   Color _background = const Color(0xFFFFFFFF);
   final ImagePicker _picker = ImagePicker();
-  _Tool? _activeTool;
+  EditorTool? _activeTool;
   List<File> _uploads = const [];
   int _idCounter = 0;
   final GlobalKey _canvasKey = GlobalKey();
@@ -857,28 +851,28 @@ class _CanvasScreenState extends State<CanvasScreen> {
     ElementType.shape => e.shape?.name ?? 'Shape',
   };
 
-  Future<void> _handleTool(_Tool tool) async {
+  Future<void> _handleTool(EditorTool tool) async {
     setState(() => _activeTool = tool);
     switch (tool) {
-      case _Tool.templates:
+      case EditorTool.templates:
         await _showTemplatesSheet();
         break;
-      case _Tool.elements:
+      case EditorTool.elements:
         await _showElementsSheet();
         break;
-      case _Tool.text:
+      case EditorTool.text:
         _addText();
         break;
-      case _Tool.cameraRoll:
+      case EditorTool.cameraRoll:
         await _showCameraRollSheet();
         break;
-      case _Tool.uploads:
+      case EditorTool.uploads:
         await _showUploadsSheet();
         break;
-      case _Tool.background:
+      case EditorTool.background:
         await _pickBackground();
         break;
-      case _Tool.layers:
+      case EditorTool.layers:
         _showLayersSheet();
         break;
     }
@@ -1030,7 +1024,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       surfaceStyle: GlassSurfaceStyle.solid,
       builder: (context) => Material(
         type: MaterialType.transparency,
-        child: _ExportSheet(
+        child: ExportSheet(
           draft: _draft,
           onDownload: (options) async {
             final bytes = await _renderExport(options);
@@ -1272,7 +1266,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       ),
                     ),
                     if (_selected != null)
-                      _SelectionActions(
+                      SelectionActions(
                         element: _selected!,
                         onColor: () => _pickColor(_selected!),
                         onFont: () => _pickFont(_selected!),
@@ -1310,7 +1304,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         onSendBack: _sendBack,
                         onDelete: _deleteSelected,
                       ),
-                    _EditorBottomBar(
+                    EditorBottomBar(
                       activeTool: _activeTool,
                       onTool: (tool) => _handleTool(tool),
                     ),
@@ -1721,7 +1715,7 @@ class _ElementViewState extends State<_ElementView> {
       case ElementType.shape:
         return CustomPaint(
           size: Size(w, h),
-          painter: _ShapePainter(e, widget.scale),
+          painter: EditorShapePainter(e, widget.scale),
         );
       case ElementType.image:
         final isCircle = e.shape == ShapeType.circle;
@@ -1758,42 +1752,13 @@ class _ElementViewState extends State<_ElementView> {
                   ],
                 ),
               )
-            : e.imagePath!.startsWith('asset:')
-            ? Image.asset(
-                e.imagePath!.substring(6),
+            : ElementImage(
+                path: e.imagePath,
                 width: w,
                 height: h,
                 fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
                 cacheWidth: _decodeWidth(w),
-                errorBuilder: (_, _, _) => Container(
-                  width: w,
-                  height: h,
-                  color: e.color,
-                  alignment: Alignment.center,
-                  child: const Icon(PhosphorIconsRegular.image),
-                ),
-              )
-            : (e.imagePath!.startsWith('http://') ||
-                  e.imagePath!.startsWith('https://'))
-            ? Image.network(
-                e.imagePath!,
-                width: w,
-                height: h,
-                fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  width: w,
-                  height: h,
-                  color: e.color,
-                  alignment: Alignment.center,
-                  child: const Icon(PhosphorIconsRegular.image),
-                ),
-              )
-            : Image.file(
-                File(e.imagePath!),
-                width: w,
-                height: h,
-                fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
-                cacheWidth: _decodeWidth(w),
+                fallbackColor: e.color,
               );
         final clipped = isCircle
             ? ClipOval(
@@ -1820,506 +1785,5 @@ class _ElementViewState extends State<_ElementView> {
           ],
         );
     }
-  }
-}
-
-class _ShapePainter extends CustomPainter {
-  _ShapePainter(this.e, this.scale);
-  final EditorElement e;
-  final double scale;
-  @override
-  void paint(Canvas canvas, Size size) {
-    paintEditorShape(
-      canvas,
-      size,
-      shape: e.shape ?? ShapeType.rectangle,
-      color: e.color,
-      gradientEndColor: e.gradientEndColor,
-      strokeColor: e.strokeColor,
-      strokeWidth: e.strokeWidth,
-      scale: scale,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _ShapePainter oldDelegate) =>
-      oldDelegate.e != e || oldDelegate.scale != scale;
-}
-
-class _SelectionActions extends StatelessWidget {
-  const _SelectionActions({
-    required this.element,
-    required this.onColor,
-    required this.onFont,
-    required this.onReplaceImage,
-    required this.onImageFit,
-    required this.onFontSize,
-    required this.onFontSizeStart,
-    required this.onFontSizeEnd,
-    required this.onBold,
-    required this.onItalic,
-    required this.onTextAlign,
-    required this.onOpacity,
-    required this.onOpacityStart,
-    required this.onOpacityEnd,
-    required this.onAspectLock,
-    required this.onAlign,
-    required this.onDuplicate,
-    required this.onBringFront,
-    required this.onSendBack,
-    required this.onDelete,
-  });
-
-  final EditorElement element;
-  final VoidCallback onColor;
-  final VoidCallback onFont;
-  final VoidCallback onReplaceImage;
-  final VoidCallback onImageFit;
-  final ValueChanged<double> onFontSize;
-  final VoidCallback onFontSizeStart;
-  final VoidCallback onFontSizeEnd;
-  final VoidCallback onBold;
-  final VoidCallback onItalic;
-  final VoidCallback onTextAlign;
-  final ValueChanged<double> onOpacity;
-  final VoidCallback onOpacityStart;
-  final VoidCallback onOpacityEnd;
-  final VoidCallback onAspectLock;
-  final VoidCallback onAlign;
-  final VoidCallback onDuplicate;
-  final VoidCallback onBringFront;
-  final VoidCallback onSendBack;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-      child: AdaptiveGlass(
-        shape: const LiquidRoundedSuperellipse(borderRadius: 22),
-        settings: appGlassSettings.copyWith(
-          glassColor: const Color(0xAAFFFFFF),
-        ),
-        useOwnLayer: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                if (element.type == ElementType.image) ...[
-                  IconButton(
-                    onPressed: onReplaceImage,
-                    icon: const Icon(PhosphorIconsRegular.images),
-                    tooltip: 'Add or replace photo',
-                    iconSize: 20,
-                  ),
-                  IconButton(
-                    onPressed: onImageFit,
-                    icon: Icon(
-                      element.imageFit == 'cover'
-                          ? PhosphorIconsRegular.arrowsOutSimple
-                          : PhosphorIconsRegular.arrowsInSimple,
-                    ),
-                    tooltip: element.imageFit == 'cover' ? 'Fill' : 'Fit',
-                    iconSize: 20,
-                  ),
-                ],
-                IconButton(
-                  onPressed: onColor,
-                  icon: const Icon(PhosphorIconsRegular.paintBrush),
-                  tooltip: 'Color',
-                  iconSize: 20,
-                ),
-                if (element.type == ElementType.text) ...[
-                  IconButton(
-                    onPressed: onFont,
-                    icon: const Icon(PhosphorIconsRegular.textAa),
-                    tooltip: 'Font',
-                    iconSize: 20,
-                  ),
-                  IconButton(
-                    onPressed: onBold,
-                    isSelected: element.bold,
-                    icon: const Icon(PhosphorIconsRegular.textB),
-                    tooltip: 'Bold',
-                    iconSize: 20,
-                  ),
-                  IconButton(
-                    onPressed: onItalic,
-                    isSelected: element.italic,
-                    icon: const Icon(PhosphorIconsRegular.textItalic),
-                    tooltip: 'Italic',
-                    iconSize: 20,
-                  ),
-                  IconButton(
-                    onPressed: onTextAlign,
-                    icon: Icon(switch (element.textAlign) {
-                      'left' => PhosphorIconsRegular.textAlignLeft,
-                      'right' => PhosphorIconsRegular.textAlignRight,
-                      _ => PhosphorIconsRegular.textAlignCenter,
-                    }),
-                    tooltip: 'Text align',
-                    iconSize: 20,
-                  ),
-                  SizedBox(
-                    width: 120,
-                    child: Slider(
-                      value: element.fontSize.clamp(8, 120),
-                      min: 8,
-                      max: 120,
-                      onChangeStart: (_) => onFontSizeStart(),
-                      onChanged: onFontSize,
-                      onChangeEnd: (_) => onFontSizeEnd(),
-                    ),
-                  ),
-                ],
-                Tooltip(
-                  message: 'Opacity',
-                  child: SizedBox(
-                    width: 110,
-                    child: Slider(
-                      value: element.opacity.clamp(0.0, 1.0),
-                      onChangeStart: (_) => onOpacityStart(),
-                      onChanged: onOpacity,
-                      onChangeEnd: (_) => onOpacityEnd(),
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: onAspectLock,
-                  isSelected: element.lockAspect,
-                  icon: const Icon(PhosphorIconsRegular.lockSimple),
-                  tooltip: 'Lock aspect ratio',
-                  iconSize: 20,
-                ),
-                IconButton(
-                  onPressed: onAlign,
-                  icon: const Icon(PhosphorIconsRegular.cornersOut),
-                  tooltip: 'Align to canvas',
-                  iconSize: 20,
-                ),
-                IconButton(
-                  onPressed: onDuplicate,
-                  icon: const Icon(PhosphorIconsRegular.copy),
-                  tooltip: 'Duplicate',
-                  iconSize: 20,
-                ),
-                IconButton(
-                  onPressed: onBringFront,
-                  icon: const Icon(PhosphorIconsRegular.selectionForeground),
-                  tooltip: 'Bring to front',
-                  iconSize: 20,
-                ),
-                IconButton(
-                  onPressed: onSendBack,
-                  icon: const Icon(PhosphorIconsRegular.selectionBackground),
-                  tooltip: 'Send to back',
-                  iconSize: 20,
-                ),
-                IconButton(
-                  onPressed: onDelete,
-                  icon: const Icon(PhosphorIconsRegular.trash),
-                  tooltip: 'Delete',
-                  iconSize: 20,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EditorBottomBar extends StatelessWidget {
-  const _EditorBottomBar({required this.activeTool, required this.onTool});
-
-  final _Tool? activeTool;
-  final ValueChanged<_Tool> onTool;
-
-  @override
-  Widget build(BuildContext context) {
-    final items = <(_Tool, IconData, String)>[
-      (_Tool.templates, PhosphorIconsRegular.layout, 'Templates'),
-      (_Tool.elements, PhosphorIconsRegular.shapes, 'Elements'),
-      (_Tool.text, PhosphorIconsRegular.textT, 'Text'),
-      (_Tool.cameraRoll, PhosphorIconsRegular.camera, 'Camera roll'),
-      (_Tool.uploads, PhosphorIconsRegular.cloudArrowUp, 'Uploads'),
-      (_Tool.background, PhosphorIconsRegular.palette, 'BG color'),
-      (_Tool.layers, PhosphorIconsRegular.stack, 'Layers'),
-    ];
-    final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          top: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final item in items)
-                  _BottomTool(
-                    icon: item.$2,
-                    label: item.$3,
-                    selected: activeTool == item.$1,
-                    onTap: () => onTool(item.$1),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomTool extends StatelessWidget {
-  const _BottomTool({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = selected
-        ? theme.colorScheme.primary
-        : theme.colorScheme.onSurfaceVariant;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              decoration: BoxDecoration(
-                color: selected
-                    ? theme.colorScheme.primary.withValues(alpha: .10)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 22, color: color),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 10.5,
-                color: color,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ExportSheet extends StatefulWidget {
-  const _ExportSheet({
-    required this.draft,
-    required this.onDownload,
-    required this.onShare,
-  });
-
-  final Draft draft;
-  final Future<void> Function(ExportOptions options) onDownload;
-  final Future<void> Function(ExportOptions options) onShare;
-
-  @override
-  State<_ExportSheet> createState() => _ExportSheetState();
-}
-
-class _ExportSheetState extends State<_ExportSheet> {
-  static const _scales = <double>[0.5, 1.0, 2.0, 3.0];
-
-  ExportFormat _format = ExportFormat.png;
-  int _scaleIndex = 1; // 1.0x default
-  int _quality = 90;
-  bool _transparent = false;
-  bool _busy = false;
-
-  ExportOptions get _options => ExportOptions(
-    format: _format,
-    scale: _scales[_scaleIndex],
-    quality: _quality,
-    transparentBackground: _transparent,
-  );
-
-  String get _qualityLabel {
-    if (_quality >= 90) return 'Best quality';
-    if (_quality >= 70) return 'Balanced';
-    return 'Smaller file';
-  }
-
-  Future<void> _run(Future<void> Function(ExportOptions options) action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await action(_options);
-      if (mounted) Navigator.pop(context);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Export failed: $e')));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final options = _options;
-    final scaleText = _scales[_scaleIndex] % 1 == 0
-        ? '${_scales[_scaleIndex].toInt()}×'
-        : '${_scales[_scaleIndex]}×';
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text('Export', style: theme.textTheme.titleLarge),
-                ),
-                Text(
-                  options.sizeLabel(widget.draft.width, widget.draft.height),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text('File type', style: theme.textTheme.labelLarge),
-            const SizedBox(height: 8),
-            SegmentedButton<ExportFormat>(
-              segments: const [
-                ButtonSegment(value: ExportFormat.png, label: Text('PNG')),
-                ButtonSegment(value: ExportFormat.jpg, label: Text('JPG')),
-              ],
-              selected: {_format},
-              onSelectionChanged: _busy
-                  ? null
-                  : (s) => setState(() => _format = s.first),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Text('Size', style: theme.textTheme.labelLarge),
-                const Spacer(),
-                Text(
-                  scaleText,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ],
-            ),
-            Slider(
-              value: _scaleIndex.toDouble(),
-              min: 0,
-              max: (_scales.length - 1).toDouble(),
-              divisions: _scales.length - 1,
-              label: scaleText,
-              onChanged: _busy
-                  ? null
-                  : (v) => setState(() => _scaleIndex = v.round()),
-            ),
-            if (_format == ExportFormat.jpg) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Text('Quality', style: theme.textTheme.labelLarge),
-                  const Spacer(),
-                  Text(
-                    '$_quality% · $_qualityLabel',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              Slider(
-                value: _quality.toDouble(),
-                min: 10,
-                max: 100,
-                divisions: 18,
-                label: '$_quality%',
-                onChanged: _busy
-                    ? null
-                    : (v) => setState(() => _quality = v.round()),
-              ),
-            ] else ...[
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Transparent background'),
-                value: _transparent,
-                onChanged: _busy
-                    ? null
-                    : (v) => setState(() => _transparent = v),
-              ),
-            ],
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _busy ? null : () => _run(widget.onDownload),
-              icon: _busy
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(PhosphorIconsRegular.downloadSimple, size: 20),
-              label: Text(
-                _busy
-                    ? 'Exporting…'
-                    : 'Save ${options.format.name.toUpperCase()} to Gallery',
-              ),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : () => _run(widget.onShare),
-              icon: const Icon(PhosphorIconsRegular.shareNetwork, size: 18),
-              label: const Text('Share'),
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 13),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
