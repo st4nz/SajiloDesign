@@ -805,6 +805,70 @@ void main() {
     expect(rotated.rotation, closeTo(3.141592653589793 / 2, 0.01));
   });
 
+  testWidgets('long-press multi-selects, groups, and moves together', (
+    tester,
+  ) async {
+    const draftId = 'multi_select';
+    await pumpEditor(tester, draftId);
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+
+    final texts = find.text('Double-tap to edit');
+    expect(texts, findsNWidgets(2));
+    // Separate the two overlapping elements.
+    await tester.drag(texts.last, const Offset(80, 60), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    final ids = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements
+        .map((e) => e.id)
+        .toList();
+    expect(ids, hasLength(2));
+
+    await tester.tap(find.byKey(ValueKey('element-${ids[0]}')));
+    await tester.pump();
+    await tester.longPress(find.byKey(ValueKey('element-${ids[1]}')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+
+    await tester.tap(find.text('Group'));
+    await tester.pumpAndSettle();
+    final grouped = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements;
+    expect(grouped.first.groupId, isNotNull);
+    expect(grouped.first.groupId, grouped.last.groupId);
+
+    final before = {for (final e in grouped) e.id: (e.x, e.y)};
+    await tester.drag(
+      find.byKey(ValueKey('element-${ids[0]}')),
+      const Offset(40, 30),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    final after = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements;
+    final dx = after.first.x - before[after.first.id]!.$1;
+    final dy = after.first.y - before[after.first.id]!.$2;
+    expect(dx, isNot(0));
+    for (final e in after) {
+      expect(e.x - before[e.id]!.$1, closeTo(dx, 0.01));
+      expect(e.y - before[e.id]!.$2, closeTo(dy, 0.01));
+    }
+
+    await tester.tap(find.text('Ungroup'));
+    await tester.pumpAndSettle();
+    expect(
+      (await DraftStore.load())
+          .firstWhere((d) => d.id == draftId)
+          .elements
+          .every((e) => e.groupId == null),
+      isTrue,
+    );
+  });
+
   testWidgets('pinch zooms and rotates the selected element', (tester) async {
     await pumpEditor(tester, 'pinch_zoom');
     final before = (await DraftStore.load()).single.elements.single;

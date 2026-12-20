@@ -229,3 +229,91 @@ class SelectionActions extends StatelessWidget {
     );
   }
 }
+
+/// Contextual bar for a multi-element selection (move, group, align, order).
+class MultiSelectionActions extends StatelessWidget {
+  const MultiSelectionActions({
+    super.key,
+    required this.count,
+    required this.onGroup,
+    required this.onUngroup,
+    required this.onAlign,
+    required this.onBringFront,
+    required this.onSendBack,
+    required this.onDuplicate,
+    required this.onDelete,
+  });
+
+  final int count;
+  final VoidCallback onGroup;
+  final VoidCallback onUngroup;
+  final VoidCallback onAlign;
+  final VoidCallback onBringFront;
+  final VoidCallback onSendBack;
+  final VoidCallback onDuplicate;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+      child: AdaptiveGlass(
+        shape: const LiquidRoundedSuperellipse(borderRadius: 22),
+        settings: appGlassSettings.copyWith(
+          glassColor: const Color(0xAAFFFFFF),
+        ),
+        useOwnLayer: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    '$count selected',
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                TextButton(onPressed: onGroup, child: const Text('Group')),
+                TextButton(onPressed: onUngroup, child: const Text('Ungroup')),
+                IconButton(
+                  onPressed: onAlign,
+                  icon: const Icon(PhosphorIconsRegular.cornersOut),
+                  tooltip: 'Align selection',
+                  iconSize: 20,
+                ),
+                IconButton(
+                  onPressed: onDuplicate,
+                  icon: const Icon(PhosphorIconsRegular.copy),
+                  tooltip: 'Duplicate',
+                  iconSize: 20,
+                ),
+                IconButton(
+                  onPressed: onBringFront,
+                  icon: const Icon(PhosphorIconsRegular.selectionForeground),
+                  tooltip: 'Bring to front',
+                  iconSize: 20,
+                ),
+                IconButton(
+                  onPressed: onSendBack,
+                  icon: const Icon(PhosphorIconsRegular.selectionBackground),
+                  tooltip: 'Send to back',
+                  iconSize: 20,
+                ),
+                IconButton(
+                  onPressed: onDelete,
+                  icon: const Icon(PhosphorIconsRegular.trash),
+                  tooltip: 'Delete',
+                  iconSize: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

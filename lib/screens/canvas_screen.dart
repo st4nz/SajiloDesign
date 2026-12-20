@@ -59,7 +59,7 @@ class CanvasScreen extends StatefulWidget {
 
 class _CanvasScreenState extends State<CanvasScreen> {
   late Draft _draft;
-  String? _selectedId;
+  final Set<String> _selectedIds = {};
   final List<_EditorSnapshot> _undo = [];
   final List<_EditorSnapshot> _redo = [];
   bool _gestureOpen = false;
@@ -99,12 +99,52 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   List<EditorElement> get _elements => _draft.elements;
+
+  List<EditorElement> get _selectionList => [
+    for (final e in _elements)
+      if (_selectedIds.contains(e.id)) e,
+  ];
+
+  /// The single selected element, or null while zero or many are selected.
   EditorElement? get _selected {
-    if (_selectedId == null) return null;
+    if (_selectedIds.length != 1) return null;
+    final id = _selectedIds.first;
     for (final e in _elements) {
-      if (e.id == _selectedId) return e;
+      if (e.id == id) return e;
     }
     return null;
+  }
+
+  /// Group members select and move together.
+  Set<String> _groupMembers(EditorElement e) {
+    final groupId = e.groupId;
+    if (groupId == null) return {e.id};
+    return {
+      for (final other in _elements)
+        if (other.groupId == groupId) other.id,
+    };
+  }
+
+  void _selectElement(EditorElement e, {bool toggle = false}) {
+    final ids = _groupMembers(e);
+    setState(() {
+      if (toggle) {
+        if (_selectedIds.containsAll(ids)) {
+          _selectedIds.removeAll(ids);
+        } else {
+          _selectedIds.addAll(ids);
+        }
+      } else {
+        _selectedIds
+          ..clear()
+          ..addAll(ids);
+      }
+    });
+  }
+
+  void _selectOnly(String? id) {
+    _selectedIds.clear();
+    if (id != null) _selectedIds.add(id);
   }
 
   _EditorSnapshot _snapshot() => _EditorSnapshot(
@@ -191,9 +231,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _background = snapshot.background;
       _backgroundGradientEnd = snapshot.backgroundGradientEnd;
       _backgroundImagePath = snapshot.backgroundImagePath;
-      if (_selectedId != null &&
-          !_draft.elements.any((e) => e.id == _selectedId)) {
-        _selectedId = null;
+      if (_selectedIds.isNotEmpty) {
+        _selectedIds.removeWhere(
+          (id) => !_draft.elements.any((e) => e.id == id),
+        );
       }
     });
     _save();
@@ -219,7 +260,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
           ? 0
           : _elements.map((e) => e.zIndex).reduce(math.max) + 1;
       _draft = _draft.copyWith(elements: [..._elements, el]);
-      _selectedId = el.id;
+      _selectOnly(el.id);
     });
   }
 
@@ -281,7 +322,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         cell.zIndex = nextZ++;
       }
       _draft = _draft.copyWith(elements: [..._elements, ...cells]);
-      _selectedId = cells.isEmpty ? null : cells.first.id;
+      _selectOnly(cells.isEmpty ? null : cells.first.id);
     });
   }
 
@@ -415,23 +456,28 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
-  void _applyTemplate(TemplateItem template) {
+  void _applyTemplate(TemplateItem template, {bool keepExisting = false}) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
     final built =
         template.buildElements?.call(w, h, _newId) ?? <EditorElement>[];
-    for (int i = 0; i < built.length; i++) {
-      built[i].zIndex = i;
-    }
     _mutate(() {
+      var nextZ = keepExisting && _elements.isNotEmpty
+          ? _elements.map((e) => e.zIndex).reduce(math.max) + 1
+          : 0;
+      for (final e in built) {
+        e.zIndex = nextZ++;
+      }
       _draft = _draft.copyWith(
-        elements: built,
-        backgroundColor: template.backgroundColor,
+        elements: keepExisting ? [..._elements, ...built] : built,
+        backgroundColor: keepExisting ? _background : template.backgroundColor,
       );
-      _background = template.backgroundColor;
-      _backgroundGradientEnd = null;
-      _backgroundImagePath = null;
-      _selectedId = null;
+      if (!keepExisting) {
+        _background = template.backgroundColor;
+        _backgroundGradientEnd = null;
+        _backgroundImagePath = null;
+      }
+      _selectOnly(built.isEmpty ? null : built.first.id);
     });
   }
 
@@ -454,12 +500,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   void _deleteSelected() {
-    if (_selectedId == null) return;
+    if (_selectedIds.isEmpty) return;
     _mutate(() {
       _draft = _draft.copyWith(
-        elements: _elements.where((e) => e.id != _selectedId).toList(),
+        elements: _elements.where((e) => !_selectedIds.contains(e.id)).toList(),
       );
-      _selectedId = null;
+      _selectedIds.clear();
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -477,27 +523,82 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   void _duplicateSelected() {
-    final sel = _selected;
-    if (sel == null) return;
-    _duplicateElement(sel);
+    final sel = _selectionList;
+    if (sel.isEmpty) return;
+    if (sel.length == 1) {
+      _duplicateElement(sel.single);
+      return;
+    }
+    _mutate(() {
+      var nextZ = _elements.map((e) => e.zIndex).reduce(math.max) + 1;
+      final groupIds = <String, String>{};
+      final copies = <EditorElement>[];
+      for (final e in sel) {
+        final copy = e.copy(id: _newId())
+          ..x += 20
+          ..y += 20
+          ..zIndex = nextZ++;
+        final group = copy.groupId;
+        if (group != null) {
+          copy.groupId = groupIds.putIfAbsent(group, _newId);
+        }
+        copies.add(copy);
+      }
+      _draft = _draft.copyWith(elements: [..._elements, ...copies]);
+      _selectedIds
+        ..clear()
+        ..addAll(copies.map((c) => c.id));
+    });
   }
 
   void _bringFront() {
-    final sel = _selected;
-    if (sel == null) return;
+    final sel = _selectionList;
+    if (sel.isEmpty) return;
     _mutate(() {
-      final maxZ = _elements.map((e) => e.zIndex).reduce(math.max);
-      sel.zIndex = maxZ + 1;
-      _draft = _draft.copyWith(elements: [..._elements]);
+      var z = _elements.map((e) => e.zIndex).reduce(math.max) + 1;
+      for (final e in sel) {
+        e.zIndex = z++;
+      }
     });
   }
 
   void _sendBack() {
-    final sel = _selected;
-    if (sel == null) return;
+    final sel = _selectionList;
+    if (sel.isEmpty) return;
     _mutate(() {
-      final minZ = _elements.map((e) => e.zIndex).reduce(math.min);
-      sel.zIndex = minZ - 1;
+      var z = _elements.map((e) => e.zIndex).reduce(math.min) - sel.length;
+      for (final e in sel) {
+        e.zIndex = z++;
+      }
+    });
+  }
+
+  void _groupSelection() {
+    if (_selectedIds.length < 2) return;
+    final groupId = _newId();
+    _mutate(() {
+      for (final e in _elements) {
+        if (_selectedIds.contains(e.id)) e.groupId = groupId;
+      }
+    });
+  }
+
+  void _ungroupSelection() {
+    _mutate(() {
+      for (final e in _elements) {
+        if (_selectedIds.contains(e.id)) e.groupId = null;
+      }
+    });
+  }
+
+  void _moveSelection(Offset delta) {
+    _updateGesture(() {
+      for (final e in _elements) {
+        if (_selectedIds.contains(e.id)) {
+          e.x += delta.dx;
+          e.y += delta.dy;
+        }
+      }
       _draft = _draft.copyWith(elements: [..._elements]);
     });
   }
@@ -961,6 +1062,142 @@ class _CanvasScreenState extends State<CanvasScreen> {
     rotCtrl.dispose();
   }
 
+  Future<void> _showMultiAlignSheet() async {
+    final list = _selectionList;
+    if (list.length < 2) return;
+
+    Rect bounds() => list
+        .map((e) => Rect.fromLTWH(e.x, e.y, e.width, e.height))
+        .reduce((a, b) => a.expandToInclude(b));
+
+    void apply(void Function(Rect bounds) fn) {
+      final r = bounds();
+      _mutate(() => fn(r));
+    }
+
+    Widget option(String label, void Function(Rect bounds) fn) =>
+        OutlinedButton(onPressed: () => apply(fn), child: Text(label));
+
+    await GlassModalSheet.show<void>(
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (context) => Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Align ${list.length} elements',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    option('Left', (r) {
+                      for (final e in list) {
+                        e.x = r.left;
+                      }
+                    }),
+                    option('Center', (r) {
+                      for (final e in list) {
+                        e.x = r.center.dx - e.width / 2;
+                      }
+                    }),
+                    option('Right', (r) {
+                      for (final e in list) {
+                        e.x = r.right - e.width;
+                      }
+                    }),
+                    option('Top', (r) {
+                      for (final e in list) {
+                        e.y = r.top;
+                      }
+                    }),
+                    option('Middle', (r) {
+                      for (final e in list) {
+                        e.y = r.center.dy - e.height / 2;
+                      }
+                    }),
+                    option('Bottom', (r) {
+                      for (final e in list) {
+                        e.y = r.bottom - e.height;
+                      }
+                    }),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Space evenly',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ActionChip(
+                      label: const Text('Horizontal'),
+                      onPressed: list.length < 3
+                          ? null
+                          : () {
+                              final sorted = [...list]
+                                ..sort((a, b) => a.x.compareTo(b.x));
+                              final r = bounds();
+                              final total = sorted.fold(
+                                0.0,
+                                (sum, e) => sum + e.width,
+                              );
+                              final gap =
+                                  (r.width - total) / (sorted.length - 1);
+                              _mutate(() {
+                                var x = r.left;
+                                for (final e in sorted) {
+                                  e.x = x;
+                                  x += e.width + gap;
+                                }
+                              });
+                            },
+                    ),
+                    ActionChip(
+                      label: const Text('Vertical'),
+                      onPressed: list.length < 3
+                          ? null
+                          : () {
+                              final sorted = [...list]
+                                ..sort((a, b) => a.y.compareTo(b.y));
+                              final r = bounds();
+                              final total = sorted.fold(
+                                0.0,
+                                (sum, e) => sum + e.height,
+                              );
+                              final gap =
+                                  (r.height - total) / (sorted.length - 1);
+                              _mutate(() {
+                                var y = r.top;
+                                for (final e in sorted) {
+                                  e.y = y;
+                                  y += e.height + gap;
+                                }
+                              });
+                            },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showLayersSheet() {
     showModalBottomSheet(
       context: context,
@@ -981,7 +1218,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Long-press a layer to rename it.',
+                      'Long-press to multi-select · ⋮ to rename.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1012,7 +1249,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         key: ValueKey(e.id),
                         leading: _layerThumb(e),
                         title: Text(_labelFor(e)),
-                        onLongPress: () => _renameElement(e, setModal),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -1038,33 +1274,50 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                 setModal(() {});
                               },
                             ),
-                            IconButton(
-                              icon: const Icon(PhosphorIconsRegular.copy),
-                              tooltip: 'Duplicate',
-                              onPressed: () {
-                                _duplicateElement(e);
-                                setModal(() {});
+                            PopupMenuButton<String>(
+                              onSelected: (value) {
+                                switch (value) {
+                                  case 'rename':
+                                    _renameElement(e, setModal);
+                                  case 'duplicate':
+                                    _duplicateElement(e);
+                                    setModal(() {});
+                                  case 'delete':
+                                    _mutate(() {
+                                      _draft = _draft.copyWith(
+                                        elements: _elements
+                                            .where((x) => x.id != e.id)
+                                            .toList(),
+                                      );
+                                      _selectedIds.remove(e.id);
+                                    });
+                                    setModal(() {});
+                                }
                               },
-                            ),
-                            IconButton(
-                              icon: const Icon(PhosphorIconsRegular.trash),
-                              onPressed: () {
-                                _mutate(() {
-                                  _draft = _draft.copyWith(
-                                    elements: _elements
-                                        .where((x) => x.id != e.id)
-                                        .toList(),
-                                  );
-                                  if (_selectedId == e.id) _selectedId = null;
-                                });
-                                setModal(() {});
-                              },
+                              itemBuilder: (context) => const [
+                                PopupMenuItem(
+                                  value: 'rename',
+                                  child: Text('Rename'),
+                                ),
+                                PopupMenuItem(
+                                  value: 'duplicate',
+                                  child: Text('Duplicate'),
+                                ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text('Delete'),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        selected: e.id == _selectedId,
+                        selected: _selectedIds.contains(e.id),
                         onTap: () {
-                          setState(() => _selectedId = e.id);
+                          _selectElement(e);
+                          setModal(() {});
+                        },
+                        onLongPress: () {
+                          _selectElement(e, toggle: true);
                           setModal(() {});
                         },
                       ),
@@ -1182,56 +1435,143 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showTemplatesSheet() async {
+    final categories = <String>{
+      for (final t in templates)
+        if (t.category.isNotEmpty) t.category,
+    }.toList()..sort();
+    final query = TextEditingController();
+    String? category;
+    var keepExisting = false;
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => SizedBox(
-        height: MediaQuery.of(context).size.height * 0.55,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Templates',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            Expanded(
-              child: templates.isEmpty
-                  ? Center(
-                      child: Text(
-                        'No templates yet.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModal) {
+          final q = query.text.trim().toLowerCase();
+          final filtered = templates
+              .where(
+                (t) =>
+                    (q.isEmpty ||
+                        t.name.toLowerCase().contains(q) ||
+                        t.category.toLowerCase().contains(q)) &&
+                    (category == null || t.category == category),
+              )
+              .toList();
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * 0.68,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Templates',
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
-                    )
-                  : ListView(
-                      children: [
-                        for (final t in templates)
-                          ListTile(
-                            leading: SizedBox(
-                              width: 44,
-                              height: 54,
-                              child: TemplatePreview(
-                                template: t,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                            ),
-                            title: Text(t.name),
-                            subtitle: Text('${t.category} · ${t.sizeLabel}'),
-                            onTap: () {
-                              Navigator.pop(context);
-                              _applyTemplate(t);
-                            },
-                          ),
-                      ],
+                      Text(
+                        '${filtered.length}',
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: TextField(
+                    controller: query,
+                    onChanged: (_) => setModal(() {}),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: 'Search templates…',
+                      prefixIcon: const Icon(
+                        PhosphorIconsRegular.magnifyingGlass,
+                        size: 18,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
+                  ),
+                ),
+                SizedBox(
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    children: [
+                      ChoiceChip(
+                        label: const Text('All'),
+                        selected: category == null,
+                        onSelected: (_) => setModal(() => category = null),
+                      ),
+                      for (final c in categories) ...[
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          label: Text(c),
+                          selected: category == c,
+                          onSelected: (_) => setModal(() => category = c),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                SwitchListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  title: const Text('Keep existing elements'),
+                  value: keepExisting,
+                  onChanged: (v) => setModal(() => keepExisting = v),
+                ),
+                Expanded(
+                  child: filtered.isEmpty
+                      ? Center(
+                          child: Text(
+                            'No templates match.',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        )
+                      : ListView(
+                          children: [
+                            for (final t in filtered)
+                              ListTile(
+                                leading: SizedBox(
+                                  width: 44,
+                                  height: 54,
+                                  child: TemplatePreview(
+                                    template: t,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                ),
+                                title: Text(t.name),
+                                subtitle: Text(
+                                  '${t.category} · ${t.sizeLabel}',
+                                ),
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  _applyTemplate(t, keepExisting: keepExisting);
+                                },
+                              ),
+                          ],
+                        ),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
+    query.dispose();
   }
 
   Future<void> _showElementsSheet() async {
@@ -1295,10 +1635,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<Uint8List> _renderExport(ExportOptions options) async {
-    final prevSelected = _selectedId;
+    final prevSelected = Set<String>.from(_selectedIds);
     final prevTransparent = _exportTransparent;
     setState(() {
-      _selectedId = null;
+      _selectedIds.clear();
       _exportTransparent =
           options.format == ExportFormat.png && options.transparentBackground;
     });
@@ -1318,7 +1658,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
     } finally {
       if (mounted) {
         setState(() {
-          _selectedId = prevSelected;
+          _selectedIds
+            ..clear()
+            ..addAll(prevSelected);
           _exportTransparent = prevTransparent;
         });
       }
@@ -1476,6 +1818,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 tooltip: 'View options',
                 onSelected: (value) => setState(() {
                   switch (value) {
+                    case 'selectAll':
+                      _selectedIds
+                        ..clear()
+                        ..addAll(_elements.map((e) => e.id));
+                    case 'deselect':
+                      _selectedIds.clear();
                     case 'rulers':
                       _showRulers = !_showRulers;
                     case 'grid':
@@ -1485,6 +1833,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
                   }
                 }),
                 itemBuilder: (context) => [
+                  if (_elements.isNotEmpty)
+                    const PopupMenuItem(
+                      value: 'selectAll',
+                      child: Text('Select all'),
+                    ),
+                  if (_selectedIds.isNotEmpty)
+                    const PopupMenuItem(
+                      value: 'deselect',
+                      child: Text('Deselect'),
+                    ),
                   CheckedPopupMenuItem(
                     value: 'rulers',
                     checked: _showRulers,
@@ -1542,6 +1900,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           maxScale: 4,
                           child: GestureDetector(
                             onDoubleTap: () => _zoom.value = Matrix4.identity(),
+                            onTap: () {
+                              if (_selectedIds.isNotEmpty) {
+                                setState(_selectedIds.clear);
+                              }
+                            },
                             child: Container(
                               width: canvasWidth,
                               height: canvasHeight,
@@ -1587,16 +1950,30 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                 ))
                                               if (e.visible)
                                                 _ElementView(
+                                                  key: ValueKey(
+                                                    'element-${e.id}',
+                                                  ),
                                                   element: e,
                                                   scale: scale,
-                                                  selected: e.id == _selectedId,
+                                                  selected: _selectedIds
+                                                      .contains(e.id),
+                                                  showHandles:
+                                                      _selectedIds.length == 1,
+                                                  selectionCount:
+                                                      _selectedIds.length,
                                                   canvasSize: Size(
                                                     canvasWidth,
                                                     canvasHeight,
                                                   ),
-                                                  onSelect: () => setState(
-                                                    () => _selectedId = e.id,
-                                                  ),
+                                                  onSelect: () =>
+                                                      _selectElement(e),
+                                                  onLongPress: () =>
+                                                      _selectElement(
+                                                        e,
+                                                        toggle: true,
+                                                      ),
+                                                  onMoveSelection:
+                                                      _moveSelection,
                                                   onChanged: _updateElementLive,
                                                   onGestureStart: _startGesture,
                                                   onGestureEnd: _endGesture,
@@ -1759,6 +2136,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         onBringFront: _bringFront,
                         onSendBack: _sendBack,
                         onDelete: _deleteSelected,
+                      )
+                    else if (_selectedIds.length > 1)
+                      MultiSelectionActions(
+                        count: _selectedIds.length,
+                        onGroup: _groupSelection,
+                        onUngroup: _ungroupSelection,
+                        onAlign: _showMultiAlignSheet,
+                        onBringFront: _bringFront,
+                        onSendBack: _sendBack,
+                        onDuplicate: _duplicateSelected,
+                        onDelete: _deleteSelected,
                       ),
                     EditorBottomBar(
                       activeTool: _activeTool,
@@ -1777,11 +2165,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
 class _ElementView extends StatefulWidget {
   const _ElementView({
+    super.key,
     required this.element,
     required this.scale,
     required this.selected,
+    required this.showHandles,
+    required this.selectionCount,
     required this.canvasSize,
     required this.onSelect,
+    required this.onLongPress,
+    required this.onMoveSelection,
     required this.onChanged,
     required this.onGestureStart,
     required this.onGestureEnd,
@@ -1794,8 +2187,12 @@ class _ElementView extends StatefulWidget {
   final EditorElement element;
   final double scale;
   final bool selected;
+  final bool showHandles;
+  final int selectionCount;
   final Size canvasSize;
   final VoidCallback onSelect;
+  final VoidCallback onLongPress;
+  final ValueChanged<Offset> onMoveSelection;
   final ValueChanged<EditorElement> onChanged;
   final VoidCallback onGestureStart;
   final VoidCallback onGestureEnd;
@@ -1948,6 +2345,15 @@ class _ElementViewState extends State<_ElementView> {
     final s = widget.scale;
     if (details.pointerCount < 2) {
       _sizing = false;
+      if (widget.selectionCount > 1) {
+        widget.onMoveSelection(
+          Offset(
+            details.focalPointDelta.dx / s,
+            details.focalPointDelta.dy / s,
+          ),
+        );
+        return;
+      }
       e.x += details.focalPointDelta.dx / s;
       e.y += details.focalPointDelta.dy / s;
       _snap(e, s);
@@ -1955,6 +2361,7 @@ class _ElementViewState extends State<_ElementView> {
       return;
     }
     _sizing = true;
+    if (widget.selectionCount > 1) return;
     final ratio = _lastScale == 0 ? 1.0 : details.scale / _lastScale;
     _lastScale = details.scale;
     final center = Offset(e.x + e.width / 2, e.y + e.height / 2);
@@ -2045,6 +2452,7 @@ class _ElementViewState extends State<_ElementView> {
                   height: h,
                   child: GestureDetector(
                     onTap: widget.onSelect,
+                    onLongPress: _editing ? null : widget.onLongPress,
                     onDoubleTap: _editing
                         ? null
                         : () {
@@ -2079,15 +2487,17 @@ class _ElementViewState extends State<_ElementView> {
                       ),
                     ),
                   ),
-                  _handle(Alignment.topLeft, s, 'topLeft', w, h),
-                  _handle(Alignment.topRight, s, 'topRight', w, h),
-                  _handle(Alignment.bottomLeft, s, 'bottomLeft', w, h),
-                  _handle(Alignment.bottomRight, s, 'bottomRight', w, h),
-                  _handle(Alignment.topCenter, s, 'topCenter', w, h),
-                  _handle(Alignment.bottomCenter, s, 'bottomCenter', w, h),
-                  _handle(Alignment.centerLeft, s, 'centerLeft', w, h),
-                  _handle(Alignment.centerRight, s, 'centerRight', w, h),
-                  _rotateHandle(w),
+                  if (widget.showHandles) ...[
+                    _handle(Alignment.topLeft, s, 'topLeft', w, h),
+                    _handle(Alignment.topRight, s, 'topRight', w, h),
+                    _handle(Alignment.bottomLeft, s, 'bottomLeft', w, h),
+                    _handle(Alignment.bottomRight, s, 'bottomRight', w, h),
+                    _handle(Alignment.topCenter, s, 'topCenter', w, h),
+                    _handle(Alignment.bottomCenter, s, 'bottomCenter', w, h),
+                    _handle(Alignment.centerLeft, s, 'centerLeft', w, h),
+                    _handle(Alignment.centerRight, s, 'centerRight', w, h),
+                    _rotateHandle(w),
+                  ],
                   if (_sizing) _sizeBadge(e),
                 ],
               ],

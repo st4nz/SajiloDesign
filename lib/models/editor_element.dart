@@ -38,6 +38,7 @@ class EditorElement {
     this.zIndex = 0,
     this.visible = true,
     this.locked = false,
+    this.groupId,
     this.text = 'Text',
     this.name,
     this.fontSize = 32,
@@ -92,6 +93,7 @@ class EditorElement {
   int zIndex;
   bool visible;
   bool locked;
+  String? groupId;
   String text;
   String? name;
   double fontSize;
@@ -146,6 +148,7 @@ class EditorElement {
     zIndex: zIndex,
     visible: visible,
     locked: locked,
+    groupId: groupId,
     text: text,
     name: name,
     fontSize: fontSize,
@@ -201,6 +204,7 @@ class EditorElement {
     'zIndex': zIndex,
     'visible': visible,
     'locked': locked,
+    'groupId': groupId,
     'text': text,
     'name': name,
     'fontSize': fontSize,
@@ -261,6 +265,7 @@ class EditorElement {
       zIndex: (json['zIndex'] as num?)?.toInt() ?? 0,
       visible: json['visible'] as bool? ?? true,
       locked: json['locked'] as bool? ?? false,
+      groupId: json['groupId'] as String?,
       text: json['text'] as String? ?? 'Text',
       name: json['name'] as String?,
       fontSize: (json['fontSize'] as num?)?.toDouble() ?? 32,
