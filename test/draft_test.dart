@@ -90,6 +90,26 @@ void main() {
     },
   );
 
+  test('Draft JSON round-trips a background gradient', () {
+    final draft = Draft(
+      id: 'grad',
+      title: 'Gradient',
+      width: 1080,
+      height: 1350,
+      createdAt: DateTime(2026, 12, 20),
+      backgroundColor: const Color(0xFF6C3CE9),
+      backgroundGradientEnd: const Color(0xFFF59E0B),
+    );
+
+    final restored = Draft.fromJson(draft.toJson());
+    expect(restored.backgroundColor, const Color(0xFF6C3CE9));
+    expect(restored.backgroundGradientEnd, const Color(0xFFF59E0B));
+
+    final cleared = restored.copyWith(clearBackgroundGradient: true);
+    expect(cleared.backgroundGradientEnd, isNull);
+    expect(Draft.fromJson(cleared.toJson()).backgroundGradientEnd, isNull);
+  });
+
   test('Draft JSON preserves category and updatedAt with legacy fallback', () {
     final created = DateTime(2026, 12, 19, 9, 0);
     final updated = DateTime(2026, 12, 19, 11, 15);

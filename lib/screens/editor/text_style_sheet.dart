@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/color_picker_sheet.dart';
 
 const _highlightSwatches = <Color?>[
   null,
@@ -157,6 +158,29 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                             : null,
                       ),
                     ),
+                  GestureDetector(
+                    onTap: () async {
+                      final picked = await ColorPickerSheet.show(
+                        context,
+                        initial: e.textBgColor ?? const Color(0xFFFEF08A),
+                        allowGradient: false,
+                        title: 'Highlight color',
+                      );
+                      if (picked == null) return;
+                      widget.onToggle(() => e.textBgColor = picked.color);
+                      setState(() {});
+                    },
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.black26),
+                      ),
+                      child: const Icon(Icons.add, size: 16),
+                    ),
+                  ),
                 ],
               ),
             ],

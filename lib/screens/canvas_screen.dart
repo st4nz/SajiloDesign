@@ -19,6 +19,7 @@ import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
 import '../services/recent_elements_store.dart';
+import '../widgets/color_picker_sheet.dart';
 import '../widgets/element_image.dart';
 import '../widgets/element_style_helpers.dart';
 import '../widgets/elements_sheet.dart';
@@ -33,10 +34,11 @@ import 'editor/text_style_sheet.dart';
 
 /// What undo/redo restores: elements plus the canvas background.
 class _EditorSnapshot {
-  _EditorSnapshot(this.elements, this.background);
+  _EditorSnapshot(this.elements, this.background, this.backgroundGradientEnd);
 
   final List<EditorElement> elements;
   final Color background;
+  final Color? backgroundGradientEnd;
 }
 
 class CanvasScreen extends StatefulWidget {
@@ -56,6 +58,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   bool _gestureOpen = false;
   bool _gestureDirty = false;
   Color _background = const Color(0xFFFFFFFF);
+  Color? _backgroundGradientEnd;
   final ImagePicker _picker = ImagePicker();
   EditorTool? _activeTool;
   List<File> _uploads = const [];
@@ -70,6 +73,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     super.initState();
     _draft = widget.draft;
     _background = _draft.backgroundColor;
+    _backgroundGradientEnd = _draft.backgroundGradientEnd;
     _loadUploads();
   }
 
@@ -90,8 +94,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
     return null;
   }
 
-  _EditorSnapshot _snapshot() =>
-      _EditorSnapshot(_elements.map((e) => e.copy()).toList(), _background);
+  _EditorSnapshot _snapshot() => _EditorSnapshot(
+    _elements.map((e) => e.copy()).toList(),
+    _background,
+    _backgroundGradientEnd,
+  );
 
   void _pushHistory() {
     _undo.add(_snapshot());
@@ -109,8 +116,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
       updatedAt: now,
       elements: _elements.map((e) => e.copy()).toList(),
       backgroundColor: _background,
+      backgroundGradientEnd: _backgroundGradientEnd,
+      clearBackgroundGradient: _backgroundGradientEnd == null,
     );
-    _draft = _draft.copyWith(updatedAt: now, backgroundColor: _background);
+    _draft = _draft.copyWith(
+      updatedAt: now,
+      backgroundColor: _background,
+      backgroundGradientEnd: _backgroundGradientEnd,
+      clearBackgroundGradient: _backgroundGradientEnd == null,
+    );
     _saveQueue = _saveQueue
         .then((_) => DraftStore.upsert(snapshot))
         .catchError((Object _) {});
@@ -157,6 +171,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         elements: snapshot.elements.map((e) => e.copy()).toList(),
       );
       _background = snapshot.background;
+      _backgroundGradientEnd = snapshot.backgroundGradientEnd;
       if (_selectedId != null &&
           !_draft.elements.any((e) => e.id == _selectedId)) {
         _selectedId = null;
@@ -395,6 +410,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         backgroundColor: template.backgroundColor,
       );
       _background = template.backgroundColor;
+      _backgroundGradientEnd = null;
       _selectedId = null;
     });
   }
@@ -467,49 +483,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _pickColor(EditorElement el) async {
-    final colors = <Color>[
-      Colors.black,
-      Colors.white,
-      const Color(0xFF6C3CE9),
-      Colors.red,
-      Colors.orange,
-      Colors.yellow,
-      Colors.green,
-      Colors.blue,
-      Colors.pink,
-      Colors.brown,
-      Colors.grey,
-    ];
-    final picked = await showModalBottomSheet<Color>(
-      context: context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: colors
-              .map(
-                (c) => GestureDetector(
-                  onTap: () => Navigator.pop(context, c),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: c,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.grey),
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-      ),
+    final allowGradient = el.type != ElementType.image;
+    final picked = await ColorPickerSheet.show(
+      context,
+      initial: el.color,
+      initialGradientEnd: allowGradient ? el.gradientEndColor : null,
+      allowGradient: allowGradient,
+      title: 'Color',
     );
-    if (picked != null) {
-      el.color = picked;
-      _updateElement(el);
-    }
+    if (picked == null) return;
+    _mutate(() {
+      el.color = picked.color;
+      if (allowGradient) el.gradientEndColor = picked.gradientEnd;
+    });
   }
 
   Future<void> _pickFont(EditorElement el) async {
@@ -681,44 +667,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _pickBackground() async {
-    final colors = <Color>[
-      Colors.white,
-      Colors.black,
-      const Color(0xFFF5F5F5),
-      const Color(0xFFFFF3E0),
-      const Color(0xFFE8F5E9),
-      const Color(0xFFE3F2FD),
-      const Color(0xFFFCE4EC),
-    ];
-    final picked = await showModalBottomSheet<Color>(
-      context: context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: colors
-              .map(
-                (c) => GestureDetector(
-                  onTap: () => Navigator.pop(context, c),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: c,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.grey),
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-      ),
+    final picked = await ColorPickerSheet.show(
+      context,
+      initial: _background,
+      initialGradientEnd: _backgroundGradientEnd,
+      title: 'Background',
     );
-    if (picked != null) {
-      _mutate(() => _background = picked);
-    }
+    if (picked == null) return;
+    _mutate(() {
+      _background = picked.color;
+      _backgroundGradientEnd = picked.gradientEnd;
+    });
   }
 
   void _cycleTextAlign() {
@@ -1267,7 +1226,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
                               width: canvasWidth,
                               height: canvasHeight,
                               decoration: BoxDecoration(
-                                color: _background,
+                                color: _backgroundGradientEnd == null
+                                    ? _background
+                                    : null,
+                                gradient: _backgroundGradientEnd == null
+                                    ? null
+                                    : LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          _background,
+                                          _backgroundGradientEnd!,
+                                        ],
+                                      ),
                                 borderRadius: BorderRadius.circular(8),
                                 boxShadow: [
                                   BoxShadow(
@@ -1286,10 +1257,26 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                 borderRadius: BorderRadius.circular(8),
                                 child: RepaintBoundary(
                                   key: _canvasKey,
-                                  child: ColoredBox(
-                                    color: _exportTransparent
-                                        ? Colors.transparent
-                                        : _background,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: _exportTransparent
+                                          ? Colors.transparent
+                                          : _backgroundGradientEnd == null
+                                          ? _background
+                                          : null,
+                                      gradient:
+                                          _exportTransparent ||
+                                              _backgroundGradientEnd == null
+                                          ? null
+                                          : LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: [
+                                                _background,
+                                                _backgroundGradientEnd!,
+                                              ],
+                                            ),
+                                    ),
                                     child: Stack(
                                       children: [
                                         for (final e

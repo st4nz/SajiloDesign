@@ -774,4 +774,51 @@ void main() {
     expect(after.height, greaterThan(before.height));
     expect(after.rotation, isNot(closeTo(before.rotation, 0.01)));
   });
+
+  testWidgets('color picker sets a custom background and gradient', (
+    tester,
+  ) async {
+    const draftId = 'bg_pick';
+    final draft = Draft(
+      id: draftId,
+      title: 'BG pick',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: CanvasScreen(key: const ValueKey(draftId), draft: draft),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('BG color'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '#112233');
+    await tester.pump();
+    await tester.tap(find.text('Gradient'));
+    await tester.pump();
+    await tester.tap(find.text('End'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '#445566');
+    await tester.pump();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    final saved = (await DraftStore.load()).firstWhere((d) => d.id == draftId);
+    expect(
+      saved.backgroundColor.toARGB32(),
+      const Color(0xFF112233).toARGB32(),
+    );
+    expect(
+      saved.backgroundGradientEnd?.toARGB32(),
+      const Color(0xFF445566).toARGB32(),
+    );
+  });
 }

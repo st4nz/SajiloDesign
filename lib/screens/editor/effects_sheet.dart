@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/color_picker_sheet.dart';
 
 const _strokeSwatches = <Color?>[
   null,
@@ -233,6 +234,32 @@ class _EffectsSheetState extends State<EffectsSheet> {
                             : null,
                       ),
                     ),
+                  GestureDetector(
+                    onTap: () async {
+                      final picked = await ColorPickerSheet.show(
+                        context,
+                        initial: e.strokeColor ?? const Color(0xFF111214),
+                        allowGradient: false,
+                        title: 'Border color',
+                      );
+                      if (picked == null) return;
+                      widget.onToggle(() {
+                        e.strokeColor = picked.color;
+                        if (e.strokeWidth == 0) e.strokeWidth = 6;
+                      });
+                      setState(() {});
+                    },
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.black26),
+                      ),
+                      child: const Icon(Icons.add, size: 16),
+                    ),
+                  ),
                 ],
               ),
             ],

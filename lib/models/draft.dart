@@ -13,6 +13,7 @@ class Draft {
     this.category,
     this.elements = const [],
     this.backgroundColor = const Color(0xFFFFFFFF),
+    this.backgroundGradientEnd,
   }) : updatedAt = updatedAt ?? createdAt;
 
   final String id;
@@ -24,6 +25,7 @@ class Draft {
   final String? category;
   final List<EditorElement> elements;
   final Color backgroundColor;
+  final Color? backgroundGradientEnd;
 
   String get sizeLabel => '$width × $height';
 
@@ -33,6 +35,8 @@ class Draft {
     String? category,
     List<EditorElement>? elements,
     Color? backgroundColor,
+    Color? backgroundGradientEnd,
+    bool clearBackgroundGradient = false,
   }) => Draft(
     id: id,
     title: title ?? this.title,
@@ -43,6 +47,9 @@ class Draft {
     category: category ?? this.category,
     elements: elements ?? this.elements,
     backgroundColor: backgroundColor ?? this.backgroundColor,
+    backgroundGradientEnd: clearBackgroundGradient
+        ? null
+        : backgroundGradientEnd ?? this.backgroundGradientEnd,
   );
 
   factory Draft.fromJson(Map<String, dynamic> json) {
@@ -61,6 +68,9 @@ class Draft {
       backgroundColor: json['backgroundColor'] == null
           ? const Color(0xFFFFFFFF)
           : Color(json['backgroundColor'] as int),
+      backgroundGradientEnd: json['backgroundGradientEnd'] == null
+          ? null
+          : Color(json['backgroundGradientEnd'] as int),
     );
   }
 
@@ -74,5 +84,7 @@ class Draft {
     if (category != null) 'category': category,
     'elements': elements.map((e) => e.toJson()).toList(),
     'backgroundColor': backgroundColor.toARGB32(),
+    if (backgroundGradientEnd != null)
+      'backgroundGradientEnd': backgroundGradientEnd!.toARGB32(),
   };
 }
