@@ -25,6 +25,7 @@ import '../widgets/element_style_helpers.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/shape_painter.dart';
+import '../widgets/snap_helper.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
 import 'editor/effects_sheet.dart';
@@ -59,6 +60,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
   bool _gestureDirty = false;
   Color _background = const Color(0xFFFFFFFF);
   Color? _backgroundGradientEnd;
+  List<({bool vertical, double position})> _guides = const [];
+  bool _showGrid = false;
+  bool _showMargins = false;
+  bool _showRulers = false;
   final ImagePicker _picker = ImagePicker();
   EditorTool? _activeTool;
   List<File> _uploads = const [];
@@ -1370,6 +1375,37 @@ class _CanvasScreenState extends State<CanvasScreen> {
               ],
             ),
             actions: [
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert),
+                tooltip: 'View options',
+                onSelected: (value) => setState(() {
+                  switch (value) {
+                    case 'rulers':
+                      _showRulers = !_showRulers;
+                    case 'grid':
+                      _showGrid = !_showGrid;
+                    case 'margins':
+                      _showMargins = !_showMargins;
+                  }
+                }),
+                itemBuilder: (context) => [
+                  CheckedPopupMenuItem(
+                    value: 'rulers',
+                    checked: _showRulers,
+                    child: const Text('Rulers'),
+                  ),
+                  CheckedPopupMenuItem(
+                    value: 'grid',
+                    checked: _showGrid,
+                    child: const Text('Grid'),
+                  ),
+                  CheckedPopupMenuItem(
+                    value: 'margins',
+                    checked: _showMargins,
+                    child: const Text('Margins'),
+                  ),
+                ],
+              ),
               GlassIconButton(
                 icon: const Icon(PhosphorIconsRegular.arrowCounterClockwise),
                 onPressed: _undoAction,
@@ -1443,84 +1479,150 @@ class _CanvasScreenState extends State<CanvasScreen> {
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
-                                child: RepaintBoundary(
-                                  key: _canvasKey,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: _exportTransparent
-                                          ? Colors.transparent
-                                          : _backgroundGradientEnd == null
-                                          ? _background
-                                          : null,
-                                      gradient:
-                                          _exportTransparent ||
-                                              _backgroundGradientEnd == null
-                                          ? null
-                                          : LinearGradient(
-                                              begin: Alignment.topCenter,
-                                              end: Alignment.bottomCenter,
-                                              colors: [
-                                                _background,
-                                                _backgroundGradientEnd!,
-                                              ],
-                                            ),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    RepaintBoundary(
+                                      key: _canvasKey,
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: _exportTransparent
+                                              ? Colors.transparent
+                                              : _backgroundGradientEnd == null
+                                              ? _background
+                                              : null,
+                                          gradient:
+                                              _exportTransparent ||
+                                                  _backgroundGradientEnd == null
+                                              ? null
+                                              : LinearGradient(
+                                                  begin: Alignment.topCenter,
+                                                  end: Alignment.bottomCenter,
+                                                  colors: [
+                                                    _background,
+                                                    _backgroundGradientEnd!,
+                                                  ],
+                                                ),
+                                        ),
+                                        child: Stack(
+                                          children: [
+                                            for (final e
+                                                in [..._elements]..sort(
+                                                  (a, b) => a.zIndex.compareTo(
+                                                    b.zIndex,
+                                                  ),
+                                                ))
+                                              if (e.visible)
+                                                _ElementView(
+                                                  element: e,
+                                                  scale: scale,
+                                                  selected: e.id == _selectedId,
+                                                  canvasSize: Size(
+                                                    canvasWidth,
+                                                    canvasHeight,
+                                                  ),
+                                                  onSelect: () => setState(
+                                                    () => _selectedId = e.id,
+                                                  ),
+                                                  onChanged: _updateElementLive,
+                                                  onGestureStart: _startGesture,
+                                                  onGestureEnd: _endGesture,
+                                                  onEdit: () =>
+                                                      _replaceImage(e),
+                                                  designSize: Size(
+                                                    _draft.width.toDouble(),
+                                                    _draft.height.toDouble(),
+                                                  ),
+                                                  snapTargets: [
+                                                    for (final other
+                                                        in _elements)
+                                                      if (other.id != e.id &&
+                                                          other.visible)
+                                                        Rect.fromLTWH(
+                                                          other.x,
+                                                          other.y,
+                                                          other.width,
+                                                          other.height,
+                                                        ),
+                                                  ],
+                                                  onGuides: (guides) =>
+                                                      setState(
+                                                        () => _guides = guides,
+                                                      ),
+                                                ),
+                                            for (final guide in _guides)
+                                              Positioned(
+                                                left: guide.vertical
+                                                    ? guide.position * scale
+                                                    : 0,
+                                                top: guide.vertical
+                                                    ? 0
+                                                    : guide.position * scale,
+                                                child: IgnorePointer(
+                                                  child: Container(
+                                                    width: guide.vertical
+                                                        ? 1
+                                                        : canvasWidth,
+                                                    height: guide.vertical
+                                                        ? canvasHeight
+                                                        : 1,
+                                                    color: const Color(
+                                                      0xFFE11D48,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            if (_elements.isEmpty)
+                                              Positioned.fill(
+                                                child: IgnorePointer(
+                                                  child: Center(
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            24,
+                                                          ),
+                                                      child: Text(
+                                                        'Tap Text, Elements or '
+                                                        'Templates below to start',
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: Theme.of(context)
+                                                            .textTheme
+                                                            .bodyMedium
+                                                            ?.copyWith(
+                                                              color: Theme.of(context)
+                                                                  .colorScheme
+                                                                  .onSurfaceVariant,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
-                                    child: Stack(
-                                      children: [
-                                        for (final e
-                                            in [..._elements]..sort(
-                                              (a, b) =>
-                                                  a.zIndex.compareTo(b.zIndex),
-                                            ))
-                                          if (e.visible)
-                                            _ElementView(
-                                              element: e,
+                                    if (_showGrid ||
+                                        _showMargins ||
+                                        _showRulers)
+                                      Positioned.fill(
+                                        child: IgnorePointer(
+                                          child: CustomPaint(
+                                            painter: _CanvasOverlayPainter(
                                               scale: scale,
-                                              selected: e.id == _selectedId,
-                                              canvasSize: Size(
-                                                canvasWidth,
-                                                canvasHeight,
-                                              ),
-                                              onSelect: () => setState(
-                                                () => _selectedId = e.id,
-                                              ),
-                                              onChanged: _updateElementLive,
-                                              onGestureStart: _startGesture,
-                                              onGestureEnd: _endGesture,
-                                              onEdit: () => _replaceImage(e),
                                               designSize: Size(
                                                 _draft.width.toDouble(),
                                                 _draft.height.toDouble(),
                                               ),
-                                            ),
-                                        if (_elements.isEmpty)
-                                          Positioned.fill(
-                                            child: IgnorePointer(
-                                              child: Center(
-                                                child: Padding(
-                                                  padding: const EdgeInsets.all(
-                                                    24,
-                                                  ),
-                                                  child: Text(
-                                                    'Tap Text, Elements or '
-                                                    'Templates below to start',
-                                                    textAlign: TextAlign.center,
-                                                    style: Theme.of(context)
-                                                        .textTheme
-                                                        .bodyMedium
-                                                        ?.copyWith(
-                                                          color: Theme.of(context)
-                                                              .colorScheme
-                                                              .onSurfaceVariant,
-                                                        ),
-                                                  ),
-                                                ),
-                                              ),
+                                              grid: _showGrid,
+                                              margins: _showMargins,
+                                              rulers: _showRulers,
                                             ),
                                           ),
-                                      ],
-                                    ),
-                                  ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -1612,6 +1714,8 @@ class _ElementView extends StatefulWidget {
     required this.onGestureEnd,
     required this.onEdit,
     required this.designSize,
+    required this.snapTargets,
+    required this.onGuides,
   });
 
   final EditorElement element;
@@ -1624,6 +1728,8 @@ class _ElementView extends StatefulWidget {
   final VoidCallback onGestureEnd;
   final VoidCallback onEdit;
   final Size designSize;
+  final List<Rect> snapTargets;
+  final ValueChanged<List<({bool vertical, double position})>> onGuides;
 
   @override
   State<_ElementView> createState() => _ElementViewState();
@@ -1771,7 +1877,7 @@ class _ElementViewState extends State<_ElementView> {
       _sizing = false;
       e.x += details.focalPointDelta.dx / s;
       e.y += details.focalPointDelta.dy / s;
-      _snapToCanvas(e, s);
+      _snap(e, s);
       widget.onChanged(e);
       return;
     }
@@ -1795,39 +1901,37 @@ class _ElementViewState extends State<_ElementView> {
 
   void _scaleEnd(ScaleEndDetails details) {
     if (_sizing) setState(() => _sizing = false);
+    widget.onGuides(const []);
     widget.onGestureEnd();
   }
 
   bool _snappedX = false;
   bool _snappedY = false;
 
-  /// Soft-snaps to canvas edges and centre while dragging, with a light haptic
-  /// tick when engaging a snap guide.
-  void _snapToCanvas(EditorElement e, double s) {
-    final threshold = 8 / s;
-    final maxX = widget.designSize.width - e.width;
-    final maxY = widget.designSize.height - e.height;
-    var hitX = false;
-    for (final target in [0.0, maxX / 2, maxX]) {
-      if ((e.x - target).abs() < threshold) {
-        e.x = target;
-        hitX = true;
-        break;
-      }
-    }
-    var hitY = false;
-    for (final target in [0.0, maxY / 2, maxY]) {
-      if ((e.y - target).abs() < threshold) {
-        e.y = target;
-        hitY = true;
-        break;
-      }
-    }
+  /// Soft-snaps to canvas edges/centre and sibling elements while dragging,
+  /// with a light haptic tick when engaging a snap guide.
+  void _snap(EditorElement e, double s) {
+    final result = computeSnap(
+      Rect.fromLTWH(e.x, e.y, e.width, e.height),
+      targets: widget.snapTargets,
+      canvas: widget.designSize,
+      threshold: 8 / s,
+    );
+    e.x += result.dx;
+    e.y += result.dy;
+
+    final hitX = result.guideX != null;
+    final hitY = result.guideY != null;
     if ((hitX && !_snappedX) || (hitY && !_snappedY)) {
       HapticFeedback.selectionClick();
     }
     _snappedX = hitX;
     _snappedY = hitY;
+
+    widget.onGuides([
+      if (result.guideX != null) (vertical: true, position: result.guideX!),
+      if (result.guideY != null) (vertical: false, position: result.guideY!),
+    ]);
   }
 
   static const _pad = 36.0;
@@ -2235,4 +2339,126 @@ class _ElementViewState extends State<_ElementView> {
         );
     }
   }
+}
+
+/// Non-exported canvas aids: grid, margin guides and rulers.
+class _CanvasOverlayPainter extends CustomPainter {
+  _CanvasOverlayPainter({
+    required this.scale,
+    required this.designSize,
+    required this.grid,
+    required this.margins,
+    required this.rulers,
+  });
+
+  final double scale;
+  final Size designSize;
+  final bool grid;
+  final bool margins;
+  final bool rulers;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (grid) {
+      final paint = Paint()
+        ..color = Colors.black.withValues(alpha: .08)
+        ..strokeWidth = 1;
+      const step = 100.0;
+      for (var x = step; x < designSize.width; x += step) {
+        canvas.drawLine(
+          Offset(x * scale, 0),
+          Offset(x * scale, size.height),
+          paint,
+        );
+      }
+      for (var y = step; y < designSize.height; y += step) {
+        canvas.drawLine(
+          Offset(0, y * scale),
+          Offset(size.width, y * scale),
+          paint,
+        );
+      }
+    }
+    if (margins) {
+      final rect = Rect.fromLTWH(
+        size.width * .05,
+        size.height * .05,
+        size.width * .9,
+        size.height * .9,
+      );
+      final paint = Paint()
+        ..color = const Color(0xFFE11D48).withValues(alpha: .55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1;
+      _dashedRect(canvas, rect, paint);
+    }
+    if (rulers) {
+      const thickness = 16.0;
+      final bg = Paint()..color = Colors.white.withValues(alpha: .85);
+      canvas.drawRect(Rect.fromLTWH(0, 0, size.width, thickness), bg);
+      canvas.drawRect(Rect.fromLTWH(0, 0, thickness, size.height), bg);
+      final tick = Paint()
+        ..color = Colors.black54
+        ..strokeWidth = 1;
+      const step = 50.0;
+      for (var x = 0.0; x <= designSize.width; x += step) {
+        final px = x * scale;
+        final major = x % 200 == 0;
+        canvas.drawLine(Offset(px, thickness), Offset(px, major ? 3 : 9), tick);
+        if (major) _label(canvas, x.round().toString(), Offset(px + 2, 3));
+      }
+      for (var y = 0.0; y <= designSize.height; y += step) {
+        final py = y * scale;
+        final major = y % 200 == 0;
+        canvas.drawLine(Offset(thickness, py), Offset(major ? 3 : 9, py), tick);
+        if (major) {
+          canvas.save();
+          canvas.translate(3, py + 2);
+          canvas.rotate(-math.pi / 2);
+          _label(canvas, y.round().toString(), Offset.zero);
+          canvas.restore();
+        }
+      }
+    }
+  }
+
+  void _label(Canvas canvas, String text, Offset at) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: const TextStyle(fontSize: 7, color: Colors.black54),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    painter.paint(canvas, at);
+  }
+
+  void _dashedRect(Canvas canvas, Rect rect, Paint paint) {
+    const dash = 6.0;
+    const gap = 4.0;
+    void dashedLine(Offset a, Offset b) {
+      final total = (b - a).distance;
+      if (total == 0) return;
+      final dir = (b - a) / total;
+      var t = 0.0;
+      while (t < total) {
+        final end = math.min(t + dash, total);
+        canvas.drawLine(a + dir * t, a + dir * end, paint);
+        t = end + gap;
+      }
+    }
+
+    dashedLine(rect.topLeft, rect.topRight);
+    dashedLine(rect.topRight, rect.bottomRight);
+    dashedLine(rect.bottomRight, rect.bottomLeft);
+    dashedLine(rect.bottomLeft, rect.topLeft);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CanvasOverlayPainter old) =>
+      old.scale != scale ||
+      old.grid != grid ||
+      old.margins != margins ||
+      old.rulers != rulers ||
+      old.designSize != designSize;
 }
