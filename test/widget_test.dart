@@ -110,6 +110,25 @@ void main() {
     expect(find.text('News'), findsOneWidget);
     expect(find.text('Sports'), findsOneWidget);
     expect(find.text('Marriage Invitation'), findsOneWidget);
+    final wedding1 = templates.firstWhere(
+      (t) => t.name == 'Marriage Invitation 1',
+    );
+    expect(wedding1.category, 'Marriage Invitation');
+    var w1Id = 0;
+    final w1Elements = wedding1.buildElements!(
+      wedding1.width.toDouble(),
+      wedding1.height.toDouble(),
+      () => 'w1_${w1Id++}',
+    );
+    expect(w1Elements.any((e) => e.text == 'लक्ष्मी'), isTrue);
+    expect(w1Elements.any((e) => e.text == 'नबिन'), isTrue);
+    expect(w1Elements.any((e) => e.text.contains('आकृति')), isFalse);
+    expect(w1Elements.any((e) => e.text.contains('सौरभ')), isFalse);
+    expect(w1Elements.any((e) => e.text.contains('अधिकारी')), isFalse);
+    expect(w1Elements.any((e) => e.text.contains('दाहाल')), isFalse);
+    expect(w1Elements.any((e) => e.text == 'जन्ती आगमन'), isTrue);
+    expect(w1Elements.any((e) => e.text == 'जन्ती बिदाई'), isTrue);
+    expect(w1Elements.any((e) => e.text == 'प्रीतिभोज'), isTrue);
     await tester.scrollUntilVisible(
       find.text('Templates you might like'),
       -250,

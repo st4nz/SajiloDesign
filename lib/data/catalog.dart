@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../icons/phosphor_icons.dart';
 import '../models/editor_element.dart';
+import 'templates/marriage_templates.dart';
 import 'templates/news_templates.dart';
 
 class CanvasPreset {
@@ -95,4 +96,4 @@ const canvasPresets = <CanvasPreset>[
 const templateCategories = <String>['News', 'Sports', 'Marriage Invitation'];
 
 /// Starter templates (populated from exact user-provided layouts).
-final templates = <TemplateItem>[...newsTemplates];
+final templates = <TemplateItem>[...newsTemplates, ...marriageTemplates];
