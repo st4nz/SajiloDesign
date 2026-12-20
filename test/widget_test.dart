@@ -143,6 +143,19 @@ void main() {
     expect(w2Elements.any((e) => e.text == 'लक्ष्मी'), isTrue);
     expect(w2Elements.any((e) => e.text.contains('आकाश')), isFalse);
     expect(w2Elements.any((e) => e.text.contains('आयुशा')), isFalse);
+    final wedding3 = templates.firstWhere(
+      (t) => t.name == 'Marriage Invitation 3',
+    );
+    expect(wedding3.category, 'Marriage Invitation');
+    var w3Id = 0;
+    final w3Elements = wedding3.buildElements!(
+      wedding3.width.toDouble(),
+      wedding3.height.toDouble(),
+      () => 'w3_${w3Id++}',
+    );
+    expect(w3Elements.any((e) => e.text == 'नबिन'), isTrue);
+    expect(w3Elements.any((e) => e.text == 'लक्ष्मी'), isTrue);
+    expect(w3Elements.any((e) => e.text.contains('रमिता बिस्ट')), isFalse);
     await tester.scrollUntilVisible(
       find.text('Templates you might like'),
       -250,
