@@ -864,14 +864,14 @@ final templates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'Sports Template 1',
-    category: 'Sports',
+    name: 'News Template 8',
+    category: 'News',
     width: 1080,
     height: 1350,
     color: const Color(0xFF8B0000),
     backgroundColor: const Color(0xFFFFFFFF),
     buildElements: (w, h, id) => [
-      // Full-bleed athlete photo slot (wire assets/templates/images/sports_1_bg.jpg when added).
+      // Full-bleed athlete photo slot (wire assets/templates/images/news_8_bg.jpg when added).
       EditorElement(
         id: id(),
         type: ElementType.image,
