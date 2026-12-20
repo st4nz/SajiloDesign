@@ -34,6 +34,9 @@ How decisions get made on this project, and the record of ones already made.
   Alternative considered: Play in-app updates (rejected: requires Play
   distribution and Play services).
 
+- **2026-12-20 — Single changelog in `brain/changelog.md`, auto-categorized from Conventional Commits.**
+  Because project context lives in `brain/`, and generating categorized release notes via `tool/update_changelog.dart` (and on `v*` tags in CI) removes manual copy/paste drift between releases and GitHub Release notes. Alternative considered: keeping a duplicate root `CHANGELOG.md` (rejected: two sources of truth).
+
 ## Format for new entries
 
 ```

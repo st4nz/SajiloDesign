@@ -38,17 +38,22 @@ this repository. Read it before making changes.
   `widgets/`, `icons/`, `data/`).
 - `test/` — widget + storage tests.
 - `assets/fonts/` — Phosphor icon fonts.
-- `brain/` — decision log, facts, taste, voice (see below). Read before
+- `brain/` — decision log, facts, taste, voice, and changelog (see below). Read before
   non-trivial work.
+- `tool/` — small local/CI utilities (`update_changelog.dart`).
 
 ## Workflow for agents
 
 1. Read `brain/decision.md`, `brain/facts.md`, `brain/taste.md`,
    `brain/voice.md` before planning.
-2. Make the smallest change that satisfies the task.
-3. Run `flutter analyze` and `flutter test`.
-4. Commit with a conventional commit message describing the *why*.
-5. Push to `origin main` when asked.
+2. Track release notes in `brain/changelog.md` (single source of truth).
+   Categorized entries are auto-generated from Conventional Commits via
+   `dart run tool/update_changelog.dart` (updates `## [Unreleased]`; pass
+   `--version <x.y.z>` on release — CI also runs this on `v*` tags).
+3. Make the smallest change that satisfies the task.
+4. Run `flutter analyze` and `flutter test`.
+5. Commit with a conventional commit message describing the *why*.
+6. Push to `origin main` when asked.
 
 ## Naming
 

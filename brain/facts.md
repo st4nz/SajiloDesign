@@ -28,6 +28,8 @@ Durable facts about me and the project. Update when something becomes true.
 ## Status
 
 - Beta: version restarted at `0.x`; current release is `0.2.0`
-  (`v1.0.0` release deleted). Changelog in `CHANGELOG.md`.
+  (`v1.0.0` release deleted). Changelog in `brain/changelog.md`
+  (auto-updated and categorized from Conventional Commits via
+  `tool/update_changelog.dart`, and automatically written on `v*` tag releases in CI).
 - Done: bottom bar, home templates, templates filter, create canvas sizes, drafts, canvas editor (text, shapes, photos, backgrounds, layers, undo/redo), CI with per-ABI APKs on GitHub Releases, in-app updater.
 - Next: high-quality export/share.

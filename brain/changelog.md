@@ -4,6 +4,11 @@ All notable changes to SajiloDesign. The format follows
 [Keep a Changelog](https://keepachangelog.com) and versions use
 [Semantic Versioning](https://semver.org).
 
+This file is auto-updated and categorized from Conventional Commits by
+`tool/update_changelog.dart` (run locally or automatically on `v*` release tags).
+
+## [Unreleased]
+
 ## [0.2.0] - 2026-12-20
 
 First beta release, published as split APKs on GitHub Releases.
