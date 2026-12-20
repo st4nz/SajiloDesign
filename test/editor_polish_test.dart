@@ -78,6 +78,15 @@ void main() {
     expect(find.byType(ColorFiltered), findsOneWidget);
   });
 
+  test('EditorElement serializes a custom layer name', () {
+    final original = EditorElement(
+      id: 'n',
+      type: ElementType.shape,
+      name: 'Hero circle',
+    );
+    expect(EditorElement.fromJson(original.toJson()).name, 'Hero circle');
+  });
+
   test('EditorElement serializes text outline, shadow, and decoration', () {
     final original = EditorElement(
       id: 'txt',

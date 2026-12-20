@@ -39,6 +39,7 @@ class EditorElement {
     this.visible = true,
     this.locked = false,
     this.text = 'Text',
+    this.name,
     this.fontSize = 32,
     this.fontFamily,
     this.textAlign = 'center',
@@ -92,6 +93,7 @@ class EditorElement {
   bool visible;
   bool locked;
   String text;
+  String? name;
   double fontSize;
   String? fontFamily;
   String textAlign;
@@ -145,6 +147,7 @@ class EditorElement {
     visible: visible,
     locked: locked,
     text: text,
+    name: name,
     fontSize: fontSize,
     fontFamily: fontFamily,
     textAlign: textAlign,
@@ -199,6 +202,7 @@ class EditorElement {
     'visible': visible,
     'locked': locked,
     'text': text,
+    'name': name,
     'fontSize': fontSize,
     'fontFamily': fontFamily,
     'textAlign': textAlign,
@@ -258,6 +262,7 @@ class EditorElement {
       visible: json['visible'] as bool? ?? true,
       locked: json['locked'] as bool? ?? false,
       text: json['text'] as String? ?? 'Text',
+      name: json['name'] as String?,
       fontSize: (json['fontSize'] as num?)?.toDouble() ?? 32,
       fontFamily: json['fontFamily'] as String?,
       textAlign: json['textAlign'] as String? ?? 'center',

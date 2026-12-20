@@ -893,10 +893,22 @@ class _CanvasScreenState extends State<CanvasScreen> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  'Layers',
-                  style: Theme.of(context).textTheme.titleLarge,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Layers',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Long-press a layer to rename it.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -920,8 +932,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     for (final e in _elements.reversed)
                       ListTile(
                         key: ValueKey(e.id),
-                        leading: Icon(_iconFor(e)),
+                        leading: _layerThumb(e),
                         title: Text(_labelFor(e)),
+                        onLongPress: () => _renameElement(e, setModal),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -987,17 +1000,81 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
-  IconData _iconFor(EditorElement e) => switch (e.type) {
-    ElementType.text => PhosphorIconsRegular.textT,
-    ElementType.image => PhosphorIconsRegular.image,
-    ElementType.shape => PhosphorIconsRegular.square,
-  };
+  String _labelFor(EditorElement e) {
+    final custom = e.name?.trim();
+    if (custom != null && custom.isNotEmpty) return custom;
+    return switch (e.type) {
+      ElementType.text => e.text.isEmpty ? 'Text' : e.text,
+      ElementType.image => 'Image',
+      ElementType.shape => e.shape?.name ?? 'Shape',
+    };
+  }
 
-  String _labelFor(EditorElement e) => switch (e.type) {
-    ElementType.text => e.text.isEmpty ? 'Text' : e.text,
-    ElementType.image => 'Image',
-    ElementType.shape => e.shape?.name ?? 'Shape',
-  };
+  Widget _layerThumb(EditorElement e) {
+    const size = 40.0;
+    final Widget child = switch (e.type) {
+      ElementType.image => ElementImage(
+        path: e.imagePath,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        cacheWidth: 120,
+      ),
+      ElementType.shape => CustomPaint(
+        size: const Size(size, size),
+        painter: EditorShapePainter(e, 1),
+      ),
+      ElementType.text => ColoredBox(
+        color: Colors.white,
+        child: Center(
+          child: Text(
+            'T',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: e.color,
+            ),
+          ),
+        ),
+      ),
+    };
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: SizedBox(width: size, height: size, child: child),
+    );
+  }
+
+  Future<void> _renameElement(
+    EditorElement e,
+    void Function(void Function()) setModal,
+  ) async {
+    final controller = TextEditingController(text: e.name ?? _labelFor(e));
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rename layer'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Rename'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null) return;
+    _mutate(() => e.name = name.isEmpty ? null : name);
+    setModal(() {});
+  }
 
   Future<void> _handleTool(EditorTool tool) async {
     setState(() => _activeTool = tool);
