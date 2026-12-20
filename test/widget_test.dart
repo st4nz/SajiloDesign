@@ -174,6 +174,12 @@ void main() {
       );
       expect(news8Elements.any((e) => e.text == 'Brand Name'), isTrue);
       expect(news8Elements.any((e) => e.text.contains('RONB')), isFalse);
+      expect(
+        news8Elements.any(
+          (e) => e.imagePath == 'asset:assets/templates/images/news_8_bg.jpeg',
+        ),
+        isTrue,
+      );
       await tester.tap(find.text('Sports').last);
       await tester.pumpAndSettle();
       expect(find.text('No Sports templates yet.'), findsOneWidget);
