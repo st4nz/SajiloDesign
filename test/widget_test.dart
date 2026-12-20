@@ -94,7 +94,7 @@ void main() {
   });
 
   testWidgets(
-    'Home and Templates show News Template 1 and empty Sports state',
+    'Home and Templates show News and Sports templates',
     (tester) async {
       await tester.pumpWidget(const DesignMakerApp());
       await tester.pumpAndSettle();
@@ -109,11 +109,11 @@ void main() {
       expect(find.text('News'), findsOneWidget);
       expect(find.text('Sports'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('News Template 1'),
+        find.text('Templates you might like'),
         -250,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('News Template 1'), findsOneWidget);
+      expect(find.text('Templates you might like'), findsOneWidget);
 
       await tester.tap(
         find
@@ -164,9 +164,18 @@ void main() {
         isFalse,
       );
       expect(news7Elements.any((e) => e.text.trim() == '>'), isFalse);
+      final sports1 = templates.firstWhere((t) => t.name == 'Sports Template 1');
+      var sports1Id = 0;
+      final sports1Elements = sports1.buildElements!(
+        sports1.width.toDouble(),
+        sports1.height.toDouble(),
+        () => 's1_${sports1Id++}',
+      );
+      expect(sports1Elements.any((e) => e.text == 'Brand Name'), isTrue);
+      expect(sports1Elements.any((e) => e.text.contains('RONB')), isFalse);
       await tester.tap(find.text('Sports').last);
       await tester.pumpAndSettle();
-      expect(find.text('No Sports templates yet.'), findsOneWidget);
+      expect(find.text('Sports Template 1'), findsOneWidget);
 
       await tester.tap(find.text('News').last);
       await tester.pumpAndSettle();
@@ -489,6 +498,6 @@ void main() {
     );
     await tester.tap(find.text('Sports'));
     await tester.pumpAndSettle();
-    expect(find.text('No Sports templates yet.'), findsOneWidget);
+    expect(find.text('Sports Template 1'), findsOneWidget);
   });
 }
