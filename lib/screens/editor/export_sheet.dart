@@ -93,6 +93,7 @@ class _ExportSheetState extends State<ExportSheet> {
               segments: const [
                 ButtonSegment(value: ExportFormat.png, label: Text('PNG')),
                 ButtonSegment(value: ExportFormat.jpg, label: Text('JPG')),
+                ButtonSegment(value: ExportFormat.pdf, label: Text('PDF')),
               ],
               selected: {_format},
               onSelectionChanged: _busy
@@ -122,7 +123,7 @@ class _ExportSheetState extends State<ExportSheet> {
                   ? null
                   : (v) => setState(() => _scaleIndex = v.round()),
             ),
-            if (_format == ExportFormat.jpg) ...[
+            if (_format == ExportFormat.jpg || _format == ExportFormat.pdf) ...[
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -158,29 +159,41 @@ class _ExportSheetState extends State<ExportSheet> {
               ),
             ],
             const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _busy ? null : () => _run(widget.onDownload),
-              icon: _busy
+            if (_format != ExportFormat.pdf) ...[
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _run(widget.onDownload),
+                icon: _busy
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(PhosphorIconsRegular.downloadSimple, size: 20),
+                label: Text(
+                  _busy
+                      ? 'Exporting…'
+                      : 'Save ${options.format.name.toUpperCase()} to Gallery',
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => _run(widget.onShare),
+              icon: _busy && _format == ExportFormat.pdf
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(PhosphorIconsRegular.downloadSimple, size: 20),
+                  : const Icon(PhosphorIconsRegular.shareNetwork, size: 18),
               label: Text(
-                _busy
-                    ? 'Exporting…'
-                    : 'Save ${options.format.name.toUpperCase()} to Gallery',
+                _format == ExportFormat.pdf
+                    ? (_busy ? 'Exporting PDF…' : 'Export & Share PDF')
+                    : 'Share',
               ),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : () => _run(widget.onShare),
-              icon: const Icon(PhosphorIconsRegular.shareNetwork, size: 18),
-              label: const Text('Share'),
               style: OutlinedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),

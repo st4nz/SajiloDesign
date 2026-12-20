@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show BytesBuilder;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -8,7 +10,7 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-enum ExportFormat { png, jpg }
+enum ExportFormat { png, jpg, pdf }
 
 class ExportOptions {
   const ExportOptions({
@@ -23,9 +25,16 @@ class ExportOptions {
   final int quality;
   final bool transparentBackground;
 
-  String get extension => format == ExportFormat.png ? 'png' : 'jpg';
-  String get mimeType =>
-      format == ExportFormat.png ? 'image/png' : 'image/jpeg';
+  String get extension => switch (format) {
+    ExportFormat.png => 'png',
+    ExportFormat.jpg => 'jpg',
+    ExportFormat.pdf => 'pdf',
+  };
+  String get mimeType => switch (format) {
+    ExportFormat.png => 'image/png',
+    ExportFormat.jpg => 'image/jpeg',
+    ExportFormat.pdf => 'application/pdf',
+  };
 
   int outputWidth(int designWidth) => (designWidth * scale).round();
   int outputHeight(int designHeight) => (designHeight * scale).round();
@@ -82,9 +91,75 @@ class CanvasExporter {
       numChannels: 4,
       order: img.ChannelOrder.rgba,
     );
-    return Uint8List.fromList(
+    final jpegBytes = Uint8List.fromList(
       img.encodeJpg(decoded, quality: options.quality.clamp(1, 100)),
     );
+    if (options.format == ExportFormat.pdf) {
+      return buildSinglePagePdf(jpegBytes, image.width, image.height);
+    }
+    return jpegBytes;
+  }
+
+  /// Wraps a JPEG image stream inside a valid single-page PDF 1.4 document so
+  /// designs (e.g. Marriage Invitations) can be printed/shared without extra
+  /// PDF packages.
+  static Uint8List buildSinglePagePdf(
+    Uint8List jpegBytes,
+    int widthPx,
+    int heightPx,
+  ) {
+    // 150 DPI default print mapping so 1080×1350 renders as ~7.2 × 9 inches.
+    final pageW = (widthPx * 72.0 / 150.0).toStringAsFixed(2);
+    final pageH = (heightPx * 72.0 / 150.0).toStringAsFixed(2);
+    final content = 'q\n$pageW 0 0 $pageH 0 0 cm\n/Im0 Do\nQ\n';
+    final contentBytes = latin1.encode(content);
+
+    final out = BytesBuilder(copy: false);
+    final offsets = <int>[0];
+    void writeStr(String s) => out.add(latin1.encode(s));
+
+    writeStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+
+    offsets.add(out.length);
+    writeStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+    offsets.add(out.length);
+    writeStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+    offsets.add(out.length);
+    writeStr(
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R '
+      '/MediaBox [0 0 $pageW $pageH] '
+      '/Resources << /XObject << /Im0 4 0 R >> >> '
+      '/Contents 5 0 R >>\nendobj\n',
+    );
+
+    offsets.add(out.length);
+    writeStr(
+      '4 0 obj\n<< /Type /XObject /Subtype /Image '
+      '/Width $widthPx /Height $heightPx '
+      '/ColorSpace /DeviceRGB /BitsPerComponent 8 '
+      '/Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n',
+    );
+    out.add(jpegBytes);
+    writeStr('\nendstream\nendobj\n');
+
+    offsets.add(out.length);
+    writeStr('5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n');
+    out.add(contentBytes);
+    writeStr('endstream\nendobj\n');
+
+    final xrefPos = out.length;
+    writeStr('xref\n0 ${offsets.length}\n');
+    writeStr('0000000000 65535 f \n');
+    for (var i = 1; i < offsets.length; i++) {
+      writeStr('${offsets[i].toString().padLeft(10, '0')} 00000 n \n');
+    }
+    writeStr(
+      'trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\n'
+      'startxref\n$xrefPos\n%%EOF\n',
+    );
+    return out.takeBytes();
   }
 
   /// Saves the encoded image into the device gallery so it shows up in
