@@ -701,7 +701,7 @@ final templates = <TemplateItem>[
         locked: true,
         color: const Color(0xFFFF9800),
       ),
-      // Circular portrait photo slot with crimson ring.
+      // Circular portrait photo slot with vector crimson ring (not baked into image).
       EditorElement(
         id: id(),
         type: ElementType.image,
@@ -712,7 +712,7 @@ final templates = <TemplateItem>[
         height: w * 0.219,
         zIndex: 6,
         color: const Color(0xFFD9DEE3),
-        imagePath: 'asset:assets/templates/images/news_6_portrait.png',
+        imagePath: 'asset:assets/templates/images/news_4_bg.jpg',
         strokeColor: const Color(0xFFD51335),
         strokeWidth: w * 0.0085,
         text: 'Add photo',
@@ -743,7 +743,7 @@ final templates = <TemplateItem>[
         width: w * 0.3635,
         height: h * 0.11,
         zIndex: 8,
-        text: 'इन्जिनियर रस्मिता कँडेल',
+        text: 'वक्ताको नाम र पद',
         fontFamily: 'Mukta',
         fontSize: w * 0.032,
         color: const Color(0xFF1A1A1A),
@@ -758,7 +758,7 @@ final templates = <TemplateItem>[
         width: w * 0.525,
         height: h * 0.54,
         zIndex: 9,
-        text: 'सुरक्षा परीक्षणको नतिजा स्पष्ट छ,\nहामीले आजै काम रोकेर जग\nबलियो बनाउनुपर्छ, नत्र पहिलो\nमनसुनसँगै जनतालाई जवाफ\nदिनुपर्ने अवस्था आउनेछ ।',
+        text: 'तपाईंको मुख्य भनाइ वा\nसन्देश यहाँ लेख्नुहोस्,\nसफा र छोटो वाक्यमा\nविचार राख्दा पाठकले\nसजिलै बुझ्न सक्छन् ।',
         fontFamily: 'Mukta',
         fontSize: w * 0.036,
         color: const Color(0xFF1A1A1A),

@@ -139,6 +139,13 @@ void main() {
       );
       expect(news6Elements.any((e) => e.text.contains('नेपाली')), isFalse);
       expect(news6Elements.any((e) => e.text.trim() == '>'), isFalse);
+      expect(
+        news6Elements.any(
+          (e) => e.imagePath == 'asset:assets/templates/images/news_4_bg.jpg',
+        ),
+        isTrue,
+      );
+      expect(news6Elements.any((e) => e.text.contains('रस्मिता')), isFalse);
       await tester.tap(find.text('Sports').last);
       await tester.pumpAndSettle();
       expect(find.text('No Sports templates yet.'), findsOneWidget);
