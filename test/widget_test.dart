@@ -146,6 +146,24 @@ void main() {
         isTrue,
       );
       expect(news6Elements.any((e) => e.text.contains('रस्मिता')), isFalse);
+      final news7 = templates.firstWhere((t) => t.name == 'News Template 7');
+      var news7Id = 0;
+      final news7Elements = news7.buildElements!(
+        news7.width.toDouble(),
+        news7.height.toDouble(),
+        () => 'n7_${news7Id++}',
+      );
+      expect(
+        news7Elements.any(
+          (e) => e.imagePath == 'asset:assets/templates/images/news_1_bg.jpg',
+        ),
+        isTrue,
+      );
+      expect(
+        news7Elements.any((e) => e.text.toUpperCase().contains('NNQ')),
+        isFalse,
+      );
+      expect(news7Elements.any((e) => e.text.trim() == '>'), isFalse);
       await tester.tap(find.text('Sports').last);
       await tester.pumpAndSettle();
       expect(find.text('No Sports templates yet.'), findsOneWidget);
