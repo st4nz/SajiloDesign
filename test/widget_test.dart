@@ -130,6 +130,15 @@ void main() {
       expect(find.text('News Template 3'), findsOneWidget);
       expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
       expect(templates.any((t) => t.name == 'News Template 5'), isTrue);
+      final news6 = templates.firstWhere((t) => t.name == 'News Template 6');
+      var news6Id = 0;
+      final news6Elements = news6.buildElements!(
+        news6.width.toDouble(),
+        news6.height.toDouble(),
+        () => 'n6_${news6Id++}',
+      );
+      expect(news6Elements.any((e) => e.text.contains('नेपाली')), isFalse);
+      expect(news6Elements.any((e) => e.text.trim() == '>'), isFalse);
       await tester.tap(find.text('Sports').last);
       await tester.pumpAndSettle();
       expect(find.text('No Sports templates yet.'), findsOneWidget);
