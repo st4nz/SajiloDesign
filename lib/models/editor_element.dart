@@ -47,6 +47,16 @@ class EditorElement {
     this.uppercase = false,
     this.textBgColor,
     this.textShadow = false,
+    this.textStrokeColor,
+    this.textStrokeWidth = 0,
+    this.textUnderline = false,
+    this.textStrikethrough = false,
+    this.textVerticalAlign = 'middle',
+    this.shadowColor = const Color(0x73000000),
+    this.shadowOffsetX = 0,
+    this.shadowOffsetY = 2,
+    this.shadowBlur = 8,
+    this.wordSpacing = 0.0,
     this.bold = false,
     this.italic = false,
     this.color = const Color(0xFF111111),
@@ -85,6 +95,16 @@ class EditorElement {
   bool uppercase;
   Color? textBgColor;
   bool textShadow;
+  Color? textStrokeColor;
+  double textStrokeWidth;
+  bool textUnderline;
+  bool textStrikethrough;
+  String textVerticalAlign;
+  Color shadowColor;
+  double shadowOffsetX;
+  double shadowOffsetY;
+  double shadowBlur;
+  double wordSpacing;
   bool bold;
   bool italic;
   Color color;
@@ -123,6 +143,16 @@ class EditorElement {
     uppercase: uppercase,
     textBgColor: textBgColor,
     textShadow: textShadow,
+    textStrokeColor: textStrokeColor,
+    textStrokeWidth: textStrokeWidth,
+    textUnderline: textUnderline,
+    textStrikethrough: textStrikethrough,
+    textVerticalAlign: textVerticalAlign,
+    shadowColor: shadowColor,
+    shadowOffsetX: shadowOffsetX,
+    shadowOffsetY: shadowOffsetY,
+    shadowBlur: shadowBlur,
+    wordSpacing: wordSpacing,
     bold: bold,
     italic: italic,
     color: color,
@@ -162,6 +192,16 @@ class EditorElement {
     'uppercase': uppercase,
     'textBgColor': textBgColor?.toARGB32(),
     'textShadow': textShadow,
+    'textStrokeColor': textStrokeColor?.toARGB32(),
+    'textStrokeWidth': textStrokeWidth,
+    'textUnderline': textUnderline,
+    'textStrikethrough': textStrikethrough,
+    'textVerticalAlign': textVerticalAlign,
+    'shadowColor': shadowColor.toARGB32(),
+    'shadowOffsetX': shadowOffsetX,
+    'shadowOffsetY': shadowOffsetY,
+    'shadowBlur': shadowBlur,
+    'wordSpacing': wordSpacing,
     'bold': bold,
     'italic': italic,
     'color': color.toARGB32(),
@@ -208,6 +248,18 @@ class EditorElement {
           ? null
           : Color(json['textBgColor'] as int),
       textShadow: json['textShadow'] as bool? ?? false,
+      textStrokeColor: json['textStrokeColor'] == null
+          ? null
+          : Color(json['textStrokeColor'] as int),
+      textStrokeWidth: (json['textStrokeWidth'] as num?)?.toDouble() ?? 0,
+      textUnderline: json['textUnderline'] as bool? ?? false,
+      textStrikethrough: json['textStrikethrough'] as bool? ?? false,
+      textVerticalAlign: json['textVerticalAlign'] as String? ?? 'middle',
+      shadowColor: c(json['shadowColor'] as int?, const Color(0x73000000)),
+      shadowOffsetX: (json['shadowOffsetX'] as num?)?.toDouble() ?? 0,
+      shadowOffsetY: (json['shadowOffsetY'] as num?)?.toDouble() ?? 2,
+      shadowBlur: (json['shadowBlur'] as num?)?.toDouble() ?? 8,
+      wordSpacing: (json['wordSpacing'] as num?)?.toDouble() ?? 0.0,
       bold: json['bold'] as bool? ?? false,
       italic: json['italic'] as bool? ?? false,
       color: c(json['color'] as int?, const Color(0xFF111111)),

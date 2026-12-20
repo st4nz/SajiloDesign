@@ -15,7 +15,8 @@ const _highlightSwatches = <Color?>[
   Color(0xFF0F766E),
 ];
 
-/// Compact sheet for text spacing, casing, shadow, and highlight pill color.
+/// Text depth sheet: spacing, decoration, vertical align, shadow, outline,
+/// casing, and highlight pill color.
 class TextStyleSheet extends StatefulWidget {
   const TextStyleSheet({
     super.key,
@@ -59,6 +60,21 @@ class TextStyleSheet extends StatefulWidget {
 }
 
 class _TextStyleSheetState extends State<TextStyleSheet> {
+  void _toggle(void Function() fn) {
+    widget.onToggle(fn);
+    setState(() {});
+  }
+
+  Future<Color?> _pickColor(Color initial, String title) async {
+    final picked = await ColorPickerSheet.show(
+      context,
+      initial: initial,
+      allowGradient: false,
+      title: title,
+    );
+    return picked?.color;
+  }
+
   @override
   Widget build(BuildContext context) {
     final e = widget.element;
@@ -67,7 +83,7 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
       type: MaterialType.transparency,
       child: SafeArea(
         top: false,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -81,12 +97,10 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                 value: e.lineHeight.clamp(0.8, 2.2),
                 min: 0.8,
                 max: 2.2,
-                onStart: widget.onGestureStart,
                 onChanged: (v) {
                   setState(() => e.lineHeight = v);
                   widget.onLiveUpdate();
                 },
-                onEnd: widget.onGestureEnd,
               ),
               _sliderRow(
                 label: 'Letter spacing',
@@ -94,34 +108,137 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                 value: e.letterSpacing.clamp(-2.0, 12.0),
                 min: -2.0,
                 max: 12.0,
-                onStart: widget.onGestureStart,
                 onChanged: (v) {
                   setState(() => e.letterSpacing = v);
                   widget.onLiveUpdate();
                 },
-                onEnd: widget.onGestureEnd,
               ),
-              const SizedBox(height: 8),
+              _sliderRow(
+                label: 'Word spacing',
+                valueText: e.wordSpacing.toStringAsFixed(1),
+                value: e.wordSpacing.clamp(-2.0, 16.0),
+                min: -2.0,
+                max: 16.0,
+                onChanged: (v) {
+                  setState(() => e.wordSpacing = v);
+                  widget.onLiveUpdate();
+                },
+              ),
+              const SizedBox(height: 6),
+              Text('Vertical align', style: theme.textTheme.labelLarge),
+              const SizedBox(height: 6),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'top', label: Text('Top')),
+                  ButtonSegment(value: 'middle', label: Text('Middle')),
+                  ButtonSegment(value: 'bottom', label: Text('Bottom')),
+                ],
+                selected: {e.textVerticalAlign},
+                onSelectionChanged: (s) =>
+                    _toggle(() => e.textVerticalAlign = s.first),
+              ),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 children: [
                   FilterChip(
                     label: const Text('UPPERCASE'),
                     selected: e.uppercase,
-                    onSelected: (v) {
-                      widget.onToggle(() => e.uppercase = v);
-                      setState(() {});
-                    },
+                    onSelected: (v) => _toggle(() => e.uppercase = v),
+                  ),
+                  FilterChip(
+                    label: const Text('Underline'),
+                    selected: e.textUnderline,
+                    onSelected: (v) => _toggle(() => e.textUnderline = v),
+                  ),
+                  FilterChip(
+                    label: const Text('Strikethrough'),
+                    selected: e.textStrikethrough,
+                    onSelected: (v) => _toggle(() => e.textStrikethrough = v),
                   ),
                   FilterChip(
                     label: const Text('Shadow'),
                     selected: e.textShadow,
-                    onSelected: (v) {
-                      widget.onToggle(() => e.textShadow = v);
-                      setState(() {});
-                    },
+                    onSelected: (v) => _toggle(() => e.textShadow = v),
                   ),
                 ],
+              ),
+              if (e.textShadow) ...[
+                _sliderRow(
+                  label: 'Shadow X',
+                  valueText: e.shadowOffsetX.toStringAsFixed(0),
+                  value: e.shadowOffsetX.clamp(-24.0, 24.0),
+                  min: -24,
+                  max: 24,
+                  onChanged: (v) {
+                    setState(() => e.shadowOffsetX = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _sliderRow(
+                  label: 'Shadow Y',
+                  valueText: e.shadowOffsetY.toStringAsFixed(0),
+                  value: e.shadowOffsetY.clamp(-24.0, 24.0),
+                  min: -24,
+                  max: 24,
+                  onChanged: (v) {
+                    setState(() => e.shadowOffsetY = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _sliderRow(
+                  label: 'Shadow blur',
+                  valueText: e.shadowBlur.toStringAsFixed(0),
+                  value: e.shadowBlur.clamp(0.0, 40.0),
+                  min: 0,
+                  max: 40,
+                  onChanged: (v) {
+                    setState(() => e.shadowBlur = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _colorRow(
+                  label: 'Shadow color',
+                  color: e.shadowColor,
+                  onTap: () async {
+                    final picked = await _pickColor(
+                      e.shadowColor,
+                      'Shadow color',
+                    );
+                    if (picked == null) return;
+                    _toggle(() => e.shadowColor = picked);
+                  },
+                ),
+              ],
+              const SizedBox(height: 6),
+              _sliderRow(
+                label: 'Outline width',
+                valueText: e.textStrokeWidth.toStringAsFixed(1),
+                value: e.textStrokeWidth.clamp(0.0, 8.0),
+                min: 0,
+                max: 8,
+                onChanged: (v) {
+                  setState(() {
+                    e.textStrokeWidth = v;
+                    e.textStrokeColor ??= Colors.white;
+                  });
+                  widget.onLiveUpdate();
+                },
+              ),
+              _colorRow(
+                label: 'Outline color',
+                color: e.textStrokeColor ?? Colors.white,
+                onTap: () async {
+                  final picked = await _pickColor(
+                    e.textStrokeColor ?? Colors.white,
+                    'Outline color',
+                  );
+                  if (picked == null) return;
+                  _toggle(() {
+                    e.textStrokeColor = picked;
+                    if (e.textStrokeWidth == 0) e.textStrokeWidth = 2;
+                  });
+                },
               ),
               const SizedBox(height: 14),
               Text('Highlight color', style: theme.textTheme.labelLarge),
@@ -132,10 +249,7 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                 children: [
                   for (final color in _highlightSwatches)
                     GestureDetector(
-                      onTap: () {
-                        widget.onToggle(() => e.textBgColor = color);
-                        setState(() {});
-                      },
+                      onTap: () => _toggle(() => e.textBgColor = color),
                       child: Container(
                         width: 34,
                         height: 34,
@@ -160,15 +274,12 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                     ),
                   GestureDetector(
                     onTap: () async {
-                      final picked = await ColorPickerSheet.show(
-                        context,
-                        initial: e.textBgColor ?? const Color(0xFFFEF08A),
-                        allowGradient: false,
-                        title: 'Highlight color',
+                      final picked = await _pickColor(
+                        e.textBgColor ?? const Color(0xFFFEF08A),
+                        'Highlight color',
                       );
                       if (picked == null) return;
-                      widget.onToggle(() => e.textBgColor = picked.color);
-                      setState(() {});
+                      _toggle(() => e.textBgColor = picked);
                     },
                     child: Container(
                       width: 34,
@@ -190,15 +301,41 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
     );
   }
 
+  Widget _colorRow({
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const Spacer(),
+          GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.black26),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _sliderRow({
     required String label,
     required String valueText,
     required double value,
     required double min,
     required double max,
-    required VoidCallback onStart,
     required ValueChanged<double> onChanged,
-    required VoidCallback onEnd,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,9 +351,9 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
           value: value,
           min: min,
           max: max,
-          onChangeStart: (_) => onStart(),
+          onChangeStart: (_) => widget.onGestureStart(),
           onChanged: onChanged,
-          onChangeEnd: (_) => onEnd(),
+          onChangeEnd: (_) => widget.onGestureEnd(),
         ),
       ],
     );

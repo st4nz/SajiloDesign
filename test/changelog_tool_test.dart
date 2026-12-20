@@ -28,16 +28,36 @@ Intro text.
       CommitEntry(sha: 'eee5555', subject: 'docs: clarify build steps'),
       CommitEntry(sha: 'fff6666', subject: 'ci: cache pub dependencies'),
       CommitEntry(sha: '1111111', subject: 'chore(release): 0.3.0'),
-      CommitEntry(sha: '2222222', subject: 'chore(changelog): update for v0.3.0 [skip ci]'),
+      CommitEntry(
+        sha: '2222222',
+        subject: 'chore(changelog): update for v0.3.0 [skip ci]',
+      ),
       CommitEntry(sha: '3333333', subject: 'feat(api)!: change draft schema'),
     ]);
 
-    expect(body, contains('### Added\n\n- **export:** Add WebP export (aaa1111)'));
-    expect(body, contains('### Changed\n\n- **editor:** Split tool dock (ddd4444)\n- **api:** **Breaking:** Change draft schema (3333333)'));
+    expect(
+      body,
+      contains('### Added\n\n- **export:** Add WebP export (aaa1111)'),
+    );
+    expect(
+      body,
+      contains(
+        '### Changed\n\n- **editor:** Split tool dock (ddd4444)\n- **api:** **Breaking:** Change draft schema (3333333)',
+      ),
+    );
     expect(body, contains('### Fixed\n\n- Handle empty draft title (bbb2222)'));
-    expect(body, contains('### Performance\n\n- **canvas:** Cache layer bounds (ccc3333)'));
-    expect(body, contains('### Documentation\n\n- Clarify build steps (eee5555)'));
-    expect(body, contains('### Maintenance\n\n- Cache pub dependencies (fff6666)'));
+    expect(
+      body,
+      contains('### Performance\n\n- **canvas:** Cache layer bounds (ccc3333)'),
+    );
+    expect(
+      body,
+      contains('### Documentation\n\n- Clarify build steps (eee5555)'),
+    );
+    expect(
+      body,
+      contains('### Maintenance\n\n- Cache pub dependencies (fff6666)'),
+    );
     expect(body, isNot(contains('chore(release)')));
     expect(body, isNot(contains('skip ci')));
   });
@@ -50,7 +70,12 @@ Intro text.
       ],
     );
 
-    expect(updated, contains('## [Unreleased]\n\n### Added\n\n- **editor:** Add ruler guides (aaa1111)'));
+    expect(
+      updated,
+      contains(
+        '## [Unreleased]\n\n### Added\n\n- **editor:** Add ruler guides (aaa1111)',
+      ),
+    );
     expect(updated, contains('## [0.2.0] - 2026-12-20'));
     expect(updated, contains('- Existing feature'));
   });
@@ -73,12 +98,20 @@ Intro text.
     );
 
     expect(released, contains('## [Unreleased]\n\n## [0.3.0] - 2026-12-25'));
-    expect(released, contains('[0.3.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.3.0'));
+    expect(
+      released,
+      contains(
+        '[0.3.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.3.0',
+      ),
+    );
     expect(
       extractSection(released, '0.3.0'),
       '### Added\n\n- **editor:** Add ruler guides (aaa1111)\n\n### Fixed\n\n- **export:** Keep transparency (bbb2222)',
     );
-    expect(extractSection(released, '0.2.0'), '### Added\n\n- Existing feature');
+    expect(
+      extractSection(released, '0.2.0'),
+      '### Added\n\n- Existing feature',
+    );
   });
 
   test('preserves existing release section unless force is true', () {

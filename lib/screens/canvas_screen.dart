@@ -1875,7 +1875,11 @@ class _ElementViewState extends State<_ElementView> {
           'right' => TextAlign.right,
           _ => TextAlign.center,
         },
-        textAlignVertical: TextAlignVertical.center,
+        textAlignVertical: switch (e.textVerticalAlign) {
+          'top' => TextAlignVertical.top,
+          'bottom' => TextAlignVertical.bottom,
+          _ => TextAlignVertical.center,
+        },
         cursorColor: e.color,
         onTapOutside: (_) => _focusNode?.unfocus(),
         style: buildElementTextStyle(e, widget.scale),
@@ -1899,11 +1903,18 @@ class _ElementViewState extends State<_ElementView> {
           'right' => TextAlign.right,
           _ => TextAlign.center,
         };
-        final boxAlign = switch (e.textAlign) {
-          'left' => Alignment.centerLeft,
-          'right' => Alignment.centerRight,
-          _ => Alignment.center,
-        };
+        final boxAlign = Alignment(
+          switch (e.textAlign) {
+            'left' => -1.0,
+            'right' => 1.0,
+            _ => 0.0,
+          },
+          switch (e.textVerticalAlign) {
+            'top' => -1.0,
+            'bottom' => 1.0,
+            _ => 0.0,
+          },
+        );
         return Container(
           width: w,
           height: h,

@@ -38,6 +38,51 @@ void main() {
     expect(decoded.blur, 4.5);
   });
 
+  test('EditorElement serializes text outline, shadow, and decoration', () {
+    final original = EditorElement(
+      id: 'txt',
+      type: ElementType.text,
+      textStrokeColor: const Color(0xFF112233),
+      textStrokeWidth: 2.5,
+      textUnderline: true,
+      textStrikethrough: true,
+      textVerticalAlign: 'top',
+      shadowColor: const Color(0x80222222),
+      shadowOffsetX: -3,
+      shadowOffsetY: 5,
+      shadowBlur: 12,
+      wordSpacing: 4,
+    );
+
+    final decoded = EditorElement.fromJson(original.toJson());
+    expect(decoded.textStrokeColor, const Color(0xFF112233));
+    expect(decoded.textStrokeWidth, 2.5);
+    expect(decoded.textUnderline, isTrue);
+    expect(decoded.textStrikethrough, isTrue);
+    expect(decoded.textVerticalAlign, 'top');
+    expect(decoded.shadowColor, const Color(0x80222222));
+    expect(decoded.shadowOffsetX, -3);
+    expect(decoded.shadowOffsetY, 5);
+    expect(decoded.shadowBlur, 12);
+    expect(decoded.wordSpacing, 4);
+  });
+
+  test('buildElementTextStyle applies outline, decoration and shadow', () {
+    final el = EditorElement(
+      id: 't',
+      type: ElementType.text,
+      textUnderline: true,
+      textStrokeColor: Colors.white,
+      textStrokeWidth: 2,
+      textShadow: true,
+      shadowBlur: 10,
+    );
+    final style = buildElementTextStyle(el, 1);
+    expect(style.decoration?.contains(TextDecoration.underline), isTrue);
+    // One drop shadow plus an 8-direction outline ring.
+    expect(style.shadows, hasLength(9));
+  });
+
   test('displayElementText and buildElementTextStyle apply formatting', () {
     final el = EditorElement(
       id: 't1',

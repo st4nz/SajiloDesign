@@ -15,11 +15,40 @@ TextStyle buildElementTextStyle(EditorElement e, double scale) {
   final isVariable = editorFonts.any(
     (f) => f.family == e.fontFamily && f.variableWeight,
   );
+  final decorations = <TextDecoration>[
+    if (e.textUnderline) TextDecoration.underline,
+    if (e.textStrikethrough) TextDecoration.lineThrough,
+  ];
+  final shadows = <Shadow>[
+    if (e.textShadow)
+      Shadow(
+        offset: Offset(e.shadowOffsetX * scale, e.shadowOffsetY * scale),
+        blurRadius: e.shadowBlur * scale,
+        color: e.shadowColor,
+      ),
+    if (e.textStrokeWidth > 0 && e.textStrokeColor != null)
+      for (final dir in const [
+        Offset(-1, 0),
+        Offset(1, 0),
+        Offset(0, -1),
+        Offset(0, 1),
+        Offset(-1, -1),
+        Offset(1, -1),
+        Offset(-1, 1),
+        Offset(1, 1),
+      ])
+        Shadow(
+          offset: dir * (e.textStrokeWidth * scale),
+          blurRadius: 0,
+          color: e.textStrokeColor!,
+        ),
+  ];
   return TextStyle(
     fontSize: e.fontSize * scale,
     fontFamily: e.fontFamily,
     height: e.lineHeight,
     letterSpacing: e.letterSpacing * scale,
+    wordSpacing: e.wordSpacing * scale,
     fontVariations: isVariable
         ? [FontVariation('wght', e.bold ? 700 : 400)]
         : null,
@@ -27,15 +56,10 @@ TextStyle buildElementTextStyle(EditorElement e, double scale) {
     backgroundColor: e.textBgColor,
     fontWeight: e.bold ? FontWeight.bold : FontWeight.normal,
     fontStyle: e.italic ? FontStyle.italic : FontStyle.normal,
-    shadows: e.textShadow
-        ? [
-            Shadow(
-              offset: Offset(0, 2 * scale),
-              blurRadius: 8 * scale,
-              color: Colors.black.withValues(alpha: 0.45),
-            ),
-          ]
-        : null,
+    decoration: decorations.isEmpty
+        ? null
+        : TextDecoration.combine(decorations),
+    shadows: shadows.isEmpty ? null : shadows,
   );
 }
 
