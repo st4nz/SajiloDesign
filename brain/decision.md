@@ -40,6 +40,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-20 — Allow Wikimedia Commons / Openverse photo search in Elements.**
   Because the user wanted online photo search inside Elements without accounts, API keys, or fragile Google Images scraping. Selected photos are saved locally into `uploads/` on device so drafts remain offline-readable. Alternative considered: strict local-only picker (rejected by user).
 
+- **2026-12-20 — Offline background removal via bundled U²-Net-P (`flutter_litert`).**
+  Because `lapiz96/bg_model` ships no pre-trained weights, while official U²-Net-P (Apache-2.0, 4.58 MB) handles people and objects completely offline via Google AI Edge's `flutter_litert` (successor to discontinued `tflite_flutter`). Alternative considered: ML Kit Selfie Segmentation (rejected: portraits only).
+
 ## Format for new entries
 
 ```

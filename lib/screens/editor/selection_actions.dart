@@ -14,6 +14,8 @@ class SelectionActions extends StatelessWidget {
     required this.onFont,
     required this.onReplaceImage,
     required this.onImageFit,
+    this.onRemoveBackground,
+    this.removingBackground = false,
     required this.onFontSize,
     required this.onFontSizeStart,
     required this.onFontSizeEnd,
@@ -36,6 +38,8 @@ class SelectionActions extends StatelessWidget {
   final VoidCallback onFont;
   final VoidCallback onReplaceImage;
   final VoidCallback onImageFit;
+  final VoidCallback? onRemoveBackground;
+  final bool removingBackground;
   final ValueChanged<double> onFontSize;
   final VoidCallback onFontSizeStart;
   final VoidCallback onFontSizeEnd;
@@ -85,6 +89,21 @@ class SelectionActions extends StatelessWidget {
                     tooltip: element.imageFit == 'cover' ? 'Fill' : 'Fit',
                     iconSize: 20,
                   ),
+                  if (element.imagePath != null &&
+                      element.imagePath!.isNotEmpty &&
+                      onRemoveBackground != null)
+                    IconButton(
+                      onPressed: removingBackground ? null : onRemoveBackground,
+                      icon: removingBackground
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(PhosphorIconsRegular.sparkle),
+                      tooltip: 'Remove background',
+                      iconSize: 20,
+                    ),
                 ],
                 IconButton(
                   onPressed: onColor,

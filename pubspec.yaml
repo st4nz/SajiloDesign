@@ -44,6 +44,7 @@ dependencies:
   http: ^1.7.0
   package_info_plus: ^10.2.2
   gal: ^3.0.2
+  flutter_litert: ^4.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -66,9 +67,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Bundled template preview images.
+  # Bundled template preview images and offline ML model.
   assets:
     - assets/templates/images/
+    - assets/models/u2netp.tflite
 
   # Phosphor icon fonts (MIT, see THIRD_PARTY_NOTICES.md). Vendored instead
   # of the phosphor_flutter package, which no longer compiles on current

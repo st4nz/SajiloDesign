@@ -13,6 +13,7 @@ import '../data/element_catalog.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
+import '../services/bg_removal_service.dart';
 import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
@@ -58,6 +59,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   final GlobalKey _canvasKey = GlobalKey();
   final TransformationController _zoom = TransformationController();
   bool _exportTransparent = false;
+  bool _removingBg = false;
 
   @override
   void initState() {
@@ -313,6 +315,33 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (path == null) return;
     el.imagePath = path;
     _updateElement(el);
+  }
+
+  Future<void> _removeBackground(EditorElement el) async {
+    final path = el.imagePath;
+    if (path == null || path.isEmpty || _removingBg) return;
+    setState(() => _removingBg = true);
+    try {
+      final resultPath = await BgRemovalService.removeBackground(path);
+      if (!mounted) return;
+      _mutate(() {
+        el.imagePath = resultPath;
+      });
+      await _loadUploads();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Background removed'),
+          action: SnackBarAction(label: 'Undo', onPressed: _undoAction),
+        ),
+      );
+    } on BgRemovalException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _removingBg = false);
+    }
   }
 
   void _addImagePath(String path) {
@@ -1271,6 +1300,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         onColor: () => _pickColor(_selected!),
                         onFont: () => _pickFont(_selected!),
                         onReplaceImage: () => _replaceImage(_selected!),
+                        onRemoveBackground: () => _removeBackground(_selected!),
+                        removingBackground: _removingBg,
                         onFontSize: (v) {
                           _selected!.fontSize = v;
                           _updateElementLive(_selected!);

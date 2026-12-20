@@ -43,3 +43,16 @@ License, Version 1.1 (`https://openfontlicense.org`):
   Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari).
 - **Yatra One** (`YatraOne-Regular.ttf`) —
   Copyright 2014 The Yatra Project Authors.
+
+## U²-Net-P background removal model
+
+`assets/models/u2netp.tflite` is the lightweight U²-Net-P model by Xuebin Qin
+et al. ([U-2-Net](https://github.com/xuebinqin/U-2-Net)), redistributed under
+the Apache License, Version 2.0 (`https://www.apache.org/licenses/LICENSE-2.0`).
+TFLite conversion sourced via `abhimanyu666/u2nettflite` /
+`wasi-master/u2netp-tflite` (unmodified copy, SHA-256
+`558136589a47e97f53944ac3f65ba56f4efb5f6bae8e92b573e7c463d20fdb58`).
+
+Reference: Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R.
+Zaiane, and Martin Jagersand, *U²-Net: Going Deeper with Nested U-Structure
+for Salient Object Detection*, Pattern Recognition, 2020.
