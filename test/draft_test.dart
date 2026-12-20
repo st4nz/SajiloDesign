@@ -90,7 +90,7 @@ void main() {
     },
   );
 
-  test('Draft JSON round-trips a background gradient', () {
+  test('Draft JSON round-trips a background gradient and photo', () {
     final draft = Draft(
       id: 'grad',
       title: 'Gradient',
@@ -99,15 +99,23 @@ void main() {
       createdAt: DateTime(2026, 12, 20),
       backgroundColor: const Color(0xFF6C3CE9),
       backgroundGradientEnd: const Color(0xFFF59E0B),
+      backgroundImagePath: '/tmp/bg.jpg',
     );
 
     final restored = Draft.fromJson(draft.toJson());
     expect(restored.backgroundColor, const Color(0xFF6C3CE9));
     expect(restored.backgroundGradientEnd, const Color(0xFFF59E0B));
+    expect(restored.backgroundImagePath, '/tmp/bg.jpg');
 
-    final cleared = restored.copyWith(clearBackgroundGradient: true);
+    final cleared = restored.copyWith(
+      clearBackgroundGradient: true,
+      clearBackgroundImage: true,
+    );
     expect(cleared.backgroundGradientEnd, isNull);
-    expect(Draft.fromJson(cleared.toJson()).backgroundGradientEnd, isNull);
+    expect(cleared.backgroundImagePath, isNull);
+    final reparsed = Draft.fromJson(cleared.toJson());
+    expect(reparsed.backgroundGradientEnd, isNull);
+    expect(reparsed.backgroundImagePath, isNull);
   });
 
   test('Draft JSON preserves category and updatedAt with legacy fallback', () {

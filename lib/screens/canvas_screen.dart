@@ -35,11 +35,17 @@ import 'editor/text_style_sheet.dart';
 
 /// What undo/redo restores: elements plus the canvas background.
 class _EditorSnapshot {
-  _EditorSnapshot(this.elements, this.background, this.backgroundGradientEnd);
+  _EditorSnapshot(
+    this.elements,
+    this.background,
+    this.backgroundGradientEnd,
+    this.backgroundImagePath,
+  );
 
   final List<EditorElement> elements;
   final Color background;
   final Color? backgroundGradientEnd;
+  final String? backgroundImagePath;
 }
 
 class CanvasScreen extends StatefulWidget {
@@ -60,6 +66,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   bool _gestureDirty = false;
   Color _background = const Color(0xFFFFFFFF);
   Color? _backgroundGradientEnd;
+  String? _backgroundImagePath;
   List<({bool vertical, double position})> _guides = const [];
   bool _showGrid = false;
   bool _showMargins = false;
@@ -79,6 +86,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _draft = widget.draft;
     _background = _draft.backgroundColor;
     _backgroundGradientEnd = _draft.backgroundGradientEnd;
+    _backgroundImagePath = _draft.backgroundImagePath;
     _loadUploads();
   }
 
@@ -103,6 +111,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _elements.map((e) => e.copy()).toList(),
     _background,
     _backgroundGradientEnd,
+    _backgroundImagePath,
   );
 
   void _pushHistory() {
@@ -123,12 +132,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
       backgroundColor: _background,
       backgroundGradientEnd: _backgroundGradientEnd,
       clearBackgroundGradient: _backgroundGradientEnd == null,
+      backgroundImagePath: _backgroundImagePath,
+      clearBackgroundImage: _backgroundImagePath == null,
     );
     _draft = _draft.copyWith(
       updatedAt: now,
       backgroundColor: _background,
       backgroundGradientEnd: _backgroundGradientEnd,
       clearBackgroundGradient: _backgroundGradientEnd == null,
+      backgroundImagePath: _backgroundImagePath,
+      clearBackgroundImage: _backgroundImagePath == null,
     );
     _saveQueue = _saveQueue
         .then((_) => DraftStore.upsert(snapshot))
@@ -177,6 +190,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       );
       _background = snapshot.background;
       _backgroundGradientEnd = snapshot.backgroundGradientEnd;
+      _backgroundImagePath = snapshot.backgroundImagePath;
       if (_selectedId != null &&
           !_draft.elements.any((e) => e.id == _selectedId)) {
         _selectedId = null;
@@ -416,6 +430,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       );
       _background = template.backgroundColor;
       _backgroundGradientEnd = null;
+      _backgroundImagePath = null;
       _selectedId = null;
     });
   }
@@ -672,6 +687,64 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _pickBackground() async {
+    await showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(PhosphorIconsRegular.palette),
+              title: const Text('Color & gradient'),
+              trailing: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: _backgroundGradientEnd == null ? _background : null,
+                  gradient: _backgroundGradientEnd == null
+                      ? null
+                      : LinearGradient(
+                          colors: [_background, _backgroundGradientEnd!],
+                        ),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black26),
+                ),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _pickBackgroundColor();
+              },
+            ),
+            ListTile(
+              leading: const Icon(PhosphorIconsRegular.image),
+              title: Text(
+                _backgroundImagePath == null
+                    ? 'Background photo'
+                    : 'Replace background photo',
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                final path = await _pickAndStoreImage(ImageSource.gallery);
+                if (path == null) return;
+                _mutate(() => _backgroundImagePath = path);
+              },
+            ),
+            if (_backgroundImagePath != null)
+              ListTile(
+                leading: const Icon(PhosphorIconsRegular.trash),
+                title: const Text('Remove background photo'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _mutate(() => _backgroundImagePath = null);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickBackgroundColor() async {
     final picked = await ColorPickerSheet.show(
       context,
       initial: _background,
@@ -1343,6 +1416,29 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
+  /// Canvas background as a decoration: solid color, gradient, or photo.
+  BoxDecoration _backgroundDecoration({required bool forExport}) {
+    final transparent = forExport && _exportTransparent;
+    final image = _backgroundImagePath;
+    final gradient = _backgroundGradientEnd;
+    final hasGradient = !transparent && image == null && gradient != null;
+    return BoxDecoration(
+      color: transparent
+          ? Colors.transparent
+          : (hasGradient ? null : _background),
+      gradient: hasGradient
+          ? LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [_background, gradient],
+            )
+          : null,
+      image: transparent || image == null
+          ? null
+          : DecorationImage(image: FileImage(File(image)), fit: BoxFit.cover),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1449,34 +1545,27 @@ class _CanvasScreenState extends State<CanvasScreen> {
                             child: Container(
                               width: canvasWidth,
                               height: canvasHeight,
-                              decoration: BoxDecoration(
-                                color: _backgroundGradientEnd == null
-                                    ? _background
-                                    : null,
-                                gradient: _backgroundGradientEnd == null
-                                    ? null
-                                    : LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          _background,
-                                          _backgroundGradientEnd!,
+                              decoration:
+                                  _backgroundDecoration(forExport: false)
+                                      .copyWith(
+                                        borderRadius: BorderRadius.circular(8),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: .06,
+                                            ),
+                                            blurRadius: 6,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: .10,
+                                            ),
+                                            blurRadius: 28,
+                                            offset: const Offset(0, 12),
+                                          ),
                                         ],
                                       ),
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: .06),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: .10),
-                                    blurRadius: 28,
-                                    offset: const Offset(0, 12),
-                                  ),
-                                ],
-                              ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
                                 child: Stack(
@@ -1485,24 +1574,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                     RepaintBoundary(
                                       key: _canvasKey,
                                       child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: _exportTransparent
-                                              ? Colors.transparent
-                                              : _backgroundGradientEnd == null
-                                              ? _background
-                                              : null,
-                                          gradient:
-                                              _exportTransparent ||
-                                                  _backgroundGradientEnd == null
-                                              ? null
-                                              : LinearGradient(
-                                                  begin: Alignment.topCenter,
-                                                  end: Alignment.bottomCenter,
-                                                  colors: [
-                                                    _background,
-                                                    _backgroundGradientEnd!,
-                                                  ],
-                                                ),
+                                        decoration: _backgroundDecoration(
+                                          forExport: true,
                                         ),
                                         child: Stack(
                                           children: [

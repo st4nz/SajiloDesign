@@ -854,6 +854,8 @@ void main() {
 
     await tester.tap(find.text('BG color'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Color & gradient'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '#112233');
     await tester.pump();
     await tester.tap(find.text('Gradient'));

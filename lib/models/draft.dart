@@ -14,6 +14,7 @@ class Draft {
     this.elements = const [],
     this.backgroundColor = const Color(0xFFFFFFFF),
     this.backgroundGradientEnd,
+    this.backgroundImagePath,
   }) : updatedAt = updatedAt ?? createdAt;
 
   final String id;
@@ -26,6 +27,7 @@ class Draft {
   final List<EditorElement> elements;
   final Color backgroundColor;
   final Color? backgroundGradientEnd;
+  final String? backgroundImagePath;
 
   String get sizeLabel => '$width × $height';
 
@@ -37,6 +39,8 @@ class Draft {
     Color? backgroundColor,
     Color? backgroundGradientEnd,
     bool clearBackgroundGradient = false,
+    String? backgroundImagePath,
+    bool clearBackgroundImage = false,
   }) => Draft(
     id: id,
     title: title ?? this.title,
@@ -50,6 +54,9 @@ class Draft {
     backgroundGradientEnd: clearBackgroundGradient
         ? null
         : backgroundGradientEnd ?? this.backgroundGradientEnd,
+    backgroundImagePath: clearBackgroundImage
+        ? null
+        : backgroundImagePath ?? this.backgroundImagePath,
   );
 
   factory Draft.fromJson(Map<String, dynamic> json) {
@@ -71,6 +78,7 @@ class Draft {
       backgroundGradientEnd: json['backgroundGradientEnd'] == null
           ? null
           : Color(json['backgroundGradientEnd'] as int),
+      backgroundImagePath: json['backgroundImagePath'] as String?,
     );
   }
 
@@ -86,5 +94,6 @@ class Draft {
     'backgroundColor': backgroundColor.toARGB32(),
     if (backgroundGradientEnd != null)
       'backgroundGradientEnd': backgroundGradientEnd!.toARGB32(),
+    if (backgroundImagePath != null) 'backgroundImagePath': backgroundImagePath,
   };
 }
