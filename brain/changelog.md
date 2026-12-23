@@ -29,6 +29,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **editor:** Drop the delete toast; undo stays on the toolbar (5dbf89b)
 - **section-header:** Make the See all action black instead of the seed red (c220a4b)
 - **elements:** Rounded top corners and grab handle on the panel (2ce3f1c)
 - **elements:** Nudge search bar below the sheet drag handle (1695a5d)
@@ -42,6 +43,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note See all color change (220f037)
 - **changelog:** Note panel handle styling (8584b9f)
 - **changelog:** Note elements panel min height fix (b339cc1)
 - **changelog:** Note elements panel swipe dismiss (1e8e64c)
