@@ -217,17 +217,17 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
             else
               Align(alignment: Alignment.centerRight, child: _checkButton()),
             if (_showDetail) ...[
-              const SizedBox(height: 12),
-              _svField(active),
-              const SizedBox(height: 14),
-              _hueBar(active.hue),
-              const SizedBox(height: 12),
-              _alphaBar(),
-              const SizedBox(height: 14),
-              _hexRow(),
-              const SizedBox(height: 14),
-            ] else
               const SizedBox(height: 10),
+              _svField(active),
+              const SizedBox(height: 12),
+              _hueBar(active.hue),
+              const SizedBox(height: 10),
+              _alphaBar(),
+              const SizedBox(height: 12),
+              _hexRow(),
+              const SizedBox(height: 12),
+            ] else
+              const SizedBox(height: 8),
             _modeToggle(),
             if (widget.allowGradient && _gradient) ...[
               const SizedBox(height: 16),
@@ -265,7 +265,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
       children: [
         Expanded(
           child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
+            padding: const EdgeInsets.fromLTRB(12, 6, 14, 6),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainerHighest
                   .withValues(alpha: .6),
@@ -335,7 +335,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           decoration: BoxDecoration(
             color: selected
                 ? Colors.black.withValues(alpha: .07)
