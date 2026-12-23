@@ -102,16 +102,16 @@ class CanvasExporter {
 
     final rgba = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     if (rgba == null) throw StateError('Failed to read image pixels.');
-    final decoded = img.Image.fromBytes(
-      width: image.width,
-      height: image.height,
-      bytes: rgba.buffer,
-      bytesOffset: rgba.offsetInBytes,
-      numChannels: 4,
-      order: img.ChannelOrder.rgba,
-    );
-    final jpegBytes = Uint8List.fromList(
-      img.encodeJpg(decoded, quality: options.quality.clamp(1, 100)),
+    // Pure-Dart JPEG encoding takes seconds on a large canvas; run it on a
+    // worker isolate so the editor keeps responding.
+    final jpegBytes = await compute(
+      _encodeJpeg,
+      _JpegJob(
+        bytes: rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes),
+        width: image.width,
+        height: image.height,
+        quality: options.quality.clamp(1, 100),
+      ),
     );
     if (options.format == ExportFormat.pdf) {
       return buildSinglePagePdf(jpegBytes, image.width, image.height);
@@ -208,4 +208,31 @@ class CanvasExporter {
       ),
     );
   }
+}
+
+/// Raw pixels handed to the worker isolate for JPEG encoding.
+class _JpegJob {
+  const _JpegJob({
+    required this.bytes,
+    required this.width,
+    required this.height,
+    required this.quality,
+  });
+
+  final Uint8List bytes;
+  final int width;
+  final int height;
+  final int quality;
+}
+
+Uint8List _encodeJpeg(_JpegJob job) {
+  final decoded = img.Image.fromBytes(
+    width: job.width,
+    height: job.height,
+    bytes: job.bytes.buffer,
+    bytesOffset: job.bytes.offsetInBytes,
+    numChannels: 4,
+    order: img.ChannelOrder.rgba,
+  );
+  return Uint8List.fromList(img.encodeJpg(decoded, quality: job.quality));
 }
