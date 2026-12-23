@@ -19,6 +19,7 @@ import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
 import '../services/recent_elements_store.dart';
+import '../services/version_store.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/element_image.dart';
 import '../widgets/element_style_helpers.dart';
@@ -88,6 +89,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _background = _draft.backgroundColor;
     _backgroundGradientEnd = _draft.backgroundGradientEnd;
     _backgroundImagePath = _draft.backgroundImagePath;
+    // Snapshot the design as opened so its original state is restorable.
+    _saveQueue = _saveQueue.then((_) => VersionStore.record(_draft));
     _loadUploads();
   }
 
@@ -188,6 +191,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
     _saveQueue = _saveQueue
         .then((_) => DraftStore.upsert(snapshot))
+        .then((_) => VersionStore.record(snapshot))
         .catchError((Object _) {});
   }
 
@@ -1412,6 +1416,89 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
+  String _formatVersionTime(DateTime t) {
+    final local = t.toLocal();
+    final hh = local.hour.toString().padLeft(2, '0');
+    final mm = local.minute.toString().padLeft(2, '0');
+    return '${local.day}/${local.month} · $hh:$mm';
+  }
+
+  void _restoreVersion(Draft version) {
+    _pushHistory();
+    setState(() {
+      _draft = version.copyWith(updatedAt: DateTime.now());
+      _background = version.backgroundColor;
+      _backgroundGradientEnd = version.backgroundGradientEnd;
+      _backgroundImagePath = version.backgroundImagePath;
+      _selectedIds.clear();
+      _cropId = null;
+    });
+    _save();
+  }
+
+  Future<void> _showVersionHistory() async {
+    final versions = await VersionStore.load(_draft.id);
+    if (!mounted) return;
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SizedBox(
+        height: MediaQuery.of(context).size.height * 0.55,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Version history',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  if (versions.isNotEmpty)
+                    TextButton(
+                      onPressed: () async {
+                        await VersionStore.clear(_draft.id);
+                        if (context.mounted) Navigator.pop(context);
+                      },
+                      child: const Text('Clear'),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: versions.isEmpty
+                  ? const Center(child: Text('No saved versions yet.'))
+                  : ListView(
+                      children: [
+                        for (final (i, v) in versions.reversed.indexed)
+                          ListTile(
+                            leading: const Icon(
+                              PhosphorIconsRegular.arrowCounterClockwise,
+                            ),
+                            title: Text(_formatVersionTime(v.savedAt)),
+                            subtitle: Text(
+                              '${v.draft.elements.length} elements · '
+                              '${v.draft.sizeLabel}',
+                            ),
+                            trailing: i == 0
+                                ? const Text('Latest')
+                                : const Text('Restore'),
+                            onTap: () {
+                              Navigator.pop(context);
+                              _restoreVersion(v.draft);
+                            },
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   String _labelFor(EditorElement e) {
     final custom = e.name?.trim();
     if (custom != null && custom.isNotEmpty) return custom;
@@ -1897,23 +1984,33 @@ class _CanvasScreenState extends State<CanvasScreen> {
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert),
                 tooltip: 'View options',
-                onSelected: (value) => setState(() {
-                  switch (value) {
-                    case 'selectAll':
-                      _selectedIds
-                        ..clear()
-                        ..addAll(_elements.map((e) => e.id));
-                    case 'deselect':
-                      _selectedIds.clear();
-                    case 'rulers':
-                      _showRulers = !_showRulers;
-                    case 'grid':
-                      _showGrid = !_showGrid;
-                    case 'margins':
-                      _showMargins = !_showMargins;
+                onSelected: (value) {
+                  if (value == 'history') {
+                    _showVersionHistory();
+                    return;
                   }
-                }),
+                  setState(() {
+                    switch (value) {
+                      case 'selectAll':
+                        _selectedIds
+                          ..clear()
+                          ..addAll(_elements.map((e) => e.id));
+                      case 'deselect':
+                        _selectedIds.clear();
+                      case 'rulers':
+                        _showRulers = !_showRulers;
+                      case 'grid':
+                        _showGrid = !_showGrid;
+                      case 'margins':
+                        _showMargins = !_showMargins;
+                    }
+                  });
+                },
                 itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 'history',
+                    child: Text('Version history'),
+                  ),
                   if (_elements.isNotEmpty)
                     const PopupMenuItem(
                       value: 'selectAll',
