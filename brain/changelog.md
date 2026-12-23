@@ -46,6 +46,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **shapes:** Use a stroke-pattern icon for the Style action (2eff395)
 - **widgets:** Drop unused GlassSurface tint and shadow parameters (3d526d9)
 - **editor:** Tighten color picker spacing (8e5dbd2)
 - **editor:** Drop tooltips from color mode toggle pills (11cec19)
@@ -93,6 +94,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note shape Corners panel (b4f4a67)
 - **changelog:** Note per-percent transparency steps (a0969dc)
 - **changelog:** Note transparency scale and steppers (5cf31c2)
 - **changelog:** Note Stroke color bar action (f981dfd)
