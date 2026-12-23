@@ -46,6 +46,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **editor:** Share one slider design across every panel (3625f02)
 - **editor:** Give Stroke color and Transparency their own glyphs (ec58758)
 - **shapes:** Use a stroke-pattern icon for the Style action (2eff395)
 - **widgets:** Drop unused GlassSurface tint and shadow parameters (3d526d9)
@@ -95,6 +96,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note custom bar glyphs (0f17a06)
 - **changelog:** Note Style icon change (d59963b)
 - **changelog:** Note shape Corners panel (b4f4a67)
 - **changelog:** Note per-percent transparency steps (a0969dc)
