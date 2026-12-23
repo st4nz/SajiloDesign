@@ -1431,6 +1431,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       context,
       initial: _background,
       initialGradientEnd: _backgroundGradientEnd,
+      allowGradientStyle: false,
       title: 'Background',
     );
     if (picked == null) return;

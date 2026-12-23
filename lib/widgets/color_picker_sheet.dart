@@ -24,6 +24,7 @@ class ColorPickerSheet extends StatefulWidget {
     this.initialGradientEnd,
     this.initialStyle,
     this.allowGradient = true,
+    this.allowGradientStyle = true,
     this.title,
     this.onColorChanged,
     this.onGestureStart,
@@ -34,6 +35,10 @@ class ColorPickerSheet extends StatefulWidget {
   final Color? initialGradientEnd;
   final GradientStyle? initialStyle;
   final bool allowGradient;
+
+  /// Whether the gradient Style thumbnails are offered (drafts only store a
+  /// plain fade for backgrounds, so those hide the row).
+  final bool allowGradientStyle;
 
   /// Optional fixed title; when null the current color's name is shown.
   final String? title;
@@ -49,6 +54,7 @@ class ColorPickerSheet extends StatefulWidget {
     Color? initialGradientEnd,
     GradientStyle? initialStyle,
     bool allowGradient = true,
+    bool allowGradientStyle = true,
     String? title,
     void Function(ColorSelection selection)? onColorChanged,
     VoidCallback? onGestureStart,
@@ -72,6 +78,7 @@ class ColorPickerSheet extends StatefulWidget {
           initialGradientEnd: initialGradientEnd,
           initialStyle: initialStyle,
           allowGradient: allowGradient,
+          allowGradientStyle: allowGradientStyle,
           title: title,
           onColorChanged: onColorChanged,
           onGestureStart: onGestureStart,
@@ -240,9 +247,11 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
               const SizedBox(height: 10),
               _gradientStops(),
               const SizedBox(height: 16),
-              Text('Style', style: theme.textTheme.titleSmall),
-              const SizedBox(height: 10),
-              _gradientStyleRow(),
+              if (widget.allowGradientStyle) ...[
+                Text('Style', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 10),
+                _gradientStyleRow(),
+              ],
             ],
             const SizedBox(height: 6),
           ],
@@ -282,7 +291,9 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                   width: 26,
                   height: 26,
                   decoration: BoxDecoration(
-                    color: _startColor(),
+                    color: _editingEnd && _gradient
+                        ? _endColor()
+                        : _startColor(),
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.black26),
                   ),
