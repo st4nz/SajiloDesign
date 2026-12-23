@@ -44,4 +44,19 @@ void main() {
     expect(r.guideX, isNull);
     expect(r.guideY, isNull);
   });
+
+  test('ignores the excluded rect (the moving element itself)', () {
+    final own = const Rect.fromLTWH(100, 100, 50, 50);
+    final r = computeSnap(
+      const Rect.fromLTWH(103, 103, 50, 50),
+      targets: [own],
+      exclude: own,
+      canvas: const Size(1000, 1000),
+      threshold: 8,
+    );
+    expect(r.dx, 0);
+    expect(r.dy, 0);
+    expect(r.guideX, isNull);
+    expect(r.guideY, isNull);
+  });
 }

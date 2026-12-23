@@ -13,16 +13,20 @@ class SnapResult {
 }
 
 /// Soft-snaps [moving] to canvas edges/centre and sibling element edges or
-/// centres, within [threshold] design units. Returns the correction to apply.
+/// centres, within [threshold] design units. [exclude] (the moving element's
+/// own rect) is skipped so an element never snaps to itself. Returns the
+/// correction to apply.
 SnapResult computeSnap(
   Rect moving, {
   required List<Rect> targets,
   required Size canvas,
   required double threshold,
+  Rect? exclude,
 }) {
   final xs = <double>[0, canvas.width / 2, canvas.width];
   final ys = <double>[0, canvas.height / 2, canvas.height];
   for (final r in targets) {
+    if (r == exclude) continue;
     xs.addAll([r.left, r.center.dx, r.right]);
     ys.addAll([r.top, r.center.dy, r.bottom]);
   }
