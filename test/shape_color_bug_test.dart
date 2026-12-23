@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
+import 'package:design_maker/widgets/color_picker_sheet.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -56,10 +57,15 @@ void main() {
     await tester.pumpAndSettle();
 
     // Type a hex color and confirm.
-    await tester.enterText(find.widgetWithText(TextField, 'Hex'), 'FF0000');
+    await tester.enterText(find.byType(TextField), 'FF0000');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
-    await tester.tap(find.text('Done'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ColorPickerSheet),
+        matching: find.byTooltip('Done'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final saved = (await DraftStore.load())

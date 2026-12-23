@@ -900,6 +900,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       EditorBarAction(
         icon: PhosphorIconsRegular.paintBrush,
         label: 'Color',
+        swatchColor: el.color,
         onTap: () => _pickColor(el),
       ),
       if (el.type == ElementType.text)
@@ -1111,13 +1112,26 @@ class _CanvasScreenState extends State<CanvasScreen> {
       context,
       initial: el.color,
       initialGradientEnd: allowGradient ? el.gradientEndColor : null,
+      initialStyle: allowGradient ? el.gradientStyle : null,
       allowGradient: allowGradient,
-      title: 'Color',
+      onGestureStart: _startGesture,
+      onGestureEnd: _endGesture,
+      onColorChanged: (sel) {
+        el.color = sel.color;
+        if (allowGradient) {
+          el.gradientEndColor = sel.gradientEnd;
+          el.gradientStyle = sel.style ?? el.gradientStyle;
+        }
+        _updateElementLive(el);
+      },
     );
     if (picked == null) return;
     _mutate(() {
       el.color = picked.color;
-      if (allowGradient) el.gradientEndColor = picked.gradientEnd;
+      if (allowGradient) {
+        el.gradientEndColor = picked.gradientEnd;
+        el.gradientStyle = picked.style ?? el.gradientStyle;
+      }
     });
   }
 

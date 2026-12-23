@@ -27,6 +27,64 @@ LinearGradient buildSmoothFadeGradient(Color start, Color end) {
   );
 }
 
+/// Eased multi-stop colors between [start] and [end]; kills banding.
+(List<double>, List<Color>) _easedStops(Color start, Color end) {
+  const steps = 11;
+  const solidAt = 0.68;
+  final stops = <double>[];
+  final colors = <Color>[];
+  for (var i = 0; i < steps; i++) {
+    final t = (i / (steps - 1)) * solidAt;
+    final u = i / (steps - 1);
+    final eased = u * u * (3 - 2 * u); // smoothstep
+    stops.add(t);
+    colors.add(Color.lerp(start, end, eased)!);
+  }
+  stops.add(1.0);
+  colors.add(end);
+  return (stops, colors);
+}
+
+/// Element gradient honoring the Canva-style [GradientStyle] presets.
+Shader buildElementGradient(
+  Color start,
+  Color end,
+  GradientStyle style,
+  Rect rect,
+) {
+  switch (style) {
+    case GradientStyle.fade:
+      return buildSmoothFadeGradient(start, end).createShader(rect);
+    case GradientStyle.vertical:
+      return LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [start, end],
+      ).createShader(rect);
+    case GradientStyle.horizontal:
+      return LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [start, end],
+      ).createShader(rect);
+    case GradientStyle.diagonal:
+      return LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [start, end],
+      ).createShader(rect);
+    case GradientStyle.diagonalUp:
+      return LinearGradient(
+        begin: Alignment.bottomLeft,
+        end: Alignment.topRight,
+        colors: [start, end],
+      ).createShader(rect);
+    case GradientStyle.radial:
+      final (stops, colors) = _easedStops(start, end);
+      return RadialGradient(stops: stops, colors: colors).createShader(rect);
+  }
+}
+
 /// Shared vector renderer for every [ShapeType] across editor, previews,
 /// and the Elements picker.
 void paintEditorShape(
@@ -35,6 +93,7 @@ void paintEditorShape(
   required ShapeType shape,
   required Color color,
   Color? gradientEndColor,
+  GradientStyle gradientStyle = GradientStyle.fade,
   Color? strokeColor,
   double strokeWidth = 0,
   double borderRadius = 0,
@@ -43,10 +102,12 @@ void paintEditorShape(
   final rect = Rect.fromLTWH(0, 0, size.width, size.height);
   final fill = Paint()..style = PaintingStyle.fill;
   if (gradientEndColor != null) {
-    fill.shader = buildSmoothFadeGradient(
+    fill.shader = buildElementGradient(
       color,
       gradientEndColor,
-    ).createShader(rect);
+      gradientStyle,
+      rect,
+    );
   } else {
     fill.color = color;
   }
@@ -354,6 +415,7 @@ class EditorShapePainter extends CustomPainter {
           element.shape == ShapeType.arrowLine,
       _color = element.color,
       _gradientEndColor = element.gradientEndColor,
+      _gradientStyle = element.gradientStyle,
       _strokeColor = element.strokeColor,
       _strokeWidth = element.strokeWidth,
       _borderRadius = element.borderRadius;
@@ -362,6 +424,7 @@ class EditorShapePainter extends CustomPainter {
   final bool _showFill;
   final Color _color;
   final Color? _gradientEndColor;
+  final GradientStyle _gradientStyle;
   final Color? _strokeColor;
   final double _strokeWidth;
   final double _borderRadius;
@@ -375,6 +438,7 @@ class EditorShapePainter extends CustomPainter {
       shape: _shape,
       color: _showFill ? _color : Colors.transparent,
       gradientEndColor: _showFill ? _gradientEndColor : null,
+      gradientStyle: _gradientStyle,
       strokeColor: _strokeColor,
       strokeWidth: _strokeWidth,
       borderRadius: _borderRadius,
@@ -389,6 +453,7 @@ class EditorShapePainter extends CustomPainter {
       oldDelegate._showFill != _showFill ||
       oldDelegate._color != _color ||
       oldDelegate._gradientEndColor != _gradientEndColor ||
+      oldDelegate._gradientStyle != _gradientStyle ||
       oldDelegate._strokeColor != _strokeColor ||
       oldDelegate._strokeWidth != _strokeWidth ||
       oldDelegate._borderRadius != _borderRadius;

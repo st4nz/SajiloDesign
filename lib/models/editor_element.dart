@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 enum ElementType { text, shape, image }
 
+/// Direction/shape of an element's two-stop gradient.
+enum GradientStyle { fade, vertical, horizontal, diagonal, diagonalUp, radial }
+
 enum ShapeType {
   rectangle,
   roundedRect,
@@ -63,6 +66,7 @@ class EditorElement {
     this.italic = false,
     this.color = const Color(0xFF111111),
     this.gradientEndColor,
+    this.gradientStyle = GradientStyle.fade,
     this.strokeColor,
     this.strokeWidth = 0,
     this.borderRadius = 0,
@@ -123,6 +127,7 @@ class EditorElement {
   bool italic;
   Color color;
   Color? gradientEndColor;
+  GradientStyle gradientStyle;
   Color? strokeColor;
   double strokeWidth;
   double borderRadius;
@@ -183,6 +188,7 @@ class EditorElement {
     italic: italic,
     color: color,
     gradientEndColor: gradientEndColor,
+    gradientStyle: gradientStyle,
     strokeColor: strokeColor,
     strokeWidth: strokeWidth,
     borderRadius: borderRadius,
@@ -244,6 +250,7 @@ class EditorElement {
     'italic': italic,
     'color': color.toARGB32(),
     'gradientEndColor': gradientEndColor?.toARGB32(),
+    'gradientStyle': gradientStyle.name,
     'strokeColor': strokeColor?.toARGB32(),
     'strokeWidth': strokeWidth,
     'borderRadius': borderRadius,
@@ -316,6 +323,10 @@ class EditorElement {
       gradientEndColor: json['gradientEndColor'] == null
           ? null
           : Color(json['gradientEndColor'] as int),
+      gradientStyle: GradientStyle.values.firstWhere(
+        (g) => g.name == json['gradientStyle'],
+        orElse: () => GradientStyle.fade,
+      ),
       strokeColor: json['strokeColor'] == null
           ? null
           : Color(json['strokeColor'] as int),

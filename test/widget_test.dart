@@ -1008,13 +1008,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '#112233');
     await tester.pump();
-    await tester.tap(find.text('Gradient'));
+    await tester.tap(find.byTooltip('Gradient'));
     await tester.pump();
-    await tester.tap(find.text('End'));
+    await tester.tap(find.byTooltip('End'));
     await tester.pump();
     await tester.enterText(find.byType(TextField), '#445566');
     await tester.pump();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.byTooltip('Done'));
     await tester.pumpAndSettle();
 
     final saved = (await DraftStore.load()).firstWhere((d) => d.id == draftId);
