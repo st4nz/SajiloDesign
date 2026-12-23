@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **editor:** Canva-style icon-only contextual bottom bar and tap-canvas-to-deselect (da39ebb)
 - **theme:** Replace red accent with neutral ink so no icon or control renders red (eb7abb5)
 - **editor:** Redesign selection more sheet as labeled action grid with neutral icons (845ff01)
 - **editor:** Canva-style selection pill and element-specific bottom bar (2a23329)
@@ -54,6 +55,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note icon color fix (dd49578)
 - **changelog:** Note neutral accent (0ee1a43)
 - **changelog:** Note more-sheet redesign (97260b6)
 - **changelog:** Note align sheet controller fix (0be7b28)
