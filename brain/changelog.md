@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **shapes:** Add a Corners panel for rounding and side count (5106241)
 - **editor:** Give the transparency sheet a 0-100 scale and steppers (34f47d9)
 - **shapes:** Add Stroke color to the contextual bar (281c187)
 - **shapes:** Trim the Style panel to stroke pattern and weight (47cc9c5)
@@ -92,6 +93,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note per-percent transparency steps (a0969dc)
 - **changelog:** Note transparency scale and steppers (5cf31c2)
 - **changelog:** Note Stroke color bar action (f981dfd)
 - **changelog:** Note fixed canvas pan on sheet open (6ea1adb)
