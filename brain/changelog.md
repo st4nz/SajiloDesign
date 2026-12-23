@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **editor:** Redesign Position as Arrange / Align / Advanced tabs (736a2a4)
 - **editor:** Add a dedicated Nudge panel (c82d6e2)
 - **shapes:** Add a Corners panel for rounding and side count (5106241)
 - **editor:** Give the transparency sheet a 0-100 scale and steppers (34f47d9)
@@ -99,6 +100,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note compact fitted sheets (a49a66e)
 - **changelog:** Note compact Nudge row (159285b)
 - **changelog:** Note Nudge panel (3bb7352)
 - **changelog:** Note shared slider design (0083b12)
