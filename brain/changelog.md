@@ -56,6 +56,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Revert canvas refit; float swatch strip over canvas so layout never shifts (25d55c0)
 - **editor:** Fit canvas to actual slot so panels rescale it instead of clipping (1c611b4)
 - **editor:** Pin picker check button top-right, clamp knobs, tighten sheet height (cca3075)
 - **editor:** Alpha slider checker order, hex pill styling and lighter picker scrim (ed15132)
@@ -70,6 +71,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note canvas fit fix (8368ec0)
 - **changelog:** Note pan and scrim changes (7195c83)
 - **changelog:** Note picker spacing (c71ab72)
 - **changelog:** Note picker fixes (e824fdb)
