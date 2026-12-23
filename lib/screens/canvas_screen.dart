@@ -30,6 +30,7 @@ import '../widgets/snap_helper.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
 import 'editor/color_swatch_strip.dart';
+import 'editor/corners_sheet.dart';
 import 'editor/element_action_pill.dart';
 import 'editor/effects_sheet.dart';
 import 'editor/export_sheet.dart';
@@ -739,6 +740,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
             _openEffectsSheet(el);
           },
         ),
+      if (el.type == ElementType.shape)
+        MoreAction(
+          icon: Icons.rounded_corner,
+          label: 'Corners',
+          onTap: () {
+            Navigator.of(sheetContext).pop();
+            _openCornersSheet(el);
+          },
+        ),
       if (el.type == ElementType.image)
         MoreAction(
           icon: Icons.tune_rounded,
@@ -1025,6 +1035,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
           label: 'Style',
           onTap: () => _openEffectsSheet(el),
         ),
+      if (el.type == ElementType.shape)
+        EditorBarAction(
+          icon: Icons.rounded_corner,
+          label: 'Corners',
+          onTap: () => _openCornersSheet(el),
+        ),
       if (el.type == ElementType.image)
         EditorBarAction(
           icon: Icons.tune_rounded,
@@ -1190,6 +1206,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
       onGestureStart: _startGesture,
       onGestureEnd: _endGesture,
       onToggle: (fn) => _mutate(fn),
+    );
+  }
+
+  void _openCornersSheet(EditorElement el) {
+    CornersSheet.show(
+      context,
+      element: el,
+      onLiveUpdate: () => _updateElementLive(el),
+      onGestureStart: _startGesture,
+      onGestureEnd: _endGesture,
     );
   }
 

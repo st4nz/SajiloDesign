@@ -98,6 +98,7 @@ void paintEditorShape(
   double strokeWidth = 0,
   StrokeStyle strokeStyle = StrokeStyle.solid,
   double borderRadius = 0,
+  int sides = 4,
   double scale = 1.0,
 }) {
   final rect = Rect.fromLTWH(0, 0, size.width, size.height);
@@ -218,11 +219,53 @@ void paintEditorShape(
     case ShapeType.doubleArrow:
     case ShapeType.speechBubble:
     case ShapeType.cross:
-      final path = buildShapePath(shape, size);
+    case ShapeType.polygon:
+      final path = _shapeOutline(
+        shape,
+        size,
+        sides: sides,
+        cornerRadius: borderRadius * scale,
+      );
       canvas.drawPath(path, fill);
       strokePath(path);
       return;
   }
+}
+
+/// Corner rounding radius makes the straight-edged shapes rounded. Shapes
+/// without a regular polygon stack (hearts, arrows, cross, right triangle)
+/// ignore it.
+Path _shapeOutline(
+  ShapeType shape,
+  Size size, {
+  required int sides,
+  required double cornerRadius,
+}) {
+  if (shape == ShapeType.polygon) {
+    return _roundedPolygon(
+      size,
+      sides.clamp(3, 17),
+      cornerRadius,
+      startAngle: -math.pi / 2,
+    );
+  }
+  final (int count, double start)? regular = switch (shape) {
+    ShapeType.triangle => (3, -math.pi / 2),
+    ShapeType.diamond => (4, -math.pi / 2),
+    ShapeType.pentagon => (5, -math.pi / 2),
+    ShapeType.hexagon => (6, 0),
+    ShapeType.octagon => (8, math.pi / 8),
+    _ => null,
+  };
+  if (regular != null && cornerRadius > 0.1) {
+    return _roundedPolygon(
+      size,
+      regular.$1,
+      cornerRadius,
+      startAngle: regular.$2,
+    );
+  }
+  return buildShapePath(shape, size, sides: sides);
 }
 
 /// Draws [path] with a solid, dashed, or dotted stroke. Dotted uses a tiny
@@ -273,7 +316,7 @@ Path _dashPath(Path source, {required double dash, required double gap}) {
 }
 
 /// Builds a closed vector [Path] for polygon/callout/symbol shapes.
-Path buildShapePath(ShapeType shape, Size size) {
+Path buildShapePath(ShapeType shape, Size size, {int sides = 4}) {
   final w = size.width;
   final h = size.height;
   switch (shape) {
@@ -296,6 +339,8 @@ Path buildShapePath(ShapeType shape, Size size) {
         ..lineTo(w / 2, h)
         ..lineTo(0, h / 2)
         ..close();
+    case ShapeType.polygon:
+      return _regularPolygon(size, sides.clamp(3, 17), startAngle: -math.pi / 2);
     case ShapeType.pentagon:
       return _regularPolygon(size, 5, startAngle: -math.pi / 2);
     case ShapeType.hexagon:
@@ -402,6 +447,54 @@ Path _regularPolygon(Size size, int sides, {double startAngle = 0}) {
   return path;
 }
 
+/// Regular [sides]-gon inscribed in [size] with rounded corners. Each vertex
+/// is trimmed by [radius] along its edges and joined with a quadratic curve
+/// through the corner.
+Path _roundedPolygon(
+  Size size,
+  int sides,
+  double radius, {
+  double startAngle = 0,
+}) {
+  final cx = size.width / 2;
+  final cy = size.height / 2;
+  final rx = size.width / 2;
+  final ry = size.height / 2;
+  final points = <Offset>[
+    for (var i = 0; i < sides; i++)
+      Offset(
+        cx + rx * math.cos(startAngle + 2 * math.pi * i / sides),
+        cy + ry * math.sin(startAngle + 2 * math.pi * i / sides),
+      ),
+  ];
+  final path = Path();
+  for (var i = 0; i < points.length; i++) {
+    final prev = points[(i - 1 + points.length) % points.length];
+    final corner = points[i];
+    final next = points[(i + 1) % points.length];
+    final toPrev = prev - corner;
+    final toNext = next - corner;
+    final lenPrev = toPrev.distance;
+    final lenNext = toNext.distance;
+    if (lenPrev == 0 || lenNext == 0) continue;
+    final trim = math.min(radius, math.min(lenPrev, lenNext) / 2);
+    final before = corner + toPrev / lenPrev * trim;
+    final after = corner + toNext / lenNext * trim;
+    if (i == 0) {
+      path.moveTo(before.dx, before.dy);
+    } else {
+      path.lineTo(before.dx, before.dy);
+    }
+    if (trim > 0.01) {
+      path.quadraticBezierTo(corner.dx, corner.dy, after.dx, after.dy);
+    } else {
+      path.lineTo(after.dx, after.dy);
+    }
+  }
+  path.close();
+  return path;
+}
+
 Path _starPath(Size size, {required int points, required double innerRatio}) {
   final cx = size.width / 2;
   final cy = size.height / 2;
@@ -473,7 +566,8 @@ class EditorShapePainter extends CustomPainter {
       _strokeColor = element.strokeColor,
       _strokeWidth = element.strokeWidth,
       _strokeStyle = element.strokeStyle,
-      _borderRadius = element.borderRadius;
+      _borderRadius = element.borderRadius,
+      _sides = element.sides;
 
   final ShapeType _shape;
   final bool _showFill;
@@ -484,6 +578,7 @@ class EditorShapePainter extends CustomPainter {
   final double _strokeWidth;
   final StrokeStyle _strokeStyle;
   final double _borderRadius;
+  final int _sides;
   final double scale;
 
   @override
@@ -499,6 +594,7 @@ class EditorShapePainter extends CustomPainter {
       strokeWidth: _strokeWidth,
       strokeStyle: _strokeStyle,
       borderRadius: _borderRadius,
+      sides: _sides,
       scale: scale,
     );
   }
@@ -514,7 +610,8 @@ class EditorShapePainter extends CustomPainter {
       oldDelegate._strokeColor != _strokeColor ||
       oldDelegate._strokeWidth != _strokeWidth ||
       oldDelegate._strokeStyle != _strokeStyle ||
-      oldDelegate._borderRadius != _borderRadius;
+      oldDelegate._borderRadius != _borderRadius ||
+      oldDelegate._sides != _sides;
 }
 
 class _IconShapePainter extends CustomPainter {
@@ -531,6 +628,7 @@ class _IconShapePainter extends CustomPainter {
       shape: shape,
       color: color,
       strokeWidth: 3.2,
+      sides: shape == ShapeType.polygon ? 7 : 4,
       scale: 1.0,
     );
   }

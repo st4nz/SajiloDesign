@@ -29,6 +29,7 @@ enum ShapeType {
   dashedLine,
   arrowLine,
   cross,
+  polygon,
 }
 
 class EditorElement {
@@ -87,6 +88,7 @@ class EditorElement {
     this.vignette = 0.0,
     this.duotoneColor,
     this.shape = ShapeType.rectangle,
+    this.sides = 4,
     this.imagePath,
     this.imageFit = 'cover',
     this.imageZoom = 1.0,
@@ -149,6 +151,9 @@ class EditorElement {
   double vignette;
   Color? duotoneColor;
   ShapeType? shape;
+
+  /// Number of sides used when [shape] is [ShapeType.polygon] (3..17).
+  int sides;
   String? imagePath;
   String imageFit;
   double imageZoom;
@@ -211,6 +216,7 @@ class EditorElement {
     vignette: vignette,
     duotoneColor: duotoneColor,
     shape: shape,
+    sides: sides,
     imagePath: imagePath,
     imageFit: imageFit,
     imageZoom: imageZoom,
@@ -274,6 +280,7 @@ class EditorElement {
     'vignette': vignette,
     'duotoneColor': duotoneColor?.toARGB32(),
     'shape': shape?.name,
+    'sides': sides,
     'imagePath': imagePath,
     'imageFit': imageFit,
     'imageZoom': imageZoom,
@@ -363,6 +370,7 @@ class EditorElement {
               (e) => e.name == json['shape'],
               orElse: () => ShapeType.rectangle,
             ),
+      sides: ((json['sides'] as num?)?.toInt() ?? 4).clamp(3, 17),
       imagePath: json['imagePath'] as String?,
       imageFit: json['imageFit'] as String? ?? 'cover',
       imageZoom: (json['imageZoom'] as num?)?.toDouble() ?? 1.0,

@@ -65,6 +65,12 @@ const elementShapes = <ShapeDefinition>[
     keywords: ['corner', 'triangle', 'wedge'],
   ),
   ShapeDefinition(
+    shape: ShapeType.polygon,
+    label: 'Polygon',
+    group: 'Basic',
+    keywords: ['sides', 'n-gon', 'ngon', 'polygon', 'hex'],
+  ),
+  ShapeDefinition(
     shape: ShapeType.diamond,
     label: 'Diamond',
     group: 'Basic',
