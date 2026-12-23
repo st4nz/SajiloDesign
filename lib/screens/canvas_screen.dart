@@ -1174,6 +1174,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       },
     );
     if (_gestureOpen) _endGesture();
+    if (!mounted) return;
     if (picked == null) {
       // Cancelled: revert the live preview and drop the session's undo steps.
       setState(() {
@@ -1883,7 +1884,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       context: context,
       builder: (context) => _RenameDialog(initial: e.name ?? _labelFor(e)),
     );
-    if (name == null) return;
+    if (name == null || !mounted) return;
     _mutate(() => e.name = name.isEmpty ? null : name);
     setModal(() {});
   }
