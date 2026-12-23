@@ -9,8 +9,12 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
 ### Added
 
+- **editor:** Camera roll opens the gallery; camera tile in uploads (b40030f)
+- **editor:** Searchable uploads sheet with file upload (ea2b43a)
 - **editor:** Redesign Position as Arrange / Align / Advanced tabs (736a2a4)
 - **editor:** Add a dedicated Nudge panel (c82d6e2)
 - **shapes:** Add a Corners panel for rounding and side count (5106241)
@@ -48,6 +52,15 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **editor:** Move the layers sheet out of canvas_screen (eeb4f7c)
+- **editor:** Move editor sheets out of canvas_screen (0d2845c)
+- **storage:** Save drafts and versions as JSON files (70ae5d9)
+- **editor:** Split canvas helpers into their own files (d71440c)
+- **editor:** Unify selection actions and share one color flow (4e43f98)
+- **theme:** Remove the unreachable dark theme (aee67d1)
+- **paint:** Share checkerboard and dashed-path helpers (b306935)
+- **storage:** Keep each draft and version under its own key (d74caa5)
+- **model:** Copy EditorElement through its JSON form (5c64e9e)
 - **editor:** Lay the Nudge arrows out in one row (6a349ef)
 - **editor:** Share one slider design across every panel (3625f02)
 - **editor:** Give Stroke color and Transparency their own glyphs (ec58758)
@@ -69,6 +82,13 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **theme:** Use a ripple splash on web (b75f34c)
+- **theme:** Fall back to bundled Noto for missing glyphs (04a70cc)
+- **storage:** Keep file documents in memory on web (77c6e8d)
+- **drafts:** Build draft cards lazily and show the edit date (2608b68)
+- **library:** Add upload cleanup and stop sync file checks (c051367)
+- **position:** Apply typed fields when the sheet is dismissed (20fa0c8)
+- **export:** Honour the requested export resolution (ee663d9)
 - **editor:** Make panels hug their content instead of filling the screen (b19ae12)
 - **editor:** Step transparency by exactly 1% per tap (057a01d)
 - **editor:** Stop panning and cropping the canvas when panels open (9cd5844)
@@ -98,8 +118,20 @@ This file is auto-updated and categorized from Conventional Commits by
 - **elements:** Stop sheet collapse below search bar height to avoid overflow (5fde678)
 - **splash:** Scale brand lockup in narrow viewports so it never overflows (5328a2f)
 
+### Performance
+
+- **app:** Use fade-through route transitions (1bf3c68)
+- **export:** Encode JPEG off the UI isolate (5a75768)
+- **preview:** Decode images at display size (196bd76)
+- **editor:** Repaint each element on its own layer (3643cfd)
+- **io:** List uploads asynchronously (fe38b80)
+- **editor:** Only rebuild when snap guides change (9d97037)
+- **editor:** Let snapping skip the moving element's own rect (20f719f)
+
 ### Documentation
 
+- **brain:** Record staying on pure Flutter (f4c31ab)
+- **changelog:** Note Position panel redesign (3b1d1c9)
 - **changelog:** Note compact fitted sheets (a49a66e)
 - **changelog:** Note compact Nudge row (159285b)
 - **changelog:** Note Nudge panel (3bb7352)
@@ -159,6 +191,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Maintenance
 
+- **deps:** Drop cupertino_icons (88120e4)
 - Cover audit regressions for stores, sheets and bars (3119635)
 
 ## [0.3.0] - 2026-12-20
@@ -255,6 +288,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.4.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.4.0
 [0.3.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.3.0
 [0.2.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.2.0
 [0.1.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.1.0
