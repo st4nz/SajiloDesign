@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **editor:** Give the transparency sheet a 0-100 scale and steppers (34f47d9)
 - **shapes:** Add Stroke color to the contextual bar (281c187)
 - **shapes:** Trim the Style panel to stroke pattern and weight (47cc9c5)
 - **shapes:** Give shapes their own Style action in the menu (b0103d7)
@@ -90,6 +91,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note Stroke color bar action (f981dfd)
 - **changelog:** Note fixed canvas pan on sheet open (6ea1adb)
 - **changelog:** Note undimmed editor sheets (c307c89)
 - **changelog:** Note trimmed shape Style panel (76b3bbb)
