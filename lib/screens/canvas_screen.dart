@@ -410,6 +410,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     var gapRatio = 0.012;
     var radius = 0.0;
     final insert = await showModalBottomSheet<bool>(
+      barrierColor: Colors.transparent,
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setModal) => SafeArea(
@@ -556,6 +557,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   Future<void> _replaceImage(EditorElement el) async {
     final source = await showModalBottomSheet<ImageSource>(
+      barrierColor: Colors.transparent,
       context: context,
       builder: (context) => SafeArea(
         child: Column(
@@ -851,6 +853,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _showTransparencySheet(EditorElement el) {
     _panSelectionAboveSheet();
     return GlassModalSheet.show<void>(
+      barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
@@ -890,6 +893,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _panSelectionAboveSheet();
     final single = _selected;
     return GlassModalSheet.show<void>(
+      barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
@@ -1220,6 +1224,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     await FontStore.loadAll();
     if (!mounted) return;
     final picked = await showModalBottomSheet<String?>(
+      barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
@@ -1387,6 +1392,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   Future<void> _pickBackground() async {
     await showModalBottomSheet(
+      barrierColor: Colors.transparent,
       context: context,
       builder: (context) => SafeArea(
         child: Column(
@@ -1473,6 +1479,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _showAlignSheet(EditorElement el) async {
     _panSelectionAboveSheet();
     await GlassModalSheet.show<void>(
+      barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
@@ -1512,6 +1519,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         OutlinedButton(onPressed: () => apply(fn), child: Text(label));
 
     await GlassModalSheet.show<void>(
+      barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
@@ -1634,6 +1642,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   void _showLayersSheet() {
     _panSelectionAboveSheet();
     showModalBottomSheet(
+      barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
@@ -1789,6 +1798,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     final versions = await VersionStore.load(_draft.id);
     if (!mounted) return;
     await showModalBottomSheet(
+      barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
       builder: (context) => SizedBox(
@@ -1897,6 +1907,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     void Function(void Function()) setModal,
   ) async {
     final name = await showDialog<String>(
+      barrierColor: Colors.transparent,
       context: context,
       builder: (context) => _RenameDialog(initial: e.name ?? _labelFor(e)),
     );
@@ -1943,6 +1954,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   Future<void> _showTemplatesSheet() async {
     await showModalBottomSheet(
+      barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
       builder: (context) => _TemplatesSheet(
@@ -1986,6 +1998,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   Future<void> _showCameraRollSheet() async {
     await showModalBottomSheet(
+      barrierColor: Colors.transparent,
       context: context,
       builder: (context) => SafeArea(
         child: Column(
@@ -2048,6 +2061,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   Future<void> _showExportSheet() async {
     await GlassModalSheet.show<void>(
+      barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
@@ -2089,6 +2103,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     await _loadUploads();
     if (!mounted) return;
     await showModalBottomSheet(
+      barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
       builder: (context) => SizedBox(

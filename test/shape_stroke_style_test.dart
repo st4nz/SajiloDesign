@@ -59,8 +59,7 @@ void main() {
   });
 
   test('stroke style round-trips and defaults to solid for legacy JSON', () {
-    final element = _shape(strokeWidth: 8)
-      ..strokeStyle = StrokeStyle.shortDash;
+    final element = _shape(strokeWidth: 8)..strokeStyle = StrokeStyle.shortDash;
     final restored = EditorElement.fromJson(element.toJson());
     expect(restored.strokeStyle, StrokeStyle.shortDash);
     expect(restored.strokeWidth, 8);
@@ -108,7 +107,11 @@ void main() {
       'Flip H',
       'Flip V',
     ]) {
-      expect(find.text(absent), findsNothing, reason: '$absent should not show');
+      expect(
+        find.text(absent),
+        findsNothing,
+        reason: '$absent should not show',
+      );
     }
     expect(find.byType(Slider), findsOneWidget);
 
@@ -169,49 +172,56 @@ void main() {
   testWidgets('shapes expose Style with its own icon in the selection bar', (
     tester,
   ) async {
-  final draft = Draft(
-    id: 'shape_style',
-    title: 'Shape style',
-    width: 1080,
-    height: 1080,
-    createdAt: DateTime(2026, 12, 20),
-    updatedAt: DateTime(2026, 12, 20),
-    elements: [
-      EditorElement(
-        id: 'shp1',
-        type: ElementType.shape,
-        x: 200,
-        y: 200,
-        width: 300,
-        height: 200,
-        color: const Color(0xFF9CA3AF),
+    final draft = Draft(
+      id: 'shape_style',
+      title: 'Shape style',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+      elements: [
+        EditorElement(
+          id: 'shp1',
+          type: ElementType.shape,
+          x: 200,
+          y: 200,
+          width: 300,
+          height: 200,
+          color: const Color(0xFF9CA3AF),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
       ),
-    ],
-  );
-  await tester.pumpWidget(
-    LiquidGlassWidgets.wrap(
-      theme: const GlassThemeData.minimal(),
-      brightnessResolver: Theme.maybeBrightnessOf,
-      child: MaterialApp(home: CanvasScreen(draft: draft)),
-    ),
-  );
-  await tester.pumpAndSettle();
+    );
+    await tester.pumpAndSettle();
 
-  await tester.tap(find.byKey(const ValueKey('element-shp1')));
-  await tester.pump(kDoubleTapTimeout);
-  await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('element-shp1')));
+    await tester.pump(kDoubleTapTimeout);
+    await tester.pumpAndSettle();
 
-  final styleAction = find.byTooltip('Style');
-  expect(styleAction, findsOneWidget);
-  expect(find.byIcon(Icons.border_style), findsOneWidget);
-  expect(find.byTooltip('Effects'), findsNothing);
+    final styleAction = find.byTooltip('Style');
+    expect(styleAction, findsOneWidget);
+    expect(find.byIcon(Icons.border_style), findsOneWidget);
+    expect(find.byTooltip('Effects'), findsNothing);
 
-  await tester.ensureVisible(styleAction);
-  await tester.tap(styleAction);
-  await tester.pumpAndSettle();
+    await tester.ensureVisible(styleAction);
+    await tester.tap(styleAction);
+    await tester.pumpAndSettle();
 
-  expect(find.text('Stroke weight'), findsOneWidget);
-  expect(find.byTooltip('Dotted'), findsOneWidget);
-  expect(tester.takeException(), isNull);
+    expect(find.text('Stroke weight'), findsOneWidget);
+    expect(find.byTooltip('Dotted'), findsOneWidget);
+    // The canvas stays fully visible: no dimming scrim over the design.
+    // A transparent barrier renders as a plain ModalBarrier with no color.
+    final barriers = tester.widgetList<ModalBarrier>(
+      find.byType(ModalBarrier),
+    );
+    expect(barriers, isNotEmpty);
+    expect(barriers.any((b) => b.color != null && b.color!.a > 0), isFalse);
+    expect(tester.takeException(), isNull);
   });
 }

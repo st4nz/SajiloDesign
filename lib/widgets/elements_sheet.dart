@@ -56,6 +56,7 @@ class ElementsSheet extends StatefulWidget {
     PhotoSearchService? photoService,
   }) {
     return GlassModalSheet.show<void>(
+      barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.medium, GlassSheetDetent.large},
       initialState: GlassSheetState.half,

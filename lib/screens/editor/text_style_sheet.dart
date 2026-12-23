@@ -42,6 +42,7 @@ class TextStyleSheet extends StatefulWidget {
     required ValueChanged<VoidCallback> onToggle,
   }) {
     return GlassModalSheet.show<void>(
+      barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
