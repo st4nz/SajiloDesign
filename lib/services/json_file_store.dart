@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 
 /// One JSON document per key, stored as files in a private app directory and
@@ -22,6 +23,12 @@ class JsonFileStore {
   /// in a fake-async zone where real IO futures never complete.
   static Map<String, Map<String, dynamic>>? memoryOverride;
 
+  /// Web has no documents directory, so documents live in memory there.
+  static final Map<String, Map<String, dynamic>> _webMemory = {};
+
+  static Map<String, Map<String, dynamic>>? get _memory =>
+      memoryOverride ?? (kIsWeb ? _webMemory : null);
+
   String get _memoryPrefix => '$folderName/';
 
   /// Keys become file names, so anything outside [A-Za-z0-9_-] is replaced.
@@ -38,7 +45,7 @@ class JsonFileStore {
   /// Every parseable document, keyed by file name. A single broken file is
   /// skipped instead of dropping the rest.
   Future<Map<String, Map<String, dynamic>>> readAll() async {
-    final memory = memoryOverride;
+    final memory = _memory;
     if (memory != null) {
       return {
         for (final entry in memory.entries)
@@ -64,7 +71,7 @@ class JsonFileStore {
   }
 
   Future<Map<String, dynamic>?> read(String key) async {
-    final memory = memoryOverride;
+    final memory = _memory;
     if (memory != null) return memory['$_memoryPrefix${_safeKey(key)}'];
     final dir = await _dir();
     final file = File('${dir.path}/${_safeKey(key)}.json');
@@ -78,7 +85,7 @@ class JsonFileStore {
   }
 
   Future<void> write(String key, Map<String, dynamic> json) async {
-    final memory = memoryOverride;
+    final memory = _memory;
     if (memory != null) {
       memory['$_memoryPrefix${_safeKey(key)}'] = json;
       return;
@@ -91,7 +98,7 @@ class JsonFileStore {
   }
 
   Future<void> remove(String key) async {
-    final memory = memoryOverride;
+    final memory = _memory;
     if (memory != null) {
       memory.remove('$_memoryPrefix${_safeKey(key)}');
       return;
