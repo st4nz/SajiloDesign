@@ -36,6 +36,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **editor:** Lighter labels and tighter spacing in contextual bar (7067ceb)
 - **editor:** Pure black icons and labels in the main tool row (8f857d7)
 - **editor:** Pure black icons in the contextual bottom bar (4644382)
 - Revert "feat(theme): replace red accent with neutral ink so no icon or control renders red" (bad5252)
@@ -58,6 +59,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note floating contextual bar (5e1ce43)
 - **changelog:** Note tool row color (88d29f7)
 - **changelog:** Note contextual bar icon color (bc5fa8c)
 - **changelog:** Note contextual bar redesign (c7db72e)
