@@ -341,49 +341,57 @@ class ShapeIconPreview extends StatelessWidget {
 /// Shared [CustomPainter] for rendering an [EditorElement] shape in both the
 /// live editor canvas and scaled miniature previews.
 class EditorShapePainter extends CustomPainter {
-  const EditorShapePainter(this.element, this.scale);
+  /// Snapshots the painted properties at construction. Elements are mutated
+  /// in place (no copies), so old and new painters would otherwise share the
+  /// same object and shouldRepaint could never detect a change — which made
+  /// color edits invisible until some other repaint (e.g. a resize).
+  EditorShapePainter(EditorElement element, this.scale)
+    : _shape = element.shape ?? ShapeType.rectangle,
+      _showFill =
+          element.filled ||
+          element.shape == ShapeType.line ||
+          element.shape == ShapeType.dashedLine ||
+          element.shape == ShapeType.arrowLine,
+      _color = element.color,
+      _gradientEndColor = element.gradientEndColor,
+      _strokeColor = element.strokeColor,
+      _strokeWidth = element.strokeWidth,
+      _borderRadius = element.borderRadius;
 
-  final EditorElement element;
+  final ShapeType _shape;
+  final bool _showFill;
+  final Color _color;
+  final Color? _gradientEndColor;
+  final Color? _strokeColor;
+  final double _strokeWidth;
+  final double _borderRadius;
   final double scale;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final shape = element.shape ?? ShapeType.rectangle;
-    final isLine =
-        shape == ShapeType.line ||
-        shape == ShapeType.dashedLine ||
-        shape == ShapeType.arrowLine;
-    final showFill = element.filled || isLine;
     paintEditorShape(
       canvas,
       size,
-      shape: shape,
-      color: showFill ? element.color : Colors.transparent,
-      gradientEndColor: showFill ? element.gradientEndColor : null,
-      strokeColor: element.strokeColor,
-      strokeWidth: element.strokeWidth,
-      borderRadius: element.borderRadius,
+      shape: _shape,
+      color: _showFill ? _color : Colors.transparent,
+      gradientEndColor: _showFill ? _gradientEndColor : null,
+      strokeColor: _strokeColor,
+      strokeWidth: _strokeWidth,
+      borderRadius: _borderRadius,
       scale: scale,
     );
   }
 
   @override
-  bool shouldRepaint(covariant EditorShapePainter oldDelegate) {
-    // Elements are mutated in place (no copies), so identity comparison never
-    // fires and color/size changes would not repaint — compare the painted
-    // properties instead.
-    final o = oldDelegate.element;
-    return oldDelegate.scale != scale ||
-        o.color != element.color ||
-        o.gradientEndColor != element.gradientEndColor ||
-        o.strokeColor != element.strokeColor ||
-        o.strokeWidth != element.strokeWidth ||
-        o.borderRadius != element.borderRadius ||
-        o.shape != element.shape ||
-        o.filled != element.filled ||
-        o.flipX != element.flipX ||
-        o.flipY != element.flipY;
-  }
+  bool shouldRepaint(covariant EditorShapePainter oldDelegate) =>
+      oldDelegate.scale != scale ||
+      oldDelegate._shape != _shape ||
+      oldDelegate._showFill != _showFill ||
+      oldDelegate._color != _color ||
+      oldDelegate._gradientEndColor != _gradientEndColor ||
+      oldDelegate._strokeColor != _strokeColor ||
+      oldDelegate._strokeWidth != _strokeWidth ||
+      oldDelegate._borderRadius != _borderRadius;
 }
 
 class _IconShapePainter extends CustomPainter {
