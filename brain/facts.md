@@ -33,5 +33,5 @@ Durable facts about me and the project. Update when something becomes true.
   (`v1.0.0` release deleted). Changelog in `brain/changelog.md`
   (auto-updated and categorized from Conventional Commits via
   `tool/update_changelog.dart`, and automatically written on `v*` tag releases in CI).
-- Done: bottom bar, home templates, templates filter, create canvas sizes, drafts, canvas editor (text, shapes, photos, backgrounds, layers, undo/redo), CI with per-ABI APKs on GitHub Releases, in-app updater.
+- Done: bottom bar, home templates, templates filter, create canvas sizes, drafts, canvas editor (text, shapes, photos, backgrounds, layers, undo/redo), CI with per-ABI APKs on GitHub Releases, in-app updater. Editor depth added: full HSV color picker with gradients, text outline/shadow/decoration/vertical align, image filter presets (saturation, temperature, tint, vignette, duotone) and in-frame crop, multi-select + grouping, element smart guides, rulers/grid/margins, edge handles, 15° rotation snap, numeric position fields, background photos, grid spacing/radius, layer thumbnails/rename, local version history.
 - Next: high-quality export/share.
