@@ -81,6 +81,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   final TransformationController _zoom = TransformationController();
   bool _exportTransparent = false;
   bool _removingBg = false;
+  DraggableScrollableController? _elementsSheetController;
 
   @override
   void initState() {
@@ -99,7 +100,33 @@ class _CanvasScreenState extends State<CanvasScreen> {
     // Safety net: persist a gesture that was interrupted by leaving.
     if (_gestureOpen && _gestureDirty) _save();
     _zoom.dispose();
+    _elementsSheetController?.dispose();
     super.dispose();
+  }
+
+  void _openElementsPanel() {
+    // Dispose the previous session's controller only now that its sheet is
+    // fully off-stage; disposing during a drag notification would assert.
+    _elementsSheetController?.dispose();
+    _elementsSheetController = DraggableScrollableController()
+      ..addListener(_onElementsSheetExtent);
+    setState(() => _activeTool = EditorTool.elements);
+  }
+
+  void _closeElementsPanel() {
+    if (_activeTool != EditorTool.elements) return;
+    // Leave the controller for _openElementsPanel/dispose to clean up:
+    // the sheet is still attached while this unwind is in progress.
+    setState(() => _activeTool = null);
+  }
+
+  /// Collapse the panel once the user drags it nearly closed (Canva-style
+  /// swipe-to-dismiss); drags released higher snap back open.
+  void _onElementsSheetExtent() {
+    final controller = _elementsSheetController;
+    if (controller != null && controller.size <= 0.13 && mounted) {
+      _closeElementsPanel();
+    }
   }
 
   List<EditorElement> get _elements => _draft.elements;
@@ -1576,8 +1603,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _handleTool(EditorTool tool) async {
-    if (tool == EditorTool.elements && _activeTool == EditorTool.elements) {
-      setState(() => _activeTool = null);
+    if (tool == EditorTool.elements) {
+      if (_activeTool == EditorTool.elements) {
+        _closeElementsPanel();
+      } else {
+        _openElementsPanel();
+      }
       return;
     }
     setState(() => _activeTool = tool);
@@ -1747,9 +1778,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
     query.dispose();
   }
 
-  Widget _buildElementsPanel() {
+  Widget _buildElementsPanel({ScrollController? scrollController}) {
     return ElementsSheet(
       closeOnSelect: false,
+      scrollController: scrollController,
       onAddShape: _addShape,
       onAddGrid: _addGrid,
       onAddText: _addText,
@@ -2083,11 +2115,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           maxScale: 4,
                           child: GestureDetector(
                             onDoubleTap: () => _zoom.value = Matrix4.identity(),
-                            onTap: () {
-                              if (_activeTool == EditorTool.elements) {
-                                setState(() => _activeTool = null);
-                              }
-                            },
+                            onTap: _closeElementsPanel,
                             child: Container(
                               width: canvasWidth,
                               height: canvasHeight,
@@ -2354,10 +2382,21 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           260.0,
                           460.0,
                         ),
-                        child: MediaQuery.removePadding(
-                          context: context,
-                          removeBottom: true,
-                          child: _buildElementsPanel(),
+                        child: DraggableScrollableSheet(
+                          controller: _elementsSheetController,
+                          initialChildSize: 1,
+                          minChildSize: 0.12,
+                          maxChildSize: 1,
+                          snap: true,
+                          snapSizes: const [1.0],
+                          builder: (context, scrollController) =>
+                              MediaQuery.removePadding(
+                                context: context,
+                                removeBottom: true,
+                                child: _buildElementsPanel(
+                                  scrollController: scrollController,
+                                ),
+                              ),
                         ),
                       ),
                     EditorBottomBar(
