@@ -18,12 +18,10 @@ import '../models/editor_element.dart';
 import '../services/bg_removal_service.dart';
 import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
-import '../services/font_store.dart';
 import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/element_image.dart';
-import '../widgets/editor_slider.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/shape_painter.dart';
@@ -35,12 +33,18 @@ import 'editor/element_view.dart';
 import 'editor/corners_sheet.dart';
 import 'editor/element_action_pill.dart';
 import 'editor/effects_sheet.dart';
+import 'editor/grid_options_sheet.dart';
 import 'editor/export_sheet.dart';
+import 'editor/font_picker_sheet.dart';
+import 'editor/multi_align_sheet.dart';
 import 'editor/nudge_sheet.dart';
 import 'editor/position_sheet.dart';
 import 'editor/selection_more_sheet.dart';
 import 'editor/templates_sheet.dart';
 import 'editor/text_style_sheet.dart';
+import 'editor/transparency_sheet.dart';
+import 'editor/version_history_sheet.dart';
+import 'editor/uploads_sheet.dart';
 
 /// What undo/redo restores: elements plus the canvas background.
 class _EditorSnapshot {
@@ -452,55 +456,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _addGrid(GridDefinition grid) async {
-    var gapRatio = 0.012;
-    var radius = 0.0;
-    final insert = await showModalBottomSheet<bool>(
-      barrierColor: Colors.transparent,
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModal) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${grid.label} grid',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                _gridSlider(
-                  label: 'Spacing',
-                  value: gapRatio,
-                  min: 0,
-                  max: 0.06,
-                  valueText: '${(gapRatio * 100).round()}%',
-                  onChanged: (v) => setModal(() => gapRatio = v),
-                ),
-                _gridSlider(
-                  label: 'Corner radius',
-                  value: radius,
-                  min: 0,
-                  max: 60,
-                  valueText: '${radius.round()} px',
-                  onChanged: (v) => setModal(() => radius = v),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Add grid'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    if (insert != true) return;
+    final options = await showGridOptionsSheet(context, grid);
+    if (options == null) return;
+    final (gapRatio, radius) = options;
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
     final cells = grid.buildElements(w, h, _newId, gapRatio: gapRatio);
@@ -519,23 +477,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
-  Widget _gridSlider({
-    required String label,
-    required double value,
-    required double min,
-    required double max,
-    required String valueText,
-    required ValueChanged<double> onChanged,
-  }) {
-    return EditorSlider(
-      label: label,
-      valueText: valueText,
-      value: value,
-      min: min,
-      max: max,
-      onChanged: onChanged,
-    );
-  }
 
   Future<Directory> _uploadsDir() async {
     final dir = await getApplicationDocumentsDirectory();
@@ -939,63 +880,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   /// Canva-style transparency sheet for the selected element. The scale runs
   /// 0 (opaque) to 100 (invisible) with minus/plus steppers either side.
-  Future<void> _showTransparencySheet(EditorElement el) {
-    double opacityFor(int transparency) =>
-        (1 - transparency.clamp(0, 100) / 100).clamp(0.0, 1.0);
-    int transparencyOf(double opacity) =>
-        ((1 - opacity.clamp(0.0, 1.0)) * 100).round();
+  Future<void> _showTransparencySheet(EditorElement el) =>
+      showTransparencySheet(
+        context,
+        element: el,
+        mutate: _mutate,
+        liveUpdate: _updateElementLive,
+        startGesture: _startGesture,
+        endGesture: _endGesture,
+      );
 
-    return GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
-      context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (sheetContext) => Material(
-        type: MaterialType.transparency,
-        child: StatefulBuilder(
-          builder: (context, setSheet) {
-            final pct = transparencyOf(el.opacity);
-            void step(int delta) {
-              _mutate(() {
-                el.opacity = opacityFor(pct + delta);
-              });
-              setSheet(() {});
-            }
-
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-              child: EditorSlider(
-                label: 'Transparency',
-                valueText: '$pct%',
-                sliderKey: const ValueKey('transparency-slider'),
-                value: pct.toDouble(),
-                min: 0,
-                max: 100,
-                divisions: 100,
-                leading: _StepButton(
-                  icon: Icons.remove,
-                  tooltip: 'Less transparent',
-                  onTap: pct <= 0 ? null : () => step(-1),
-                ),
-                trailing: _StepButton(
-                  icon: Icons.add,
-                  tooltip: 'More transparent',
-                  onTap: pct >= 100 ? null : () => step(1),
-                ),
-                onChangeStart: (_) => _startGesture(),
-                onChanged: (v) {
-                  el.opacity = opacityFor(v.round());
-                  _updateElementLive(el);
-                  setSheet(() {});
-                },
-                onChangeEnd: (_) => _endGesture(),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
 
   /// 'More' sheet from the selection pill: a labeled action grid.
   Future<void> _showSelectionMoreSheet() {
@@ -1435,156 +1329,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
     }
   }
 
-  Future<void> _pickFont(EditorElement el) async {
-    await FontStore.loadAll();
-    if (!mounted) return;
-    final picked = await showModalBottomSheet<String?>(
-      barrierColor: Colors.transparent,
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModal) {
-          final customFonts = FontStore.fonts;
-          return SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.75,
-              ),
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Font',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                        ),
-                        FilledButton.icon(
-                          onPressed: () async {
-                            try {
-                              final imported =
-                                  await FontStore.importFromPicker();
-                              if (imported == null || !context.mounted) return;
-                              Navigator.pop(context, imported.family);
-                            } catch (e) {
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Could not import font: $e'),
-                                ),
-                              );
-                            }
-                          },
-                          icon: const Icon(
-                            PhosphorIconsRegular.uploadSimple,
-                            size: 16,
-                          ),
-                          label: const Text('Import .ttf'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Text(
-                      'Have a custom font like Preeti? Import its .ttf or .otf file from your phone.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  if (customFonts.isNotEmpty) ...[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                      child: Text(
-                        'Imported',
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                      ),
-                    ),
-                    for (final font in customFonts)
-                      ListTile(
-                        title: Text(
-                          font.label,
-                          style: TextStyle(fontFamily: font.family),
-                        ),
-                        subtitle: Text(
-                          'नमस्ते · SajiloDesign',
-                          style: TextStyle(
-                            fontFamily: font.family,
-                            fontSize: 16,
-                          ),
-                        ),
-                        selected: el.fontFamily == font.family,
-                        trailing: IconButton(
-                          icon: const Icon(
-                            PhosphorIconsRegular.trash,
-                            size: 18,
-                          ),
-                          tooltip: 'Remove font',
-                          onPressed: () async {
-                            await FontStore.remove(font);
-                            if (!context.mounted) return;
-                            if (el.fontFamily == font.family) {
-                              _updateElement(el, () => el.fontFamily = null);
-                            }
-                            setModal(() {});
-                          },
-                        ),
-                        onTap: () => Navigator.pop(context, font.family),
-                      ),
-                    const Divider(),
-                  ],
-                  for (final font in editorFonts)
-                    ListTile(
-                      title: Text(
-                        font.label,
-                        style: TextStyle(
-                          fontFamily: font.family,
-                          fontVariations: font.variableWeight
-                              ? const [FontVariation('wght', 500)]
-                              : null,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'नमस्ते · SajiloDesign',
-                        style: TextStyle(
-                          fontFamily: font.family,
-                          fontSize: 16,
-                          fontVariations: font.variableWeight
-                              ? const [FontVariation('wght', 400)]
-                              : null,
-                        ),
-                      ),
-                      selected: el.fontFamily == font.family,
-                      trailing: el.fontFamily == font.family
-                          ? Icon(
-                              PhosphorIconsRegular.caretRight,
-                              size: 16,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            )
-                          : null,
-                      onTap: () => Navigator.pop(context, font.family ?? ''),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-    if (picked != null) {
-      _updateElement(el, () => el.fontFamily = picked.isEmpty ? null : picked);
-    }
-  }
+  Future<void> _pickFont(EditorElement el) => showFontPicker(
+    context,
+    element: el,
+    updateElement: _updateElement,
+  );
+
 
   /// Applies [change] to [el] as one undoable step. The change runs inside the
   /// history capture, so undo restores the value from before it.
@@ -1727,141 +1477,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showMultiAlignSheet() async {
-    final list = _selectionList;
-    if (list.length < 2) return;
-
-    Rect bounds() => list
-        .map((e) => Rect.fromLTWH(e.x, e.y, e.width, e.height))
-        .reduce((a, b) => a.expandToInclude(b));
-
-    void apply(void Function(Rect bounds) fn) {
-      final r = bounds();
-      _mutate(() => fn(r));
-    }
-
-    Widget option(String label, void Function(Rect bounds) fn) =>
-        OutlinedButton(onPressed: () => apply(fn), child: Text(label));
-
-    await GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
-      context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (context) => Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Align ${list.length} elements',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    option('Left', (r) {
-                      for (final e in list) {
-                        e.x = r.left;
-                      }
-                    }),
-                    option('Center', (r) {
-                      for (final e in list) {
-                        e.x = r.center.dx - e.width / 2;
-                      }
-                    }),
-                    option('Right', (r) {
-                      for (final e in list) {
-                        e.x = r.right - e.width;
-                      }
-                    }),
-                    option('Top', (r) {
-                      for (final e in list) {
-                        e.y = r.top;
-                      }
-                    }),
-                    option('Middle', (r) {
-                      for (final e in list) {
-                        e.y = r.center.dy - e.height / 2;
-                      }
-                    }),
-                    option('Bottom', (r) {
-                      for (final e in list) {
-                        e.y = r.bottom - e.height;
-                      }
-                    }),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  'Space evenly',
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ActionChip(
-                      label: const Text('Horizontal'),
-                      onPressed: list.length < 3
-                          ? null
-                          : () {
-                              final sorted = [...list]
-                                ..sort((a, b) => a.x.compareTo(b.x));
-                              final r = bounds();
-                              final total = sorted.fold(
-                                0.0,
-                                (sum, e) => sum + e.width,
-                              );
-                              final gap =
-                                  (r.width - total) / (sorted.length - 1);
-                              _mutate(() {
-                                var x = r.left;
-                                for (final e in sorted) {
-                                  e.x = x;
-                                  x += e.width + gap;
-                                }
-                              });
-                            },
-                    ),
-                    ActionChip(
-                      label: const Text('Vertical'),
-                      onPressed: list.length < 3
-                          ? null
-                          : () {
-                              final sorted = [...list]
-                                ..sort((a, b) => a.y.compareTo(b.y));
-                              final r = bounds();
-                              final total = sorted.fold(
-                                0.0,
-                                (sum, e) => sum + e.height,
-                              );
-                              final gap =
-                                  (r.height - total) / (sorted.length - 1);
-                              _mutate(() {
-                                var y = r.top;
-                                for (final e in sorted) {
-                                  e.y = y;
-                                  y += e.height + gap;
-                                }
-                              });
-                            },
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    await showMultiAlignSheet(
+      context,
+      elements: _selectionList,
+      mutate: _mutate,
     );
   }
+
 
   void _showLayersSheet() {
     showModalBottomSheet(
@@ -2002,13 +1624,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
-  String _formatVersionTime(DateTime t) {
-    final local = t.toLocal();
-    final hh = local.hour.toString().padLeft(2, '0');
-    final mm = local.minute.toString().padLeft(2, '0');
-    return '${local.day}/${local.month} · $hh:$mm';
-  }
-
   void _restoreVersion(Draft version) {
     _pushHistory();
     setState(() {
@@ -2022,76 +1637,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _save();
   }
 
-  Future<void> _showVersionHistory() async {
-    final versions = await VersionStore.load(_draft.id);
-    if (!mounted) return;
-    await showModalBottomSheet(
-      barrierColor: Colors.transparent,
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.55,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Version history',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  if (versions.isNotEmpty)
-                    TextButton(
-                      onPressed: () async {
-                        await VersionStore.clear(_draft.id);
-                        if (context.mounted) Navigator.pop(context);
-                      },
-                      child: const Text('Clear'),
-                    ),
-                ],
-              ),
-            ),
-            Flexible(
-              child: versions.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('No saved versions yet.'),
-                    )
-                  : ListView(
-                      shrinkWrap: true,
-                      children: [
-                        for (final (i, v) in versions.reversed.indexed)
-                          ListTile(
-                            leading: const Icon(
-                              PhosphorIconsRegular.arrowCounterClockwise,
-                            ),
-                            title: Text(_formatVersionTime(v.savedAt)),
-                            subtitle: Text(
-                              '${v.draft.elements.length} elements · '
-                              '${v.draft.sizeLabel}',
-                            ),
-                            trailing: i == 0
-                                ? const Text('Latest')
-                                : const Text('Restore'),
-                            onTap: () {
-                              Navigator.pop(context);
-                              _restoreVersion(v.draft);
-                            },
-                          ),
-                      ],
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Future<void> _showVersionHistory() => showVersionHistorySheet(
+    context,
+    draftId: _draft.id,
+    onRestore: _restoreVersion,
+  );
+
 
   String _labelFor(EditorElement e) {
     final custom = e.name?.trim();
@@ -2309,150 +1860,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _showUploadsSheet() async {
     // The list is kept fresh on import/removal; opening must not wait on IO.
     unawaited(_loadUploads());
-    var query = '';
     await showModalBottomSheet(
       barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModal) {
-          final q = query.trim().toLowerCase();
-          final uploads = q.isEmpty
-              ? _uploads
-              : _uploads
-                    .where(
-                      (f) => f.path.split('/').last.toLowerCase().contains(q),
-                    )
-                    .toList();
-          return ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.6,
-            ),
-            child: Padding(
-              // Keep the sheet content above the keyboard while searching.
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: TextField(
-                      onChanged: (value) => setModal(() => query = value),
-                      decoration: const InputDecoration(
-                        hintText: 'Search uploads…',
-                        isDense: true,
-                        prefixIcon: Icon(
-                          PhosphorIconsRegular.magnifyingGlass,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () async {
-                          final path = await _pickAndStoreImage(
-                            ImageSource.gallery,
-                          );
-                          if (path == null || !mounted) return;
-                          setModal(() {});
-                        },
-                        icon: const Icon(
-                          PhosphorIconsRegular.uploadSimple,
-                          size: 18,
-                        ),
-                        label: const Text('Upload files'),
-                      ),
-                    ),
-                  ),
-                  Flexible(
-                    child: uploads.isEmpty && q.isNotEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text('No uploads match "$query"'),
-                          )
-                        : Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: GridView.builder(
-                                  shrinkWrap: true,
-                                  padding: const EdgeInsets.all(16),
-                                  gridDelegate:
-                                      const SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 3,
-                                        crossAxisSpacing: 8,
-                                        mainAxisSpacing: 8,
-                                      ),
-                                  // Canva-style: the camera is the first tile.
-                                  itemCount: uploads.length + (q.isEmpty ? 1 : 0),
-                                  itemBuilder: (context, i) {
-                                    final index = q.isEmpty ? i - 1 : i;
-                                    if (index < 0) return _cameraTile(context);
-                                    return GestureDetector(
-                                      onTap: () {
-                                        Navigator.pop(context);
-                                        _addImagePath(uploads[index].path);
-                                      },
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: ElementImage(
-                                          path: uploads[index].path,
-                                          fit: BoxFit.cover,
-                                          cacheWidth: 300,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                              if (uploads.isEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.only(bottom: 16),
-                                  child: Text('No uploads yet'),
-                                ),
-                            ],
-                          ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  /// First tile of the uploads grid: shoot a photo and drop it on the canvas.
-  Widget _cameraTile(BuildContext sheetContext) {
-    return GestureDetector(
-      onTap: () async {
-        final path = await _pickAndStoreImage(ImageSource.camera);
-        if (path == null || !mounted) return;
-        if (sheetContext.mounted) Navigator.pop(sheetContext);
-        _addImagePath(path);
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFFF3F4F6),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(PhosphorIconsRegular.camera, size: 24),
-            SizedBox(height: 4),
-            Text(
-              'Camera',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
+      builder: (context) => UploadsSheet(
+        uploads: _uploads,
+        onAdd: _addImagePath,
+        onPickFile: () => _pickAndStoreImage(ImageSource.gallery),
+        onTakePhoto: () => _pickAndStoreImage(ImageSource.camera),
       ),
     );
   }
@@ -3065,47 +2481,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
 }
 
 /// Circular minus/plus stepper used beside sliders in editor sheets.
-class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.white,
-        shape: CircleBorder(
-          side: BorderSide(
-            color: enabled ? Colors.black26 : const Color(0xFFE5E7EB),
-          ),
-        ),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(
-              icon,
-              size: 20,
-              color: enabled ? Colors.black : Colors.black26,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Rename-layer dialog body owning its text controller.
 class _RenameDialog extends StatefulWidget {
   const _RenameDialog({required this.initial});
