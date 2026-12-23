@@ -57,7 +57,8 @@ class ColorPickerSheet extends StatefulWidget {
     return showModalBottomSheet<ColorSelection>(
       context: context,
       isScrollControlled: true,
-      barrierColor: Colors.black26,
+      // Keep the canvas fully visible while choosing colors (no dimming).
+      barrierColor: Colors.transparent,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
