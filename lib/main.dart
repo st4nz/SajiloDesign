@@ -43,6 +43,9 @@ ThemeData _buildTheme() {
   return ThemeData(
     useMaterial3: true,
     fontFamily: 'Poppins',
+    // Anything Poppins lacks (Devanagari, emoji) falls back to a bundled
+    // Noto face instead of the engine's missing-glyph boxes.
+    fontFamilyFallback: const ['NotoSansDevanagari'],
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
     dividerColor: scheme.outlineVariant,
