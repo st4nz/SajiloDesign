@@ -5,6 +5,7 @@ import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/screens/editor/element_action_pill.dart';
+import 'package:design_maker/screens/editor/bar_action_icons.dart';
 import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
@@ -1090,6 +1091,7 @@ void main() {
 
     await tester.tap(find.text('Text'));
     await tester.pumpAndSettle();
+    expect(find.byType(TransparencyGlyph), findsOneWidget);
     await tester.tap(find.byTooltip('Transparency'));
     await tester.pumpAndSettle();
 

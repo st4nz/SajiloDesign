@@ -20,6 +20,7 @@ class EditorBarAction {
     required this.onTap,
     this.highlight = false,
     this.swatchColor,
+    this.glyph,
   });
 
   final IconData icon;
@@ -29,6 +30,11 @@ class EditorBarAction {
   /// When set, the action renders a filled color circle instead of its icon
   /// (Canva-style 'Color' entry showing the element's current color).
   final Color? swatchColor;
+
+  /// Custom icon shown instead of [icon] when [swatchColor] is unset. Used
+  /// for actions whose meaning a stock icon does not carry (transparency,
+  /// stroke color).
+  final Widget? glyph;
 
   /// Marks the entry as the current mode (e.g. the Done button).
   final bool highlight;
@@ -150,6 +156,7 @@ class _SelectionBar extends StatelessWidget {
                           icon: action.icon,
                           label: action.label,
                           swatchColor: action.swatchColor,
+                          glyph: action.glyph,
                           onTap: action.onTap,
                         ),
                     ],
@@ -199,11 +206,13 @@ class _SelectionAction extends StatelessWidget {
     required this.label,
     required this.swatchColor,
     required this.onTap,
+    this.glyph,
   });
 
   final IconData icon;
   final String label;
   final Color? swatchColor;
+  final Widget? glyph;
   final VoidCallback onTap;
 
   @override
@@ -233,7 +242,7 @@ class _SelectionAction extends StatelessWidget {
                             ),
                           ),
                         )
-                      : Icon(icon, size: 24, color: Colors.black),
+                      : glyph ?? Icon(icon, size: 24, color: Colors.black),
                 ),
               ),
               const SizedBox(height: 4),

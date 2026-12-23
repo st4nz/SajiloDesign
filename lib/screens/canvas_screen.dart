@@ -29,6 +29,7 @@ import '../widgets/shape_painter.dart';
 import '../widgets/snap_helper.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
+import 'editor/bar_action_icons.dart';
 import 'editor/color_swatch_strip.dart';
 import 'editor/corners_sheet.dart';
 import 'editor/element_action_pill.dart';
@@ -992,9 +993,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
         EditorBarAction(
           icon: Icons.border_color,
           label: 'Stroke color',
-          swatchColor: el.strokeStyle == StrokeStyle.none
-              ? null
-              : el.strokeColor,
+          glyph: StrokeColorGlyph(
+            color: el.strokeColor,
+            visible: el.strokeStyle != StrokeStyle.none && el.strokeWidth > 0,
+          ),
           onTap: _openStrokeColorStrip,
         ),
       if (el.type == ElementType.text)
@@ -1050,6 +1052,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       EditorBarAction(
         icon: Icons.opacity,
         label: 'Transparency',
+        glyph: const TransparencyGlyph(),
         onTap: () => _showTransparencySheet(el),
       ),
       EditorBarAction(

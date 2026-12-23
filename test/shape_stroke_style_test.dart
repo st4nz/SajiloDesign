@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
+import 'package:design_maker/screens/editor/bar_action_icons.dart';
 import 'package:design_maker/screens/editor/color_swatch_strip.dart';
 import 'package:design_maker/screens/editor/effects_sheet.dart';
 import 'package:design_maker/widgets/shape_painter.dart';
@@ -277,7 +278,7 @@ void main() {
     expect(find.byTooltip('Color'), findsOneWidget);
     final strokeAction = find.byTooltip('Stroke color');
     expect(strokeAction, findsOneWidget);
-    expect(find.byIcon(Icons.border_color), findsOneWidget);
+    expect(find.byType(StrokeColorGlyph), findsOneWidget);
 
     await tester.ensureVisible(strokeAction);
     await tester.tap(strokeAction);
