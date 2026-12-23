@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **editor:** Canva-style selection pill and element-specific bottom bar (2a23329)
 - **elements:** Grab handle drags to expand and dismiss the panel (4cb5db5)
 - **elements:** Panel expands over the canvas like Canva (93d4879)
 - **elements:** Swipe the inline panel down to dismiss it (835f818)
@@ -46,6 +47,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note handle scroll fix (17e6499)
 - **changelog:** Note draggable handle (18ba911)
 - **changelog:** Note expandable elements panel (d36a10a)
 - **changelog:** Note delete toast removal (a1f94c0)
