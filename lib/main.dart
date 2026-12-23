@@ -18,8 +18,7 @@ import 'services/font_store.dart';
 import 'widgets/glass_surface.dart';
 import 'widgets/update_prompt.dart';
 
-ThemeData _buildTheme(Brightness brightness) {
-  final isDark = brightness == Brightness.dark;
+ThemeData _buildTheme() {
   const red = Color(0xFFD62828);
   const brightRed = Color(0xFFEF4444);
   const surface = Color(0xFFFFFFFF);
@@ -28,25 +27,23 @@ ThemeData _buildTheme(Brightness brightness) {
   const mutedInk = Color(0xFF6B7280);
   const hairline = Color(0xFFECEEF1);
 
-  final scheme = ColorScheme.fromSeed(seedColor: red, brightness: brightness)
-      .copyWith(
-        primary: red,
-        onPrimary: Colors.white,
-        secondary: brightRed,
-        onSecondary: Colors.white,
-        tertiary: const Color(0xFF8F1D1D),
-        surface: isDark ? const Color(0xFF111214) : surface,
-        onSurface: isDark ? const Color(0xFFF5F6F8) : ink,
-        onSurfaceVariant: isDark ? const Color(0xFF9CA3AF) : mutedInk,
-        surfaceContainerHighest: isDark ? const Color(0xFF1F2126) : softSurface,
-        outlineVariant: isDark ? const Color(0xFF282B31) : hairline,
-      );
-  final baseText = (isDark ? ThemeData.dark() : ThemeData.light()).textTheme;
+  final scheme = ColorScheme.fromSeed(seedColor: red).copyWith(
+    primary: red,
+    onPrimary: Colors.white,
+    secondary: brightRed,
+    onSecondary: Colors.white,
+    tertiary: const Color(0xFF8F1D1D),
+    surface: surface,
+    onSurface: ink,
+    onSurfaceVariant: mutedInk,
+    surfaceContainerHighest: softSurface,
+    outlineVariant: hairline,
+  );
+  final baseText = ThemeData.light().textTheme;
   return ThemeData(
     useMaterial3: true,
     fontFamily: 'Poppins',
     colorScheme: scheme,
-    brightness: brightness,
     scaffoldBackgroundColor: scheme.surface,
     dividerColor: scheme.outlineVariant,
     splashFactory: InkSparkle.splashFactory,
@@ -151,13 +148,13 @@ ThemeData _buildTheme(Brightness brightness) {
     ),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: isDark ? const Color(0xFF1A1C21) : softSurface,
+      color: softSurface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       margin: EdgeInsets.zero,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: isDark ? const Color(0xFF1F2126) : softSurface,
+      fillColor: softSurface,
       hintStyle: TextStyle(
         fontFamily: 'Poppins',
         fontSize: 13.5,
@@ -205,12 +202,10 @@ ThemeData _buildTheme(Brightness brightness) {
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: isDark ? const Color(0xFF1A1C21) : Colors.white,
+      backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      dragHandleColor: isDark
-          ? const Color(0xFF3E424B)
-          : const Color(0xFFD5D8DE),
+      dragHandleColor: const Color(0xFFD5D8DE),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -244,7 +239,7 @@ class DesignMakerApp extends StatelessWidget {
       child: MaterialApp(
         title: 'SajiloDesign',
         debugShowCheckedModeBanner: false,
-        theme: _buildTheme(Brightness.light),
+        theme: _buildTheme(),
         themeMode: ThemeMode.light,
         home: const SplashGate(child: AppShell()),
       ),
