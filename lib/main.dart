@@ -47,6 +47,13 @@ ThemeData _buildTheme() {
     scaffoldBackgroundColor: scheme.surface,
     dividerColor: scheme.outlineVariant,
     splashFactory: InkSparkle.splashFactory,
+    // Fade-through is lighter than the default zoom transition: no scaled
+    // full-page raster during every route push.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+      },
+    ),
     textTheme: baseText.copyWith(
       headlineLarge: TextStyle(
         fontFamily: 'Poppins',
