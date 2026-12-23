@@ -9,28 +9,33 @@ class SplashScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
+      // FittedBox keeps the lockup on one line even in very narrow
+      // viewports (e.g. web debug windows) instead of overflowing.
       body: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              'सजिलो',
-              style: theme.textTheme.headlineLarge?.copyWith(
-                fontFamily: 'Mukta',
-                color: theme.colorScheme.onSurface,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                'सजिलो',
+                style: theme.textTheme.headlineLarge?.copyWith(
+                  fontFamily: 'Mukta',
+                  color: theme.colorScheme.onSurface,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'Design.',
-              style: theme.textTheme.headlineLarge?.copyWith(
-                fontFamily: 'Poppins',
-                color: theme.colorScheme.primary,
+              const SizedBox(width: 8),
+              Text(
+                'Design.',
+                style: theme.textTheme.headlineLarge?.copyWith(
+                  fontFamily: 'Poppins',
+                  color: theme.colorScheme.primary,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
