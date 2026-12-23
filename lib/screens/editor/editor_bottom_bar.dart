@@ -157,9 +157,7 @@ class _BottomTool extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = selected
-        ? theme.colorScheme.onSurface
-        : theme.colorScheme.onSurfaceVariant;
+    const color = Colors.black;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
