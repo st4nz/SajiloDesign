@@ -1765,9 +1765,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
       context: context,
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModal) => SizedBox(
-          height: MediaQuery.of(context).size.height * 0.6,
+        builder: (context, setModal) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.6,
+          ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -1788,8 +1791,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
                   ],
                 ),
               ),
-              Expanded(
+              Flexible(
                 child: ReorderableListView(
+                  shrinkWrap: true,
                   onReorderItem: (oldIndex, newIndex) {
                     _mutate(() {
                       final display = _elements.reversed.toList();
@@ -1920,9 +1924,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
       barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
-      builder: (context) => SizedBox(
-        height: MediaQuery.of(context).size.height * 0.55,
+      builder: (context) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.55,
+        ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
@@ -1945,10 +1952,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 ],
               ),
             ),
-            Expanded(
+            Flexible(
               child: versions.isEmpty
-                  ? const Center(child: Text('No saved versions yet.'))
+                  ? const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('No saved versions yet.'),
+                    )
                   : ListView(
+                      shrinkWrap: true,
                       children: [
                         for (final (i, v) in versions.reversed.indexed)
                           ListTile(
@@ -2225,9 +2236,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
       barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
-      builder: (context) => SizedBox(
-        height: MediaQuery.of(context).size.height * 0.6,
+      builder: (context) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.6,
+        ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
@@ -2236,10 +2250,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            Expanded(
+            Flexible(
               child: _uploads.isEmpty
-                  ? const Center(child: Text('No uploads yet'))
+                  ? const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('No uploads yet'),
+                    )
                   : GridView.builder(
+                      shrinkWrap: true,
                       padding: const EdgeInsets.all(12),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
