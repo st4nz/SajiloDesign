@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **editor:** Canva color flow — quick swatch strip above bar, compact gradient tab (5bd97b1)
 - **editor:** Canva-style color picker with live preview, alpha slider and gradient styles (6c22a7b)
 - **editor:** Pan the selection above contextual panels so the canvas stays visible (Canva behavior) (377170b)
 - **editor:** Floating Canva-style contextual bar with labels, color swatch and raised Done circle (e326a5f)
@@ -65,6 +66,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note toggle polish (0143b24)
 - **changelog:** Note picker polish (d4fe11f)
 - **changelog:** Note color picker redesign (3bccb24)
 - **changelog:** Note selection panning above panels (e236f70)
