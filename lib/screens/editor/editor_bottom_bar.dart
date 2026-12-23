@@ -210,10 +210,8 @@ class _SelectionAction extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: SizedBox(
-            width: 56,
-            child: Column(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+          child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
@@ -241,8 +239,8 @@ class _SelectionAction extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
                     color: Colors.black,
                   ),
                 ),
