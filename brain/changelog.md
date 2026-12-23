@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **theme:** Replace red accent with neutral ink so no icon or control renders red (eb7abb5)
 - **editor:** Redesign selection more sheet as labeled action grid with neutral icons (845ff01)
 - **editor:** Canva-style selection pill and element-specific bottom bar (2a23329)
 - **elements:** Grab handle drags to expand and dismiss the panel (4cb5db5)
@@ -50,6 +51,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note more-sheet redesign (97260b6)
 - **changelog:** Note align sheet controller fix (0be7b28)
 - **changelog:** Note slider material fix (77bc45a)
 - **changelog:** Note selection pill and contextual bottom bar (20fcffd)
