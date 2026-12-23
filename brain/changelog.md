@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **editor:** Floating Canva-style contextual bar with labels, color swatch and raised Done circle (e326a5f)
 - **editor:** Canva-style icon-only contextual bottom bar and tap-canvas-to-deselect (da39ebb)
 - **theme:** Replace red accent with neutral ink so no icon or control renders red (eb7abb5)
 - **editor:** Redesign selection more sheet as labeled action grid with neutral icons (845ff01)
@@ -57,6 +58,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note tool row color (88d29f7)
 - **changelog:** Note contextual bar icon color (bc5fa8c)
 - **changelog:** Note contextual bar redesign (c7db72e)
 - **changelog:** Note icon color fix (dd49578)
