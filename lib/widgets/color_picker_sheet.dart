@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/editor_element.dart';
+import 'checkerboard.dart';
 import 'shape_painter.dart';
 
 /// Result of [ColorPickerSheet]: a solid color or a two-stop gradient
@@ -775,17 +776,7 @@ class _DotKnob extends StatelessWidget {
 /// Light checkerboard used under the alpha slider.
 class _CheckerPainter extends CustomPainter {
   @override
-  void paint(Canvas canvas, Size size) {
-    const cell = 8.0;
-    final light = Paint()..color = const Color(0xFFE5E7EB);
-    final dark = Paint()..color = const Color(0xFFCBD5E1);
-    for (var y = 0.0; y < size.height; y += cell) {
-      for (var x = 0.0; x < size.width; x += cell) {
-        final even = ((x / cell).floor() + (y / cell).floor()).isEven;
-        canvas.drawRect(Rect.fromLTWH(x, y, cell, cell), even ? light : dark);
-      }
-    }
-  }
+  void paint(Canvas canvas, Size size) => paintCheckerboard(canvas, size);
 
   @override
   bool shouldRepaint(covariant _CheckerPainter oldDelegate) => false;

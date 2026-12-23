@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/checkerboard.dart';
+
 /// Canva-style quick swatch strip shown above the contextual bar when Color
 /// is tapped: rainbow + (full picker), transparent, current color, presets,
 /// and an expand arrow that opens the full color picker sheet.
@@ -165,15 +167,7 @@ class _Swatch extends StatelessWidget {
 class _TransparentPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    const cell = 6.0;
-    final light = Paint()..color = const Color(0xFFE5E7EB);
-    final dark = Paint()..color = const Color(0xFFCBD5E1);
-    for (var y = 0.0; y < size.height; y += cell) {
-      for (var x = 0.0; x < size.width; x += cell) {
-        final even = ((x / cell).floor() + (y / cell).floor()).isEven;
-        canvas.drawRect(Rect.fromLTWH(x, y, cell, cell), even ? light : dark);
-      }
-    }
+    paintCheckerboard(canvas, size, cell: 6);
     canvas.drawLine(
       Offset.zero,
       Offset(size.width, size.height),

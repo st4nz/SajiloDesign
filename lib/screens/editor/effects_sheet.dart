@@ -1,10 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/color_picker_sheet.dart';
+import '../../widgets/dash_path.dart';
 import '../../widgets/editor_slider.dart';
 import '../../widgets/element_style_helpers.dart';
 
@@ -696,12 +695,10 @@ class _StrokeStyleGlyphPainter extends CustomPainter {
         canvas.drawLine(Offset(0, cy), Offset(size.width, cy), paint);
         return;
     }
-    var x = 0.0;
-    while (x < size.width) {
-      final end = math.min(x + dash, size.width);
-      canvas.drawLine(Offset(x, cy), Offset(end, cy), paint);
-      x = end + gap;
-    }
+    final line = Path()
+      ..moveTo(0, cy)
+      ..lineTo(size.width, cy);
+    canvas.drawPath(dashPath(line, dash: dash, gap: gap), paint);
   }
 
   @override

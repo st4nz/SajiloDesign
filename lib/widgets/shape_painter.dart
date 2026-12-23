@@ -3,22 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../models/editor_element.dart';
+import 'dash_path.dart';
 
 /// Smooth cubic-eased vertical scrim gradient (eliminates banding/kinks).
 LinearGradient buildSmoothFadeGradient(Color start, Color end) {
-  const steps = 11;
-  const solidAt = 0.68;
-  final stops = <double>[];
-  final colors = <Color>[];
-  for (var i = 0; i < steps; i++) {
-    final t = (i / (steps - 1)) * solidAt;
-    final u = i / (steps - 1);
-    final eased = u * u * (3 - 2 * u); // smoothstep
-    stops.add(t);
-    colors.add(Color.lerp(start, end, eased)!);
-  }
-  stops.add(1.0);
-  colors.add(end);
+  final (stops, colors) = _easedStops(start, end);
   return LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
@@ -298,21 +287,7 @@ void _drawStyledStroke(
       canvas.drawPath(path, paint);
       return;
   }
-  canvas.drawPath(_dashPath(path, dash: dash, gap: gap), paint);
-}
-
-/// Splits [source] into dashes of [dash] length separated by [gap].
-Path _dashPath(Path source, {required double dash, required double gap}) {
-  final out = Path();
-  for (final metric in source.computeMetrics()) {
-    var distance = 0.0;
-    while (distance < metric.length) {
-      final end = math.min(distance + dash, metric.length);
-      out.addPath(metric.extractPath(distance, end), Offset.zero);
-      distance = end + gap;
-    }
-  }
-  return out;
+  canvas.drawPath(dashPath(path, dash: dash, gap: gap), paint);
 }
 
 /// Builds a closed vector [Path] for polygon/callout/symbol shapes.

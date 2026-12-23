@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/checkerboard.dart';
+import '../../widgets/dash_path.dart';
+
 /// Custom contextual-bar icon for Transparency: a rounded checkerboard,
 /// the universal "transparent" pattern.
 class TransparencyGlyph extends StatelessWidget {
@@ -51,20 +54,12 @@ class _CheckerGlyphPainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(5));
     canvas.save();
     canvas.clipRRect(rrect);
-    const cells = 5;
-    final cw = size.width / cells;
-    final ch = size.height / cells;
-    final light = Paint()..color = const Color(0xFFE5E7EB);
-    final dark = Paint()..color = const Color(0xFF9CA3AF);
-    for (var y = 0; y < cells; y++) {
-      for (var x = 0; x < cells; x++) {
-        final even = (x + y).isEven;
-        canvas.drawRect(
-          Rect.fromLTWH(x * cw, y * ch, cw + 0.5, ch + 0.5),
-          even ? light : dark,
-        );
-      }
-    }
+    paintCheckerboard(
+      canvas,
+      size,
+      cell: size.width / 5,
+      dark: const Color(0xFF9CA3AF),
+    );
     canvas.restore();
     canvas.drawRRect(
       rrect.deflate(0.7),
@@ -99,15 +94,7 @@ class _StrokeGlyphPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round;
-      // Dashed curve drawn by sampling the path metric.
-      for (final metric in path.computeMetrics()) {
-        var d = 0.0;
-        while (d < metric.length) {
-          final end = (d + 3.2).clamp(0.0, metric.length);
-          canvas.drawPath(metric.extractPath(d, end), paint);
-          d = end + 3.2;
-        }
-      }
+      canvas.drawPath(dashPath(path, dash: 3.2, gap: 3.2), paint);
       return;
     }
     final paint = Paint()
