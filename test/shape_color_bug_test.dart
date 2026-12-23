@@ -52,8 +52,11 @@ void main() {
     await tester.pump(kDoubleTapTimeout);
     await tester.pumpAndSettle();
 
-    // Open the color picker from the contextual bar.
+    // Open the quick swatch strip from the contextual bar, then the full
+    // picker from the strip's expand arrow (Canva flow).
     await tester.tap(find.byTooltip('Color'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More colors'));
     await tester.pumpAndSettle();
 
     // Type a hex color and confirm.

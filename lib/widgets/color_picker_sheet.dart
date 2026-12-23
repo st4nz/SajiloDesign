@@ -91,6 +91,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
   );
   late double _alpha = widget.initial.a;
   late bool _gradient = widget.initialGradientEnd != null;
+  late bool _showDetail = !_gradient;
   late GradientStyle _style = widget.initialStyle ?? GradientStyle.fade;
   bool _editingEnd = false;
   late final TextEditingController _hex = TextEditingController(
@@ -198,41 +199,35 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header: centered color name, check to apply.
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Center(
-                  child: Text(
-                    widget.title ?? _colorName(active.toColor()),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                Positioned(
-                  right: 0,
-                  child: Tooltip(
-                    message: 'Done',
-                    child: InkWell(
-                      onTap: () => Navigator.of(context).pop(_selection()),
-                      customBorder: const CircleBorder(),
-                      child: const Padding(
-                        padding: EdgeInsets.all(6),
-                        child: Icon(Icons.check, size: 26, color: Colors.black),
-                      ),
+            // Header: centered color name, check to apply. The compact
+            // gradient view (like Canva) shows only the check button.
+            if (_showDetail)
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Center(
+                    child: Text(
+                      widget.title ?? _colorName(active.toColor()),
+                      style: theme.textTheme.titleMedium,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _svField(active),
-            const SizedBox(height: 14),
-            _hueBar(active.hue),
-            const SizedBox(height: 12),
-            _alphaBar(),
-            const SizedBox(height: 14),
-            _hexRow(),
-            const SizedBox(height: 14),
+                  _checkButton(),
+                ],
+              )
+            else
+              Align(alignment: Alignment.centerRight, child: _checkButton()),
+            if (_showDetail) ...[
+              const SizedBox(height: 12),
+              _svField(active),
+              const SizedBox(height: 14),
+              _hueBar(active.hue),
+              const SizedBox(height: 12),
+              _alphaBar(),
+              const SizedBox(height: 14),
+              _hexRow(),
+              const SizedBox(height: 14),
+            ] else
+              const SizedBox(height: 10),
             _modeToggle(),
             if (widget.allowGradient && _gradient) ...[
               const SizedBox(height: 16),
@@ -246,6 +241,20 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
             ],
             const SizedBox(height: 6),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _checkButton() {
+    return Tooltip(
+      message: 'Done',
+      child: InkWell(
+        onTap: () => Navigator.of(context).pop(_selection()),
+        customBorder: const CircleBorder(),
+        child: const Padding(
+          padding: EdgeInsets.all(6),
+          child: Icon(Icons.check, size: 26, color: Colors.black),
         ),
       ),
     );
@@ -352,14 +361,22 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
         pill(
           'Color',
           !_gradient,
-          _gradient ? () => setState(() => _gradient = false) : null,
+          _gradient
+              ? () => setState(() {
+                  _gradient = false;
+                  _showDetail = true;
+                })
+              : null,
         ),
         const SizedBox(width: 8),
         pill(
           'Gradient',
           _gradient,
           widget.allowGradient && !_gradient
-              ? () => setState(() => _gradient = true)
+              ? () => setState(() {
+                  _gradient = true;
+                  _showDetail = false;
+                })
               : null,
         ),
       ],
@@ -395,7 +412,10 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
           'Start',
           _startColor(),
           !_editingEnd,
-          () => setState(() => _editingEnd = false),
+          () => setState(() {
+            _editingEnd = false;
+            _showDetail = true;
+          }),
         ),
         const SizedBox(width: 12),
         stop(
@@ -405,7 +425,38 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
           () => setState(() {
             _gradient = true;
             _editingEnd = true;
+            _showDetail = true;
           }),
+        ),
+        const SizedBox(width: 12),
+        // Canva's rainbow +: reveals the full picker for the end color.
+        Tooltip(
+          message: 'Pick end color',
+          child: InkWell(
+            onTap: () => setState(() {
+              _editingEnd = true;
+              _showDetail = true;
+            }),
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: SweepGradient(
+                  colors: [
+                    Color(0xFFE5484D),
+                    Color(0xFFF5A524),
+                    Color(0xFF46A758),
+                    Color(0xFF0090FF),
+                    Color(0xFF8E4EC6),
+                    Color(0xFFE5484D),
+                  ],
+                ),
+              ),
+              child: const Icon(Icons.add, color: Colors.white, size: 22),
+            ),
+          ),
         ),
       ],
     );

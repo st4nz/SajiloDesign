@@ -29,6 +29,7 @@ import '../widgets/shape_painter.dart';
 import '../widgets/snap_helper.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
+import 'editor/color_swatch_strip.dart';
 import 'editor/element_action_pill.dart';
 import 'editor/effects_sheet.dart';
 import 'editor/export_sheet.dart';
@@ -82,6 +83,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   final TransformationController _zoom = TransformationController();
   bool _exportTransparent = false;
   bool _removingBg = false;
+  bool _colorStripVisible = false;
   DraggableScrollableController? _elementsSheetController;
 
   /// Sheet fraction below which the elements panel counts as dismissed;
@@ -128,6 +130,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// deselect, which returns the tool row to the bottom bar.
   void _onCanvasBackgroundTap() {
     _closeElementsPanel();
+    if (_colorStripVisible) _colorStripVisible = false;
     if (_selectedIds.isEmpty && _cropId == null) return;
     setState(() {
       _selectedIds.clear();
@@ -901,7 +904,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         icon: PhosphorIconsRegular.paintBrush,
         label: 'Color',
         swatchColor: el.color,
-        onTap: () => _pickColor(el),
+        onTap: _openColorStrip,
       ),
       if (el.type == ElementType.text)
         EditorBarAction(
@@ -1105,7 +1108,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
+  /// Canva flow: Color first shows a quick swatch strip above the bar; the
+  /// full picker opens from the strip's rainbow + / arrow.
+  void _openColorStrip() {
+    _panSelectionAboveSheet();
+    setState(() => _colorStripVisible = true);
+  }
+
   Future<void> _pickColor(EditorElement el) async {
+    if (_colorStripVisible) setState(() => _colorStripVisible = false);
     _panSelectionAboveSheet();
     final allowGradient = el.type != ElementType.image;
     final picked = await ColorPickerSheet.show(
@@ -2736,6 +2747,25 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       activeTool: _selectedIds.isEmpty ? _activeTool : null,
                       actions: _selectionBarItems(),
                       onTool: (tool) => _handleTool(tool),
+                      header:
+                          _colorStripVisible &&
+                              _selectedIds.isNotEmpty &&
+                              _selectedIds.length == 1
+                          ? ColorSwatchStrip(
+                              current: _selected!.color,
+                              onPick: (c) => _mutate(() {
+                                _selected!.color = c;
+                                _selected!.gradientEndColor = null;
+                              }),
+                              onTransparent: () => _mutate(() {
+                                _selected!.color = _selected!.color.withValues(
+                                  alpha: 0,
+                                );
+                                _selected!.gradientEndColor = null;
+                              }),
+                              onExpand: () => _pickColor(_selected!),
+                            )
+                          : null,
                     ),
                   ],
                 );
