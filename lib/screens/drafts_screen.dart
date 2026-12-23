@@ -30,64 +30,78 @@ class DraftsScreen extends StatelessWidget {
       bottom: false,
       child: drafts.isEmpty
           ? _Empty(onCreate: onCreate)
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Drafts',
-                        style: theme.textTheme.headlineMedium,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '${drafts.length}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
+          : CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Drafts',
+                                style: theme.textTheme.headlineMedium,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    theme.colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                '${drafts.length}',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Saved locally on this phone.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                      ],
                     ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Saved locally on this phone.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 18),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: drafts.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 14,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: .96,
-                  ),
-                  itemBuilder: (context, i) => _DraftGridCard(
-                    draft: drafts[i],
-                    onOpen: () => onOpen(drafts[i]),
-                    onDelete: () => onDelete(drafts[i]),
-                    onRename: onRename == null
-                        ? null
-                        : () => onRename!(drafts[i]),
-                    onDuplicate: onDuplicate == null
-                        ? null
-                        : () => onDuplicate!(drafts[i]),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 16,
+                          childAspectRatio: .96,
+                        ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, i) => _DraftGridCard(
+                        draft: drafts[i],
+                        onOpen: () => onOpen(drafts[i]),
+                        onDelete: () => onDelete(drafts[i]),
+                        onRename: onRename == null
+                            ? null
+                            : () => onRename!(drafts[i]),
+                        onDuplicate: onDuplicate == null
+                            ? null
+                            : () => onDuplicate!(drafts[i]),
+                      ),
+                      childCount: drafts.length,
+                    ),
                   ),
                 ),
               ],
@@ -201,7 +215,7 @@ class _DraftGridCard extends StatelessWidget {
           ),
           const SizedBox(height: 1),
           Text(
-            '${draft.sizeLabel} · ${_formatDate(draft.createdAt)}',
+            '${draft.sizeLabel} · ${_formatDate(draft.updatedAt)}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall,
