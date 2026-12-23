@@ -52,6 +52,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Alpha slider checker order, hex pill styling and lighter picker scrim (ed15132)
 - **editor:** Snapshot shape paint properties so color edits repaint without resizing (e5fca55)
 - **editor:** Repaint shapes when color or geometry changes; elements are mutated in place (c4d5a00)
 - **ui:** Neutralize red icons app-wide while keeping the red accent for text and buttons (7ef06b1)
@@ -63,6 +64,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note color picker redesign (3bccb24)
 - **changelog:** Note selection panning above panels (e236f70)
 - **changelog:** Note shape color repaint fix (ba8a398)
 - **changelog:** Note shape repaint fix (4c2d750)
