@@ -98,6 +98,19 @@ void main() {
     }
     expect(find.text('Stroke weight'), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
+    // Only stroke pattern and weight belong in the shape Style panel.
+    for (final absent in [
+      'Border color',
+      'Corner radius',
+      'Border width',
+      'Fill',
+      'Shadow',
+      'Flip H',
+      'Flip V',
+    ]) {
+      expect(find.text(absent), findsNothing, reason: '$absent should not show');
+    }
+    expect(find.byType(Slider), findsOneWidget);
 
     // Choosing a pattern turns the border on with a default weight.
     await tester.tap(find.byTooltip('Long dashes'));

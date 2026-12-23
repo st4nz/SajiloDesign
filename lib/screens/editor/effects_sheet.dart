@@ -85,7 +85,8 @@ class _EffectsSheetState extends State<EffectsSheet> {
     final e = widget.element;
     final theme = Theme.of(context);
     final isImage = e.type == ElementType.image;
-    final isShape = e.type == ElementType.shape;
+    // Shapes have a dedicated Style panel with only stroke settings.
+    if (e.type == ElementType.shape) return _buildShapeStyle(e, theme);
     final canRound = isImage
         ? e.shape != ShapeType.circle
         : e.shape == ShapeType.rectangle;
@@ -116,21 +117,7 @@ class _EffectsSheetState extends State<EffectsSheet> {
                   ],
                 )
               else
-                Row(
-                  children: [
-                    const SizedBox(width: 44),
-                    Expanded(
-                      child: Center(
-                        child: Text('Style', style: theme.textTheme.titleLarge),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Done',
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.check),
-                    ),
-                  ],
-                ),
+                Text('Effects', style: theme.textTheme.titleLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -157,15 +144,6 @@ class _EffectsSheetState extends State<EffectsSheet> {
               Wrap(
                 spacing: 8,
                 children: [
-                  if (e.type == ElementType.shape)
-                    FilterChip(
-                      label: const Text('Fill'),
-                      selected: e.filled,
-                      onSelected: (v) {
-                        widget.onToggle(() => e.filled = v);
-                        setState(() {});
-                      },
-                    ),
                   FilterChip(
                     label: const Text('Shadow'),
                     selected: e.shadowEnabled,
@@ -371,28 +349,22 @@ class _EffectsSheetState extends State<EffectsSheet> {
                   ),
                 ),
               ],
-              if (isShape) ...[
-                _strokeStyleRow(e, theme),
-                const SizedBox(height: 14),
-                _strokeWeightRow(e, theme),
-                const SizedBox(height: 6),
-              ] else
-                _sliderRow(
-                  label: 'Border width',
-                  valueText: '${e.strokeWidth.round()} px',
-                  value: e.strokeWidth.clamp(0.0, 24.0),
-                  min: 0.0,
-                  max: 24.0,
-                  onChanged: (v) {
-                    setState(() {
-                      e.strokeWidth = v;
-                      if (v > 0 && e.strokeColor == null) {
-                        e.strokeColor = const Color(0xFF111214);
-                      }
-                    });
-                    widget.onLiveUpdate();
-                  },
-                ),
+              _sliderRow(
+                label: 'Border width',
+                valueText: '${e.strokeWidth.round()} px',
+                value: e.strokeWidth.clamp(0.0, 24.0),
+                min: 0.0,
+                max: 24.0,
+                onChanged: (v) {
+                  setState(() {
+                    e.strokeWidth = v;
+                    if (v > 0 && e.strokeColor == null) {
+                      e.strokeColor = const Color(0xFF111214);
+                    }
+                  });
+                  widget.onLiveUpdate();
+                },
+              ),
               if (canRound)
                 _sliderRow(
                   label: 'Corner radius',
@@ -417,14 +389,10 @@ class _EffectsSheetState extends State<EffectsSheet> {
                       onTap: () {
                         widget.onToggle(() {
                           e.strokeColor = color;
-                          if (color != null) {
-                            if (e.strokeWidth == 0) e.strokeWidth = 6;
-                            if (e.strokeStyle == StrokeStyle.none) {
-                              e.strokeStyle = StrokeStyle.solid;
-                            }
-                          } else {
+                          if (color != null && e.strokeWidth == 0) {
+                            e.strokeWidth = 6;
+                          } else if (color == null) {
                             e.strokeWidth = 0;
-                            if (isShape) e.strokeStyle = StrokeStyle.none;
                           }
                         });
                         setState(() {});
@@ -463,9 +431,6 @@ class _EffectsSheetState extends State<EffectsSheet> {
                       widget.onToggle(() {
                         e.strokeColor = picked.color;
                         if (e.strokeWidth == 0) e.strokeWidth = 6;
-                        if (e.strokeStyle == StrokeStyle.none) {
-                          e.strokeStyle = StrokeStyle.solid;
-                        }
                       });
                       setState(() {});
                     },
@@ -482,6 +447,44 @@ class _EffectsSheetState extends State<EffectsSheet> {
                   ),
                 ],
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Reference Style panel for shapes: stroke pattern row and weight only.
+  Widget _buildShapeStyle(EditorElement e, ThemeData theme) {
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const SizedBox(width: 44),
+                  Expanded(
+                    child: Center(
+                      child: Text('Style', style: theme.textTheme.titleLarge),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Done',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.check),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _strokeStyleRow(e, theme),
+              const SizedBox(height: 14),
+              _strokeWeightRow(e, theme),
             ],
           ),
         ),
