@@ -325,7 +325,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       elements: built,
     );
     setState(() => _drafts = [draft, ..._drafts]);
-    await DraftStore.save(_drafts);
+    await DraftStore.upsert(draft);
     if (!mounted) return;
     await Navigator.of(
       context,
@@ -390,98 +390,19 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   Future<void> _showCustomSizeDialog() async {
-    final wCtrl = TextEditingController(text: '1080');
-    final hCtrl = TextEditingController(text: '1080');
-    final titleCtrl = TextEditingController(text: 'Custom design');
     final result = await showDialog<(String, int, int)>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Custom canvas size'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleCtrl,
-              decoration: const InputDecoration(labelText: 'Title'),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: wCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Width (px)'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: hCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Height (px)'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final w = (int.tryParse(wCtrl.text.trim()) ?? 1080).clamp(
-                200,
-                4000,
-              );
-              final h = (int.tryParse(hCtrl.text.trim()) ?? 1080).clamp(
-                200,
-                4000,
-              );
-              final title = titleCtrl.text.trim().isEmpty
-                  ? 'Custom design'
-                  : titleCtrl.text.trim();
-              Navigator.of(context).pop((title, w, h));
-            },
-            child: const Text('Create'),
-          ),
-        ],
-      ),
+      builder: (context) => const _CustomSizeDialog(),
     );
-    wCtrl.dispose();
-    hCtrl.dispose();
-    titleCtrl.dispose();
     if (result == null || !mounted) return;
     await _createDesign(title: result.$1, width: result.$2, height: result.$3);
   }
 
   Future<void> _renameDraft(Draft draft) async {
-    final controller = TextEditingController(text: draft.title);
     final newTitle = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Rename draft'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Design name'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+      builder: (context) => _RenameDraftDialog(initial: draft.title),
     );
-    controller.dispose();
     if (newTitle == null || newTitle.isEmpty) return;
     await DraftStore.upsert(
       draft.copyWith(title: newTitle, updatedAt: DateTime.now()),
@@ -496,7 +417,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       title: '${draft.title} copy',
       width: draft.width,
       height: draft.height,
+      category: draft.category,
       backgroundColor: draft.backgroundColor,
+      backgroundGradientEnd: draft.backgroundGradientEnd,
+      backgroundImagePath: draft.backgroundImagePath,
       createdAt: now,
       updatedAt: now,
       elements: draft.elements.map((e) => e.copy()).toList(),
@@ -524,7 +448,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
     if (confirmed != true || !mounted) return;
     setState(() => _drafts = _drafts.where((d) => d.id != draft.id).toList());
-    await DraftStore.save(_drafts);
+    await DraftStore.remove(draft.id);
   }
 
   Future<void> _openDraft(Draft draft) async {
@@ -642,6 +566,130 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Owns its [TextEditingController]s so they outlive the dialog's exit
+/// animation (disposing right after `showDialog` returns throws when the
+/// dialog rebuilds mid-transition).
+class _CustomSizeDialog extends StatefulWidget {
+  const _CustomSizeDialog();
+
+  @override
+  State<_CustomSizeDialog> createState() => _CustomSizeDialogState();
+}
+
+class _CustomSizeDialogState extends State<_CustomSizeDialog> {
+  final _wCtrl = TextEditingController(text: '1080');
+  final _hCtrl = TextEditingController(text: '1080');
+  final _titleCtrl = TextEditingController(text: 'Custom design');
+
+  @override
+  void dispose() {
+    _wCtrl.dispose();
+    _hCtrl.dispose();
+    _titleCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Custom canvas size'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _titleCtrl,
+            decoration: const InputDecoration(labelText: 'Title'),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _wCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Width (px)'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _hCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Height (px)'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final w = (int.tryParse(_wCtrl.text.trim()) ?? 1080).clamp(
+              200,
+              4000,
+            );
+            final h = (int.tryParse(_hCtrl.text.trim()) ?? 1080).clamp(
+              200,
+              4000,
+            );
+            final title = _titleCtrl.text.trim().isEmpty
+                ? 'Custom design'
+                : _titleCtrl.text.trim();
+            Navigator.of(context).pop((title, w, h));
+          },
+          child: const Text('Create'),
+        ),
+      ],
+    );
+  }
+}
+
+class _RenameDraftDialog extends StatefulWidget {
+  const _RenameDraftDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_RenameDraftDialog> createState() => _RenameDraftDialogState();
+}
+
+class _RenameDraftDialogState extends State<_RenameDraftDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Rename draft'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'Design name'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
