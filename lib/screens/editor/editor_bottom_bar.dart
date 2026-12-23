@@ -110,11 +110,15 @@ class _SelectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (actions.isEmpty) return const SizedBox.shrink();
     final rowActions = actions.where((a) => !a.highlight).toList();
-    final done = actions.firstWhere(
-      (a) => a.highlight,
-      orElse: () => rowActions.last,
-    );
+    // The Done circle is the highlighted entry. Without one, the last action
+    // stands in for it and is removed from the row so it is not shown twice.
+    final highlighted = actions.where((a) => a.highlight).firstOrNull;
+    final done = highlighted ?? rowActions.last;
+    final inlineActions = highlighted != null
+        ? rowActions
+        : rowActions.sublist(0, rowActions.length - 1);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
       child: Stack(
@@ -141,7 +145,7 @@ class _SelectionBar extends StatelessWidget {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      for (final action in rowActions)
+                      for (final action in inlineActions)
                         _SelectionAction(
                           icon: action.icon,
                           label: action.label,
