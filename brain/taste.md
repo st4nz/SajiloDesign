@@ -8,6 +8,9 @@ What I like, what I don't, and where the project is heading.
 - Conventional Commits, one logical change per commit.
 - Tests that cover behavior, not implementation details.
 - Fast, quiet UI: no spinners where an instant local read works.
+- One slider design everywhere: label top-left, current value in a rounded
+  box at the top-right, track underneath (optional +/- steppers beside the
+  track). Reference: the Transparency sheet, implemented as `EditorSlider`.
 - Local-first, offline-first products.
 - Documentation that is short and true.
 

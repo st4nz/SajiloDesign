@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/editor_slider.dart';
 
 /// Shape corner controls: corner rounding (0-100) and a 3-17 side slider
 /// that turns the shape into a triangle (3), rectangle (4), or n-gon.
@@ -125,29 +126,33 @@ class _CornersSheetState extends State<CornersSheet> {
                 ],
               ),
               const SizedBox(height: 8),
-              _sliderBlock(
-                theme,
+              EditorSlider(
                 label: 'Corner rounding',
+                valueText: '${rounding.round()}',
                 sliderKey: const ValueKey('corner-rounding-slider'),
                 value: rounding,
                 min: 0,
                 max: 100,
                 divisions: 100,
+                onChangeStart: (_) => widget.onGestureStart(),
+                onChangeEnd: (_) => widget.onGestureEnd(),
                 onChanged: (v) {
                   setState(() => e.borderRadius = v);
                   widget.onLiveUpdate();
                 },
               ),
               const SizedBox(height: 14),
-              _sliderBlock(
-                theme,
+              EditorSlider(
                 label: 'Sides',
-                trailing: CornersSheet.sidesName(sides),
+                caption: CornersSheet.sidesName(sides),
+                valueText: '$sides',
                 sliderKey: const ValueKey('sides-slider'),
                 value: sides.toDouble(),
                 min: CornersSheet.minSides.toDouble(),
                 max: CornersSheet.maxSides.toDouble(),
                 divisions: CornersSheet.maxSides - CornersSheet.minSides,
+                onChangeStart: (_) => widget.onGestureStart(),
+                onChangeEnd: (_) => widget.onGestureEnd(),
                 onChanged: (v) {
                   setState(() => _setSides(v.round()));
                   widget.onLiveUpdate();
@@ -157,63 +162,6 @@ class _CornersSheetState extends State<CornersSheet> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _sliderBlock(
-    ThemeData theme, {
-    required String label,
-    String? trailing,
-    required Key sliderKey,
-    required double value,
-    required double min,
-    required double max,
-    required int divisions,
-    required ValueChanged<double> onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-            const Spacer(),
-            if (trailing != null) ...[
-              Text(
-                trailing,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-            Container(
-              width: 56,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
-              ),
-              child: Text(
-                '${value.round()}',
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
-          ],
-        ),
-        Slider(
-          key: sliderKey,
-          value: value,
-          min: min,
-          max: max,
-          divisions: divisions,
-          onChangeStart: (_) => widget.onGestureStart(),
-          onChanged: onChanged,
-          onChangeEnd: (_) => widget.onGestureEnd(),
-        ),
-      ],
     );
   }
 }

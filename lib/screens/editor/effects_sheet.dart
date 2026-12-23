@@ -5,6 +5,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/color_picker_sheet.dart';
+import '../../widgets/editor_slider.dart';
 import '../../widgets/element_style_helpers.dart';
 
 const _strokeSwatches = <Color?>[
@@ -640,29 +641,18 @@ class _EffectsSheetState extends State<EffectsSheet> {
     required double max,
     required ValueChanged<double> onChanged,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-            const Spacer(),
-            Text(valueText, style: const TextStyle(fontSize: 12)),
-          ],
-        ),
-        Slider(
-          value: value,
-          min: min,
-          max: max,
-          onChangeStart: (_) => widget.onGestureStart(),
-          onChanged: onChanged,
-          onChangeEnd: (_) => widget.onGestureEnd(),
-        ),
-      ],
+    return EditorSlider(
+      label: label,
+      valueText: valueText,
+      value: value,
+      min: min,
+      max: max,
+      onChangeStart: (_) => widget.onGestureStart(),
+      onChanged: onChanged,
+      onChangeEnd: (_) => widget.onGestureEnd(),
     );
   }
 }
-
 
 /// Small preview of a [StrokeStyle] shown in the Style sheet's option row.
 class _StrokeStyleGlyphPainter extends CustomPainter {

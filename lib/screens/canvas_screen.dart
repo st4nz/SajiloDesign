@@ -22,6 +22,7 @@ import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/element_image.dart';
+import '../widgets/editor_slider.dart';
 import '../widgets/element_style_helpers.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/glass_surface.dart';
@@ -460,18 +461,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
     required String valueText,
     required ValueChanged<double> onChanged,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-            const Spacer(),
-            Text(valueText, style: const TextStyle(fontSize: 12)),
-          ],
-        ),
-        Slider(value: value, min: min, max: max, onChanged: onChanged),
-      ],
+    return EditorSlider(
+      label: label,
+      valueText: valueText,
+      value: value,
+      min: min,
+      max: max,
+      onChanged: onChanged,
     );
   }
 
@@ -854,7 +850,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
         type: MaterialType.transparency,
         child: StatefulBuilder(
           builder: (context, setSheet) {
-            final theme = Theme.of(context);
             final pct = transparencyOf(el.opacity);
             void step(int delta) {
               _mutate(() {
@@ -864,65 +859,32 @@ class _CanvasScreenState extends State<CanvasScreen> {
             }
 
             return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Transparency',
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                      Container(
-                        width: 56,
-                        height: 38,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
-                        ),
-                        child: Text('$pct%', style: theme.textTheme.titleSmall),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      _StepButton(
-                        icon: Icons.remove,
-                        tooltip: 'Less transparent',
-                        onTap: pct <= 0 ? null : () => step(-1),
-                      ),
-                      Expanded(
-                        child: Slider(
-                          key: const ValueKey('transparency-slider'),
-                          value: pct.toDouble(),
-                          min: 0,
-                          max: 100,
-                          divisions: 100,
-                          label: '$pct%',
-                          onChangeStart: (_) => _startGesture(),
-                          onChanged: (v) {
-                            el.opacity = opacityFor(v.round());
-                            _updateElementLive(el);
-                            setSheet(() {});
-                          },
-                          onChangeEnd: (_) => _endGesture(),
-                        ),
-                      ),
-                      _StepButton(
-                        icon: Icons.add,
-                        tooltip: 'More transparent',
-                        onTap: pct >= 100 ? null : () => step(1),
-                      ),
-                    ],
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              child: EditorSlider(
+                label: 'Transparency',
+                valueText: '$pct%',
+                sliderKey: const ValueKey('transparency-slider'),
+                value: pct.toDouble(),
+                min: 0,
+                max: 100,
+                divisions: 100,
+                leading: _StepButton(
+                  icon: Icons.remove,
+                  tooltip: 'Less transparent',
+                  onTap: pct <= 0 ? null : () => step(-1),
+                ),
+                trailing: _StepButton(
+                  icon: Icons.add,
+                  tooltip: 'More transparent',
+                  onTap: pct >= 100 ? null : () => step(1),
+                ),
+                onChangeStart: (_) => _startGesture(),
+                onChanged: (v) {
+                  el.opacity = opacityFor(v.round());
+                  _updateElementLive(el);
+                  setSheet(() {});
+                },
+                onChangeEnd: (_) => _endGesture(),
               ),
             );
           },

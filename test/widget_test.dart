@@ -484,7 +484,8 @@ void main() {
       await tester.tap(find.text('JPG'));
       await tester.pumpAndSettle();
       expect(find.text('Quality'), findsOneWidget);
-      expect(find.text('90% · Best quality'), findsOneWidget);
+      expect(find.text('90%'), findsOneWidget);
+      expect(find.text('Best quality'), findsOneWidget);
       expect(find.text('Save JPG to Gallery'), findsOneWidget);
       expect(find.text('Share'), findsOneWidget);
     },

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../icons/phosphor_icons.dart';
 import '../../models/draft.dart';
 import '../../services/canvas_exporter.dart';
+import '../../widgets/editor_slider.dart';
 
 enum _ExportAction { download, share }
 
@@ -109,49 +110,27 @@ class _ExportSheetState extends State<ExportSheet> {
                   : (s) => setState(() => _format = s.first),
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Text('Size', style: theme.textTheme.labelLarge),
-                const Spacer(),
-                Text(
-                  scaleText,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ],
-            ),
-            Slider(
+            EditorSlider(
+              label: 'Size',
+              valueText: scaleText,
               value: _scaleIndex.toDouble(),
               min: 0,
               max: (_scales.length - 1).toDouble(),
               divisions: _scales.length - 1,
-              label: scaleText,
               onChanged: _isBusy
                   ? null
                   : (v) => setState(() => _scaleIndex = v.round()),
             ),
             if (_format == ExportFormat.jpg || _format == ExportFormat.pdf) ...[
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  Text('Quality', style: theme.textTheme.labelLarge),
-                  const Spacer(),
-                  Text(
-                    '$_quality% · $_qualityLabel',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              Slider(
+              EditorSlider(
+                label: 'Quality',
+                caption: _qualityLabel,
+                valueText: '$_quality%',
                 value: _quality.toDouble(),
                 min: 10,
                 max: 100,
                 divisions: 18,
-                label: '$_quality%',
                 onChanged: _isBusy
                     ? null
                     : (v) => setState(() => _quality = v.round()),
