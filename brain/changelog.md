@@ -62,6 +62,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Step transparency by exactly 1% per tap (057a01d)
 - **editor:** Stop panning and cropping the canvas when panels open (9cd5844)
 - **editor:** Stop dimming the canvas while edit sheets are open (fdcdf7c)
 - **export:** Keep cutouts upright and read pixel buffers safely (0134d9c)
@@ -91,6 +92,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note transparency scale and steppers (5cf31c2)
 - **changelog:** Note Stroke color bar action (f981dfd)
 - **changelog:** Note fixed canvas pan on sheet open (6ea1adb)
 - **changelog:** Note undimmed editor sheets (c307c89)
