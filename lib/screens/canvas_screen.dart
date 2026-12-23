@@ -619,12 +619,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _selectedIds.clear();
       _cropId = null;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Element deleted'),
-        action: SnackBarAction(label: 'Undo', onPressed: _undoAction),
-      ),
-    );
   }
 
   void _duplicateElement(EditorElement sel) {

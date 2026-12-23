@@ -586,10 +586,13 @@ void main() {
 
       await tester.tap(find.byIcon(PhosphorIconsRegular.trash).first);
       await tester.pumpAndSettle();
-      expect(find.text('Element deleted'), findsOneWidget);
-      expect(find.text('Undo'), findsOneWidget);
+      expect(find.text('Element deleted'), findsNothing);
+      expect(find.text('Double-tap to edit'), findsNothing);
 
-      await tester.tap(find.text('Undo'));
+      // Undo still works from the toolbar.
+      await tester.tap(
+        find.byIcon(PhosphorIconsRegular.arrowCounterClockwise),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Double-tap to edit'), findsOneWidget);
     },
@@ -661,7 +664,7 @@ void main() {
 
     await tester.tap(find.byIcon(PhosphorIconsRegular.trash).first);
     await tester.pumpAndSettle();
-    expect(find.text('Element deleted'), findsOneWidget);
+    expect(find.text('Element deleted'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
