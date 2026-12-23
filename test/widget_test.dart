@@ -6,6 +6,7 @@ import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:design_maker/widgets/template_preview.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -867,6 +868,64 @@ void main() {
           .every((e) => e.groupId == null),
       isTrue,
     );
+  });
+
+  testWidgets('crop mode pans and zooms an image inside its frame', (
+    tester,
+  ) async {
+    const draftId = 'crop_test';
+    final draft = Draft(
+      id: draftId,
+      title: 'Crop test',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+      elements: [
+        EditorElement(
+          id: 'img1',
+          type: ElementType.image,
+          x: 100,
+          y: 100,
+          width: 500,
+          height: 400,
+          imageZoom: 2,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: CanvasScreen(key: const ValueKey(draftId), draft: draft),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final element = find.byKey(const ValueKey('element-img1'));
+    await tester.tap(element);
+    // A tap is only resolved once the double-tap window closes.
+    await tester.pump(kDoubleTapTimeout);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Crop'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Crop · drag to move'), findsOneWidget);
+
+    final gesture = await tester.startGesture(tester.getCenter(element));
+    await gesture.moveBy(const Offset(40, 30));
+    await gesture.moveBy(const Offset(40, 30));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final saved = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements
+        .single;
+    expect(saved.imageOffsetX, lessThan(0));
+    expect(saved.imageOffsetY, lessThan(0));
+    expect(saved.imageZoom, 2);
   });
 
   testWidgets('pinch zooms and rotates the selected element', (tester) async {

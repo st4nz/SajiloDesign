@@ -14,6 +14,8 @@ class SelectionActions extends StatelessWidget {
     required this.onFont,
     required this.onReplaceImage,
     required this.onImageFit,
+    required this.onCrop,
+    required this.cropping,
     this.onRemoveBackground,
     this.removingBackground = false,
     required this.onFontSize,
@@ -40,6 +42,8 @@ class SelectionActions extends StatelessWidget {
   final VoidCallback onFont;
   final VoidCallback onReplaceImage;
   final VoidCallback onImageFit;
+  final VoidCallback onCrop;
+  final bool cropping;
   final VoidCallback? onRemoveBackground;
   final bool removingBackground;
   final ValueChanged<double> onFontSize;
@@ -91,6 +95,13 @@ class SelectionActions extends StatelessWidget {
                           : PhosphorIconsRegular.arrowsInSimple,
                     ),
                     tooltip: element.imageFit == 'cover' ? 'Fill' : 'Fit',
+                    iconSize: 20,
+                  ),
+                  IconButton(
+                    onPressed: onCrop,
+                    isSelected: cropping,
+                    icon: const Icon(Icons.crop),
+                    tooltip: cropping ? 'Done cropping' : 'Crop',
                     iconSize: 20,
                   ),
                   if (element.imagePath != null &&

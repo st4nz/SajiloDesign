@@ -79,6 +79,9 @@ class EditorElement {
     this.shape = ShapeType.rectangle,
     this.imagePath,
     this.imageFit = 'cover',
+    this.imageZoom = 1.0,
+    this.imageOffsetX = 0.0,
+    this.imageOffsetY = 0.0,
     this.lockAspect = false,
   });
 
@@ -134,6 +137,9 @@ class EditorElement {
   ShapeType? shape;
   String? imagePath;
   String imageFit;
+  double imageZoom;
+  double imageOffsetX;
+  double imageOffsetY;
   bool lockAspect;
 
   EditorElement copy({String? id}) => EditorElement(
@@ -189,6 +195,9 @@ class EditorElement {
     shape: shape,
     imagePath: imagePath,
     imageFit: imageFit,
+    imageZoom: imageZoom,
+    imageOffsetX: imageOffsetX,
+    imageOffsetY: imageOffsetY,
     lockAspect: lockAspect,
   );
 
@@ -245,6 +254,9 @@ class EditorElement {
     'shape': shape?.name,
     'imagePath': imagePath,
     'imageFit': imageFit,
+    'imageZoom': imageZoom,
+    'imageOffsetX': imageOffsetX,
+    'imageOffsetY': imageOffsetY,
     'lockAspect': lockAspect,
   };
 
@@ -321,6 +333,9 @@ class EditorElement {
             ),
       imagePath: json['imagePath'] as String?,
       imageFit: json['imageFit'] as String? ?? 'cover',
+      imageZoom: (json['imageZoom'] as num?)?.toDouble() ?? 1.0,
+      imageOffsetX: (json['imageOffsetX'] as num?)?.toDouble() ?? 0.0,
+      imageOffsetY: (json['imageOffsetY'] as num?)?.toDouble() ?? 0.0,
       lockAspect: json['lockAspect'] as bool? ?? false,
     );
   }

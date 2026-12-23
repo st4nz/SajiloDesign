@@ -47,8 +47,14 @@ void main() {
       tint: 0.2,
       vignette: 0.5,
       duotoneColor: const Color(0xFFFFB36B),
+      imageZoom: 2.5,
+      imageOffsetX: -0.4,
+      imageOffsetY: 0.3,
     );
     final decoded = EditorElement.fromJson(original.toJson());
+    expect(decoded.imageZoom, 2.5);
+    expect(decoded.imageOffsetX, -0.4);
+    expect(decoded.imageOffsetY, 0.3);
     expect(decoded.saturation, 1.4);
     expect(decoded.temperature, -0.3);
     expect(decoded.tint, 0.2);

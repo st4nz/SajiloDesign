@@ -60,6 +60,7 @@ class CanvasScreen extends StatefulWidget {
 class _CanvasScreenState extends State<CanvasScreen> {
   late Draft _draft;
   final Set<String> _selectedIds = {};
+  String? _cropId;
   final List<_EditorSnapshot> _undo = [];
   final List<_EditorSnapshot> _redo = [];
   bool _gestureOpen = false;
@@ -139,12 +140,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
           ..clear()
           ..addAll(ids);
       }
+      if (_cropId != null && !ids.contains(_cropId)) _cropId = null;
     });
   }
 
   void _selectOnly(String? id) {
     _selectedIds.clear();
     if (id != null) _selectedIds.add(id);
+    if (_cropId != null && _cropId != id) _cropId = null;
   }
 
   _EditorSnapshot _snapshot() => _EditorSnapshot(
@@ -235,6 +238,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
         _selectedIds.removeWhere(
           (id) => !_draft.elements.any((e) => e.id == id),
         );
+      }
+      if (_cropId != null && !_draft.elements.any((e) => e.id == _cropId)) {
+        _cropId = null;
       }
     });
     _save();
@@ -506,6 +512,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         elements: _elements.where((e) => !_selectedIds.contains(e.id)).toList(),
       );
       _selectedIds.clear();
+      _cropId = null;
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -1900,11 +1907,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           maxScale: 4,
                           child: GestureDetector(
                             onDoubleTap: () => _zoom.value = Matrix4.identity(),
-                            onTap: () {
-                              if (_selectedIds.isNotEmpty) {
-                                setState(_selectedIds.clear);
-                              }
-                            },
                             child: Container(
                               width: canvasWidth,
                               height: canvasHeight,
@@ -1958,7 +1960,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                   selected: _selectedIds
                                                       .contains(e.id),
                                                   showHandles:
-                                                      _selectedIds.length == 1,
+                                                      _selectedIds.length ==
+                                                          1 &&
+                                                      _cropId == null,
+                                                  cropping: _cropId == e.id,
                                                   selectionCount:
                                                       _selectedIds.length,
                                                   canvasSize: Size(
@@ -2086,6 +2091,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         onColor: () => _pickColor(_selected!),
                         onFont: () => _pickFont(_selected!),
                         onReplaceImage: () => _replaceImage(_selected!),
+                        onCrop: () => setState(() {
+                          _cropId = _cropId == _selected!.id
+                              ? null
+                              : _selected!.id;
+                        }),
+                        cropping: _cropId == _selected!.id,
                         onRemoveBackground: () => _removeBackground(_selected!),
                         removingBackground: _removingBg,
                         onFontSize: (v) {
@@ -2170,6 +2181,7 @@ class _ElementView extends StatefulWidget {
     required this.scale,
     required this.selected,
     required this.showHandles,
+    required this.cropping,
     required this.selectionCount,
     required this.canvasSize,
     required this.onSelect,
@@ -2188,6 +2200,7 @@ class _ElementView extends StatefulWidget {
   final double scale;
   final bool selected;
   final bool showHandles;
+  final bool cropping;
   final int selectionCount;
   final Size canvasSize;
   final VoidCallback onSelect;
@@ -2343,6 +2356,27 @@ class _ElementViewState extends State<_ElementView> {
     final e = widget.element;
     if (e.locked) return;
     final s = widget.scale;
+    if (widget.cropping) {
+      _sizing = false;
+      if (details.pointerCount < 2) {
+        final dx = details.focalPointDelta.dx / s;
+        final dy = details.focalPointDelta.dy / s;
+        final zoom = e.imageZoom.clamp(1.0, 4.0);
+        if (zoom > 1.01) {
+          e.imageOffsetX = (e.imageOffsetX - 2 * dx / (e.width * (zoom - 1)))
+              .clamp(-1.0, 1.0);
+          e.imageOffsetY = (e.imageOffsetY - 2 * dy / (e.height * (zoom - 1)))
+              .clamp(-1.0, 1.0);
+          widget.onChanged(e);
+        }
+        return;
+      }
+      final ratio = _lastScale == 0 ? 1.0 : details.scale / _lastScale;
+      _lastScale = details.scale;
+      e.imageZoom = (e.imageZoom * ratio).clamp(1.0, 4.0);
+      widget.onChanged(e);
+      return;
+    }
     if (details.pointerCount < 2) {
       _sizing = false;
       if (widget.selectionCount > 1) {
@@ -2482,7 +2516,10 @@ class _ElementViewState extends State<_ElementView> {
                     child: IgnorePointer(
                       child: Container(
                         decoration: BoxDecoration(
-                          border: Border.all(color: Colors.blue, width: 1.5),
+                          border: Border.all(
+                            color: widget.cropping ? Colors.green : Colors.blue,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                     ),
@@ -2499,6 +2536,7 @@ class _ElementViewState extends State<_ElementView> {
                     _rotateHandle(w),
                   ],
                   if (_sizing) _sizeBadge(e),
+                  if (widget.cropping) _cropBadge(e),
                 ],
               ],
             ),
@@ -2674,6 +2712,61 @@ class _ElementViewState extends State<_ElementView> {
     return (w * dpr).round().clamp(64, 2048);
   }
 
+  /// Photo drawn at [EditorElement.imageZoom] inside the frame, panned by
+  /// the offset fields (Alignment -1..1).
+  Widget _imageContent(EditorElement e, double w, double h) {
+    final zoom = e.imageZoom.clamp(1.0, 4.0);
+    final iw = w * zoom;
+    final ih = h * zoom;
+    final photo = ElementImage(
+      path: e.imagePath,
+      width: iw,
+      height: ih,
+      fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
+      cacheWidth: _decodeWidth(iw),
+      fallbackColor: e.color,
+    );
+    if (zoom <= 1.001) return photo;
+    return ClipRect(
+      child: OverflowBox(
+        maxWidth: iw,
+        maxHeight: ih,
+        alignment: Alignment(e.imageOffsetX, e.imageOffsetY),
+        child: photo,
+      ),
+    );
+  }
+
+  Widget _cropBadge(EditorElement e) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: _pad + e.height * widget.scale + 6,
+      child: IgnorePointer(
+        child: Center(
+          child: Transform.rotate(
+            angle: -e.rotation,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.green.shade700,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                'Crop · drag to move · pinch to zoom',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildTextEditor(EditorElement e, double w, double h) {
     return SizedBox(
       width: w,
@@ -2784,14 +2877,7 @@ class _ElementViewState extends State<_ElementView> {
                   ],
                 ),
               )
-            : ElementImage(
-                path: e.imagePath,
-                width: w,
-                height: h,
-                fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
-                cacheWidth: _decodeWidth(w),
-                fallbackColor: e.color,
-              );
+            : _imageContent(e, w, h);
         final clipped = applyElementImageEffects(
           SizedBox(width: w, height: h, child: content),
           e,
