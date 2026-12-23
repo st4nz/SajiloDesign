@@ -38,10 +38,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
       final base = await getApplicationDocumentsDirectory();
       final dir = Directory('${base.path}/uploads');
       if (!await dir.exists()) return;
-      final files = dir.listSync().whereType<File>().toList()
-        ..sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
+      // Async listing and timestamps keep file IO off the UI thread.
+      final files = <(File, DateTime)>[];
+      await for (final entity in dir.list()) {
+        if (entity is! File) continue;
+        files.add((entity, await entity.lastModified()));
+      }
+      files.sort((a, b) => b.$2.compareTo(a.$2));
       if (!mounted) return;
-      setState(() => _uploads = files);
+      setState(() => _uploads = [for (final (file, _) in files) file]);
     } catch (_) {
       // Best-effort outside real devices (e.g., web or widget tests).
     }

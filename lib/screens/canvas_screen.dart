@@ -546,13 +546,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _loadUploads() async {
     try {
       final folder = await _uploadsDir();
-      final files =
-          folder
-              .listSync()
-              .whereType<File>()
-              .where((f) => !f.path.endsWith('.tmp'))
-              .toList()
-            ..sort((a, b) => b.path.compareTo(a.path));
+      // Async listing keeps directory IO off the UI thread.
+      final files = <File>[];
+      await for (final entity in folder.list()) {
+        if (entity is File && !entity.path.endsWith('.tmp')) files.add(entity);
+      }
+      files.sort((a, b) => b.path.compareTo(a.path));
       if (!mounted) return;
       setState(() => _uploads = files);
     } catch (_) {
