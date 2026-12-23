@@ -10,6 +10,10 @@ import 'shape_painter.dart';
 
 export 'shape_painter.dart' show buildSmoothFadeGradient;
 
+/// Template layers are immutable preview content: build once per template so
+/// Home rails don't re-allocate every element on each rebuild.
+final Map<TemplateItem, List<EditorElement>> _templatePreviewElements = {};
+
 /// Renders a scaled miniature preview of a [TemplateItem]'s actual layers.
 class TemplatePreview extends StatelessWidget {
   const TemplatePreview({
@@ -35,10 +39,12 @@ class TemplatePreview extends StatelessWidget {
       );
     }
 
-    var idx = 0;
     final w = template.width.toDouble();
     final h = template.height.toDouble();
-    final elements = builder(w, h, () => 'preview_${idx++}');
+    final elements = _templatePreviewElements[template] ??= () {
+      var idx = 0;
+      return builder(w, h, () => 'preview_${idx++}');
+    }();
     return DesignPreview(
       width: w,
       height: h,
@@ -185,6 +191,13 @@ class _PreviewLayer extends StatelessWidget {
                 path: path,
                 fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
                 fallbackColor: e.color,
+                // Decode near the on-screen size: a full-resolution photo in
+                // a 100 px card wastes memory and frame time.
+                cacheWidth: (e.width *
+                        scale *
+                        MediaQuery.devicePixelRatioOf(context))
+                    .round()
+                    .clamp(32, 2048),
                 fallbackIconSize: (e.width * scale * (isCircle ? 0.34 : 0.16))
                     .clamp(8.0, 28.0),
               )

@@ -150,6 +150,9 @@ class ElementsPhotosView extends StatelessWidget {
                         child: Image.network(
                           photo.thumbnailUrl,
                           fit: BoxFit.cover,
+                          // Grid cells are ~half the phone width; decode for
+                          // that instead of the full source image.
+                          cacheWidth: 640,
                           loadingBuilder: (context, child, progress) {
                             if (progress == null) return child;
                             return const Center(
