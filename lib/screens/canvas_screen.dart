@@ -2322,71 +2322,130 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                     maxChildSize: 1,
                                     snap: true,
                                     snapSizes: const [0.6],
-                                    builder: (context, scrollController) =>
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius:
-                                                const BorderRadius.vertical(
-                                                  top: Radius.circular(18),
+                                    builder: (context, scrollController) => Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius:
+                                            const BorderRadius.vertical(
+                                              top: Radius.circular(18),
+                                            ),
+                                        border: Border(
+                                          top: BorderSide(
+                                            color: theme
+                                                .colorScheme
+                                                .outlineVariant,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          // Grab handle: drag up to expand
+                                          // the panel, down to dismiss it.
+                                          // Drives the sheet controller
+                                          // directly so the content ListView
+                                          // stays its only scroll position.
+                                          GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onVerticalDragUpdate: (details) {
+                                              final controller =
+                                                  _elementsSheetController;
+                                              if (controller == null ||
+                                                  !controller.isAttached) {
+                                                return;
+                                              }
+                                              final target =
+                                                  (controller.size -
+                                                          details.delta.dy /
+                                                              slot.maxHeight)
+                                                      .clamp(
+                                                        _elementsMinExtent,
+                                                        1.0,
+                                                      )
+                                                      .toDouble();
+                                              controller.jumpTo(target);
+                                            },
+                                            onVerticalDragEnd: (details) {
+                                              final controller =
+                                                  _elementsSheetController;
+                                              if (controller == null ||
+                                                  !controller.isAttached) {
+                                                return;
+                                              }
+                                              final velocity = details
+                                                  .velocity
+                                                  .pixelsPerSecond
+                                                  .dy;
+                                              if (velocity < -500) {
+                                                controller.animateTo(
+                                                  1,
+                                                  duration: const Duration(
+                                                    milliseconds: 250,
+                                                  ),
+                                                  curve: Curves.easeOut,
+                                                );
+                                              } else if (velocity > 500) {
+                                                _closeElementsPanel();
+                                              } else {
+                                                // Snap to the nearest detent:
+                                                // dismissed, half, or full.
+                                                final detents = [
+                                                  _elementsMinExtent,
+                                                  0.6,
+                                                  1.0,
+                                                ];
+                                                final nearest = detents.reduce(
+                                                  (a, b) =>
+                                                      (controller.size - a)
+                                                              .abs() <
+                                                          (controller.size - b)
+                                                              .abs()
+                                                      ? a
+                                                      : b,
+                                                );
+                                                if (nearest ==
+                                                    _elementsMinExtent) {
+                                                  _closeElementsPanel();
+                                                } else {
+                                                  controller.jumpTo(nearest);
+                                                }
+                                              }
+                                            },
+                                            child: SizedBox(
+                                              key: const Key(
+                                                'elements_drag_handle',
+                                              ),
+                                              height: 28,
+                                              width: double.infinity,
+                                              child: Center(
+                                                child: Container(
+                                                  width: 40,
+                                                  height: 4,
+                                                  decoration: BoxDecoration(
+                                                    color: theme
+                                                        .colorScheme
+                                                        .outlineVariant,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          2,
+                                                        ),
+                                                  ),
                                                 ),
-                                            border: Border(
-                                              top: BorderSide(
-                                                color: theme
-                                                    .colorScheme
-                                                    .outlineVariant,
                                               ),
                                             ),
                                           ),
-                                          child: Column(
-                                            children: [
-                                              // Grab handle: attached to the
-                                              // sheet's scroll controller so
-                                              // pulling it up expands the panel
-                                              // and pushing down dismisses it.
-                                              SizedBox(
-                                                height: 28,
-                                                width: double.infinity,
-                                                child: SingleChildScrollView(
-                                                  controller: scrollController,
-                                                  physics:
-                                                      const ClampingScrollPhysics(),
-                                                  child: SizedBox(
-                                                    key: const Key(
-                                                      'elements_drag_handle',
-                                                    ),
-                                                    height: 28,
-                                                    child: Center(
-                                                      child: Container(
-                                                        width: 40,
-                                                        height: 4,
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color: theme
-                                                              .colorScheme
-                                                              .outlineVariant,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(2),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                          Expanded(
+                                            child: MediaQuery.removePadding(
+                                              context: context,
+                                              removeBottom: true,
+                                              child: _buildElementsPanel(
+                                                scrollController:
+                                                    scrollController,
                                               ),
-                                              Expanded(
-                                                child: MediaQuery.removePadding(
-                                                  context: context,
-                                                  removeBottom: true,
-                                                  child: _buildElementsPanel(
-                                                    scrollController:
-                                                        scrollController,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
+                                            ),
                                           ),
-                                        ),
+                                        ],
+                                      ),
+                                    ),
                                   );
                                 },
                               ),
