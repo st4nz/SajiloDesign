@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **editor:** Canva-style color picker with live preview, alpha slider and gradient styles (6c22a7b)
 - **editor:** Pan the selection above contextual panels so the canvas stays visible (Canva behavior) (377170b)
 - **editor:** Floating Canva-style contextual bar with labels, color swatch and raised Done circle (e326a5f)
 - **editor:** Canva-style icon-only contextual bottom bar and tap-canvas-to-deselect (da39ebb)
@@ -62,6 +63,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note selection panning above panels (e236f70)
 - **changelog:** Note shape color repaint fix (ba8a398)
 - **changelog:** Note shape repaint fix (4c2d750)
 - **changelog:** Note contextual bar refinement (a5d77ba)
