@@ -2353,16 +2353,22 @@ class _CanvasScreenState extends State<CanvasScreen> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final maxWidth = constraints.maxWidth - 36;
-                final maxHeight = constraints.maxHeight - 160;
-                final aspect = _draft.width / _draft.height;
-                final canvasWidth = math.min(maxWidth, maxHeight * aspect);
-                final canvasHeight = canvasWidth / aspect;
-                final scale = canvasWidth / _draft.width;
                 return Column(
                   children: [
                     Expanded(
                       child: LayoutBuilder(
                         builder: (context, outer) {
+                          // Fit the canvas to the actual slot above the bottom
+                          // bar so panels (swatch strip, toolbars) changing
+                          // height rescale the canvas instead of clipping it.
+                          final maxHeight = outer.maxHeight - 24;
+                          final aspect = _draft.width / _draft.height;
+                          final canvasWidth = math.min(
+                            maxWidth,
+                            maxHeight * aspect,
+                          );
+                          final canvasHeight = canvasWidth / aspect;
+                          final scale = canvasWidth / _draft.width;
                           final canvasLeft = (outer.maxWidth - canvasWidth) / 2;
                           final canvasTop =
                               (outer.maxHeight - canvasHeight) / 2;
