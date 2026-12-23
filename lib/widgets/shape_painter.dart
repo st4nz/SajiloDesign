@@ -368,8 +368,22 @@ class EditorShapePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant EditorShapePainter oldDelegate) =>
-      oldDelegate.element != element || oldDelegate.scale != scale;
+  bool shouldRepaint(covariant EditorShapePainter oldDelegate) {
+    // Elements are mutated in place (no copies), so identity comparison never
+    // fires and color/size changes would not repaint — compare the painted
+    // properties instead.
+    final o = oldDelegate.element;
+    return oldDelegate.scale != scale ||
+        o.color != element.color ||
+        o.gradientEndColor != element.gradientEndColor ||
+        o.strokeColor != element.strokeColor ||
+        o.strokeWidth != element.strokeWidth ||
+        o.borderRadius != element.borderRadius ||
+        o.shape != element.shape ||
+        o.filled != element.filled ||
+        o.flipX != element.flipX ||
+        o.flipY != element.flipY;
+  }
 }
 
 class _IconShapePainter extends CustomPainter {
