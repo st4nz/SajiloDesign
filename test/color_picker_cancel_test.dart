@@ -38,7 +38,7 @@ void main() {
         ),
       ],
     );
-    await DraftStore.save([draft]);
+    await DraftStore.upsert(draft);
     await tester.pumpWidget(
       LiquidGlassWidgets.wrap(
         theme: const GlassThemeData.minimal(),

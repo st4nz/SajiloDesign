@@ -1,7 +1,8 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'serial_queue.dart';
 
 enum RecentElementKind { shape, grid, emoji, text, photo }
 
@@ -42,21 +43,7 @@ class RecentElementEntry {
 class RecentElementsStore {
   static const _storageKey = 'recent_elements_v1';
   static const maxItems = 12;
-  static Future<void>? _inFlight;
-
-  /// Serializes read-modify-write so rapid picks never overwrite each other.
-  static Future<T> _enqueue<T>(Future<T> Function() action) async {
-    final prev = _inFlight;
-    final completer = Completer<void>();
-    _inFlight = completer.future;
-    try {
-      if (prev != null) await prev;
-      return await action();
-    } finally {
-      completer.complete();
-      if (identical(_inFlight, completer.future)) _inFlight = null;
-    }
-  }
+  static final _queue = SerialQueue();
 
   static Future<List<RecentElementEntry>> _loadUnlocked() async {
     try {
@@ -76,11 +63,11 @@ class RecentElementsStore {
   }
 
   static Future<List<RecentElementEntry>> load() =>
-      _enqueue(_loadUnlocked);
+      _queue.run(_loadUnlocked);
 
   static Future<List<RecentElementEntry>> record(
     RecentElementEntry entry,
-  ) => _enqueue(() async {
+  ) => _queue.run(() async {
     final current = await _loadUnlocked();
     final updated = <RecentElementEntry>[
       entry,

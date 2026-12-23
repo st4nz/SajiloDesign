@@ -1,30 +1,42 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/draft.dart';
+import 'serial_queue.dart';
 
 /// Local-only draft persistence (no backend, no account).
+///
+/// Each draft is stored under its own key, so saving one design never
+/// re-encodes the whole library. Drafts saved by older versions (one JSON list
+/// under [_legacyKey]) are migrated on first access.
 class DraftStore {
-  static const _key = 'drafts_v1';
-  static Future<void>? _inFlight;
+  static const _legacyKey = 'drafts_v1';
+  static const _prefix = 'draft_v2:';
+  static final _queue = SerialQueue();
 
-  static Future<T> _enqueue<T>(Future<T> Function() action) async {
-    final prev = _inFlight;
-    final completer = Completer<void>();
-    _inFlight = completer.future;
-    try {
-      if (prev != null) {
-        await prev;
-      }
-      return await action();
-    } finally {
-      completer.complete();
-      if (identical(_inFlight, completer.future)) {
-        _inFlight = null;
+  static String _keyOf(String id) => '$_prefix$id';
+
+  /// Moves the old single-blob store into per-draft keys. A blob that cannot
+  /// be parsed throws, so nothing is deleted before it is safely rewritten.
+  static Future<void> _migrateLegacy(SharedPreferences prefs) async {
+    final raw = prefs.getString(_legacyKey);
+    if (raw == null) return;
+    final decoded = raw.isEmpty ? const <dynamic>[] : jsonDecode(raw);
+    if (decoded is! List) {
+      throw const FormatException('Stored drafts are not a list.');
+    }
+    for (final entry in decoded) {
+      if (entry is! Map<String, dynamic>) continue;
+      try {
+        final draft = Draft.fromJson(entry);
+        if (draft.id.isEmpty) continue;
+        await prefs.setString(_keyOf(draft.id), jsonEncode(draft.toJson()));
+      } catch (_) {
+        // Skip one broken draft instead of dropping the rest.
       }
     }
+    await prefs.remove(_legacyKey);
   }
 
   /// Reads the stored drafts. Throws when the store itself cannot be read or
@@ -32,17 +44,14 @@ class DraftStore {
   /// every other draft. A single malformed entry is skipped instead.
   static Future<List<Draft>> _loadUnlocked() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
-    if (raw == null || raw.isEmpty) return [];
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) {
-      throw const FormatException('Stored drafts are not a list.');
-    }
+    await _migrateLegacy(prefs);
     final drafts = <Draft>[];
-    for (final entry in decoded) {
-      if (entry is! Map<String, dynamic>) continue;
+    for (final key in prefs.getKeys()) {
+      if (!key.startsWith(_prefix)) continue;
+      final raw = prefs.getString(key);
+      if (raw == null || raw.isEmpty) continue;
       try {
-        final draft = Draft.fromJson(entry);
+        final draft = Draft.fromJson(jsonDecode(raw) as Map<String, dynamic>);
         if (draft.id.isNotEmpty) drafts.add(draft);
       } catch (_) {
         // Skip one broken draft instead of dropping the rest.
@@ -52,16 +61,8 @@ class DraftStore {
     return drafts;
   }
 
-  static Future<void> _saveUnlocked(List<Draft> drafts) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _key,
-      jsonEncode(drafts.map((draft) => draft.toJson()).toList()),
-    );
-  }
-
   /// Drafts for display; an unreadable store shows as empty instead of throwing.
-  static Future<List<Draft>> load() => _enqueue(() async {
+  static Future<List<Draft>> load() => _queue.run(() async {
     try {
       return await _loadUnlocked();
     } catch (_) {
@@ -69,28 +70,17 @@ class DraftStore {
     }
   });
 
-  static Future<void> save(List<Draft> drafts) =>
-      _enqueue(() => _saveUnlocked(drafts));
-
-  /// Removes one draft by id without touching the others, so a stale
-  /// in-memory list can never overwrite newer writes.
-  static Future<void> remove(String id) => _enqueue(() async {
-    final all = await _loadUnlocked();
-    final before = all.length;
-    all.removeWhere((d) => d.id == id);
-    if (all.length == before) return;
-    await _saveUnlocked(all);
+  /// Removes one draft by id without touching the others.
+  static Future<void> remove(String id) => _queue.run(() async {
+    final prefs = await SharedPreferences.getInstance();
+    await _migrateLegacy(prefs);
+    await prefs.remove(_keyOf(id));
   });
 
-  /// Atomically inserts or replaces [draft] on the serialized queue.
-  static Future<void> upsert(Draft draft) => _enqueue(() async {
-    final all = await _loadUnlocked();
-    final idx = all.indexWhere((d) => d.id == draft.id);
-    if (idx >= 0) {
-      all[idx] = draft;
-    } else {
-      all.insert(0, draft);
-    }
-    await _saveUnlocked(all);
+  /// Inserts or replaces [draft], writing only its own key.
+  static Future<void> upsert(Draft draft) => _queue.run(() async {
+    final prefs = await SharedPreferences.getInstance();
+    await _migrateLegacy(prefs);
+    await prefs.setString(_keyOf(draft.id), jsonEncode(draft.toJson()));
   });
 }
