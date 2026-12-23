@@ -2353,22 +2353,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final maxWidth = constraints.maxWidth - 36;
+                final maxHeight = constraints.maxHeight - 160;
+                final aspect = _draft.width / _draft.height;
+                final canvasWidth = math.min(maxWidth, maxHeight * aspect);
+                final canvasHeight = canvasWidth / aspect;
+                final scale = canvasWidth / _draft.width;
                 return Column(
                   children: [
                     Expanded(
                       child: LayoutBuilder(
                         builder: (context, outer) {
-                          // Fit the canvas to the actual slot above the bottom
-                          // bar so panels (swatch strip, toolbars) changing
-                          // height rescale the canvas instead of clipping it.
-                          final maxHeight = outer.maxHeight - 24;
-                          final aspect = _draft.width / _draft.height;
-                          final canvasWidth = math.min(
-                            maxWidth,
-                            maxHeight * aspect,
-                          );
-                          final canvasHeight = canvasWidth / aspect;
-                          final scale = canvasWidth / _draft.width;
                           final canvasLeft = (outer.maxWidth - canvasWidth) / 2;
                           final canvasTop =
                               (outer.maxHeight - canvasHeight) / 2;
@@ -2597,6 +2591,30 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                     onMore: _showSelectionMoreSheet,
                                   ),
                                 ),
+                              // Quick color swatch strip: floats over the canvas
+                              // bottom edge (no layout cost, so the canvas never
+                              // rescales when it opens).
+                              if (_colorStripVisible &&
+                                  _selectedIds.length == 1 &&
+                                  _selected != null)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  child: ColorSwatchStrip(
+                                    current: _selected!.color,
+                                    onPick: (c) => _mutate(() {
+                                      _selected!.color = c;
+                                      _selected!.gradientEndColor = null;
+                                    }),
+                                    onTransparent: () => _mutate(() {
+                                      _selected!.color = _selected!.color
+                                          .withValues(alpha: 0);
+                                      _selected!.gradientEndColor = null;
+                                    }),
+                                    onExpand: () => _pickColor(_selected!),
+                                  ),
+                                ),
                               if (_activeTool == EditorTool.elements)
                                 Positioned.fill(
                                   child: LayoutBuilder(
@@ -2756,25 +2774,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       activeTool: _selectedIds.isEmpty ? _activeTool : null,
                       actions: _selectionBarItems(),
                       onTool: (tool) => _handleTool(tool),
-                      header:
-                          _colorStripVisible &&
-                              _selectedIds.isNotEmpty &&
-                              _selectedIds.length == 1
-                          ? ColorSwatchStrip(
-                              current: _selected!.color,
-                              onPick: (c) => _mutate(() {
-                                _selected!.color = c;
-                                _selected!.gradientEndColor = null;
-                              }),
-                              onTransparent: () => _mutate(() {
-                                _selected!.color = _selected!.color.withValues(
-                                  alpha: 0,
-                                );
-                                _selected!.gradientEndColor = null;
-                              }),
-                              onExpand: () => _pickColor(_selected!),
-                            )
-                          : null,
                     ),
                   ],
                 );

@@ -43,16 +43,11 @@ class EditorBottomBar extends StatelessWidget {
     required this.activeTool,
     required this.onTool,
     this.actions,
-    this.header,
   });
 
   final EditorTool? activeTool;
   final ValueChanged<EditorTool> onTool;
   final List<EditorBarAction>? actions;
-
-  /// Optional widget rendered above the selection bar (e.g. the quick color
-  /// swatch strip).
-  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -68,12 +63,10 @@ class EditorBottomBar extends StatelessWidget {
     final theme = Theme.of(context);
     final selectionItems = actions;
     if (selectionItems != null) {
-      final bar = _SelectionBar(
+      return _SelectionBar(
         actions: selectionItems,
         borderColor: theme.colorScheme.outlineVariant,
       );
-      if (header == null) return bar;
-      return Column(mainAxisSize: MainAxisSize.min, children: [header!, bar]);
     }
     return Container(
       decoration: BoxDecoration(
