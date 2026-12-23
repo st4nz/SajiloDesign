@@ -90,12 +90,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// recomputed from the available canvas height on each build.
   double _elementsMinExtent = 0.4;
 
-  // Captured during build so gesture/sheet code can map canvas coordinates
-  // to screen space (see _panSelectionAboveSheet).
-  double? _canvasTopOnScreen;
-  double? _canvasSlotHeight;
-  double _canvasDesignScale = 1;
-
   @override
   void initState() {
     super.initState();
@@ -146,28 +140,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _cropId = null;
       _colorStripVisible = false;
     });
-  }
-
-  /// Canva behavior: when a contextual panel opens over the bottom of the
-  /// screen, pan the canvas so the selected element's center stays in the
-  /// upper part of the visible area instead of hiding behind the panel.
-  /// Pans the canvas up so the selected element clears a panel that is about
-  /// to open. Uses the element's bottom edge (not its center) so tall
-  /// elements stay fully visible, with [limitFraction] tuned per panel height.
-  void _panSelectionAboveSheet({double limitFraction = 0.42}) {
-    final el = _selected;
-    final canvasTop = _canvasTopOnScreen;
-    final slotHeight = _canvasSlotHeight;
-    if (el == null || canvasTop == null || slotHeight == null) return;
-    final m = _zoom.value;
-    final viewScale = m.storage[0].abs();
-    final bottomCanvasY = (el.y + el.height) * _canvasDesignScale;
-    final screenY = canvasTop + m.storage[13] + bottomCanvasY * viewScale;
-    final limit = slotHeight * limitFraction;
-    if (screenY <= limit) return;
-    final moved = m.clone();
-    moved.storage[13] = m.storage[13] + (limit - screenY);
-    _zoom.value = moved;
   }
 
   void _closeElementsPanel() {
@@ -851,7 +823,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   /// Canva-style transparency sheet for the selected element.
   Future<void> _showTransparencySheet(EditorElement el) {
-    _panSelectionAboveSheet();
     return GlassModalSheet.show<void>(
       barrierColor: Colors.transparent,
       context: context,
@@ -890,7 +861,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   /// 'More' sheet from the selection pill: a labeled action grid.
   Future<void> _showSelectionMoreSheet() {
-    _panSelectionAboveSheet();
     final single = _selected;
     return GlassModalSheet.show<void>(
       barrierColor: Colors.transparent,
@@ -1131,7 +1101,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   /// Opens the text style panel, keeping the selection visible above it.
   void _openTextStyleSheet(EditorElement el) {
-    _panSelectionAboveSheet();
     TextStyleSheet.show(
       context,
       element: el,
@@ -1144,7 +1113,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   /// Opens the effects panel, keeping the selection visible above it.
   void _openEffectsSheet(EditorElement el) {
-    _panSelectionAboveSheet();
     EffectsSheet.show(
       context,
       element: el,
@@ -1158,13 +1126,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// Canva flow: Color first shows a quick swatch strip above the bar; the
   /// full picker opens from the strip's rainbow + / arrow.
   void _openColorStrip() {
-    _panSelectionAboveSheet(limitFraction: 0.5);
     setState(() => _colorStripVisible = true);
   }
 
   Future<void> _pickColor(EditorElement el) async {
     if (_colorStripVisible) setState(() => _colorStripVisible = false);
-    _panSelectionAboveSheet(limitFraction: 0.6);
     final allowGradient = el.type != ElementType.image;
     final prevColor = el.color;
     final prevEnd = el.gradientEndColor;
@@ -1477,7 +1443,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showAlignSheet(EditorElement el) async {
-    _panSelectionAboveSheet();
     await GlassModalSheet.show<void>(
       barrierColor: Colors.transparent,
       context: context,
@@ -1502,7 +1467,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showMultiAlignSheet() async {
-    _panSelectionAboveSheet();
     final list = _selectionList;
     if (list.length < 2) return;
 
@@ -1640,7 +1604,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   void _showLayersSheet() {
-    _panSelectionAboveSheet();
     showModalBottomSheet(
       barrierColor: Colors.transparent,
       context: context,
@@ -2302,9 +2265,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           final canvasLeft = (outer.maxWidth - canvasWidth) / 2;
                           final canvasTop =
                               (outer.maxHeight - canvasHeight) / 2;
-                          _canvasTopOnScreen = canvasTop;
-                          _canvasSlotHeight = outer.maxHeight;
-                          _canvasDesignScale = scale;
                           return Stack(
                             children: [
                               Center(

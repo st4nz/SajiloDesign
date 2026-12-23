@@ -183,10 +183,10 @@ void main() {
         EditorElement(
           id: 'shp1',
           type: ElementType.shape,
-          x: 200,
-          y: 200,
-          width: 300,
-          height: 200,
+          x: 300,
+          y: 600,
+          width: 480,
+          height: 420,
           color: const Color(0xFF9CA3AF),
         ),
       ],
@@ -209,17 +209,27 @@ void main() {
     expect(find.byIcon(Icons.border_style), findsOneWidget);
     expect(find.byTooltip('Effects'), findsNothing);
 
+    // Canvas geometry before any panel opens.
+    final viewerFinder = find.byType(InteractiveViewer);
+    final canvasRectBefore = tester.getRect(viewerFinder);
+
     await tester.ensureVisible(styleAction);
     await tester.tap(styleAction);
     await tester.pumpAndSettle();
+
+    // Opening a panel must not pan, crop, or resize the canvas: it stays a
+    // full square at the same place, with no viewer translation.
+    final viewer = tester.widget<InteractiveViewer>(viewerFinder);
+    expect(viewer.transformationController?.value.isIdentity(), isTrue);
+    final canvasRectAfter = tester.getRect(viewerFinder);
+    expect(canvasRectAfter, canvasRectBefore);
+    expect(canvasRectAfter.width, canvasRectAfter.height);
 
     expect(find.text('Stroke weight'), findsOneWidget);
     expect(find.byTooltip('Dotted'), findsOneWidget);
     // The canvas stays fully visible: no dimming scrim over the design.
     // A transparent barrier renders as a plain ModalBarrier with no color.
-    final barriers = tester.widgetList<ModalBarrier>(
-      find.byType(ModalBarrier),
-    );
+    final barriers = tester.widgetList<ModalBarrier>(find.byType(ModalBarrier));
     expect(barriers, isNotEmpty);
     expect(barriers.any((b) => b.color != null && b.color!.a > 0), isFalse);
     expect(tester.takeException(), isNull);
