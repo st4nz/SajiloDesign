@@ -50,6 +50,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Snapshot shape paint properties so color edits repaint without resizing (e5fca55)
 - **editor:** Repaint shapes when color or geometry changes; elements are mutated in place (c4d5a00)
 - **ui:** Neutralize red icons app-wide while keeping the red accent for text and buttons (7ef06b1)
 - **editor:** Own align-sheet controllers in a State so they outlive the close animation (15b39a7)
@@ -60,6 +61,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note shape repaint fix (4c2d750)
 - **changelog:** Note contextual bar refinement (a5d77ba)
 - **changelog:** Note floating contextual bar (5e1ce43)
 - **changelog:** Note tool row color (88d29f7)
