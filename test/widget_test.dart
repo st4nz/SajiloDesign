@@ -1207,4 +1207,31 @@ void main() {
       expect(find.byType(ElementActionPill), findsOneWidget);
     },
   );
+
+  testWidgets('undo restores a layer visibility toggle', (tester) async {
+    const draftId = 'undo_visibility';
+    await pumpEditor(tester, draftId);
+
+    await tester.tap(find.byTooltip('Layers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(PhosphorIconsRegular.eye));
+    await tester.pumpAndSettle();
+    // Close the layers sheet, then undo the toggle.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 20; i++) {
+      final match = (await DraftStore.load()).where((d) => d.id == draftId);
+      if (match.isNotEmpty && match.first.elements.single.visible) return;
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    final stored = (await DraftStore.load()).firstWhere((d) => d.id == draftId);
+    expect(
+      stored.elements.single.visible,
+      isTrue,
+      reason: 'undo must restore the layer visibility',
+    );
+  });
 }

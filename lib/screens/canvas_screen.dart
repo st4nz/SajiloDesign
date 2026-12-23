@@ -56,6 +56,36 @@ class _EditorSnapshot {
   final String? backgroundImagePath;
 }
 
+/// One action a selection offers; the bar and the 'More' sheet each render a
+/// filtered subset, so availability is decided in one place.
+enum _SelKind {
+  color,
+  stroke,
+  font,
+  textAlign,
+  textStyle,
+  replace,
+  crop,
+  imageFit,
+  removeBg,
+  shapeStyle,
+  corners,
+  effects,
+  transparency,
+  position,
+  nudge,
+  layers,
+  lockSize,
+  front,
+  back,
+  duplicate,
+  delete,
+  done,
+  group,
+  ungroup,
+  alignMulti,
+}
+
 class CanvasScreen extends StatefulWidget {
   const CanvasScreen({super.key, required this.draft});
 
@@ -234,9 +264,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _saveQueue = Future<void>.value();
+  bool _saveFailed = false;
 
   /// Persists the current draft. Writes are queued so a fast gesture-end save
-  /// can never be overwritten by an earlier, slower one.
+  /// can never be overwritten by an earlier, slower one, and each one touches
+  /// only this draft's key.
   void _save() {
     final now = DateTime.now();
     final snapshot = _draft.copyWith(
@@ -259,10 +291,26 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _saveQueue = _saveQueue
         .then((_) => DraftStore.upsert(snapshot))
         .then((_) => VersionStore.record(snapshot))
-        .catchError((Object _) {});
+        .then((_) {
+          _saveFailed = false;
+        })
+        .catchError((Object _) {
+          _reportSaveFailure();
+        });
+  }
+
+  /// Tells the user once when writes start failing (disk full, bad store)
+  /// instead of losing edits silently.
+  void _reportSaveFailure() {
+    if (_saveFailed || !mounted) return;
+    _saveFailed = true;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(content: Text('Could not save your changes.')),
+    );
   }
 
   void _mutate(void Function() fn, {bool history = true, bool persist = true}) {
+    if (!mounted) return;
     if (history) _pushHistory();
     setState(fn);
     if (persist) _save();
@@ -660,186 +708,209 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
-  /// Labeled actions for the single selected element (the pill's '…' sheet).
-  List<MoreAction> _singleSelectionActions(
-    EditorElement el,
-    BuildContext sheetContext,
-  ) {
+  /// Everything the current selection can do, in display order. The bar and
+  /// the 'More' sheet both render from this list (filtered by [_barKinds] and
+  /// [_sheetKinds]), so the two can never disagree about what applies.
+  List<_SelKind> _selectionKinds() {
+    if (_selectedIds.length > 1) {
+      return const [
+        _SelKind.group,
+        _SelKind.ungroup,
+        _SelKind.alignMulti,
+        _SelKind.layers,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
+    final el = _selected;
+    if (el == null) return const [];
+    final isImage = el.type == ElementType.image;
     return [
-      MoreAction(
-        icon: PhosphorIconsRegular.paintBrush,
-        label: 'Color',
-        onTap: () {
-          Navigator.of(sheetContext).pop();
-          _pickColor(el);
-        },
-      ),
+      _SelKind.color,
+      if (el.type == ElementType.shape) _SelKind.stroke,
       if (el.type == ElementType.text) ...[
-        MoreAction(
-          icon: PhosphorIconsRegular.textAa,
-          label: 'Font',
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            _pickFont(el);
-          },
-        ),
-        MoreAction(
-          icon: PhosphorIconsRegular.textAlignLeft,
-          label: 'Text align',
-          onTap: _cycleTextAlign,
-        ),
-        MoreAction(
-          icon: Icons.tune_rounded,
-          label: 'Text style',
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            _openTextStyleSheet(el);
-          },
-        ),
+        _SelKind.font,
+        _SelKind.textAlign,
+        _SelKind.textStyle,
       ],
-      if (el.type == ElementType.image) ...[
-        MoreAction(
-          icon: PhosphorIconsRegular.image,
-          label: 'Replace',
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            _replaceImage(el);
-          },
-        ),
-        MoreAction(
-          icon: Icons.crop,
-          label: 'Crop',
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            setState(() {
-              _cropId = _cropId == el.id ? null : el.id;
-            });
-          },
-        ),
-        MoreAction(
-          icon: PhosphorIconsRegular.arrowsOutSimple,
-          label: el.imageFit == 'cover' ? 'Fill' : 'Fit',
-          onTap: () => _mutate(() {
-            el.imageFit = el.imageFit == 'cover' ? 'contain' : 'cover';
-          }),
-        ),
-        if (el.imagePath != null && el.imagePath!.isNotEmpty)
-          MoreAction(
-            icon: PhosphorIconsRegular.sparkle,
-            label: 'Remove BG',
-            onTap: _removingBg ? () {} : () => _removeBackground(el),
-          ),
+      if (isImage) ...[_SelKind.replace, _SelKind.crop, _SelKind.imageFit],
+      if (isImage && el.imagePath != null && el.imagePath!.isNotEmpty)
+        _SelKind.removeBg,
+      if (el.type == ElementType.shape) ...[
+        _SelKind.shapeStyle,
+        _SelKind.corners,
       ],
-      if (el.type == ElementType.shape)
-        MoreAction(
-          icon: Icons.line_style,
-          label: 'Style',
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            _openEffectsSheet(el);
-          },
-        ),
-      if (el.type == ElementType.shape)
-        MoreAction(
-          icon: Icons.rounded_corner,
-          label: 'Corners',
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            _openCornersSheet(el);
-          },
-        ),
-      MoreAction(
-        icon: Icons.control_camera,
-        label: 'Nudge',
-        onTap: () {
-          Navigator.of(sheetContext).pop();
-          _openNudgeSheet(el);
-        },
-      ),
-      if (el.type == ElementType.image)
-        MoreAction(
-          icon: Icons.tune_rounded,
-          label: 'Effects',
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            _openEffectsSheet(el);
-          },
-        ),
-      MoreAction(
-        icon: PhosphorIconsRegular.lockSimple,
-        label: el.lockAspect ? 'Unlock size' : 'Lock size',
-        onTap: () => _mutate(() {
-          el.lockAspect = !el.lockAspect;
-        }),
-      ),
-      MoreAction(
-        icon: PhosphorIconsRegular.selectionForeground,
-        label: 'Bring front',
-        onTap: _bringFront,
-      ),
-      MoreAction(
-        icon: PhosphorIconsRegular.selectionBackground,
-        label: 'Send back',
-        onTap: _sendBack,
-      ),
-      MoreAction(
-        icon: PhosphorIconsRegular.copy,
-        label: 'Duplicate',
-        onTap: () {
-          Navigator.of(sheetContext).pop();
-          _duplicateSelected();
-        },
-      ),
-      MoreAction(
-        icon: PhosphorIconsRegular.trash,
-        label: 'Delete',
-        onTap: () {
-          Navigator.of(sheetContext).pop();
-          _deleteSelected();
-        },
-      ),
+      if (isImage) _SelKind.effects,
+      _SelKind.transparency,
+      _SelKind.position,
+      _SelKind.nudge,
+      _SelKind.layers,
+      _SelKind.lockSize,
+      _SelKind.front,
+      _SelKind.back,
+      _SelKind.duplicate,
+      _SelKind.delete,
+      _SelKind.done,
     ];
   }
 
-  /// Labeled actions for a multi-selection (the pill's '…' sheet).
-  List<MoreAction> _multiSelectionActions(BuildContext sheetContext) {
+  /// Kinds the contextual bottom bar shows; the rest live in the 'More' sheet.
+  static const _barKinds = {
+    _SelKind.color,
+    _SelKind.stroke,
+    _SelKind.font,
+    _SelKind.textStyle,
+    _SelKind.replace,
+    _SelKind.crop,
+    _SelKind.removeBg,
+    _SelKind.shapeStyle,
+    _SelKind.corners,
+    _SelKind.effects,
+    _SelKind.transparency,
+    _SelKind.position,
+    _SelKind.nudge,
+    _SelKind.layers,
+    _SelKind.group,
+    _SelKind.ungroup,
+    _SelKind.alignMulti,
+    _SelKind.done,
+  };
+
+  static const _sheetKinds = {
+    _SelKind.color,
+    _SelKind.font,
+    _SelKind.textAlign,
+    _SelKind.textStyle,
+    _SelKind.replace,
+    _SelKind.crop,
+    _SelKind.imageFit,
+    _SelKind.removeBg,
+    _SelKind.shapeStyle,
+    _SelKind.corners,
+    _SelKind.nudge,
+    _SelKind.effects,
+    _SelKind.lockSize,
+    _SelKind.front,
+    _SelKind.back,
+    _SelKind.duplicate,
+    _SelKind.delete,
+    _SelKind.group,
+    _SelKind.ungroup,
+  };
+
+  /// Bottom-bar actions for the current selection (Canva-style); null shows
+  /// the normal tool row.
+  List<EditorBarAction>? _selectionBarItems() {
+    final el = _selected;
+    final kinds = _selectionKinds().where(_barKinds.contains).toList();
+    if (kinds.isEmpty) return null;
     return [
-      MoreAction(
-        icon: PhosphorIconsRegular.squaresFour,
-        label: 'Group',
-        onTap: _groupSelection,
-      ),
-      MoreAction(
-        icon: Icons.merge_type,
-        label: 'Ungroup',
-        onTap: _ungroupSelection,
-      ),
-      MoreAction(
-        icon: PhosphorIconsRegular.selectionForeground,
-        label: 'Bring front',
-        onTap: _bringFront,
-      ),
-      MoreAction(
-        icon: PhosphorIconsRegular.selectionBackground,
-        label: 'Send back',
-        onTap: _sendBack,
-      ),
-      MoreAction(
-        icon: PhosphorIconsRegular.copy,
-        label: 'Duplicate',
-        onTap: () {
-          Navigator.of(sheetContext).pop();
-          _duplicateSelected();
+      for (final kind in kinds)
+        switch (kind) {
+          _SelKind.color => EditorBarAction(
+            icon: PhosphorIconsRegular.paintBrush,
+            label: 'Color',
+            swatchColor: el!.color,
+            onTap: _openColorStrip,
+          ),
+          _SelKind.stroke => EditorBarAction(
+            icon: Icons.border_color,
+            label: 'Stroke color',
+            glyph: StrokeColorGlyph(
+              color: el!.strokeColor,
+              visible: el.strokeStyle != StrokeStyle.none && el.strokeWidth > 0,
+            ),
+            onTap: _openStrokeColorStrip,
+          ),
+          _SelKind.font => EditorBarAction(
+            icon: PhosphorIconsRegular.textAa,
+            label: 'Font',
+            onTap: () => _pickFont(el!),
+          ),
+          _SelKind.textStyle => EditorBarAction(
+            icon: Icons.tune_rounded,
+            label: 'Style',
+            onTap: () => _openTextStyleSheet(el!),
+          ),
+          _SelKind.replace => EditorBarAction(
+            icon: PhosphorIconsRegular.image,
+            label: 'Replace',
+            onTap: () => _replaceImage(el!),
+          ),
+          _SelKind.crop => EditorBarAction(
+            icon: Icons.crop,
+            label: 'Crop',
+            onTap: () => setState(() {
+              _cropId = _cropId == el!.id ? null : el.id;
+            }),
+          ),
+          _SelKind.removeBg => EditorBarAction(
+            icon: PhosphorIconsRegular.sparkle,
+            label: 'Remove BG',
+            onTap: _removingBg ? () {} : () => _removeBackground(el!),
+          ),
+          _SelKind.shapeStyle => EditorBarAction(
+            icon: Icons.line_style,
+            label: 'Style',
+            onTap: () => _openEffectsSheet(el!),
+          ),
+          _SelKind.corners => EditorBarAction(
+            icon: Icons.rounded_corner,
+            label: 'Corners',
+            onTap: () => _openCornersSheet(el!),
+          ),
+          _SelKind.effects => EditorBarAction(
+            icon: Icons.tune_rounded,
+            label: 'Effects',
+            onTap: () => _openEffectsSheet(el!),
+          ),
+          _SelKind.transparency => EditorBarAction(
+            icon: Icons.opacity,
+            label: 'Transparency',
+            glyph: const TransparencyGlyph(),
+            onTap: () => _showTransparencySheet(el!),
+          ),
+          _SelKind.position => EditorBarAction(
+            icon: Icons.open_with,
+            label: 'Position',
+            onTap: () => _showAlignSheet(el!),
+          ),
+          _SelKind.nudge => EditorBarAction(
+            icon: Icons.control_camera,
+            label: 'Nudge',
+            onTap: () => _openNudgeSheet(el!),
+          ),
+          _SelKind.layers => EditorBarAction(
+            icon: PhosphorIconsRegular.stack,
+            label: 'Layers',
+            onTap: _showLayersSheet,
+          ),
+          _SelKind.group => EditorBarAction(
+            icon: PhosphorIconsRegular.squaresFour,
+            label: 'Group',
+            onTap: _groupSelection,
+          ),
+          _SelKind.ungroup => EditorBarAction(
+            icon: Icons.merge_type,
+            label: 'Ungroup',
+            onTap: _ungroupSelection,
+          ),
+          _SelKind.alignMulti => EditorBarAction(
+            icon: PhosphorIconsRegular.cornersOut,
+            label: 'Align',
+            onTap: _showMultiAlignSheet,
+          ),
+          _SelKind.done => EditorBarAction(
+            icon: Icons.check,
+            label: 'Done',
+            highlight: true,
+            onTap: _clearSelection,
+          ),
+          _ => throw StateError('$kind is not a bar action'),
         },
-      ),
-      MoreAction(
-        icon: PhosphorIconsRegular.trash,
-        label: 'Delete',
-        onTap: () {
-          Navigator.of(sheetContext).pop();
-          _deleteSelected();
-        },
-      ),
     ];
   }
 
@@ -905,149 +976,165 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   /// 'More' sheet from the selection pill: a labeled action grid.
   Future<void> _showSelectionMoreSheet() {
-    final single = _selected;
     return GlassModalSheet.show<void>(
       barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
       builder: (sheetContext) => SelectionMoreSheet(
-        actions: single != null
-            ? _singleSelectionActions(single, sheetContext)
-            : _multiSelectionActions(sheetContext),
+        actions: _selectionSheetActions(sheetContext),
       ),
     );
   }
 
-  /// Bottom-bar actions for the current selection (Canva-style); null shows
-  /// the normal tool row.
-  List<EditorBarAction>? _selectionBarItems() {
-    if (_selectedIds.isEmpty) return null;
-    if (_selectedIds.length > 1) {
-      return [
-        EditorBarAction(
-          icon: PhosphorIconsRegular.squaresFour,
-          label: 'Group',
-          onTap: _groupSelection,
-        ),
-        EditorBarAction(
-          icon: Icons.merge_type,
-          label: 'Ungroup',
-          onTap: _ungroupSelection,
-        ),
-        EditorBarAction(
-          icon: PhosphorIconsRegular.cornersOut,
-          label: 'Align',
-          onTap: _showMultiAlignSheet,
-        ),
-        EditorBarAction(
-          icon: PhosphorIconsRegular.stack,
-          label: 'Layers',
-          onTap: _showLayersSheet,
-        ),
-        EditorBarAction(
-          icon: Icons.check,
-          label: 'Done',
-          highlight: true,
-          onTap: _clearSelection,
-        ),
-      ];
+  /// Sheet actions for the current selection, from the same [kinds] list the
+  /// bar uses. Actions that open another sheet close this one first.
+  List<MoreAction> _selectionSheetActions(BuildContext sheetContext) {
+    final el = _selected;
+    void close() {
+      if (sheetContext.mounted) Navigator.of(sheetContext).pop();
     }
-    final el = _selected!;
+
     return [
-      EditorBarAction(
-        icon: PhosphorIconsRegular.paintBrush,
-        label: 'Color',
-        swatchColor: el.color,
-        onTap: _openColorStrip,
-      ),
-      if (el.type == ElementType.shape)
-        EditorBarAction(
-          icon: Icons.border_color,
-          label: 'Stroke color',
-          glyph: StrokeColorGlyph(
-            color: el.strokeColor,
-            visible: el.strokeStyle != StrokeStyle.none && el.strokeWidth > 0,
-          ),
-          onTap: _openStrokeColorStrip,
-        ),
-      if (el.type == ElementType.text)
-        EditorBarAction(
-          icon: PhosphorIconsRegular.textAa,
-          label: 'Font',
-          onTap: () => _pickFont(el),
-        ),
-      if (el.type == ElementType.text)
-        EditorBarAction(
-          icon: Icons.tune_rounded,
-          label: 'Style',
-          onTap: () => _openTextStyleSheet(el),
-        ),
-      if (el.type == ElementType.image) ...[
-        EditorBarAction(
-          icon: PhosphorIconsRegular.image,
-          label: 'Replace',
-          onTap: () => _replaceImage(el),
-        ),
-        EditorBarAction(
-          icon: Icons.crop,
-          label: 'Crop',
-          onTap: () => setState(() {
-            _cropId = _cropId == el.id ? null : el.id;
-          }),
-        ),
-        if (el.imagePath != null && el.imagePath!.isNotEmpty)
-          EditorBarAction(
-            icon: PhosphorIconsRegular.sparkle,
-            label: 'Remove BG',
-            onTap: _removingBg ? () {} : () => _removeBackground(el),
-          ),
-      ],
-      if (el.type == ElementType.shape)
-        EditorBarAction(
-          icon: Icons.line_style,
-          label: 'Style',
-          onTap: () => _openEffectsSheet(el),
-        ),
-      if (el.type == ElementType.shape)
-        EditorBarAction(
-          icon: Icons.rounded_corner,
-          label: 'Corners',
-          onTap: () => _openCornersSheet(el),
-        ),
-      if (el.type == ElementType.image)
-        EditorBarAction(
-          icon: Icons.tune_rounded,
-          label: 'Effects',
-          onTap: () => _openEffectsSheet(el),
-        ),
-      EditorBarAction(
-        icon: Icons.opacity,
-        label: 'Transparency',
-        glyph: const TransparencyGlyph(),
-        onTap: () => _showTransparencySheet(el),
-      ),
-      EditorBarAction(
-        icon: Icons.open_with,
-        label: 'Position',
-        onTap: () => _showAlignSheet(el),
-      ),
-      EditorBarAction(
-        icon: Icons.control_camera,
-        label: 'Nudge',
-        onTap: () => _openNudgeSheet(el),
-      ),
-      EditorBarAction(
-        icon: PhosphorIconsRegular.stack,
-        label: 'Layers',
-        onTap: _showLayersSheet,
-      ),
-      EditorBarAction(
-        icon: Icons.check,
-        label: 'Done',
-        highlight: true,
-        onTap: _clearSelection,
-      ),
+      for (final kind in _selectionKinds())
+        if (_sheetKinds.contains(kind))
+          switch (kind) {
+            _SelKind.color => MoreAction(
+              icon: PhosphorIconsRegular.paintBrush,
+              label: 'Color',
+              onTap: () {
+                close();
+                _pickColor(el!);
+              },
+            ),
+            _SelKind.font => MoreAction(
+              icon: PhosphorIconsRegular.textAa,
+              label: 'Font',
+              onTap: () {
+                close();
+                _pickFont(el!);
+              },
+            ),
+            _SelKind.textAlign => MoreAction(
+              icon: PhosphorIconsRegular.textAlignLeft,
+              label: 'Text align',
+              onTap: _cycleTextAlign,
+            ),
+            _SelKind.textStyle => MoreAction(
+              icon: Icons.tune_rounded,
+              label: 'Text style',
+              onTap: () {
+                close();
+                _openTextStyleSheet(el!);
+              },
+            ),
+            _SelKind.replace => MoreAction(
+              icon: PhosphorIconsRegular.image,
+              label: 'Replace',
+              onTap: () {
+                close();
+                _replaceImage(el!);
+              },
+            ),
+            _SelKind.crop => MoreAction(
+              icon: Icons.crop,
+              label: 'Crop',
+              onTap: () {
+                close();
+                setState(() {
+                  _cropId = _cropId == el!.id ? null : el.id;
+                });
+              },
+            ),
+            _SelKind.imageFit => MoreAction(
+              icon: PhosphorIconsRegular.arrowsOutSimple,
+              label: el!.imageFit == 'cover' ? 'Fill' : 'Fit',
+              onTap: () => _mutate(() {
+                el.imageFit = el.imageFit == 'cover' ? 'contain' : 'cover';
+              }),
+            ),
+            _SelKind.removeBg => MoreAction(
+              icon: PhosphorIconsRegular.sparkle,
+              label: 'Remove BG',
+              onTap: _removingBg ? () {} : () => _removeBackground(el!),
+            ),
+            _SelKind.shapeStyle => MoreAction(
+              icon: Icons.line_style,
+              label: 'Style',
+              onTap: () {
+                close();
+                _openEffectsSheet(el!);
+              },
+            ),
+            _SelKind.corners => MoreAction(
+              icon: Icons.rounded_corner,
+              label: 'Corners',
+              onTap: () {
+                close();
+                _openCornersSheet(el!);
+              },
+            ),
+            _SelKind.nudge => MoreAction(
+              icon: Icons.control_camera,
+              label: 'Nudge',
+              onTap: () {
+                close();
+                _openNudgeSheet(el!);
+              },
+            ),
+            _SelKind.effects => MoreAction(
+              icon: Icons.tune_rounded,
+              label: 'Effects',
+              onTap: () {
+                close();
+                _openEffectsSheet(el!);
+              },
+            ),
+            _SelKind.lockSize => MoreAction(
+              icon: PhosphorIconsRegular.lockSimple,
+              label: el!.lockAspect ? 'Unlock size' : 'Lock size',
+              onTap: () => _mutate(() {
+                el.lockAspect = !el.lockAspect;
+              }),
+            ),
+            _SelKind.front => MoreAction(
+              icon: PhosphorIconsRegular.selectionForeground,
+              label: 'Bring front',
+              onTap: _bringFront,
+            ),
+            _SelKind.back => MoreAction(
+              icon: PhosphorIconsRegular.selectionBackground,
+              label: 'Send back',
+              onTap: _sendBack,
+            ),
+            _SelKind.duplicate => MoreAction(
+              icon: PhosphorIconsRegular.copy,
+              label: 'Duplicate',
+              onTap: () {
+                close();
+                _duplicateSelected();
+              },
+            ),
+            _SelKind.delete => MoreAction(
+              icon: PhosphorIconsRegular.trash,
+              label: 'Delete',
+              onTap: () {
+                close();
+                _deleteSelected();
+              },
+            ),
+            _SelKind.group => MoreAction(
+              icon: PhosphorIconsRegular.squaresFour,
+              label: 'Group',
+              onTap: _groupSelection,
+            ),
+            _SelKind.ungroup => MoreAction(
+              icon: Icons.merge_type,
+              label: 'Ungroup',
+              onTap: _ungroupSelection,
+            ),
+            _ => throw StateError('$kind is not a sheet action'),
+          },
     ];
   }
 
@@ -1240,74 +1327,50 @@ class _CanvasScreenState extends State<CanvasScreen> {
     }
   }
 
-  Future<void> _pickStrokeColor(EditorElement el) async {
-    if (_strokeColorStripVisible) {
-      setState(() => _strokeColorStripVisible = false);
-    }
-    final prevColor = el.strokeColor;
-    final prevWidth = el.strokeWidth;
-    final prevStyle = el.strokeStyle;
-    final undoDepth = _undo.length;
+  Future<void> _pickStrokeColor(EditorElement el) =>
+      _pickColorFor(el, stroke: true);
 
-    final picked = await ColorPickerSheet.show(
-      context,
-      initial: el.strokeColor ?? const Color(0xFF111214),
-      allowGradient: false,
-      title: 'Stroke color',
-      onGestureStart: _startGesture,
-      onGestureEnd: _endGesture,
-      onColorChanged: (sel) {
-        _applyStrokeColor(el, sel.color);
-        _updateElementLive(el);
-      },
-    );
-    if (_gestureOpen) _endGesture();
-    if (!mounted) return;
-    if (picked == null) {
-      // Cancelled: revert the live preview and drop the session's undo steps.
-      setState(() {
-        el.strokeColor = prevColor;
-        el.strokeWidth = prevWidth;
-        el.strokeStyle = prevStyle;
-        _draft = _draft.copyWith(elements: [..._elements]);
-      });
-      while (_undo.length > undoDepth) {
-        _undo.removeLast();
+  Future<void> _pickColor(EditorElement el) =>
+      _pickColorFor(el, stroke: false);
+
+  /// Shared picker flow for fill and stroke color: live-previews on the canvas,
+  /// reverts and drops the session's undo steps on cancel, and records Done as
+  /// one undo step when nothing was dragged.
+  Future<void> _pickColorFor(EditorElement el, {required bool stroke}) async {
+    if (stroke) {
+      if (_strokeColorStripVisible) {
+        setState(() => _strokeColorStripVisible = false);
       }
-      _redo.clear();
-      _save();
-      return;
+    } else if (_colorStripVisible) {
+      setState(() => _colorStripVisible = false);
     }
-    if (_undo.length == undoDepth) {
-      _mutate(() => _applyStrokeColor(el, picked.color));
-    } else {
-      setState(() => _applyStrokeColor(el, picked.color));
-      _save();
-    }
-  }
-
-  Future<void> _pickColor(EditorElement el) async {
-    if (_colorStripVisible) setState(() => _colorStripVisible = false);
-    final allowGradient = el.type != ElementType.image;
-    final prevColor = el.color;
+    final allowGradient = !stroke && el.type != ElementType.image;
+    final prevColor = stroke ? el.strokeColor : el.color;
     final prevEnd = el.gradientEndColor;
     final prevStyle = el.gradientStyle;
+    final prevWidth = el.strokeWidth;
+    final prevStrokeStyle = el.strokeStyle;
     final undoDepth = _undo.length;
 
     void apply(ColorSelection sel) {
-      el.color = sel.color;
-      if (allowGradient) {
-        el.gradientEndColor = sel.gradientEnd;
-        el.gradientStyle = sel.style ?? el.gradientStyle;
+      if (stroke) {
+        _applyStrokeColor(el, sel.color);
+      } else {
+        el.color = sel.color;
+        if (allowGradient) {
+          el.gradientEndColor = sel.gradientEnd;
+          el.gradientStyle = sel.style ?? el.gradientStyle;
+        }
       }
     }
 
     final picked = await ColorPickerSheet.show(
       context,
-      initial: el.color,
+      initial: stroke ? (el.strokeColor ?? const Color(0xFF111214)) : el.color,
       initialGradientEnd: allowGradient ? el.gradientEndColor : null,
       initialStyle: allowGradient ? el.gradientStyle : null,
       allowGradient: allowGradient,
+      title: stroke ? 'Stroke color' : null,
       onGestureStart: _startGesture,
       onGestureEnd: _endGesture,
       onColorChanged: (sel) {
@@ -1320,10 +1383,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (picked == null) {
       // Cancelled: revert the live preview and drop the session's undo steps.
       setState(() {
-        el.color = prevColor;
-        if (allowGradient) {
-          el.gradientEndColor = prevEnd;
-          el.gradientStyle = prevStyle;
+        if (stroke) {
+          el.strokeColor = prevColor;
+          el.strokeWidth = prevWidth;
+          el.strokeStyle = prevStrokeStyle;
+        } else {
+          el.color = prevColor!;
+          if (allowGradient) {
+            el.gradientEndColor = prevEnd;
+            el.gradientStyle = prevStyle;
+          }
         }
         _draft = _draft.copyWith(elements: [..._elements]);
       });
@@ -1442,8 +1511,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                             await FontStore.remove(font);
                             if (!context.mounted) return;
                             if (el.fontFamily == font.family) {
-                              el.fontFamily = null;
-                              _updateElement(el);
+                              _updateElement(el, () => el.fontFamily = null);
                             }
                             setModal(() {});
                           },
@@ -1491,13 +1559,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
       ),
     );
     if (picked != null) {
-      el.fontFamily = picked.isEmpty ? null : picked;
-      _updateElement(el);
+      _updateElement(el, () => el.fontFamily = picked.isEmpty ? null : picked);
     }
   }
 
-  void _updateElement(EditorElement el) {
+  /// Applies [change] to [el] as one undoable step. The change runs inside the
+  /// history capture, so undo restores the value from before it.
+  void _updateElement(EditorElement el, void Function() change) {
     _mutate(() {
+      change();
       final idx = _elements.indexWhere((e) => e.id == el.id);
       if (idx >= 0) _elements[idx] = el;
       _draft = _draft.copyWith(elements: [..._elements]);
@@ -1836,8 +1906,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                     : PhosphorIconsRegular.eyeSlash,
                               ),
                               onPressed: () {
-                                e.visible = !e.visible;
-                                _updateElement(e);
+                                _updateElement(
+                                  e,
+                                  () => e.visible = !e.visible,
+                                );
                                 setModal(() {});
                               },
                             ),
@@ -1846,8 +1918,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                               icon: const Icon(PhosphorIconsRegular.lockSimple),
                               tooltip: e.locked ? 'Unlock' : 'Lock',
                               onPressed: () {
-                                e.locked = !e.locked;
-                                _updateElement(e);
+                                _updateElement(e, () => e.locked = !e.locked);
                                 setModal(() {});
                               },
                             ),
@@ -2287,7 +2358,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           child: ElementImage(
                             path: _uploads[i].path,
                             fit: BoxFit.cover,
-                            checkFileExists: true,
                             cacheWidth: 300,
                           ),
                         ),
