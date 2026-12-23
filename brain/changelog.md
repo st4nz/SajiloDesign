@@ -47,6 +47,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **editor:** Lay the Nudge arrows out in one row (6a349ef)
 - **editor:** Share one slider design across every panel (3625f02)
 - **editor:** Give Stroke color and Transparency their own glyphs (ec58758)
 - **shapes:** Use a stroke-pattern icon for the Style action (2eff395)
@@ -97,6 +98,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note Nudge panel (3bb7352)
 - **changelog:** Note shared slider design (0083b12)
 - **changelog:** Note custom bar glyphs (0f17a06)
 - **changelog:** Note Style icon change (d59963b)
