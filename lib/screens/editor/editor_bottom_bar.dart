@@ -67,28 +67,75 @@ class EditorBottomBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                if (selectionItems != null)
-                  for (final action in selectionItems)
-                    _BottomTool(
-                      icon: action.icon,
-                      label: action.label,
-                      selected: action.highlight,
-                      onTap: action.onTap,
-                    )
-                else
-                  for (final item in items)
-                    _BottomTool(
-                      icon: item.$2,
-                      label: item.$3,
-                      selected: activeTool == item.$1,
-                      onTap: () => onTool(item.$1),
-                    ),
-              ],
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          child: selectionItems != null
+              ? Row(
+                  children: [
+                    // Contextual mode: Canva-style icon-only row, evenly
+                    // spread across the full width, no labels.
+                    for (final action in selectionItems)
+                      Expanded(
+                        child: _IconAction(
+                          icon: action.icon,
+                          tooltip: action.label,
+                          emphasized: action.highlight,
+                          onTap: action.onTap,
+                        ),
+                      ),
+                  ],
+                )
+              : SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final item in items)
+                        _BottomTool(
+                          icon: item.$2,
+                          label: item.$3,
+                          selected: activeTool == item.$1,
+                          onTap: () => onTool(item.$1),
+                        ),
+                    ],
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Icon-only contextual action (no label); the label doubles as the
+/// accessibility tooltip, Canva-style.
+class _IconAction extends StatelessWidget {
+  const _IconAction({
+    required this.icon,
+    required this.tooltip,
+    required this.emphasized,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool emphasized;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            child: Icon(
+              icon,
+              size: emphasized ? 24 : 22,
+              color: emphasized
+                  ? theme.colorScheme.onSurface
+                  : theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),

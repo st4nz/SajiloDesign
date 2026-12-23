@@ -283,7 +283,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     // Leave selection mode so the tool row comes back.
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.byTooltip('Done'));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -433,7 +433,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(EditorBottomBar),
-          matching: find.text('Font'),
+          matching: find.byTooltip('Font'),
         ),
       );
       await tester.pumpAndSettle();
@@ -798,7 +798,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(EditorBottomBar),
-        matching: find.text('Position'),
+        matching: find.byTooltip('Position'),
       ),
     );
     await tester.pumpAndSettle();
@@ -830,7 +830,7 @@ void main() {
     const draftId = 'multi_select';
     await pumpEditor(tester, draftId);
     // Leave selection mode so the tool row comes back.
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.byTooltip('Done'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Text'));
     await tester.pumpAndSettle();
@@ -853,9 +853,9 @@ void main() {
     await tester.pump();
     await tester.longPress(find.byKey(ValueKey('element-${ids[1]}')));
     await tester.pumpAndSettle();
-    expect(find.text('Group'), findsOneWidget);
+    expect(find.byTooltip('Group'), findsOneWidget);
 
-    await tester.tap(find.text('Group'));
+    await tester.tap(find.byTooltip('Group'));
     await tester.pumpAndSettle();
     final grouped = (await DraftStore.load())
         .firstWhere((d) => d.id == draftId)
@@ -881,7 +881,7 @@ void main() {
       expect(e.y - before[e.id]!.$2, closeTo(dy, 0.01));
     }
 
-    await tester.tap(find.text('Ungroup'));
+    await tester.tap(find.byTooltip('Ungroup'));
     await tester.pumpAndSettle();
     expect(
       (await DraftStore.load())
@@ -934,7 +934,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(EditorBottomBar),
-        matching: find.text('Crop'),
+        matching: find.byTooltip('Crop'),
       ),
     );
     await tester.pumpAndSettle();
@@ -1063,7 +1063,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Transparency opens its own slider sheet.
-    await tester.tap(find.text('Transparency'));
+    await tester.tap(find.byTooltip('Transparency'));
     await tester.pumpAndSettle();
     expect(find.text('Transparency'), findsAtLeastNWidgets(1));
     expect(tester.takeException(), isNull);

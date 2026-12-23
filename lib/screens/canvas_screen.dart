@@ -118,6 +118,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
     setState(() => _activeTool = EditorTool.elements);
   }
 
+  /// Tap on empty canvas (Canva behavior): close the elements panel and
+  /// deselect, which returns the tool row to the bottom bar.
+  void _onCanvasBackgroundTap() {
+    _closeElementsPanel();
+    if (_selectedIds.isEmpty && _cropId == null) return;
+    setState(() {
+      _selectedIds.clear();
+      _cropId = null;
+    });
+  }
+
   void _closeElementsPanel() {
     if (_activeTool != EditorTool.elements) return;
     // Leave the controller for _openElementsPanel/dispose to clean up:
@@ -2308,7 +2319,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                   child: GestureDetector(
                                     onDoubleTap: () =>
                                         _zoom.value = Matrix4.identity(),
-                                    onTap: _closeElementsPanel,
+                                    onTap: _onCanvasBackgroundTap,
                                     child: Container(
                                       width: canvasWidth,
                                       height: canvasHeight,
