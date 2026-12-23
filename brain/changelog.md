@@ -68,6 +68,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Make panels hug their content instead of filling the screen (b19ae12)
 - **editor:** Step transparency by exactly 1% per tap (057a01d)
 - **editor:** Stop panning and cropping the canvas when panels open (9cd5844)
 - **editor:** Stop dimming the canvas while edit sheets are open (fdcdf7c)
@@ -98,6 +99,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note compact Nudge row (159285b)
 - **changelog:** Note Nudge panel (3bb7352)
 - **changelog:** Note shared slider design (0083b12)
 - **changelog:** Note custom bar glyphs (0f17a06)
