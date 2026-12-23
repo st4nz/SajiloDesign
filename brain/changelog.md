@@ -60,6 +60,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Stop panning and cropping the canvas when panels open (9cd5844)
 - **editor:** Stop dimming the canvas while edit sheets are open (fdcdf7c)
 - **export:** Keep cutouts upright and read pixel buffers safely (0134d9c)
 - **editor:** Handle empty selection-bar action lists (7382dbf)
@@ -88,6 +89,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note undimmed editor sheets (c307c89)
 - **changelog:** Note trimmed shape Style panel (76b3bbb)
 - **changelog:** Note shape Style menu action (f30d893)
 - **changelog:** Note shape stroke styles (02e489b)
