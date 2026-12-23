@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -582,7 +583,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
     final ext = const {'jpg', 'jpeg', 'png', 'webp', 'gif'}.contains(rawExt)
         ? rawExt
         : 'png';
-    final dest = File('${folder.path}/${_newId()}.$ext');
+    // Keep the original file name (after the unique id) so Uploads search
+    // can find a photo by what the user knows it as.
+    final base = (dot >= 0 ? name.substring(0, dot) : name)
+        .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final suffix = base.isEmpty
+        ? 'photo'
+        : base.substring(0, math.min(base.length, 40));
+    final dest = File('${folder.path}/${_newId()}_$suffix.$ext');
     await dest.writeAsBytes(bytes, flush: true);
     await _loadUploads();
     return dest.path;
@@ -2326,60 +2335,110 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showUploadsSheet() async {
-    await _loadUploads();
-    if (!mounted) return;
+    // The list is kept fresh on import/removal; opening must not wait on IO.
+    unawaited(_loadUploads());
+    var query = '';
     await showModalBottomSheet(
       barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
-      builder: (context) => ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.6,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Uploads',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            Flexible(
-              child: _uploads.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('No uploads yet'),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModal) {
+          final q = query.trim().toLowerCase();
+          final uploads = q.isEmpty
+              ? _uploads
+              : _uploads
+                    .where(
+                      (f) => f.path.split('/').last.toLowerCase().contains(q),
                     )
-                  : GridView.builder(
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.all(12),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 8,
-                          ),
-                      itemCount: _uploads.length,
-                      itemBuilder: (context, i) => GestureDetector(
-                        onTap: () {
-                          Navigator.pop(context);
-                          _addImagePath(_uploads[i].path);
-                        },
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: ElementImage(
-                            path: _uploads[i].path,
-                            fit: BoxFit.cover,
-                            cacheWidth: 300,
-                          ),
+                    .toList();
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.6,
+            ),
+            child: Padding(
+              // Keep the sheet content above the keyboard while searching.
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    child: TextField(
+                      onChanged: (value) => setModal(() => query = value),
+                      decoration: const InputDecoration(
+                        hintText: 'Search uploads…',
+                        isDense: true,
+                        prefixIcon: Icon(
+                          PhosphorIconsRegular.magnifyingGlass,
+                          size: 18,
                         ),
                       ),
                     ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () async {
+                          final path = await _pickAndStoreImage(
+                            ImageSource.gallery,
+                          );
+                          if (path == null || !mounted) return;
+                          setModal(() {});
+                        },
+                        icon: const Icon(
+                          PhosphorIconsRegular.uploadSimple,
+                          size: 18,
+                        ),
+                        label: const Text('Upload files'),
+                      ),
+                    ),
+                  ),
+                  Flexible(
+                    child: uploads.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              q.isEmpty
+                                  ? 'No uploads yet'
+                                  : 'No uploads match "$query"',
+                            ),
+                          )
+                        : GridView.builder(
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.all(16),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  crossAxisSpacing: 8,
+                                  mainAxisSpacing: 8,
+                                ),
+                            itemCount: uploads.length,
+                            itemBuilder: (context, i) => GestureDetector(
+                              onTap: () {
+                                Navigator.pop(context);
+                                _addImagePath(uploads[i].path);
+                              },
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: ElementImage(
+                                  path: uploads[i].path,
+                                  fit: BoxFit.cover,
+                                  cacheWidth: 300,
+                                ),
+                              ),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

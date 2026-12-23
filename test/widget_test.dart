@@ -1234,4 +1234,32 @@ void main() {
       reason: 'undo must restore the layer visibility',
     );
   });
+
+  testWidgets('uploads sheet offers search, upload, and the uploads list', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'uploads_sheet',
+      title: 'Uploads draft',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Uploads'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search uploads…'), findsOneWidget);
+    expect(find.text('Upload files'), findsOneWidget);
+    expect(find.text('No uploads yet'), findsOneWidget);
+  });
 }
