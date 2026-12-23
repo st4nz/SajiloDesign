@@ -41,6 +41,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Own align-sheet controllers in a State so they outlive the close animation (15b39a7)
 - **editor:** Wrap pill sheets in Material so sliders render (2215737)
 - **elements:** Drive the grab handle via jumpTo so the content stays single-scroll (846b378)
 - **elements:** Stop sheet collapse below search bar height to avoid overflow (5fde678)
@@ -48,6 +49,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note slider material fix (77bc45a)
 - **changelog:** Note selection pill and contextual bottom bar (20fcffd)
 - **changelog:** Note handle scroll fix (17e6499)
 - **changelog:** Note draggable handle (18ba911)
