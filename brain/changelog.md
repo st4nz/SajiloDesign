@@ -25,12 +25,17 @@ This file is auto-updated and categorized from Conventional Commits by
 - **editor:** Full color picker with gradients for elements and background (011d77f)
 - **editor:** Resize from every corner, show size readout, and pinch to zoom/rotate (35007c4)
 
+### Changed
+
+- **elements:** Drop sheet title so the search bar sits at the top (3b2900a)
+
 ### Fixed
 
 - **splash:** Scale brand lockup in narrow viewports so it never overflows (5328a2f)
 
 ### Documentation
 
+- **changelog:** Note splash overflow fix under Unreleased (1ba3870)
 - **brain:** Record the editor depth added (369ce40)
 
 ## [0.3.0] - 2026-12-20
