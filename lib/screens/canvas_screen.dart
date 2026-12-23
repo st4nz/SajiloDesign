@@ -2173,7 +2173,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
         _addText();
         break;
       case EditorTool.cameraRoll:
-        await _showCameraRollSheet();
+        // Straight to the system gallery; the camera lives on the Uploads
+        // sheet's first tile (Canva-style).
+        await _addImage(ImageSource.gallery);
         break;
       case EditorTool.uploads:
         await _showUploadsSheet();
@@ -2228,36 +2230,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
           ),
         );
       },
-    );
-  }
-
-  Future<void> _showCameraRollSheet() async {
-    await showModalBottomSheet(
-      barrierColor: Colors.transparent,
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(PhosphorIconsRegular.camera),
-              title: const Text('Take photo'),
-              onTap: () {
-                Navigator.pop(context);
-                _addImage(ImageSource.camera);
-              },
-            ),
-            ListTile(
-              leading: const Icon(PhosphorIconsRegular.images),
-              title: const Text('Choose from gallery'),
-              onTap: () {
-                Navigator.pop(context);
-                _addImage(ImageSource.gallery);
-              },
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -2399,39 +2371,52 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     ),
                   ),
                   Flexible(
-                    child: uploads.isEmpty
+                    child: uploads.isEmpty && q.isNotEmpty
                         ? Padding(
                             padding: const EdgeInsets.all(24),
-                            child: Text(
-                              q.isEmpty
-                                  ? 'No uploads yet'
-                                  : 'No uploads match "$query"',
-                            ),
+                            child: Text('No uploads match "$query"'),
                           )
-                        : GridView.builder(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.all(16),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  crossAxisSpacing: 8,
-                                  mainAxisSpacing: 8,
-                                ),
-                            itemCount: uploads.length,
-                            itemBuilder: (context, i) => GestureDetector(
-                              onTap: () {
-                                Navigator.pop(context);
-                                _addImagePath(uploads[i].path);
-                              },
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: ElementImage(
-                                  path: uploads[i].path,
-                                  fit: BoxFit.cover,
-                                  cacheWidth: 300,
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: GridView.builder(
+                                  shrinkWrap: true,
+                                  padding: const EdgeInsets.all(16),
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 3,
+                                        crossAxisSpacing: 8,
+                                        mainAxisSpacing: 8,
+                                      ),
+                                  // Canva-style: the camera is the first tile.
+                                  itemCount: uploads.length + (q.isEmpty ? 1 : 0),
+                                  itemBuilder: (context, i) {
+                                    final index = q.isEmpty ? i - 1 : i;
+                                    if (index < 0) return _cameraTile(context);
+                                    return GestureDetector(
+                                      onTap: () {
+                                        Navigator.pop(context);
+                                        _addImagePath(uploads[index].path);
+                                      },
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: ElementImage(
+                                          path: uploads[index].path,
+                                          fit: BoxFit.cover,
+                                          cacheWidth: 300,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                               ),
-                            ),
+                              if (uploads.isEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 16),
+                                  child: Text('No uploads yet'),
+                                ),
+                            ],
                           ),
                   ),
                 ],
@@ -2439,6 +2424,35 @@ class _CanvasScreenState extends State<CanvasScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  /// First tile of the uploads grid: shoot a photo and drop it on the canvas.
+  Widget _cameraTile(BuildContext sheetContext) {
+    return GestureDetector(
+      onTap: () async {
+        final path = await _pickAndStoreImage(ImageSource.camera);
+        if (path == null || !mounted) return;
+        if (sheetContext.mounted) Navigator.pop(sheetContext);
+        _addImagePath(path);
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3F4F6),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(PhosphorIconsRegular.camera, size: 24),
+            SizedBox(height: 4),
+            Text(
+              'Camera',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
       ),
     );
   }

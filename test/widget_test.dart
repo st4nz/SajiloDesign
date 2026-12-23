@@ -1264,6 +1264,7 @@ void main() {
 
     expect(find.text('Search uploads…'), findsOneWidget);
     expect(find.text('Upload files'), findsOneWidget);
+    expect(find.text('Camera'), findsOneWidget);
     expect(find.text('No uploads yet'), findsOneWidget);
   });
 }
