@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **shapes:** Trim the Style panel to stroke pattern and weight (47cc9c5)
 - **shapes:** Give shapes their own Style action in the menu (b0103d7)
 - **shapes:** Add stroke styles with a Style panel (6603763)
 - **editor:** Pan element bottom edge above panels; no dimming over color picker (a36ccb0)
@@ -86,6 +87,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note shape Style menu action (f30d893)
 - **changelog:** Note shape stroke styles (02e489b)
 - **changelog:** Note audit bugfixes (3cf69dc)
 - **changelog:** Note mounted guards (944b92f)
