@@ -751,7 +751,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
             onTap: _removingBg ? () {} : () => _removeBackground(el),
           ),
       ],
-      if (el.type != ElementType.text)
+      if (el.type == ElementType.shape)
+        MoreAction(
+          icon: Icons.border_style,
+          label: 'Style',
+          onTap: () {
+            Navigator.of(sheetContext).pop();
+            _openEffectsSheet(el);
+          },
+        ),
+      if (el.type == ElementType.image)
         MoreAction(
           icon: Icons.tune_rounded,
           label: 'Effects',
@@ -966,7 +975,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
             onTap: _removingBg ? () {} : () => _removeBackground(el),
           ),
       ],
-      if (el.type != ElementType.text)
+      if (el.type == ElementType.shape)
+        EditorBarAction(
+          icon: Icons.border_style,
+          label: 'Style',
+          onTap: () => _openEffectsSheet(el),
+        ),
+      if (el.type == ElementType.image)
         EditorBarAction(
           icon: Icons.tune_rounded,
           label: 'Effects',

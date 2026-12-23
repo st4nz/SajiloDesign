@@ -1,11 +1,16 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
+import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/screens/editor/effects_sheet.dart';
 import 'package:design_maker/widgets/shape_painter.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 EditorElement _shape({double strokeWidth = 0}) => EditorElement(
   id: 's1',
@@ -47,6 +52,12 @@ int _darkPixelCount(Uint8List rgba) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   test('stroke style round-trips and defaults to solid for legacy JSON', () {
     final element = _shape(strokeWidth: 8)
       ..strokeStyle = StrokeStyle.shortDash;
@@ -140,5 +151,54 @@ void main() {
       expect(dotted, lessThan(solid));
       expect(none, 0);
     });
+  });
+
+  testWidgets('shapes expose Style with its own icon in the selection bar', (
+    tester,
+  ) async {
+  final draft = Draft(
+    id: 'shape_style',
+    title: 'Shape style',
+    width: 1080,
+    height: 1080,
+    createdAt: DateTime(2026, 12, 20),
+    updatedAt: DateTime(2026, 12, 20),
+    elements: [
+      EditorElement(
+        id: 'shp1',
+        type: ElementType.shape,
+        x: 200,
+        y: 200,
+        width: 300,
+        height: 200,
+        color: const Color(0xFF9CA3AF),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    LiquidGlassWidgets.wrap(
+      theme: const GlassThemeData.minimal(),
+      brightnessResolver: Theme.maybeBrightnessOf,
+      child: MaterialApp(home: CanvasScreen(draft: draft)),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byKey(const ValueKey('element-shp1')));
+  await tester.pump(kDoubleTapTimeout);
+  await tester.pumpAndSettle();
+
+  final styleAction = find.byTooltip('Style');
+  expect(styleAction, findsOneWidget);
+  expect(find.byIcon(Icons.border_style), findsOneWidget);
+  expect(find.byTooltip('Effects'), findsNothing);
+
+  await tester.ensureVisible(styleAction);
+  await tester.tap(styleAction);
+  await tester.pumpAndSettle();
+
+  expect(find.text('Stroke weight'), findsOneWidget);
+  expect(find.byTooltip('Dotted'), findsOneWidget);
+  expect(tester.takeException(), isNull);
   });
 }
