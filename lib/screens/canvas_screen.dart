@@ -733,7 +733,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       ],
       if (el.type == ElementType.shape)
         MoreAction(
-          icon: Icons.border_style,
+          icon: Icons.line_style,
           label: 'Style',
           onTap: () {
             Navigator.of(sheetContext).pop();
@@ -1031,7 +1031,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       ],
       if (el.type == ElementType.shape)
         EditorBarAction(
-          icon: Icons.border_style,
+          icon: Icons.line_style,
           label: 'Style',
           onTap: () => _openEffectsSheet(el),
         ),
