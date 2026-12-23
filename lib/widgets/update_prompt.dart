@@ -46,12 +46,26 @@ class UpdatePrompt {
   ) async {
     final progress = ValueNotifier<double?>(null);
     final navigator = Navigator.of(context, rootNavigator: true);
+    var dialogClosed = false;
+    // Close the progress dialog exactly once: popping a second time would
+    // pop the app shell behind it and leave a blank screen.
+    void closeDialog() {
+      if (dialogClosed) return;
+      dialogClosed = true;
+      navigator.pop();
+    }
+
     unawaited(
       showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (_) =>
-            _DownloadDialog(progress: progress, version: update.version),
+        builder: (_) => PopScope(
+          canPop: false,
+          child: _DownloadDialog(
+            progress: progress,
+            version: update.version,
+          ),
+        ),
       ),
     );
     try {
@@ -59,10 +73,10 @@ class UpdatePrompt {
         update,
         onProgress: (value) => progress.value = value,
       );
-      navigator.pop();
+      closeDialog();
       await UpdateService.install(apk);
     } catch (error) {
-      navigator.pop();
+      closeDialog();
       if (context.mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Update failed: $error')));
