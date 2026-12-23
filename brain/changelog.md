@@ -29,6 +29,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **elements:** Rounded top corners and grab handle on the panel (2ce3f1c)
 - **elements:** Nudge search bar below the sheet drag handle (1695a5d)
 - **elements:** Remove close button; dismiss by drag or tap-outside (ca30c38)
 - **elements:** Drop sheet title so the search bar sits at the top (3b2900a)
@@ -40,6 +41,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note elements panel min height fix (b339cc1)
 - **changelog:** Note elements panel swipe dismiss (1e8e64c)
 - **changelog:** Note inline elements panel (68b381c)
 - **changelog:** Note elements search bar spacing (f634a2d)
