@@ -1,12 +1,23 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/services/version_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  late Directory tempDir;
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    tempDir = Directory.systemTemp.createTempSync('sajilo_store_test_');
+    JsonFileStore.directoryOverride = tempDir;
+  });
+  tearDown(() {
+    JsonFileStore.directoryOverride = null;
+    tempDir.deleteSync(recursive: true);
   });
 
   Draft draft(int i) => Draft(
@@ -31,5 +42,21 @@ void main() {
 
     await VersionStore.clear('v1');
     expect(await VersionStore.load('v1'), isEmpty);
+  });
+
+  test('migrates legacy prefs versions and clears the key', () async {
+    SharedPreferences.setMockInitialValues({
+      'draft_versions_v1': jsonEncode({
+        'v1': [
+          {'at': '2026-12-20T00:00:00.000', 'draft': draft(3).toJson()},
+        ],
+      }),
+    });
+
+    final versions = await VersionStore.load('v1');
+    expect(versions, hasLength(1));
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('draft_versions_v1'), isNull);
   });
 }

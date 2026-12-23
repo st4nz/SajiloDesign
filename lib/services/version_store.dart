@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/draft.dart';
+import 'json_file_store.dart';
 import 'serial_queue.dart';
 
 /// One stored snapshot of a draft, with when it was captured.
@@ -16,59 +17,79 @@ class DraftVersion {
 /// Keeps the last few saves of each draft so an edit can be rolled back from
 /// the editor's version history.
 ///
-/// Each draft's versions live under their own key, so recording one design
-/// never re-encodes every other draft's history.
-///
-/// shortcut: versions live in shared_preferences with the drafts; move to a
-/// file store if designs grow large.
+/// One JSON file per draft in the app's documents directory, so recording a
+/// design never re-encodes every other draft's history. Older
+/// shared_preferences layouts migrate on first use.
 class VersionStore {
   static const _legacyKey = 'draft_versions_v1';
-  static const _prefix = 'draft_versions_v2:';
+  static const _legacyPrefix = 'draft_versions_v2:';
   static const _maxPerDraft = 8;
+  static final _files = JsonFileStore('versions');
   static final _queue = SerialQueue();
 
-  static String _keyOf(String draftId) => '$_prefix$draftId';
-
-  /// Moves the old single-map store into per-draft keys.
-  static Future<void> _migrateLegacy(SharedPreferences prefs) async {
-    final raw = prefs.getString(_legacyKey);
-    if (raw == null) return;
-    final decoded = jsonDecode(raw);
-    if (decoded is Map<String, dynamic>) {
-      for (final entry in decoded.entries) {
-        if (entry.value is! List) continue;
-        await prefs.setString(_keyOf(entry.key), jsonEncode(entry.value));
+  /// Imports version lists left in shared_preferences and removes them once
+  /// written. Unreadable values are kept, never deleted.
+  static Future<void> _migrateLegacy() async {
+    final prefs = await SharedPreferences.getInstance();
+    final legacyKeys = prefs
+        .getKeys()
+        .where((k) => k == _legacyKey || k.startsWith(_legacyPrefix))
+        .toList();
+    if (legacyKeys.isEmpty) return;
+    final existingIds = {
+      for (final json in (await _files.readAll()).values)
+        if (json['draftId'] is String) json['draftId'] as String,
+    };
+    for (final key in legacyKeys) {
+      final raw = prefs.getString(key);
+      if (raw == null) {
+        await prefs.remove(key);
+        continue;
+      }
+      try {
+        final decoded = jsonDecode(raw);
+        final entries = <String, dynamic>{};
+        if (key == _legacyKey) {
+          if (decoded is Map<String, dynamic>) entries.addAll(decoded);
+        } else {
+          entries[key.substring(_legacyPrefix.length)] = decoded;
+        }
+        for (final entry in entries.entries) {
+          if (entry.value is! List || existingIds.contains(entry.key)) continue;
+          await _files.write(entry.key, {
+            'draftId': entry.key,
+            'versions': entry.value,
+          });
+          existingIds.add(entry.key);
+        }
+        await prefs.remove(key);
+      } catch (_) {
+        // Keep an unreadable legacy value instead of deleting it.
       }
     }
-    await prefs.remove(_legacyKey);
   }
 
   static Future<List<Map<String, dynamic>>> _read(String draftId) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await _migrateLegacy(prefs);
-      final raw = prefs.getString(_keyOf(draftId));
-      if (raw == null) return <Map<String, dynamic>>[];
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return <Map<String, dynamic>>[];
-      return [
-        for (final entry in decoded)
-          if (entry is Map) Map<String, dynamic>.from(entry),
-      ];
-    } catch (_) {
-      return <Map<String, dynamic>>[];
-    }
+    await _migrateLegacy();
+    final list = (await _files.read(draftId))?['versions'];
+    if (list is! List) return <Map<String, dynamic>>[];
+    return [
+      for (final entry in list)
+        if (entry is Map) Map<String, dynamic>.from(entry),
+    ];
   }
 
   static Future<void> _write(
     String draftId,
     List<Map<String, dynamic>> versions,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
     if (versions.isEmpty) {
-      await prefs.remove(_keyOf(draftId));
+      await _files.remove(draftId);
     } else {
-      await prefs.setString(_keyOf(draftId), jsonEncode(versions));
+      await _files.write(draftId, {
+        'draftId': draftId,
+        'versions': versions,
+      });
     }
   }
 
@@ -109,8 +130,7 @@ class VersionStore {
   });
 
   static Future<void> clear(String draftId) => _queue.run(() async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacy(prefs);
-    await prefs.remove(_keyOf(draftId));
+    await _migrateLegacy();
+    await _files.remove(draftId);
   });
 }

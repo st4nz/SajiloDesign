@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/screens/editor/color_swatch_strip.dart';
@@ -16,6 +17,9 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    // Widget tests run in a fake-async zone where real file IO never
+    // completes; keep the stores in memory.
+    JsonFileStore.memoryOverride = {};
   });
 
   Future<Draft> pumpdDraft(WidgetTester tester) async {

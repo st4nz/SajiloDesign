@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/photo_search_service.dart';
@@ -7,6 +9,7 @@ import 'package:design_maker/widgets/elements/elements_photos_view.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakePhotoService extends PhotoSearchService {
@@ -35,8 +38,15 @@ class _FakePhotoService extends PhotoSearchService {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late Directory tempDir;
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    tempDir = Directory.systemTemp.createTempSync('sajilo_store_test_');
+    JsonFileStore.directoryOverride = tempDir;
+  });
+  tearDown(() {
+    JsonFileStore.directoryOverride = null;
+    tempDir.deleteSync(recursive: true);
   });
 
   test('concurrent recent-element records keep every entry', () async {

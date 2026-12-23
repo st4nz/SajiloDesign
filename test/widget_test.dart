@@ -14,6 +14,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -21,6 +22,9 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    // Widget tests run in a fake-async zone where real file IO never
+    // completes; keep the stores in memory.
+    JsonFileStore.memoryOverride = {};
   });
 
   testWidgets('splash shows the wordmark before the app shell', (tester) async {

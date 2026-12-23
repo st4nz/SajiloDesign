@@ -3,55 +3,80 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/draft.dart';
+import 'json_file_store.dart';
 import 'serial_queue.dart';
 
-/// Local-only draft persistence (no backend, no account).
+/// Local-only draft persistence (no backend, no account): one JSON file per
+/// draft in the app's documents directory, written through a serial queue.
 ///
-/// Each draft is stored under its own key, so saving one design never
-/// re-encodes the whole library. Drafts saved by older versions (one JSON list
-/// under [_legacyKey]) are migrated on first access.
+/// Drafts saved by older versions live in shared_preferences (one list under
+/// [_legacyKey], or one key per draft under [_legacyPrefix]) and are migrated
+/// on first access.
 class DraftStore {
   static const _legacyKey = 'drafts_v1';
-  static const _prefix = 'draft_v2:';
+  static const _legacyPrefix = 'draft_v2:';
+  static final _files = JsonFileStore('drafts');
   static final _queue = SerialQueue();
 
-  static String _keyOf(String id) => '$_prefix$id';
-
-  /// Moves the old single-blob store into per-draft keys. A blob that cannot
-  /// be parsed throws, so nothing is deleted before it is safely rewritten.
-  static Future<void> _migrateLegacy(SharedPreferences prefs) async {
-    final raw = prefs.getString(_legacyKey);
-    if (raw == null) return;
-    final decoded = raw.isEmpty ? const <dynamic>[] : jsonDecode(raw);
-    if (decoded is! List) {
-      throw const FormatException('Stored drafts are not a list.');
-    }
-    for (final entry in decoded) {
-      if (entry is! Map<String, dynamic>) continue;
-      try {
-        final draft = Draft.fromJson(entry);
-        if (draft.id.isEmpty) continue;
-        await prefs.setString(_keyOf(draft.id), jsonEncode(draft.toJson()));
-      } catch (_) {
-        // Skip one broken draft instead of dropping the rest.
+  /// Moves old shared_preferences drafts into files, then removes them. A
+  /// corrupt legacy blob throws so nothing is deleted before it is safely
+  /// migrated; a single broken draft is skipped instead.
+  static Future<void> _migrateLegacy() async {
+    final prefs = await SharedPreferences.getInstance();
+    final legacyKeys = prefs
+        .getKeys()
+        .where((k) => k == _legacyKey || k.startsWith(_legacyPrefix))
+        .toList();
+    if (legacyKeys.isEmpty) return;
+    final existingIds = {
+      for (final json in (await _files.readAll()).values)
+        if (json['id'] is String) json['id'] as String,
+    };
+    for (final key in legacyKeys) {
+      final raw = prefs.getString(key);
+      if (raw == null) {
+        await prefs.remove(key);
+        continue;
       }
+      final List<dynamic> entries;
+      if (key == _legacyKey) {
+        final decoded = raw.isEmpty ? const <dynamic>[] : jsonDecode(raw);
+        if (decoded is! List) {
+          throw const FormatException('Stored drafts are not a list.');
+        }
+        entries = decoded;
+      } else {
+        try {
+          entries = [jsonDecode(raw)];
+        } catch (_) {
+          // Keep an unreadable entry instead of deleting it.
+          continue;
+        }
+      }
+      for (final entry in entries) {
+        if (entry is! Map<String, dynamic>) continue;
+        try {
+          final draft = Draft.fromJson(entry);
+          if (draft.id.isEmpty || existingIds.contains(draft.id)) continue;
+          await _files.write(draft.id, draft.toJson());
+          existingIds.add(draft.id);
+        } catch (_) {
+          // Skip one broken draft instead of dropping the rest.
+        }
+      }
+      await prefs.remove(key);
     }
-    await prefs.remove(_legacyKey);
   }
 
   /// Reads the stored drafts. Throws when the store itself cannot be read or
   /// parsed, so write paths never mistake "unreadable" for "empty" and wipe
   /// every other draft. A single malformed entry is skipped instead.
   static Future<List<Draft>> _loadUnlocked() async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacy(prefs);
+    await _migrateLegacy();
     final drafts = <Draft>[];
-    for (final key in prefs.getKeys()) {
-      if (!key.startsWith(_prefix)) continue;
-      final raw = prefs.getString(key);
-      if (raw == null || raw.isEmpty) continue;
+    for (final json in (await _files.readAll()).values) {
       try {
-        final draft = Draft.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+        final draft = Draft.fromJson(json);
         if (draft.id.isNotEmpty) drafts.add(draft);
       } catch (_) {
         // Skip one broken draft instead of dropping the rest.
@@ -72,15 +97,13 @@ class DraftStore {
 
   /// Removes one draft by id without touching the others.
   static Future<void> remove(String id) => _queue.run(() async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacy(prefs);
-    await prefs.remove(_keyOf(id));
+    await _migrateLegacy();
+    await _files.remove(id);
   });
 
-  /// Inserts or replaces [draft], writing only its own key.
+  /// Inserts or replaces [draft], writing only its own file.
   static Future<void> upsert(Draft draft) => _queue.run(() async {
-    final prefs = await SharedPreferences.getInstance();
-    await _migrateLegacy(prefs);
-    await prefs.setString(_keyOf(draft.id), jsonEncode(draft.toJson()));
+    await _migrateLegacy();
+    await _files.write(draft.id, draft.toJson());
   });
 }

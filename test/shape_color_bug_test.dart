@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
@@ -14,6 +15,9 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    // Widget tests run in a fake-async zone where real file IO never
+    // completes; keep the stores in memory.
+    JsonFileStore.memoryOverride = {};
   });
 
   testWidgets('shape color change applies and keeps size', (tester) async {

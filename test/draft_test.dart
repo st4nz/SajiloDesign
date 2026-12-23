@@ -1,13 +1,23 @@
+import 'dart:io';
+
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  late Directory tempDir;
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    tempDir = Directory.systemTemp.createTempSync('sajilo_store_test_');
+    JsonFileStore.directoryOverride = tempDir;
+  });
+  tearDown(() {
+    JsonFileStore.directoryOverride = null;
+    tempDir.deleteSync(recursive: true);
   });
 
   test('Draft JSON round-trips with elements and backgroundColor', () {
@@ -183,5 +193,19 @@ void main() {
     final legacy = Draft.fromJson(legacyJson);
     expect(legacy.updatedAt, created);
     expect(legacy.category, isNull);
+  });
+
+  test('migrates the legacy prefs blob into files and clears it', () async {
+    SharedPreferences.setMockInitialValues({
+      'drafts_v1':
+          '[{"id":"old","title":"Old","width":1080,"height":1080,'
+          '"elements":[]}]',
+    });
+
+    final saved = await DraftStore.load();
+    expect(saved.single.id, 'old');
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('drafts_v1'), isNull);
   });
 }
