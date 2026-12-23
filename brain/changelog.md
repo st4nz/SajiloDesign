@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **theme:** Replace red accent with neutral ink so no icon or control renders red (eb7abb5)
 - **editor:** Redesign selection more sheet as labeled action grid with neutral icons (845ff01)
 - **editor:** Canva-style selection pill and element-specific bottom bar (2a23329)
 - **elements:** Grab handle drags to expand and dismiss the panel (4cb5db5)
@@ -33,6 +34,8 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- Revert "feat(theme): replace red accent with neutral ink so no icon or control renders red" (bad5252)
+- Revert "docs(changelog): note neutral accent" (461d3da)
 - **editor:** Drop the delete toast; undo stays on the toolbar (5dbf89b)
 - **section-header:** Make the See all action black instead of the seed red (c220a4b)
 - **elements:** Rounded top corners and grab handle on the panel (2ce3f1c)
@@ -42,6 +45,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **ui:** Neutralize red icons app-wide while keeping the red accent for text and buttons (7ef06b1)
 - **editor:** Own align-sheet controllers in a State so they outlive the close animation (15b39a7)
 - **editor:** Wrap pill sheets in Material so sliders render (2215737)
 - **elements:** Drive the grab handle via jumpTo so the content stays single-scroll (846b378)
@@ -50,6 +54,8 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note neutral accent (0ee1a43)
+- **changelog:** Note more-sheet redesign (97260b6)
 - **changelog:** Note align sheet controller fix (0be7b28)
 - **changelog:** Note slider material fix (77bc45a)
 - **changelog:** Note selection pill and contextual bottom bar (20fcffd)
