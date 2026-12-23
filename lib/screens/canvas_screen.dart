@@ -32,7 +32,7 @@ import 'editor/editor_bottom_bar.dart';
 import 'editor/element_action_pill.dart';
 import 'editor/effects_sheet.dart';
 import 'editor/export_sheet.dart';
-import 'editor/selection_actions.dart';
+import 'editor/selection_more_sheet.dart';
 import 'editor/text_style_sheet.dart';
 
 /// What undo/redo restores: elements plus the canvas background.
@@ -629,81 +629,160 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
-  /// Full contextual controls for the single selected element, shown in the
-  /// 'more' sheet from the floating pill.
-  Widget _buildSelectionActions(
-    EditorElement el, {
-    required void Function() onCrop,
-  }) {
-    return SelectionActions(
-      element: el,
-      onColor: () => _pickColor(el),
-      onFont: () => _pickFont(el),
-      onReplaceImage: () => _replaceImage(el),
-      onCrop: onCrop,
-      cropping: _cropId == el.id,
-      onRemoveBackground: () => _removeBackground(el),
-      removingBackground: _removingBg,
-      onFontSize: (v) {
-        el.fontSize = v;
-        _updateElementLive(el);
-      },
-      onFontSizeStart: _startGesture,
-      onFontSizeEnd: _endGesture,
-      onBold: () => _mutate(() {
-        el.bold = !el.bold;
-      }),
-      onItalic: () => _mutate(() {
-        el.italic = !el.italic;
-      }),
-      onTextAlign: _cycleTextAlign,
-      onTextStyle: () => TextStyleSheet.show(
-        context,
-        element: el,
-        onLiveUpdate: () => _updateElementLive(el),
-        onGestureStart: _startGesture,
-        onGestureEnd: _endGesture,
-        onToggle: (fn) => _mutate(fn),
+  /// Labeled actions for the single selected element (the pill's '…' sheet).
+  List<MoreAction> _singleSelectionActions(
+    EditorElement el,
+    BuildContext sheetContext,
+  ) {
+    return [
+      MoreAction(
+        icon: PhosphorIconsRegular.paintBrush,
+        label: 'Color',
+        onTap: () => _pickColor(el),
       ),
-      onEffects: () => EffectsSheet.show(
-        context,
-        element: el,
-        onLiveUpdate: () => _updateElementLive(el),
-        onGestureStart: _startGesture,
-        onGestureEnd: _endGesture,
-        onToggle: (fn) => _mutate(fn),
+      if (el.type == ElementType.text) ...[
+        MoreAction(
+          icon: PhosphorIconsRegular.textAa,
+          label: 'Font',
+          onTap: () => _pickFont(el),
+        ),
+        MoreAction(
+          icon: PhosphorIconsRegular.textAlignLeft,
+          label: 'Text align',
+          onTap: _cycleTextAlign,
+        ),
+        MoreAction(
+          icon: Icons.tune_rounded,
+          label: 'Text style',
+          onTap: () => TextStyleSheet.show(
+            context,
+            element: el,
+            onLiveUpdate: () => _updateElementLive(el),
+            onGestureStart: _startGesture,
+            onGestureEnd: _endGesture,
+            onToggle: (fn) => _mutate(fn),
+          ),
+        ),
+      ],
+      if (el.type == ElementType.image) ...[
+        MoreAction(
+          icon: PhosphorIconsRegular.image,
+          label: 'Replace',
+          onTap: () => _replaceImage(el),
+        ),
+        MoreAction(
+          icon: Icons.crop,
+          label: 'Crop',
+          onTap: () {
+            Navigator.of(sheetContext).pop();
+            setState(() {
+              _cropId = _cropId == el.id ? null : el.id;
+            });
+          },
+        ),
+        MoreAction(
+          icon: PhosphorIconsRegular.arrowsOutSimple,
+          label: el.imageFit == 'cover' ? 'Fill' : 'Fit',
+          onTap: () => _mutate(() {
+            el.imageFit = el.imageFit == 'cover' ? 'contain' : 'cover';
+          }),
+        ),
+        if (el.imagePath != null && el.imagePath!.isNotEmpty)
+          MoreAction(
+            icon: PhosphorIconsRegular.sparkle,
+            label: 'Remove BG',
+            onTap: _removingBg ? () {} : () => _removeBackground(el),
+          ),
+      ],
+      if (el.type != ElementType.text)
+        MoreAction(
+          icon: Icons.tune_rounded,
+          label: 'Effects',
+          onTap: () => EffectsSheet.show(
+            context,
+            element: el,
+            onLiveUpdate: () => _updateElementLive(el),
+            onGestureStart: _startGesture,
+            onGestureEnd: _endGesture,
+            onToggle: (fn) => _mutate(fn),
+          ),
+        ),
+      MoreAction(
+        icon: PhosphorIconsRegular.lockSimple,
+        label: el.lockAspect ? 'Unlock size' : 'Lock size',
+        onTap: () => _mutate(() {
+          el.lockAspect = !el.lockAspect;
+        }),
       ),
-      onImageFit: () => _mutate(() {
-        el.imageFit = el.imageFit == 'cover' ? 'contain' : 'cover';
-      }),
-      onOpacity: (v) {
-        el.opacity = v;
-        _updateElementLive(el);
-      },
-      onOpacityStart: _startGesture,
-      onOpacityEnd: _endGesture,
-      onAspectLock: () => _mutate(() {
-        el.lockAspect = !el.lockAspect;
-      }),
-      onAlign: () => _showAlignSheet(el),
-      onDuplicate: _duplicateSelected,
-      onBringFront: _bringFront,
-      onSendBack: _sendBack,
-      onDelete: _deleteSelected,
-    );
+      MoreAction(
+        icon: PhosphorIconsRegular.selectionForeground,
+        label: 'Bring front',
+        onTap: _bringFront,
+      ),
+      MoreAction(
+        icon: PhosphorIconsRegular.selectionBackground,
+        label: 'Send back',
+        onTap: _sendBack,
+      ),
+      MoreAction(
+        icon: PhosphorIconsRegular.copy,
+        label: 'Duplicate',
+        onTap: () {
+          Navigator.of(sheetContext).pop();
+          _duplicateSelected();
+        },
+      ),
+      MoreAction(
+        icon: PhosphorIconsRegular.trash,
+        label: 'Delete',
+        onTap: () {
+          Navigator.of(sheetContext).pop();
+          _deleteSelected();
+        },
+      ),
+    ];
   }
 
-  Widget _buildMultiSelectionActions() {
-    return MultiSelectionActions(
-      count: _selectedIds.length,
-      onGroup: _groupSelection,
-      onUngroup: _ungroupSelection,
-      onAlign: _showMultiAlignSheet,
-      onBringFront: _bringFront,
-      onSendBack: _sendBack,
-      onDuplicate: _duplicateSelected,
-      onDelete: _deleteSelected,
-    );
+  /// Labeled actions for a multi-selection (the pill's '…' sheet).
+  List<MoreAction> _multiSelectionActions(BuildContext sheetContext) {
+    return [
+      MoreAction(
+        icon: PhosphorIconsRegular.squaresFour,
+        label: 'Group',
+        onTap: _groupSelection,
+      ),
+      MoreAction(
+        icon: Icons.merge_type,
+        label: 'Ungroup',
+        onTap: _ungroupSelection,
+      ),
+      MoreAction(
+        icon: PhosphorIconsRegular.selectionForeground,
+        label: 'Bring front',
+        onTap: _bringFront,
+      ),
+      MoreAction(
+        icon: PhosphorIconsRegular.selectionBackground,
+        label: 'Send back',
+        onTap: _sendBack,
+      ),
+      MoreAction(
+        icon: PhosphorIconsRegular.copy,
+        label: 'Duplicate',
+        onTap: () {
+          Navigator.of(sheetContext).pop();
+          _duplicateSelected();
+        },
+      ),
+      MoreAction(
+        icon: PhosphorIconsRegular.trash,
+        label: 'Delete',
+        onTap: () {
+          Navigator.of(sheetContext).pop();
+          _deleteSelected();
+        },
+      ),
+    ];
   }
 
   /// Canva-style transparency sheet for the selected element.
@@ -743,30 +822,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
-  /// 'More' sheet from the selection pill: the full contextual controls.
+  /// 'More' sheet from the selection pill: a labeled action grid.
   Future<void> _showSelectionMoreSheet() {
     final single = _selected;
     return GlassModalSheet.show<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (sheetContext) => Material(
-        type: MaterialType.transparency,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: single != null
-              ? _buildSelectionActions(
-                  single,
-                  onCrop: () {
-                    Navigator.of(sheetContext).pop();
-                    setState(() {
-                      _cropId = _cropId == single.id ? null : single.id;
-                    });
-                  },
-                )
-              : _buildMultiSelectionActions(),
-        ),
+      builder: (sheetContext) => SelectionMoreSheet(
+        actions: single != null
+            ? _singleSelectionActions(single, sheetContext)
+            : _multiSelectionActions(sheetContext),
       ),
     );
   }

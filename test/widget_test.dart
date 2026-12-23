@@ -1055,6 +1055,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.more_horiz));
     await tester.pumpAndSettle();
     expect(find.byIcon(PhosphorIconsRegular.trash), findsAtLeastNWidgets(1));
+    expect(find.text('Delete'), findsOneWidget);
+    expect(find.text('Duplicate'), findsOneWidget);
     expect(tester.takeException(), isNull);
     // Dismiss by tapping the scrim above the fitted sheet.
     await tester.tapAt(const Offset(50, 80));
