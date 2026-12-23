@@ -632,9 +632,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               label: 'Drafts',
             ),
           ],
+          selectedIconColor: Theme.of(context).colorScheme.onSurface,
+          selectedLabelColor: Theme.of(context).colorScheme.onSurface,
           extraButton: GlassTabBarExtraButton(
             icon: const Icon(PhosphorIconsBold.plus),
-            iconColor: Theme.of(context).colorScheme.primary,
+            iconColor: Theme.of(context).colorScheme.onSurface,
             label: 'Create',
             onTap: _showCreateSheet,
           ),

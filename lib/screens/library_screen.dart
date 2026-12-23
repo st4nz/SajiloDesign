@@ -386,7 +386,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 _uploads.isEmpty
                     ? 'Images saved from the editor'
                     : '${_uploads.length} saved images',
-                theme.colorScheme.primary,
+                const Color(0xFF15803D),
                 _showUploadsSheet,
               ),
               _tile(

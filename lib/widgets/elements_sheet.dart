@@ -401,7 +401,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
               child: ElementCategoryCard(
                 icon: PhosphorIconsRegular.shapes,
                 label: 'Shapes',
-                accent: const Color(0xFFD62828),
+                accent: const Color(0xFF7C3AED),
                 onTap: () => _openView(_ElementsView.shapes),
               ),
             ),

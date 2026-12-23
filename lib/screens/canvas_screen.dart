@@ -1217,7 +1217,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           ? Icon(
                               PhosphorIconsRegular.caretRight,
                               size: 16,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             )
                           : null,
                       onTap: () => Navigator.pop(context, font.family ?? ''),

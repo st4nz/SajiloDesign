@@ -238,7 +238,7 @@ class _Empty extends StatelessWidget {
                 child: Icon(
                   PhosphorIconsRegular.folderOpen,
                   size: 38,
-                  color: theme.colorScheme.primary,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),

@@ -597,7 +597,7 @@ class _HeroCard extends StatelessWidget {
                         Icon(
                           PhosphorIconsBold.plus,
                           size: 14,
-                          color: theme.colorScheme.primary,
+                          color: theme.colorScheme.onSurface,
                         ),
                         const SizedBox(width: 6),
                         Text(
