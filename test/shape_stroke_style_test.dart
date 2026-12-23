@@ -1,0 +1,144 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:design_maker/models/editor_element.dart';
+import 'package:design_maker/screens/editor/effects_sheet.dart';
+import 'package:design_maker/widgets/shape_painter.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+EditorElement _shape({double strokeWidth = 0}) => EditorElement(
+  id: 's1',
+  type: ElementType.shape,
+  shape: ShapeType.rectangle,
+  x: 100,
+  y: 100,
+  width: 200,
+  height: 200,
+  color: const Color(0xFF9CA3AF),
+  strokeColor: const Color(0xFF111214),
+  strokeWidth: strokeWidth,
+);
+
+Future<Uint8List> _renderShape(StrokeStyle style) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  paintEditorShape(
+    canvas,
+    const Size(100, 100),
+    shape: ShapeType.rectangle,
+    color: Colors.transparent,
+    strokeColor: const Color(0xFF000000),
+    strokeWidth: 6,
+    strokeStyle: style,
+  );
+  final image = await recorder.endRecording().toImage(100, 100);
+  final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+  image.dispose();
+  return data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+}
+
+int _darkPixelCount(Uint8List rgba) {
+  var count = 0;
+  for (var i = 0; i < rgba.length; i += 4) {
+    if (rgba[i + 3] > 20 && rgba[i] < 100) count++;
+  }
+  return count;
+}
+
+void main() {
+  test('stroke style round-trips and defaults to solid for legacy JSON', () {
+    final element = _shape(strokeWidth: 8)
+      ..strokeStyle = StrokeStyle.shortDash;
+    final restored = EditorElement.fromJson(element.toJson());
+    expect(restored.strokeStyle, StrokeStyle.shortDash);
+    expect(restored.strokeWidth, 8);
+
+    final legacy = element.toJson()..remove('strokeStyle');
+    expect(EditorElement.fromJson(legacy).strokeStyle, StrokeStyle.solid);
+  });
+
+  testWidgets('Style sheet picks a stroke pattern and weight', (tester) async {
+    final element = _shape();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EffectsSheet(
+            element: element,
+            onLiveUpdate: () {},
+            onGestureStart: () {},
+            onGestureEnd: () {},
+            onToggle: (fn) => fn(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Style'), findsOneWidget);
+    for (final label in [
+      'No stroke',
+      'Solid',
+      'Long dashes',
+      'Short dashes',
+      'Dotted',
+    ]) {
+      expect(find.byTooltip(label), findsOneWidget);
+    }
+    expect(find.text('Stroke weight'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+
+    // Choosing a pattern turns the border on with a default weight.
+    await tester.tap(find.byTooltip('Long dashes'));
+    await tester.pumpAndSettle();
+    expect(element.strokeStyle, StrokeStyle.longDash);
+    expect(element.strokeWidth, 6);
+    expect(element.strokeColor, isNotNull);
+
+    // Every reference pattern is selectable.
+    for (final (label, style) in [
+      ('Solid', StrokeStyle.solid),
+      ('Short dashes', StrokeStyle.shortDash),
+      ('Dotted', StrokeStyle.dotted),
+    ]) {
+      await tester.tap(find.byTooltip(label));
+      await tester.pumpAndSettle();
+      expect(element.strokeStyle, style);
+    }
+
+    // No stroke switches the border off and zeroes the weight.
+    await tester.tap(find.byTooltip('No stroke'));
+    await tester.pumpAndSettle();
+    expect(element.strokeStyle, StrokeStyle.none);
+    expect(element.strokeWidth, 0);
+
+    // Dragging the weight back up restores a visible solid border.
+    final slider = tester.widget<Slider>(
+      find.byKey(const ValueKey('stroke-weight-slider')),
+    );
+    slider.onChanged!(10);
+    await tester.pumpAndSettle();
+    expect(element.strokeWidth, 10);
+    expect(element.strokeStyle, StrokeStyle.solid);
+  });
+
+  testWidgets('dashed and dotted strokes paint fewer pixels than solid', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final solid = _darkPixelCount(await _renderShape(StrokeStyle.solid));
+      final longDash = _darkPixelCount(
+        await _renderShape(StrokeStyle.longDash),
+      );
+      final dotted = _darkPixelCount(await _renderShape(StrokeStyle.dotted));
+      final none = _darkPixelCount(await _renderShape(StrokeStyle.none));
+
+      expect(solid, greaterThan(0));
+      expect(longDash, greaterThan(0));
+      expect(dotted, greaterThan(0));
+      expect(longDash, lessThan(solid));
+      expect(dotted, lessThan(solid));
+      expect(none, 0);
+    });
+  });
+}

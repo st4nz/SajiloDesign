@@ -96,6 +96,7 @@ void paintEditorShape(
   GradientStyle gradientStyle = GradientStyle.fade,
   Color? strokeColor,
   double strokeWidth = 0,
+  StrokeStyle strokeStyle = StrokeStyle.solid,
   double borderRadius = 0,
   double scale = 1.0,
 }) {
@@ -113,47 +114,53 @@ void paintEditorShape(
   }
 
   final scaledStroke = strokeWidth * scale;
+  final hasStroke =
+      scaledStroke > 0 && strokeColor != null && strokeStyle != StrokeStyle.none;
   final stroke = Paint()
     ..color = strokeColor ?? Colors.transparent
     ..style = PaintingStyle.stroke
     ..strokeWidth = scaledStroke
-    ..strokeJoin = StrokeJoin.round;
+    ..strokeJoin = StrokeJoin.round
+    ..strokeCap = strokeStyle == StrokeStyle.dotted
+        ? StrokeCap.round
+        : StrokeCap.butt;
+
+  void strokePath(Path path) {
+    if (!hasStroke) return;
+    _drawStyledStroke(canvas, path, stroke, strokeStyle, scaledStroke);
+  }
 
   final lineWidth = scaledStroke == 0 ? 4.0 * scale : scaledStroke;
 
   switch (shape) {
     case ShapeType.rectangle:
-      if (borderRadius > 0.1) {
-        final r = Radius.circular(borderRadius * scale);
-        canvas.drawRRect(RRect.fromRectAndRadius(rect, r), fill);
-        if (scaledStroke > 0) {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(rect.deflate(scaledStroke / 2), r),
-            stroke,
-          );
-        }
-        return;
-      }
-      canvas.drawRect(rect, fill);
-      if (scaledStroke > 0) {
-        canvas.drawRect(rect.deflate(scaledStroke / 2), stroke);
+      final r = Radius.circular(borderRadius > 0.1 ? borderRadius * scale : 0);
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, r), fill);
+      if (hasStroke) {
+        strokePath(
+          Path()
+            ..addRRect(
+              RRect.fromRectAndRadius(rect.deflate(scaledStroke / 2), r),
+            ),
+        );
       }
       return;
     case ShapeType.roundedRect:
       final r = Radius.circular(math.min(size.width, size.height) * 0.22);
-      final rrect = RRect.fromRectAndRadius(rect, r);
-      canvas.drawRRect(rrect, fill);
-      if (scaledStroke > 0) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(rect.deflate(scaledStroke / 2), r),
-          stroke,
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, r), fill);
+      if (hasStroke) {
+        strokePath(
+          Path()
+            ..addRRect(
+              RRect.fromRectAndRadius(rect.deflate(scaledStroke / 2), r),
+            ),
         );
       }
       return;
     case ShapeType.circle:
       canvas.drawOval(rect, fill);
-      if (scaledStroke > 0) {
-        canvas.drawOval(rect.deflate(scaledStroke / 2), stroke);
+      if (hasStroke) {
+        strokePath(Path()..addOval(rect.deflate(scaledStroke / 2)));
       }
       return;
     case ShapeType.line:
@@ -213,9 +220,56 @@ void paintEditorShape(
     case ShapeType.cross:
       final path = buildShapePath(shape, size);
       canvas.drawPath(path, fill);
-      if (scaledStroke > 0) canvas.drawPath(path, stroke);
+      strokePath(path);
       return;
   }
+}
+
+/// Draws [path] with a solid, dashed, or dotted stroke. Dotted uses a tiny
+/// dash plus round caps so each dash renders as a dot.
+void _drawStyledStroke(
+  Canvas canvas,
+  Path path,
+  Paint paint,
+  StrokeStyle style,
+  double width,
+) {
+  if (style == StrokeStyle.solid) {
+    canvas.drawPath(path, paint);
+    return;
+  }
+  final double dash;
+  final double gap;
+  switch (style) {
+    case StrokeStyle.longDash:
+      dash = math.max(width * 3.2, 6.0);
+      gap = math.max(width * 1.6, 4.0);
+    case StrokeStyle.shortDash:
+      dash = math.max(width * 1.2, 3.0);
+      gap = math.max(width * 1.0, 3.0);
+    case StrokeStyle.dotted:
+      dash = 0.1;
+      gap = math.max(width * 1.8, 3.0);
+    case StrokeStyle.solid:
+    case StrokeStyle.none:
+      canvas.drawPath(path, paint);
+      return;
+  }
+  canvas.drawPath(_dashPath(path, dash: dash, gap: gap), paint);
+}
+
+/// Splits [source] into dashes of [dash] length separated by [gap].
+Path _dashPath(Path source, {required double dash, required double gap}) {
+  final out = Path();
+  for (final metric in source.computeMetrics()) {
+    var distance = 0.0;
+    while (distance < metric.length) {
+      final end = math.min(distance + dash, metric.length);
+      out.addPath(metric.extractPath(distance, end), Offset.zero);
+      distance = end + gap;
+    }
+  }
+  return out;
 }
 
 /// Builds a closed vector [Path] for polygon/callout/symbol shapes.
@@ -418,6 +472,7 @@ class EditorShapePainter extends CustomPainter {
       _gradientStyle = element.gradientStyle,
       _strokeColor = element.strokeColor,
       _strokeWidth = element.strokeWidth,
+      _strokeStyle = element.strokeStyle,
       _borderRadius = element.borderRadius;
 
   final ShapeType _shape;
@@ -427,6 +482,7 @@ class EditorShapePainter extends CustomPainter {
   final GradientStyle _gradientStyle;
   final Color? _strokeColor;
   final double _strokeWidth;
+  final StrokeStyle _strokeStyle;
   final double _borderRadius;
   final double scale;
 
@@ -441,6 +497,7 @@ class EditorShapePainter extends CustomPainter {
       gradientStyle: _gradientStyle,
       strokeColor: _strokeColor,
       strokeWidth: _strokeWidth,
+      strokeStyle: _strokeStyle,
       borderRadius: _borderRadius,
       scale: scale,
     );
@@ -456,6 +513,7 @@ class EditorShapePainter extends CustomPainter {
       oldDelegate._gradientStyle != _gradientStyle ||
       oldDelegate._strokeColor != _strokeColor ||
       oldDelegate._strokeWidth != _strokeWidth ||
+      oldDelegate._strokeStyle != _strokeStyle ||
       oldDelegate._borderRadius != _borderRadius;
 }
 

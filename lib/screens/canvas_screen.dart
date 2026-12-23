@@ -3626,7 +3626,9 @@ class _ElementViewState extends State<_ElementView> {
           widget.scale,
           isCircle: isCircle,
         );
-        if (scaledStroke <= 0 || e.strokeColor == null) {
+        if (scaledStroke <= 0 ||
+            e.strokeColor == null ||
+            e.strokeStyle == StrokeStyle.none) {
           return applyElementShadow(clipped, e, widget.scale);
         }
         return Stack(

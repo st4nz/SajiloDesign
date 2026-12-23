@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 enum ElementType { text, shape, image }
 
+/// How a shape's border is drawn: no border, solid, or a broken pattern.
+enum StrokeStyle { none, solid, longDash, shortDash, dotted }
+
 /// Direction/shape of an element's two-stop gradient.
 enum GradientStyle { fade, vertical, horizontal, diagonal, diagonalUp, radial }
 
@@ -69,6 +72,7 @@ class EditorElement {
     this.gradientStyle = GradientStyle.fade,
     this.strokeColor,
     this.strokeWidth = 0,
+    this.strokeStyle = StrokeStyle.solid,
     this.borderRadius = 0,
     this.filled = true,
     this.shadowEnabled = false,
@@ -130,6 +134,7 @@ class EditorElement {
   GradientStyle gradientStyle;
   Color? strokeColor;
   double strokeWidth;
+  StrokeStyle strokeStyle;
   double borderRadius;
   bool filled;
   bool shadowEnabled;
@@ -191,6 +196,7 @@ class EditorElement {
     gradientStyle: gradientStyle,
     strokeColor: strokeColor,
     strokeWidth: strokeWidth,
+    strokeStyle: strokeStyle,
     borderRadius: borderRadius,
     filled: filled,
     shadowEnabled: shadowEnabled,
@@ -253,6 +259,7 @@ class EditorElement {
     'gradientStyle': gradientStyle.name,
     'strokeColor': strokeColor?.toARGB32(),
     'strokeWidth': strokeWidth,
+    'strokeStyle': strokeStyle.name,
     'borderRadius': borderRadius,
     'filled': filled,
     'shadowEnabled': shadowEnabled,
@@ -331,6 +338,10 @@ class EditorElement {
           ? null
           : Color(json['strokeColor'] as int),
       strokeWidth: (json['strokeWidth'] as num?)?.toDouble() ?? 0,
+      strokeStyle: StrokeStyle.values.firstWhere(
+        (s) => s.name == json['strokeStyle'],
+        orElse: () => StrokeStyle.solid,
+      ),
       borderRadius: (json['borderRadius'] as num?)?.toDouble() ?? 0,
       filled: json['filled'] as bool? ?? true,
       shadowEnabled: json['shadowEnabled'] as bool? ?? false,

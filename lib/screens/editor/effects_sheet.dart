@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -83,6 +85,7 @@ class _EffectsSheetState extends State<EffectsSheet> {
     final e = widget.element;
     final theme = Theme.of(context);
     final isImage = e.type == ElementType.image;
+    final isShape = e.type == ElementType.shape;
     final canRound = isImage
         ? e.shape != ShapeType.circle
         : e.shape == ShapeType.rectangle;
@@ -97,22 +100,37 @@ class _EffectsSheetState extends State<EffectsSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      isImage ? 'Effects & border' : 'Border & corners',
-                      style: theme.textTheme.titleLarge,
+              if (isImage)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Effects & border',
+                        style: theme.textTheme.titleLarge,
+                      ),
                     ),
-                  ),
-                  if (isImage)
                     TextButton(
                       onPressed: _resetFilters,
                       child: const Text('Reset'),
                     ),
-                ],
-              ),
-              const SizedBox(height: 8),
+                  ],
+                )
+              else
+                Row(
+                  children: [
+                    const SizedBox(width: 44),
+                    Expanded(
+                      child: Center(
+                        child: Text('Style', style: theme.textTheme.titleLarge),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Done',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.check),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -353,6 +371,28 @@ class _EffectsSheetState extends State<EffectsSheet> {
                   ),
                 ),
               ],
+              if (isShape) ...[
+                _strokeStyleRow(e, theme),
+                const SizedBox(height: 14),
+                _strokeWeightRow(e, theme),
+                const SizedBox(height: 6),
+              ] else
+                _sliderRow(
+                  label: 'Border width',
+                  valueText: '${e.strokeWidth.round()} px',
+                  value: e.strokeWidth.clamp(0.0, 24.0),
+                  min: 0.0,
+                  max: 24.0,
+                  onChanged: (v) {
+                    setState(() {
+                      e.strokeWidth = v;
+                      if (v > 0 && e.strokeColor == null) {
+                        e.strokeColor = const Color(0xFF111214);
+                      }
+                    });
+                    widget.onLiveUpdate();
+                  },
+                ),
               if (canRound)
                 _sliderRow(
                   label: 'Corner radius',
@@ -365,22 +405,6 @@ class _EffectsSheetState extends State<EffectsSheet> {
                     widget.onLiveUpdate();
                   },
                 ),
-              _sliderRow(
-                label: 'Border width',
-                valueText: '${e.strokeWidth.round()} px',
-                value: e.strokeWidth.clamp(0.0, 24.0),
-                min: 0.0,
-                max: 24.0,
-                onChanged: (v) {
-                  setState(() {
-                    e.strokeWidth = v;
-                    if (v > 0 && e.strokeColor == null) {
-                      e.strokeColor = const Color(0xFF111214);
-                    }
-                  });
-                  widget.onLiveUpdate();
-                },
-              ),
               const SizedBox(height: 6),
               Text('Border color', style: theme.textTheme.labelLarge),
               const SizedBox(height: 8),
@@ -393,10 +417,14 @@ class _EffectsSheetState extends State<EffectsSheet> {
                       onTap: () {
                         widget.onToggle(() {
                           e.strokeColor = color;
-                          if (color != null && e.strokeWidth == 0) {
-                            e.strokeWidth = 6;
-                          } else if (color == null) {
+                          if (color != null) {
+                            if (e.strokeWidth == 0) e.strokeWidth = 6;
+                            if (e.strokeStyle == StrokeStyle.none) {
+                              e.strokeStyle = StrokeStyle.solid;
+                            }
+                          } else {
                             e.strokeWidth = 0;
+                            if (isShape) e.strokeStyle = StrokeStyle.none;
                           }
                         });
                         setState(() {});
@@ -435,6 +463,9 @@ class _EffectsSheetState extends State<EffectsSheet> {
                       widget.onToggle(() {
                         e.strokeColor = picked.color;
                         if (e.strokeWidth == 0) e.strokeWidth = 6;
+                        if (e.strokeStyle == StrokeStyle.none) {
+                          e.strokeStyle = StrokeStyle.solid;
+                        }
                       });
                       setState(() {});
                     },
@@ -455,6 +486,117 @@ class _EffectsSheetState extends State<EffectsSheet> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _strokeStyleRow(EditorElement e, ThemeData theme) {
+    const options = <(StrokeStyle, String)>[
+      (StrokeStyle.none, 'No stroke'),
+      (StrokeStyle.solid, 'Solid'),
+      (StrokeStyle.longDash, 'Long dashes'),
+      (StrokeStyle.shortDash, 'Short dashes'),
+      (StrokeStyle.dotted, 'Dotted'),
+    ];
+    return Row(
+      children: [
+        for (final (i, option) in options.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Tooltip(
+              message: option.$2,
+              child: GestureDetector(
+                onTap: () {
+                  widget.onToggle(() {
+                    e.strokeStyle = option.$1;
+                    if (option.$1 == StrokeStyle.none) {
+                      e.strokeWidth = 0;
+                    } else if (e.strokeWidth == 0) {
+                      e.strokeWidth = 6;
+                      e.strokeColor ??= const Color(0xFF111214);
+                    }
+                  });
+                  setState(() {});
+                },
+                child: Container(
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: e.strokeStyle == option.$1
+                          ? theme.colorScheme.primary
+                          : const Color(0xFFE5E7EB),
+                      width: e.strokeStyle == option.$1 ? 2.5 : 1,
+                    ),
+                  ),
+                  child: Center(
+                    child: CustomPaint(
+                      size: const Size(26, 18),
+                      painter: _StrokeStyleGlyphPainter(
+                        style: option.$1,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _strokeWeightRow(EditorElement e, ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Stroke weight',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: Slider(
+                key: const ValueKey('stroke-weight-slider'),
+                value: e.strokeWidth.clamp(0.0, 24.0),
+                min: 0.0,
+                max: 24.0,
+                onChangeStart: (_) => widget.onGestureStart(),
+                onChanged: (v) {
+                  setState(() {
+                    e.strokeWidth = v;
+                    if (v > 0) {
+                      if (e.strokeStyle == StrokeStyle.none) {
+                        e.strokeStyle = StrokeStyle.solid;
+                      }
+                      e.strokeColor ??= const Color(0xFF111214);
+                    }
+                  });
+                  widget.onLiveUpdate();
+                },
+                onChangeEnd: (_) => widget.onGestureEnd(),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              width: 56,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
+              ),
+              child: Text(
+                '${e.strokeWidth.round()}',
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -515,4 +657,60 @@ class _EffectsSheetState extends State<EffectsSheet> {
       ],
     );
   }
+}
+
+
+/// Small preview of a [StrokeStyle] shown in the Style sheet's option row.
+class _StrokeStyleGlyphPainter extends CustomPainter {
+  const _StrokeStyleGlyphPainter({required this.style, required this.color});
+
+  final StrokeStyle style;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    final cy = size.height / 2;
+    if (style == StrokeStyle.none) {
+      final r = size.height / 2 - 1;
+      canvas.drawCircle(Offset(size.width / 2, cy), r, paint);
+      canvas.drawLine(
+        Offset(size.width / 2 - r * 0.7, cy + r * 0.7),
+        Offset(size.width / 2 + r * 0.7, cy - r * 0.7),
+        paint,
+      );
+      return;
+    }
+    final double dash;
+    final double gap;
+    switch (style) {
+      case StrokeStyle.longDash:
+        dash = 9;
+        gap = 5;
+      case StrokeStyle.shortDash:
+        dash = 4.5;
+        gap = 3.5;
+      case StrokeStyle.dotted:
+        dash = 0.1;
+        gap = 4.5;
+      case StrokeStyle.solid:
+      case StrokeStyle.none:
+        canvas.drawLine(Offset(0, cy), Offset(size.width, cy), paint);
+        return;
+    }
+    var x = 0.0;
+    while (x < size.width) {
+      final end = math.min(x + dash, size.width);
+      canvas.drawLine(Offset(x, cy), Offset(end, cy), paint);
+      x = end + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StrokeStyleGlyphPainter oldDelegate) =>
+      oldDelegate.style != style || oldDelegate.color != color;
 }
