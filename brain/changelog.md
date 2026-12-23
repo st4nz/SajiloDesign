@@ -40,11 +40,13 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **elements:** Drive the grab handle via jumpTo so the content stays single-scroll (846b378)
 - **elements:** Stop sheet collapse below search bar height to avoid overflow (5fde678)
 - **splash:** Scale brand lockup in narrow viewports so it never overflows (5328a2f)
 
 ### Documentation
 
+- **changelog:** Note draggable handle (18ba911)
 - **changelog:** Note expandable elements panel (d36a10a)
 - **changelog:** Note delete toast removal (a1f94c0)
 - **changelog:** Note See all color change (220f037)
