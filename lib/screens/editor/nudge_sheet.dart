@@ -100,14 +100,14 @@ class _NudgeSheetState extends State<NudgeSheet> {
         onPointerUp: (_) => _stop(),
         onPointerCancel: (_) => _stop(),
         child: Container(
-          width: 58,
-          height: 58,
+          width: 50,
+          height: 50,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: const Color(0xFFE5E7EB)),
           ),
-          child: Icon(icon, size: 26, color: Colors.black),
+          child: Icon(icon, size: 24, color: Colors.black),
         ),
       ),
     );
@@ -121,7 +121,7 @@ class _NudgeSheetState extends State<NudgeSheet> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -140,9 +140,7 @@ class _NudgeSheetState extends State<NudgeSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              _arrow(icon: Icons.arrow_upward, tooltip: 'Up', dx: 0, dy: -1),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -152,7 +150,21 @@ class _NudgeSheetState extends State<NudgeSheet> {
                     dx: -1,
                     dy: 0,
                   ),
-                  const SizedBox(width: 84),
+                  const SizedBox(width: 12),
+                  _arrow(
+                    icon: Icons.arrow_upward,
+                    tooltip: 'Up',
+                    dx: 0,
+                    dy: -1,
+                  ),
+                  const SizedBox(width: 12),
+                  _arrow(
+                    icon: Icons.arrow_downward,
+                    tooltip: 'Down',
+                    dx: 0,
+                    dy: 1,
+                  ),
+                  const SizedBox(width: 12),
                   _arrow(
                     icon: Icons.arrow_forward,
                     tooltip: 'Right',
@@ -161,8 +173,6 @@ class _NudgeSheetState extends State<NudgeSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              _arrow(icon: Icons.arrow_downward, tooltip: 'Down', dx: 0, dy: 1),
             ],
           ),
         ),
