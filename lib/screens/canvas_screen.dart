@@ -29,6 +29,7 @@ import '../widgets/shape_painter.dart';
 import '../widgets/snap_helper.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
+import 'editor/element_action_pill.dart';
 import 'editor/effects_sheet.dart';
 import 'editor/export_sheet.dart';
 import 'editor/selection_actions.dart';
@@ -617,6 +618,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   void _deleteSelected() {
+    debugPrint('DELETE tapped, selectedIds=$_selectedIds');
     if (_selectedIds.isEmpty) return;
     _mutate(() {
       _draft = _draft.copyWith(
@@ -625,6 +627,285 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _selectedIds.clear();
       _cropId = null;
     });
+  }
+
+  /// Full contextual controls for the single selected element, shown in the
+  /// 'more' sheet from the floating pill.
+  Widget _buildSelectionActions(
+    EditorElement el, {
+    required void Function() onCrop,
+  }) {
+    return SelectionActions(
+      element: el,
+      onColor: () => _pickColor(el),
+      onFont: () => _pickFont(el),
+      onReplaceImage: () => _replaceImage(el),
+      onCrop: onCrop,
+      cropping: _cropId == el.id,
+      onRemoveBackground: () => _removeBackground(el),
+      removingBackground: _removingBg,
+      onFontSize: (v) {
+        el.fontSize = v;
+        _updateElementLive(el);
+      },
+      onFontSizeStart: _startGesture,
+      onFontSizeEnd: _endGesture,
+      onBold: () => _mutate(() {
+        el.bold = !el.bold;
+      }),
+      onItalic: () => _mutate(() {
+        el.italic = !el.italic;
+      }),
+      onTextAlign: _cycleTextAlign,
+      onTextStyle: () => TextStyleSheet.show(
+        context,
+        element: el,
+        onLiveUpdate: () => _updateElementLive(el),
+        onGestureStart: _startGesture,
+        onGestureEnd: _endGesture,
+        onToggle: (fn) => _mutate(fn),
+      ),
+      onEffects: () => EffectsSheet.show(
+        context,
+        element: el,
+        onLiveUpdate: () => _updateElementLive(el),
+        onGestureStart: _startGesture,
+        onGestureEnd: _endGesture,
+        onToggle: (fn) => _mutate(fn),
+      ),
+      onImageFit: () => _mutate(() {
+        el.imageFit = el.imageFit == 'cover' ? 'contain' : 'cover';
+      }),
+      onOpacity: (v) {
+        el.opacity = v;
+        _updateElementLive(el);
+      },
+      onOpacityStart: _startGesture,
+      onOpacityEnd: _endGesture,
+      onAspectLock: () => _mutate(() {
+        el.lockAspect = !el.lockAspect;
+      }),
+      onAlign: () => _showAlignSheet(el),
+      onDuplicate: _duplicateSelected,
+      onBringFront: _bringFront,
+      onSendBack: _sendBack,
+      onDelete: _deleteSelected,
+    );
+  }
+
+  Widget _buildMultiSelectionActions() {
+    return MultiSelectionActions(
+      count: _selectedIds.length,
+      onGroup: _groupSelection,
+      onUngroup: _ungroupSelection,
+      onAlign: _showMultiAlignSheet,
+      onBringFront: _bringFront,
+      onSendBack: _sendBack,
+      onDuplicate: _duplicateSelected,
+      onDelete: _deleteSelected,
+    );
+  }
+
+  /// Canva-style transparency sheet for the selected element.
+  Future<void> _showTransparencySheet(EditorElement el) {
+    return GlassModalSheet.show<void>(
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheet) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Transparency',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Slider(
+                value: el.opacity.clamp(0.0, 1.0),
+                onChangeStart: (_) => _startGesture(),
+                onChanged: (v) {
+                  el.opacity = v;
+                  _updateElementLive(el);
+                  setSheet(() {});
+                },
+                onChangeEnd: (_) => _endGesture(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 'More' sheet from the selection pill: the full contextual controls.
+  Future<void> _showSelectionMoreSheet() {
+    final single = _selected;
+    return GlassModalSheet.show<void>(
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetContext) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: single != null
+            ? _buildSelectionActions(
+                single,
+                onCrop: () {
+                  Navigator.of(sheetContext).pop();
+                  setState(() {
+                    _cropId = _cropId == single.id ? null : single.id;
+                  });
+                },
+              )
+            : _buildMultiSelectionActions(),
+      ),
+    );
+  }
+
+  /// Bottom-bar actions for the current selection (Canva-style); null shows
+  /// the normal tool row.
+  List<EditorBarAction>? _selectionBarItems() {
+    if (_selectedIds.isEmpty) return null;
+    if (_selectedIds.length > 1) {
+      return [
+        EditorBarAction(
+          icon: PhosphorIconsRegular.squaresFour,
+          label: 'Group',
+          onTap: _groupSelection,
+        ),
+        EditorBarAction(
+          icon: Icons.merge_type,
+          label: 'Ungroup',
+          onTap: _ungroupSelection,
+        ),
+        EditorBarAction(
+          icon: PhosphorIconsRegular.cornersOut,
+          label: 'Align',
+          onTap: _showMultiAlignSheet,
+        ),
+        EditorBarAction(
+          icon: PhosphorIconsRegular.stack,
+          label: 'Layers',
+          onTap: _showLayersSheet,
+        ),
+        EditorBarAction(
+          icon: Icons.check,
+          label: 'Done',
+          highlight: true,
+          onTap: () => setState(() => _selectedIds.clear()),
+        ),
+      ];
+    }
+    final el = _selected!;
+    return [
+      EditorBarAction(
+        icon: PhosphorIconsRegular.paintBrush,
+        label: 'Color',
+        onTap: () => _pickColor(el),
+      ),
+      if (el.type == ElementType.text)
+        EditorBarAction(
+          icon: PhosphorIconsRegular.textAa,
+          label: 'Font',
+          onTap: () => _pickFont(el),
+        ),
+      if (el.type == ElementType.text)
+        EditorBarAction(
+          icon: Icons.tune_rounded,
+          label: 'Style',
+          onTap: () => TextStyleSheet.show(
+            context,
+            element: el,
+            onLiveUpdate: () => _updateElementLive(el),
+            onGestureStart: _startGesture,
+            onGestureEnd: _endGesture,
+            onToggle: (fn) => _mutate(fn),
+          ),
+        ),
+      if (el.type == ElementType.image) ...[
+        EditorBarAction(
+          icon: PhosphorIconsRegular.image,
+          label: 'Replace',
+          onTap: () => _replaceImage(el),
+        ),
+        EditorBarAction(
+          icon: Icons.crop,
+          label: 'Crop',
+          onTap: () => setState(() {
+            _cropId = _cropId == el.id ? null : el.id;
+          }),
+        ),
+        if (el.imagePath != null && el.imagePath!.isNotEmpty)
+          EditorBarAction(
+            icon: PhosphorIconsRegular.sparkle,
+            label: 'Remove BG',
+            onTap: _removingBg ? () {} : () => _removeBackground(el),
+          ),
+      ],
+      if (el.type != ElementType.text)
+        EditorBarAction(
+          icon: Icons.tune_rounded,
+          label: 'Effects',
+          onTap: () => EffectsSheet.show(
+            context,
+            element: el,
+            onLiveUpdate: () => _updateElementLive(el),
+            onGestureStart: _startGesture,
+            onGestureEnd: _endGesture,
+            onToggle: (fn) => _mutate(fn),
+          ),
+        ),
+      EditorBarAction(
+        icon: Icons.opacity,
+        label: 'Transparency',
+        onTap: () => _showTransparencySheet(el),
+      ),
+      EditorBarAction(
+        icon: Icons.open_with,
+        label: 'Position',
+        onTap: () => _showAlignSheet(el),
+      ),
+      EditorBarAction(
+        icon: PhosphorIconsRegular.stack,
+        label: 'Layers',
+        onTap: _showLayersSheet,
+      ),
+      EditorBarAction(
+        icon: Icons.check,
+        label: 'Done',
+        highlight: true,
+        onTap: () => setState(() => _selectedIds.clear()),
+      ),
+    ];
+  }
+
+  /// Screen-space rect (in canvas coordinates) for the floating pill above
+  /// the current selection, or null when nothing is selected or cropping.
+  Rect? _selectionPillRect(double scale, double canvasWidth) {
+    if (_selectedIds.isEmpty || _cropId != null) return null;
+    Rect? bounds;
+    for (final e in _elements) {
+      if (!_selectedIds.contains(e.id)) continue;
+      final r = Rect.fromLTWH(
+        e.x * scale,
+        e.y * scale,
+        e.width * scale,
+        e.height * scale,
+      );
+      bounds = bounds == null ? r : bounds.expandToInclude(r);
+    }
+    if (bounds == null) return null;
+    const pillWidth = 150.0;
+    const pillHeight = 44.0;
+    var top = bounds.top - pillHeight - 8;
+    if (top < 4) top = bounds.bottom + 8;
+    final left = (bounds.center.dx - pillWidth / 2)
+        .clamp(4.0, math.max(4.0, canvasWidth - pillWidth - 4))
+        .toDouble();
+    return Rect.fromLTWH(left, top, pillWidth, pillHeight);
   }
 
   void _duplicateElement(EditorElement sel) {
@@ -2108,427 +2389,391 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 return Column(
                   children: [
                     Expanded(
-                      child: Stack(
-                        children: [
-                          Center(
-                            child: InteractiveViewer(
-                              transformationController: _zoom,
-                              minScale: 0.8,
-                              maxScale: 4,
-                              child: GestureDetector(
-                                onDoubleTap: () =>
-                                    _zoom.value = Matrix4.identity(),
-                                onTap: _closeElementsPanel,
-                                child: Container(
-                                  width: canvasWidth,
-                                  height: canvasHeight,
-                                  decoration:
-                                      _backgroundDecoration(
-                                        forExport: false,
-                                      ).copyWith(
+                      child: LayoutBuilder(
+                        builder: (context, outer) {
+                          final canvasLeft = (outer.maxWidth - canvasWidth) / 2;
+                          final canvasTop =
+                              (outer.maxHeight - canvasHeight) / 2;
+                          return Stack(
+                            children: [
+                              Center(
+                                child: InteractiveViewer(
+                                  transformationController: _zoom,
+                                  minScale: 0.8,
+                                  maxScale: 4,
+                                  child: GestureDetector(
+                                    onDoubleTap: () =>
+                                        _zoom.value = Matrix4.identity(),
+                                    onTap: _closeElementsPanel,
+                                    child: Container(
+                                      width: canvasWidth,
+                                      height: canvasHeight,
+                                      decoration:
+                                          _backgroundDecoration(
+                                            forExport: false,
+                                          ).copyWith(
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(
+                                                  alpha: .06,
+                                                ),
+                                                blurRadius: 6,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                              BoxShadow(
+                                                color: Colors.black.withValues(
+                                                  alpha: .10,
+                                                ),
+                                                blurRadius: 28,
+                                                offset: const Offset(0, 12),
+                                              ),
+                                            ],
+                                          ),
+                                      child: ClipRRect(
                                         borderRadius: BorderRadius.circular(8),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(
-                                              alpha: .06,
-                                            ),
-                                            blurRadius: 6,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                          BoxShadow(
-                                            color: Colors.black.withValues(
-                                              alpha: .10,
-                                            ),
-                                            blurRadius: 28,
-                                            offset: const Offset(0, 12),
-                                          ),
-                                        ],
-                                      ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Stack(
-                                      fit: StackFit.expand,
-                                      children: [
-                                        RepaintBoundary(
-                                          key: _canvasKey,
-                                          child: DecoratedBox(
-                                            decoration: _backgroundDecoration(
-                                              forExport: true,
-                                            ),
-                                            child: Stack(
-                                              children: [
-                                                for (final e
-                                                    in [..._elements]..sort(
-                                                      (a, b) => a.zIndex
-                                                          .compareTo(b.zIndex),
-                                                    ))
-                                                  if (e.visible)
-                                                    _ElementView(
-                                                      key: ValueKey(
-                                                        'element-${e.id}',
-                                                      ),
-                                                      element: e,
-                                                      scale: scale,
-                                                      selected: _selectedIds
-                                                          .contains(e.id),
-                                                      showHandles:
-                                                          _selectedIds.length ==
-                                                              1 &&
-                                                          _cropId == null,
-                                                      cropping: _cropId == e.id,
-                                                      selectionCount:
-                                                          _selectedIds.length,
-                                                      canvasSize: Size(
-                                                        canvasWidth,
-                                                        canvasHeight,
-                                                      ),
-                                                      onSelect: () =>
-                                                          _selectElement(e),
-                                                      onLongPress: () =>
-                                                          _selectElement(
-                                                            e,
-                                                            toggle: true,
-                                                          ),
-                                                      onMoveSelection:
-                                                          _moveSelection,
-                                                      onChanged:
-                                                          _updateElementLive,
-                                                      onGestureStart:
-                                                          _startGesture,
-                                                      onGestureEnd: _endGesture,
-                                                      onEdit: () =>
-                                                          _replaceImage(e),
-                                                      designSize: Size(
-                                                        _draft.width.toDouble(),
-                                                        _draft.height
-                                                            .toDouble(),
-                                                      ),
-                                                      snapTargets: [
-                                                        for (final other
-                                                            in _elements)
-                                                          if (other.id !=
-                                                                  e.id &&
-                                                              other.visible)
-                                                            Rect.fromLTWH(
-                                                              other.x,
-                                                              other.y,
-                                                              other.width,
-                                                              other.height,
-                                                            ),
-                                                      ],
-                                                      onGuides: (guides) =>
-                                                          setState(
-                                                            () => _guides =
-                                                                guides,
-                                                          ),
+                                        child: Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            RepaintBoundary(
+                                              key: _canvasKey,
+                                              child: DecoratedBox(
+                                                decoration:
+                                                    _backgroundDecoration(
+                                                      forExport: true,
                                                     ),
-                                                for (final guide in _guides)
-                                                  Positioned(
-                                                    left: guide.vertical
-                                                        ? guide.position * scale
-                                                        : 0,
-                                                    top: guide.vertical
-                                                        ? 0
-                                                        : guide.position *
-                                                              scale,
-                                                    child: IgnorePointer(
-                                                      child: Container(
-                                                        width: guide.vertical
-                                                            ? 1
-                                                            : canvasWidth,
-                                                        height: guide.vertical
-                                                            ? canvasHeight
-                                                            : 1,
-                                                        color: const Color(
-                                                          0xFFE11D48,
+                                                child: Stack(
+                                                  children: [
+                                                    for (final e
+                                                        in [..._elements]..sort(
+                                                          (a, b) => a.zIndex
+                                                              .compareTo(
+                                                                b.zIndex,
+                                                              ),
+                                                        ))
+                                                      if (e.visible)
+                                                        _ElementView(
+                                                          key: ValueKey(
+                                                            'element-${e.id}',
+                                                          ),
+                                                          element: e,
+                                                          scale: scale,
+                                                          selected: _selectedIds
+                                                              .contains(e.id),
+                                                          showHandles:
+                                                              _selectedIds
+                                                                      .length ==
+                                                                  1 &&
+                                                              _cropId == null,
+                                                          cropping:
+                                                              _cropId == e.id,
+                                                          selectionCount:
+                                                              _selectedIds
+                                                                  .length,
+                                                          canvasSize: Size(
+                                                            canvasWidth,
+                                                            canvasHeight,
+                                                          ),
+                                                          onSelect: () =>
+                                                              _selectElement(e),
+                                                          onLongPress: () =>
+                                                              _selectElement(
+                                                                e,
+                                                                toggle: true,
+                                                              ),
+                                                          onMoveSelection:
+                                                              _moveSelection,
+                                                          onChanged:
+                                                              _updateElementLive,
+                                                          onGestureStart:
+                                                              _startGesture,
+                                                          onGestureEnd:
+                                                              _endGesture,
+                                                          onEdit: () =>
+                                                              _replaceImage(e),
+                                                          designSize: Size(
+                                                            _draft.width
+                                                                .toDouble(),
+                                                            _draft.height
+                                                                .toDouble(),
+                                                          ),
+                                                          snapTargets: [
+                                                            for (final other
+                                                                in _elements)
+                                                              if (other.id !=
+                                                                      e.id &&
+                                                                  other.visible)
+                                                                Rect.fromLTWH(
+                                                                  other.x,
+                                                                  other.y,
+                                                                  other.width,
+                                                                  other.height,
+                                                                ),
+                                                          ],
+                                                          onGuides: (guides) =>
+                                                              setState(
+                                                                () => _guides =
+                                                                    guides,
+                                                              ),
+                                                        ),
+                                                    for (final guide in _guides)
+                                                      Positioned(
+                                                        left: guide.vertical
+                                                            ? guide.position *
+                                                                  scale
+                                                            : 0,
+                                                        top: guide.vertical
+                                                            ? 0
+                                                            : guide.position *
+                                                                  scale,
+                                                        child: IgnorePointer(
+                                                          child: Container(
+                                                            width:
+                                                                guide.vertical
+                                                                ? 1
+                                                                : canvasWidth,
+                                                            height:
+                                                                guide.vertical
+                                                                ? canvasHeight
+                                                                : 1,
+                                                            color: const Color(
+                                                              0xFFE11D48,
+                                                            ),
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
-                                                  ),
-                                                if (_elements.isEmpty)
-                                                  Positioned.fill(
-                                                    child: IgnorePointer(
-                                                      child: Center(
-                                                        child: Padding(
-                                                          padding:
-                                                              const EdgeInsets.all(
-                                                                24,
-                                                              ),
-                                                          child: Text(
-                                                            'Tap Text, Elements or '
-                                                            'Templates below to start',
-                                                            textAlign: TextAlign
-                                                                .center,
-                                                            style:
-                                                                Theme.of(
+                                                    if (_elements.isEmpty)
+                                                      Positioned.fill(
+                                                        child: IgnorePointer(
+                                                          child: Center(
+                                                            child: Padding(
+                                                              padding:
+                                                                  const EdgeInsets.all(
+                                                                    24,
+                                                                  ),
+                                                              child: Text(
+                                                                'Tap Text, Elements or '
+                                                                'Templates below to start',
+                                                                textAlign:
+                                                                    TextAlign
+                                                                        .center,
+                                                                style:
+                                                                    Theme.of(
                                                                       context,
-                                                                    )
-                                                                    .textTheme
-                                                                    .bodyMedium
-                                                                    ?.copyWith(
+                                                                    ).textTheme.bodyMedium?.copyWith(
                                                                       color: Theme.of(
                                                                         context,
                                                                       ).colorScheme.onSurfaceVariant,
                                                                     ),
+                                                              ),
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        if (_showGrid ||
-                                            _showMargins ||
-                                            _showRulers)
-                                          Positioned.fill(
-                                            child: IgnorePointer(
-                                              child: CustomPaint(
-                                                painter: _CanvasOverlayPainter(
-                                                  scale: scale,
-                                                  designSize: Size(
-                                                    _draft.width.toDouble(),
-                                                    _draft.height.toDouble(),
-                                                  ),
-                                                  grid: _showGrid,
-                                                  margins: _showMargins,
-                                                  rulers: _showRulers,
+                                                  ],
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                      ],
+                                            if (_showGrid ||
+                                                _showMargins ||
+                                                _showRulers)
+                                              Positioned.fill(
+                                                child: IgnorePointer(
+                                                  child: CustomPaint(
+                                                    painter:
+                                                        _CanvasOverlayPainter(
+                                                          scale: scale,
+                                                          designSize: Size(
+                                                            _draft.width
+                                                                .toDouble(),
+                                                            _draft.height
+                                                                .toDouble(),
+                                                          ),
+                                                          grid: _showGrid,
+                                                          margins: _showMargins,
+                                                          rulers: _showRulers,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                          if (_activeTool == EditorTool.elements)
-                            Positioned.fill(
-                              child: LayoutBuilder(
-                                builder: (context, slot) {
-                                  // Keep the collapsed sheet above the search bar's
-                                  // natural height (~130px) so its Column never
-                                  // overflows; the panel closes below this instead.
-                                  _elementsMinExtent = (130 / slot.maxHeight)
-                                      .clamp(0.12, 0.5)
-                                      .toDouble();
-                                  return DraggableScrollableSheet(
-                                    controller: _elementsSheetController,
-                                    initialChildSize: 0.6,
-                                    minChildSize: _elementsMinExtent,
-                                    maxChildSize: 1,
-                                    snap: true,
-                                    snapSizes: const [0.6],
-                                    builder: (context, scrollController) => Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius:
-                                            const BorderRadius.vertical(
-                                              top: Radius.circular(18),
-                                            ),
-                                        border: Border(
-                                          top: BorderSide(
-                                            color: theme
-                                                .colorScheme
-                                                .outlineVariant,
-                                          ),
-                                        ),
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          // Grab handle: drag up to expand
-                                          // the panel, down to dismiss it.
-                                          // Drives the sheet controller
-                                          // directly so the content ListView
-                                          // stays its only scroll position.
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onVerticalDragUpdate: (details) {
-                                              final controller =
-                                                  _elementsSheetController;
-                                              if (controller == null ||
-                                                  !controller.isAttached) {
-                                                return;
-                                              }
-                                              final target =
-                                                  (controller.size -
-                                                          details.delta.dy /
-                                                              slot.maxHeight)
-                                                      .clamp(
-                                                        _elementsMinExtent,
-                                                        1.0,
-                                                      )
-                                                      .toDouble();
-                                              controller.jumpTo(target);
-                                            },
-                                            onVerticalDragEnd: (details) {
-                                              final controller =
-                                                  _elementsSheetController;
-                                              if (controller == null ||
-                                                  !controller.isAttached) {
-                                                return;
-                                              }
-                                              final velocity = details
-                                                  .velocity
-                                                  .pixelsPerSecond
-                                                  .dy;
-                                              if (velocity < -500) {
-                                                controller.animateTo(
-                                                  1,
-                                                  duration: const Duration(
-                                                    milliseconds: 250,
-                                                  ),
-                                                  curve: Curves.easeOut,
-                                                );
-                                              } else if (velocity > 500) {
-                                                _closeElementsPanel();
-                                              } else {
-                                                // Snap to the nearest detent:
-                                                // dismissed, half, or full.
-                                                final detents = [
-                                                  _elementsMinExtent,
-                                                  0.6,
-                                                  1.0,
-                                                ];
-                                                final nearest = detents.reduce(
-                                                  (a, b) =>
-                                                      (controller.size - a)
-                                                              .abs() <
-                                                          (controller.size - b)
-                                                              .abs()
-                                                      ? a
-                                                      : b,
-                                                );
-                                                if (nearest ==
-                                                    _elementsMinExtent) {
-                                                  _closeElementsPanel();
-                                                } else {
-                                                  controller.jumpTo(nearest);
-                                                }
-                                              }
-                                            },
-                                            child: SizedBox(
-                                              key: const Key(
-                                                'elements_drag_handle',
+                              if (_selectionPillRect(scale, canvasWidth)
+                                  case final Rect pillRect)
+                                Positioned(
+                                  left: canvasLeft + pillRect.left,
+                                  top: canvasTop + pillRect.top,
+                                  child: ElementActionPill(
+                                    onDuplicate: _duplicateSelected,
+                                    onDelete: _deleteSelected,
+                                    onMore: _showSelectionMoreSheet,
+                                  ),
+                                ),
+                              if (_activeTool == EditorTool.elements)
+                                Positioned.fill(
+                                  child: LayoutBuilder(
+                                    builder: (context, slot) {
+                                      // Keep the collapsed sheet above the search bar's
+                                      // natural height (~130px) so its Column never
+                                      // overflows; the panel closes below this instead.
+                                      _elementsMinExtent =
+                                          (130 / slot.maxHeight)
+                                              .clamp(0.12, 0.5)
+                                              .toDouble();
+                                      return DraggableScrollableSheet(
+                                        controller: _elementsSheetController,
+                                        initialChildSize: 0.6,
+                                        minChildSize: _elementsMinExtent,
+                                        maxChildSize: 1,
+                                        snap: true,
+                                        snapSizes: const [0.6],
+                                        builder: (context, scrollController) => Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius:
+                                                const BorderRadius.vertical(
+                                                  top: Radius.circular(18),
+                                                ),
+                                            border: Border(
+                                              top: BorderSide(
+                                                color: theme
+                                                    .colorScheme
+                                                    .outlineVariant,
                                               ),
-                                              height: 28,
-                                              width: double.infinity,
-                                              child: Center(
-                                                child: Container(
-                                                  width: 40,
-                                                  height: 4,
-                                                  decoration: BoxDecoration(
-                                                    color: theme
-                                                        .colorScheme
-                                                        .outlineVariant,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          2,
-                                                        ),
+                                            ),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              // Grab handle: drag up to expand
+                                              // the panel, down to dismiss it.
+                                              // Drives the sheet controller
+                                              // directly so the content ListView
+                                              // stays its only scroll position.
+                                              GestureDetector(
+                                                behavior:
+                                                    HitTestBehavior.opaque,
+                                                onVerticalDragUpdate: (details) {
+                                                  final controller =
+                                                      _elementsSheetController;
+                                                  if (controller == null ||
+                                                      !controller.isAttached) {
+                                                    return;
+                                                  }
+                                                  final target =
+                                                      (controller.size -
+                                                              details.delta.dy /
+                                                                  slot.maxHeight)
+                                                          .clamp(
+                                                            _elementsMinExtent,
+                                                            1.0,
+                                                          )
+                                                          .toDouble();
+                                                  controller.jumpTo(target);
+                                                },
+                                                onVerticalDragEnd: (details) {
+                                                  final controller =
+                                                      _elementsSheetController;
+                                                  if (controller == null ||
+                                                      !controller.isAttached) {
+                                                    return;
+                                                  }
+                                                  final velocity = details
+                                                      .velocity
+                                                      .pixelsPerSecond
+                                                      .dy;
+                                                  if (velocity < -500) {
+                                                    controller.animateTo(
+                                                      1,
+                                                      duration: const Duration(
+                                                        milliseconds: 250,
+                                                      ),
+                                                      curve: Curves.easeOut,
+                                                    );
+                                                  } else if (velocity > 500) {
+                                                    _closeElementsPanel();
+                                                  } else {
+                                                    // Snap to the nearest detent:
+                                                    // dismissed, half, or full.
+                                                    final detents = [
+                                                      _elementsMinExtent,
+                                                      0.6,
+                                                      1.0,
+                                                    ];
+                                                    final nearest = detents.reduce(
+                                                      (a, b) =>
+                                                          (controller.size - a)
+                                                                  .abs() <
+                                                              (controller.size -
+                                                                      b)
+                                                                  .abs()
+                                                          ? a
+                                                          : b,
+                                                    );
+                                                    if (nearest ==
+                                                        _elementsMinExtent) {
+                                                      _closeElementsPanel();
+                                                    } else {
+                                                      controller.jumpTo(
+                                                        nearest,
+                                                      );
+                                                    }
+                                                  }
+                                                },
+                                                child: SizedBox(
+                                                  key: const Key(
+                                                    'elements_drag_handle',
+                                                  ),
+                                                  height: 28,
+                                                  width: double.infinity,
+                                                  child: Center(
+                                                    child: Container(
+                                                      width: 40,
+                                                      height: 4,
+                                                      decoration: BoxDecoration(
+                                                        color: theme
+                                                            .colorScheme
+                                                            .outlineVariant,
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              2,
+                                                            ),
+                                                      ),
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: MediaQuery.removePadding(
-                                              context: context,
-                                              removeBottom: true,
-                                              child: _buildElementsPanel(
-                                                scrollController:
-                                                    scrollController,
+                                              Expanded(
+                                                child: MediaQuery.removePadding(
+                                                  context: context,
+                                                  removeBottom: true,
+                                                  child: _buildElementsPanel(
+                                                    scrollController:
+                                                        scrollController,
+                                                  ),
+                                                ),
                                               ),
-                                            ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                        ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ),
-                    if (_selected != null)
-                      SelectionActions(
-                        element: _selected!,
-                        onColor: () => _pickColor(_selected!),
-                        onFont: () => _pickFont(_selected!),
-                        onReplaceImage: () => _replaceImage(_selected!),
-                        onCrop: () => setState(() {
-                          _cropId = _cropId == _selected!.id
-                              ? null
-                              : _selected!.id;
-                        }),
-                        cropping: _cropId == _selected!.id,
-                        onRemoveBackground: () => _removeBackground(_selected!),
-                        removingBackground: _removingBg,
-                        onFontSize: (v) {
-                          _selected!.fontSize = v;
-                          _updateElementLive(_selected!);
-                        },
-                        onFontSizeStart: _startGesture,
-                        onFontSizeEnd: _endGesture,
-                        onBold: () => _mutate(() {
-                          _selected!.bold = !_selected!.bold;
-                        }),
-                        onItalic: () => _mutate(() {
-                          _selected!.italic = !_selected!.italic;
-                        }),
-                        onTextAlign: _cycleTextAlign,
-                        onTextStyle: () => TextStyleSheet.show(
-                          context,
-                          element: _selected!,
-                          onLiveUpdate: () => _updateElementLive(_selected!),
-                          onGestureStart: _startGesture,
-                          onGestureEnd: _endGesture,
-                          onToggle: (fn) => _mutate(fn),
-                        ),
-                        onEffects: () => EffectsSheet.show(
-                          context,
-                          element: _selected!,
-                          onLiveUpdate: () => _updateElementLive(_selected!),
-                          onGestureStart: _startGesture,
-                          onGestureEnd: _endGesture,
-                          onToggle: (fn) => _mutate(fn),
-                        ),
-                        onImageFit: () => _mutate(() {
-                          _selected!.imageFit = _selected!.imageFit == 'cover'
-                              ? 'contain'
-                              : 'cover';
-                        }),
-                        onOpacity: (v) {
-                          _selected!.opacity = v;
-                          _updateElementLive(_selected!);
-                        },
-                        onOpacityStart: _startGesture,
-                        onOpacityEnd: _endGesture,
-                        onAspectLock: () => _mutate(() {
-                          _selected!.lockAspect = !_selected!.lockAspect;
-                        }),
-                        onAlign: () => _showAlignSheet(_selected!),
-                        onDuplicate: _duplicateSelected,
-                        onBringFront: _bringFront,
-                        onSendBack: _sendBack,
-                        onDelete: _deleteSelected,
-                      )
-                    else if (_selectedIds.length > 1)
-                      MultiSelectionActions(
-                        count: _selectedIds.length,
-                        onGroup: _groupSelection,
-                        onUngroup: _ungroupSelection,
-                        onAlign: _showMultiAlignSheet,
-                        onBringFront: _bringFront,
-                        onSendBack: _sendBack,
-                        onDuplicate: _duplicateSelected,
-                        onDelete: _deleteSelected,
-                      ),
                     EditorBottomBar(
-                      activeTool: _activeTool,
+                      activeTool: _selectedIds.isEmpty ? _activeTool : null,
+                      actions: _selectionBarItems(),
                       onTool: (tool) => _handleTool(tool),
                     ),
                   ],

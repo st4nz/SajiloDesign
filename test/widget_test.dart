@@ -282,6 +282,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // Leave selection mode so the tool row comes back.
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
         of: find.byType(CanvasScreen),
@@ -427,7 +430,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Font'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(EditorBottomBar),
+          matching: find.text('Font'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Noto Serif Devanagari'),
@@ -787,7 +795,12 @@ void main() {
     expect(resized.height, lessThan(start.height));
     expect(resized.y, greaterThan(start.y));
 
-    await tester.tap(find.byTooltip('Align to canvas'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(EditorBottomBar),
+        matching: find.text('Position'),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'W'), '321');
     await tester.enterText(find.widgetWithText(TextField, 'H'), '123');
@@ -816,13 +829,17 @@ void main() {
   ) async {
     const draftId = 'multi_select';
     await pumpEditor(tester, draftId);
+    // Leave selection mode so the tool row comes back.
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Text'));
     await tester.pumpAndSettle();
 
     final texts = find.text('Double-tap to edit');
     expect(texts, findsNWidgets(2));
-    // Separate the two overlapping elements.
-    await tester.drag(texts.last, const Offset(80, 60), warnIfMissed: false);
+    // Separate the two overlapping elements (far enough that the floating
+    // pill above the selected one clears the other).
+    await tester.drag(texts.last, const Offset(140, 100), warnIfMissed: false);
     await tester.pumpAndSettle();
 
     final ids = (await DraftStore.load())
@@ -836,7 +853,7 @@ void main() {
     await tester.pump();
     await tester.longPress(find.byKey(ValueKey('element-${ids[1]}')));
     await tester.pumpAndSettle();
-    expect(find.text('2 selected'), findsOneWidget);
+    expect(find.text('Group'), findsOneWidget);
 
     await tester.tap(find.text('Group'));
     await tester.pumpAndSettle();
@@ -914,7 +931,12 @@ void main() {
     // A tap is only resolved once the double-tap window closes.
     await tester.pump(kDoubleTapTimeout);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Crop'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(EditorBottomBar),
+        matching: find.text('Crop'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.textContaining('Crop · drag to move'), findsOneWidget);
 

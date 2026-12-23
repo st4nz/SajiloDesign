@@ -12,16 +12,37 @@ enum EditorTool {
   layers,
 }
 
-/// Solid white docked bottom toolbar for the canvas editor.
+/// One entry of the selection-mode bottom bar.
+class EditorBarAction {
+  const EditorBarAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.highlight = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Marks the entry as the current mode (e.g. the Done button).
+  final bool highlight;
+}
+
+/// Solid white docked bottom toolbar for the canvas editor. Shows the tool
+/// row by default, or the element-specific [actions] while a canvas element
+/// is selected (Canva-style).
 class EditorBottomBar extends StatelessWidget {
   const EditorBottomBar({
     super.key,
     required this.activeTool,
     required this.onTool,
+    this.actions,
   });
 
   final EditorTool? activeTool;
   final ValueChanged<EditorTool> onTool;
+  final List<EditorBarAction>? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +56,7 @@ class EditorBottomBar extends StatelessWidget {
       (EditorTool.layers, PhosphorIconsRegular.stack, 'Layers'),
     ];
     final theme = Theme.of(context);
+    final selectionItems = actions;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -50,13 +72,22 @@ class EditorBottomBar extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final item in items)
-                  _BottomTool(
-                    icon: item.$2,
-                    label: item.$3,
-                    selected: activeTool == item.$1,
-                    onTap: () => onTool(item.$1),
-                  ),
+                if (selectionItems != null)
+                  for (final action in selectionItems)
+                    _BottomTool(
+                      icon: action.icon,
+                      label: action.label,
+                      selected: action.highlight,
+                      onTap: action.onTap,
+                    )
+                else
+                  for (final item in items)
+                    _BottomTool(
+                      icon: item.$2,
+                      label: item.$3,
+                      selected: activeTool == item.$1,
+                      onTap: () => onTool(item.$1),
+                    ),
               ],
             ),
           ),
