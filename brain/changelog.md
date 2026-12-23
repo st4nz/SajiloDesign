@@ -56,6 +56,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Hide gradient styles for backgrounds, show active stop in hex pill (30391ce)
 - **editor:** Revert live color preview on cancel, single undo step on Done, unstack More-sheet panels, gradient text (10aa0e5)
 - **editor:** Revert canvas refit; float swatch strip over canvas so layout never shifts (25d55c0)
 - **editor:** Fit canvas to actual slot so panels rescale it instead of clipping (1c611b4)
@@ -72,6 +73,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note bug-hunt fixes (7335881)
 - **changelog:** Note strip overlay fix (c47ce17)
 - **changelog:** Note canvas fit fix (8368ec0)
 - **changelog:** Note pan and scrim changes (7195c83)
