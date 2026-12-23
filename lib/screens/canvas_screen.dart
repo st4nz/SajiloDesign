@@ -84,6 +84,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   bool _exportTransparent = false;
   bool _removingBg = false;
   bool _colorStripVisible = false;
+  bool _strokeColorStripVisible = false;
   DraggableScrollableController? _elementsSheetController;
 
   /// Sheet fraction below which the elements panel counts as dismissed;
@@ -128,17 +129,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _selectedIds.clear();
       _cropId = null;
       _colorStripVisible = false;
+      _strokeColorStripVisible = false;
     });
   }
 
   void _onCanvasBackgroundTap() {
     _closeElementsPanel();
     _colorStripVisible = false;
+    _strokeColorStripVisible = false;
     if (_selectedIds.isEmpty && _cropId == null) return;
     setState(() {
       _selectedIds.clear();
       _cropId = null;
       _colorStripVisible = false;
+      _strokeColorStripVisible = false;
     });
   }
 
@@ -652,6 +656,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _selectedIds.clear();
       _cropId = null;
       _colorStripVisible = false;
+      _strokeColorStripVisible = false;
     });
   }
 
@@ -917,6 +922,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
         swatchColor: el.color,
         onTap: _openColorStrip,
       ),
+      if (el.type == ElementType.shape)
+        EditorBarAction(
+          icon: Icons.border_color,
+          label: 'Stroke color',
+          swatchColor: el.strokeStyle == StrokeStyle.none
+              ? null
+              : el.strokeColor,
+          onTap: _openStrokeColorStrip,
+        ),
       if (el.type == ElementType.text)
         EditorBarAction(
           icon: PhosphorIconsRegular.textAa,
@@ -1126,7 +1140,74 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// Canva flow: Color first shows a quick swatch strip above the bar; the
   /// full picker opens from the strip's rainbow + / arrow.
   void _openColorStrip() {
-    setState(() => _colorStripVisible = true);
+    setState(() {
+      _colorStripVisible = true;
+      _strokeColorStripVisible = false;
+    });
+  }
+
+  /// Same swatch-strip flow as Color, but for the shape's stroke color.
+  void _openStrokeColorStrip() {
+    setState(() {
+      _strokeColorStripVisible = true;
+      _colorStripVisible = false;
+    });
+  }
+
+  /// Makes a picked stroke visible: a zero weight or "No stroke" pattern would
+  /// otherwise hide the new color.
+  void _applyStrokeColor(EditorElement el, Color color) {
+    el.strokeColor = color;
+    if (el.strokeWidth == 0) el.strokeWidth = 6;
+    if (el.strokeStyle == StrokeStyle.none) {
+      el.strokeStyle = StrokeStyle.solid;
+    }
+  }
+
+  Future<void> _pickStrokeColor(EditorElement el) async {
+    if (_strokeColorStripVisible) {
+      setState(() => _strokeColorStripVisible = false);
+    }
+    final prevColor = el.strokeColor;
+    final prevWidth = el.strokeWidth;
+    final prevStyle = el.strokeStyle;
+    final undoDepth = _undo.length;
+
+    final picked = await ColorPickerSheet.show(
+      context,
+      initial: el.strokeColor ?? const Color(0xFF111214),
+      allowGradient: false,
+      title: 'Stroke color',
+      onGestureStart: _startGesture,
+      onGestureEnd: _endGesture,
+      onColorChanged: (sel) {
+        _applyStrokeColor(el, sel.color);
+        _updateElementLive(el);
+      },
+    );
+    if (_gestureOpen) _endGesture();
+    if (!mounted) return;
+    if (picked == null) {
+      // Cancelled: revert the live preview and drop the session's undo steps.
+      setState(() {
+        el.strokeColor = prevColor;
+        el.strokeWidth = prevWidth;
+        el.strokeStyle = prevStyle;
+        _draft = _draft.copyWith(elements: [..._elements]);
+      });
+      while (_undo.length > undoDepth) {
+        _undo.removeLast();
+      }
+      _redo.clear();
+      _save();
+      return;
+    }
+    if (_undo.length == undoDepth) {
+      _mutate(() => _applyStrokeColor(el, picked.color));
+    } else {
+      setState(() => _applyStrokeColor(el, picked.color));
+      _save();
+    }
   }
 
   Future<void> _pickColor(EditorElement el) async {
@@ -2514,6 +2595,32 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                       _selected!.gradientEndColor = null;
                                     }),
                                     onExpand: () => _pickColor(_selected!),
+                                  ),
+                                ),
+                              if (_strokeColorStripVisible &&
+                                  _selectedIds.length == 1 &&
+                                  _selected != null &&
+                                  _selected!.type == ElementType.shape)
+                                Positioned(
+                                  key: const ValueKey(
+                                    'stroke-color-swatch-strip',
+                                  ),
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  child: ColorSwatchStrip(
+                                    current:
+                                        _selected!.strokeColor ??
+                                        const Color(0xFF111214),
+                                    onPick: (c) => _mutate(
+                                      () => _applyStrokeColor(_selected!, c),
+                                    ),
+                                    onTransparent: () => _mutate(() {
+                                      _selected!.strokeStyle = StrokeStyle.none;
+                                      _selected!.strokeWidth = 0;
+                                    }),
+                                    onExpand: () =>
+                                        _pickStrokeColor(_selected!),
                                   ),
                                 ),
                               if (_activeTool == EditorTool.elements)

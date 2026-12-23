@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
+import 'package:design_maker/screens/editor/color_swatch_strip.dart';
 import 'package:design_maker/screens/editor/effects_sheet.dart';
 import 'package:design_maker/widgets/shape_painter.dart';
 import 'package:flutter/gestures.dart';
@@ -232,6 +233,79 @@ void main() {
     final barriers = tester.widgetList<ModalBarrier>(find.byType(ModalBarrier));
     expect(barriers, isNotEmpty);
     expect(barriers.any((b) => b.color != null && b.color!.a > 0), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Stroke color opens the same swatch strip flow as Color', (
+    tester,
+  ) async {
+    final element = EditorElement(
+      id: 'shp1',
+      type: ElementType.shape,
+      x: 300,
+      y: 600,
+      width: 480,
+      height: 420,
+      color: const Color(0xFF9CA3AF),
+      strokeColor: const Color(0xFF111214),
+      strokeWidth: 0,
+      strokeStyle: StrokeStyle.none,
+    );
+    final draft = Draft(
+      id: 'stroke_color',
+      title: 'Stroke color',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+      elements: [element],
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('element-shp1')));
+    await tester.pump(kDoubleTapTimeout);
+    await tester.pumpAndSettle();
+
+    // The contextual bar shows Stroke color next to Color.
+    expect(find.byTooltip('Color'), findsOneWidget);
+    final strokeAction = find.byTooltip('Stroke color');
+    expect(strokeAction, findsOneWidget);
+    expect(find.byIcon(Icons.border_color), findsOneWidget);
+
+    await tester.ensureVisible(strokeAction);
+    await tester.tap(strokeAction);
+    await tester.pumpAndSettle();
+
+    // Same swatch strip layout as the Color flow.
+    expect(find.byType(ColorSwatchStrip), findsOneWidget);
+    for (final label in ['New color', 'Transparent', 'Black', 'More colors']) {
+      expect(find.byTooltip(label), findsOneWidget);
+    }
+
+    // Picking a swatch colors the stroke and turns it back on.
+    await tester.tap(find.byTooltip('Black'));
+    await tester.pumpAndSettle();
+    expect(element.strokeColor, Colors.black);
+    expect(element.strokeWidth, 6);
+    expect(element.strokeStyle, StrokeStyle.solid);
+
+    // Transparent clears the stroke.
+    await tester.tap(find.byTooltip('Transparent'));
+    await tester.pumpAndSettle();
+    expect(element.strokeStyle, StrokeStyle.none);
+    expect(element.strokeWidth, 0);
+
+    // The expand arrow opens the full picker titled Stroke color.
+    await tester.tap(find.byTooltip('More colors'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stroke color'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }
