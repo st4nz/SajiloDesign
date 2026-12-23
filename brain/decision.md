@@ -58,6 +58,9 @@ How decisions get made on this project, and the record of ones already made.
   control in one sheet. Alternative considered: keep the single long
   "Position & size" sheet (rejected: tall, and mixed unrelated controls).
 
+- **2026-12-23 — Stay pure Flutter; no Rust/native compute core.**
+  Because the UI, text shaping, and gestures are the hard part and Flutter already ships them; a native core would add a second toolchain (Rust + NDK) to build and CI for gains limited to export encoding and background removal. If a hot path ever needs it, port one measured function behind a Dart interface. Alternative considered: Rust core via `flutter_rust_bridge` (rejected for now: build complexity outweighs unmeasured speedups).
+
 ## Format for new entries
 
 ```
