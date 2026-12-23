@@ -130,6 +130,11 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
     style: _gradient ? _style : null,
   );
 
+  /// Points the hex field at the stop that is now being edited.
+  void _syncHex() {
+    _hex.text = _hexOf(_active.toColor());
+  }
+
   void _setActive(HSVColor hsv) {
     setState(() {
       if (_editingEnd && _gradient) {
@@ -366,10 +371,15 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
           'Color',
           !_gradient,
           _gradient
-              ? () => setState(() {
-                  _gradient = false;
-                  _showDetail = true;
-                })
+              ? () {
+                  setState(() {
+                    _gradient = false;
+                    _editingEnd = false;
+                    _showDetail = true;
+                    _syncHex();
+                  });
+                  widget.onColorChanged?.call(_selection());
+                }
               : null,
         ),
         const SizedBox(width: 8),
@@ -377,10 +387,14 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
           'Gradient',
           _gradient,
           widget.allowGradient && !_gradient
-              ? () => setState(() {
-                  _gradient = true;
-                  _showDetail = false;
-                })
+              ? () {
+                  setState(() {
+                    _gradient = true;
+                    _showDetail = false;
+                    _syncHex();
+                  });
+                  widget.onColorChanged?.call(_selection());
+                }
               : null,
         ),
       ],
@@ -419,6 +433,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
           () => setState(() {
             _editingEnd = false;
             _showDetail = true;
+            _syncHex();
           }),
         ),
         const SizedBox(width: 12),
@@ -430,6 +445,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
             _gradient = true;
             _editingEnd = true;
             _showDetail = true;
+            _syncHex();
           }),
         ),
         const SizedBox(width: 12),
@@ -438,8 +454,10 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
           message: 'Pick end color',
           child: InkWell(
             onTap: () => setState(() {
+              _gradient = true;
               _editingEnd = true;
               _showDetail = true;
+              _syncHex();
             }),
             customBorder: const CircleBorder(),
             child: Container(
