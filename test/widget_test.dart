@@ -803,10 +803,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'W'), '321');
-    await tester.enterText(find.widgetWithText(TextField, 'H'), '123');
-    await tester.ensureVisible(find.text('Apply'));
-    await tester.tap(find.text('Apply'));
+    await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('pos-width')), '321');
+    await tester.enterText(find.byKey(const ValueKey('pos-height')), '123');
+    await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
     final applied = (await DraftStore.load())
@@ -816,7 +817,18 @@ void main() {
     expect(applied.width, 321);
     expect(applied.height, 123);
 
-    await tester.tap(find.text('+90°'));
+    // Rotate is an Advanced field now; 90° sets a quarter turn.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(EditorBottomBar),
+        matching: find.byTooltip('Position'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('pos-rotate')), '90');
+    await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
     final rotated = (await DraftStore.load())
         .firstWhere((d) => d.id == draftId)

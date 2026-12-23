@@ -37,6 +37,7 @@ import 'editor/element_action_pill.dart';
 import 'editor/effects_sheet.dart';
 import 'editor/export_sheet.dart';
 import 'editor/nudge_sheet.dart';
+import 'editor/position_sheet.dart';
 import 'editor/selection_more_sheet.dart';
 import 'editor/text_style_sheet.dart';
 
@@ -1599,27 +1600,37 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showAlignSheet(EditorElement el) async {
-    await GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
-      context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (context) => Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-            child: _AlignSheetBody(
-              element: el,
-              designWidth: _draft.width.toDouble(),
-              designHeight: _draft.height.toDouble(),
-              mutate: _mutate,
-            ),
-          ),
-        ),
-      ),
+    await PositionSheet.show(
+      context,
+      element: el,
+      designWidth: _draft.width.toDouble(),
+      designHeight: _draft.height.toDouble(),
+      mutate: _mutate,
+      onForward: () => _reorderSelected(1),
+      onBackward: () => _reorderSelected(-1),
+      onToFront: _bringFront,
+      onToBack: _sendBack,
     );
+  }
+
+  /// Moves the selected element one step up (+1) or down (-1) the layer stack.
+  void _reorderSelected(int delta) {
+    final e = _selected;
+    if (e == null || _elements.length < 2) return;
+    _mutate(() {
+      final sorted = _elements.toList()
+        ..sort((a, b) => a.zIndex.compareTo(b.zIndex));
+      final from = sorted.indexWhere((x) => x.id == e.id);
+      final to = from + delta;
+      if (from < 0 || to < 0 || to >= sorted.length) return;
+      sorted
+        ..removeAt(from)
+        ..insert(to, e);
+      for (var i = 0; i < sorted.length; i++) {
+        sorted[i].zIndex = i;
+      }
+      _draft = _draft.copyWith(elements: [..._elements]);
+    });
   }
 
   Future<void> _showMultiAlignSheet() async {
@@ -2926,179 +2937,6 @@ class _StepButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Position & size sheet content. Owns its text controllers so they are
-/// disposed when the sheet content unmounts (after the exit animation) rather
-/// than when show()'s future completes, which happens while the sheet is
-/// still animating out and may rebuild once more.
-class _AlignSheetBody extends StatefulWidget {
-  const _AlignSheetBody({
-    required this.element,
-    required this.designWidth,
-    required this.designHeight,
-    required this.mutate,
-  });
-
-  final EditorElement element;
-  final double designWidth;
-  final double designHeight;
-  final void Function(void Function()) mutate;
-
-  @override
-  State<_AlignSheetBody> createState() => _AlignSheetBodyState();
-}
-
-class _AlignSheetBodyState extends State<_AlignSheetBody> {
-  late final EditorElement el = widget.element;
-  late final TextEditingController xCtrl = TextEditingController(
-    text: el.x.toStringAsFixed(0),
-  );
-  late final TextEditingController yCtrl = TextEditingController(
-    text: el.y.toStringAsFixed(0),
-  );
-  late final TextEditingController wCtrl = TextEditingController(
-    text: el.width.toStringAsFixed(0),
-  );
-  late final TextEditingController hCtrl = TextEditingController(
-    text: el.height.toStringAsFixed(0),
-  );
-  late final TextEditingController rotCtrl = TextEditingController(
-    text: (el.rotation * 180 / math.pi).toStringAsFixed(1),
-  );
-
-  double? read(TextEditingController c) => double.tryParse(c.text.trim());
-
-  void applyFields() {
-    final x = read(xCtrl);
-    final y = read(yCtrl);
-    final w = read(wCtrl);
-    final h = read(hCtrl);
-    final rot = read(rotCtrl);
-    widget.mutate(() {
-      if (x != null) el.x = x;
-      if (y != null) el.y = y;
-      if (w != null) el.width = w.clamp(20.0, 10000.0);
-      if (h != null) el.height = h.clamp(20.0, 10000.0);
-      if (rot != null) el.rotation = rot * math.pi / 180;
-    });
-  }
-
-  Widget numberField(String label, TextEditingController c) => Expanded(
-    child: TextField(
-      controller: c,
-      keyboardType: const TextInputType.numberWithOptions(
-        decimal: true,
-        signed: true,
-      ),
-      decoration: InputDecoration(
-        labelText: label,
-        isDense: true,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-    ),
-  );
-
-  @override
-  void dispose() {
-    xCtrl.dispose();
-    yCtrl.dispose();
-    wCtrl.dispose();
-    hCtrl.dispose();
-    rotCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final width = widget.designWidth;
-    final height = widget.designHeight;
-    final options = <(String, double?, double?)>[
-      ('Left', 0, null),
-      ('Center', (width - el.width) / 2, null),
-      ('Right', width - el.width, null),
-      ('Top', null, 0),
-      ('Middle', null, (height - el.height) / 2),
-      ('Bottom', null, height - el.height),
-    ];
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Position & size', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            numberField('X', xCtrl),
-            const SizedBox(width: 8),
-            numberField('Y', yCtrl),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            numberField('W', wCtrl),
-            const SizedBox(width: 8),
-            numberField('H', hCtrl),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            numberField('Rotation °', rotCtrl),
-            const SizedBox(width: 8),
-            OutlinedButton(
-              onPressed: () {
-                widget.mutate(() => el.rotation -= math.pi / 2);
-                rotCtrl.text = (el.rotation * 180 / math.pi).toStringAsFixed(1);
-                setState(() {});
-              },
-              child: const Text('−90°'),
-            ),
-            const SizedBox(width: 8),
-            OutlinedButton(
-              onPressed: () {
-                widget.mutate(() => el.rotation += math.pi / 2);
-                rotCtrl.text = (el.rotation * 180 / math.pi).toStringAsFixed(1);
-                setState(() {});
-              },
-              child: const Text('+90°'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton(
-            onPressed: applyFields,
-            child: const Text('Apply'),
-          ),
-        ),
-        const Divider(height: 24),
-        Text('Align to canvas', style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (label, x, y) in options)
-              OutlinedButton(
-                onPressed: () {
-                  widget.mutate(() {
-                    if (x != null) el.x = x;
-                    if (y != null) el.y = y;
-                  });
-                  xCtrl.text = el.x.toStringAsFixed(0);
-                  yCtrl.text = el.y.toStringAsFixed(0);
-                  setState(() {});
-                },
-                child: Text(label),
-              ),
-          ],
-        ),
-      ],
     );
   }
 }

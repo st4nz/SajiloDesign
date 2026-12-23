@@ -137,7 +137,7 @@ void main() {
     await tester.ensureVisible(positionAction);
     await tester.tap(positionAction);
     await tester.pumpAndSettle();
-    expect(find.text('Position & size'), findsOneWidget);
+    expect(find.text('Position'), findsWidgets);
     // The old nudge chips are gone from the Position sheet.
     expect(find.byType(ActionChip), findsNothing);
     expect(find.textContaining('← 1'), findsNothing);

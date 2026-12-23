@@ -52,6 +52,12 @@ How decisions get made on this project, and the record of ones already made.
   variants with mismatched number labels. Alternative considered: per-panel
   slider styles (rejected: drifted apart and hid the value while dragging).
 
+- **2026-12-23 — Position panel uses Arrange / Align / Advanced tabs.**
+  Because the reference separates layer order, canvas alignment, and the
+  numeric width/height/ratio/x/y/rotate fields instead of stacking every
+  control in one sheet. Alternative considered: keep the single long
+  "Position & size" sheet (rejected: tall, and mixed unrelated controls).
+
 ## Format for new entries
 
 ```
