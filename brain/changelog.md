@@ -27,6 +27,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **elements:** Remove close button; dismiss by drag or tap-outside (ca30c38)
 - **elements:** Drop sheet title so the search bar sits at the top (3b2900a)
 
 ### Fixed
@@ -35,6 +36,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note elements sheet title removal (90d88a5)
 - **changelog:** Note splash overflow fix under Unreleased (1ba3870)
 - **brain:** Record the editor depth added (369ce40)
 
