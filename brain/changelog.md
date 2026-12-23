@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **shapes:** Give shapes their own Style action in the menu (b0103d7)
 - **shapes:** Add stroke styles with a Style panel (6603763)
 - **editor:** Pan element bottom edge above panels; no dimming over color picker (a36ccb0)
 - **editor:** Canva color flow — quick swatch strip above bar, compact gradient tab (5bd97b1)
@@ -85,6 +86,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note shape stroke styles (02e489b)
 - **changelog:** Note audit bugfixes (3cf69dc)
 - **changelog:** Note mounted guards (944b92f)
 - **changelog:** Note picker bugfixes (ff43f47)
