@@ -4,6 +4,8 @@ import '../../icons/phosphor_icons.dart';
 import '../../models/draft.dart';
 import '../../services/canvas_exporter.dart';
 
+enum _ExportAction { download, share }
+
 /// Modal sheet for PNG/JPG export resolution, quality, gallery save, and share.
 class ExportSheet extends StatefulWidget {
   const ExportSheet({
@@ -28,7 +30,10 @@ class _ExportSheetState extends State<ExportSheet> {
   int _scaleIndex = 1; // 1.0x default
   int _quality = 90;
   bool _transparent = false;
-  bool _busy = false;
+  // Which action is running, so only its own button shows the spinner.
+  _ExportAction? _busy;
+
+  bool get _isBusy => _busy != null;
 
   ExportOptions get _options => ExportOptions(
     format: _format,
@@ -43,9 +48,12 @@ class _ExportSheetState extends State<ExportSheet> {
     return 'Smaller file';
   }
 
-  Future<void> _run(Future<void> Function(ExportOptions options) action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
+  Future<void> _run(
+    _ExportAction kind,
+    Future<void> Function(ExportOptions options) action,
+  ) async {
+    if (_isBusy) return;
+    setState(() => _busy = kind);
     try {
       await action(_options);
       if (mounted) Navigator.pop(context);
@@ -54,7 +62,7 @@ class _ExportSheetState extends State<ExportSheet> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Export failed: $e')));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _busy = null);
     }
   }
 
@@ -96,7 +104,7 @@ class _ExportSheetState extends State<ExportSheet> {
                 ButtonSegment(value: ExportFormat.pdf, label: Text('PDF')),
               ],
               selected: {_format},
-              onSelectionChanged: _busy
+              onSelectionChanged: _isBusy
                   ? null
                   : (s) => setState(() => _format = s.first),
             ),
@@ -119,7 +127,7 @@ class _ExportSheetState extends State<ExportSheet> {
               max: (_scales.length - 1).toDouble(),
               divisions: _scales.length - 1,
               label: scaleText,
-              onChanged: _busy
+              onChanged: _isBusy
                   ? null
                   : (v) => setState(() => _scaleIndex = v.round()),
             ),
@@ -144,7 +152,7 @@ class _ExportSheetState extends State<ExportSheet> {
                 max: 100,
                 divisions: 18,
                 label: '$_quality%',
-                onChanged: _busy
+                onChanged: _isBusy
                     ? null
                     : (v) => setState(() => _quality = v.round()),
               ),
@@ -153,7 +161,7 @@ class _ExportSheetState extends State<ExportSheet> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Transparent background'),
                 value: _transparent,
-                onChanged: _busy
+                onChanged: _isBusy
                     ? null
                     : (v) => setState(() => _transparent = v),
               ),
@@ -161,8 +169,10 @@ class _ExportSheetState extends State<ExportSheet> {
             const SizedBox(height: 16),
             if (_format != ExportFormat.pdf) ...[
               FilledButton.icon(
-                onPressed: _busy ? null : () => _run(widget.onDownload),
-                icon: _busy
+                onPressed: _isBusy
+                    ? null
+                    : () => _run(_ExportAction.download, widget.onDownload),
+                icon: _busy == _ExportAction.download
                     ? const SizedBox(
                         width: 18,
                         height: 18,
@@ -173,7 +183,7 @@ class _ExportSheetState extends State<ExportSheet> {
                       )
                     : const Icon(PhosphorIconsRegular.downloadSimple, size: 20),
                 label: Text(
-                  _busy
+                  _busy == _ExportAction.download
                       ? 'Exporting…'
                       : 'Save ${options.format.name.toUpperCase()} to Gallery',
                 ),
@@ -181,8 +191,10 @@ class _ExportSheetState extends State<ExportSheet> {
               const SizedBox(height: 10),
             ],
             OutlinedButton.icon(
-              onPressed: _busy ? null : () => _run(widget.onShare),
-              icon: _busy && _format == ExportFormat.pdf
+              onPressed: _isBusy
+                  ? null
+                  : () => _run(_ExportAction.share, widget.onShare),
+              icon: _busy == _ExportAction.share
                   ? const SizedBox(
                       width: 18,
                       height: 18,
@@ -190,8 +202,10 @@ class _ExportSheetState extends State<ExportSheet> {
                     )
                   : const Icon(PhosphorIconsRegular.shareNetwork, size: 18),
               label: Text(
-                _format == ExportFormat.pdf
-                    ? (_busy ? 'Exporting PDF…' : 'Export & Share PDF')
+                _busy == _ExportAction.share && _format == ExportFormat.pdf
+                    ? 'Exporting PDF…'
+                    : _format == ExportFormat.pdf
+                    ? 'Export & Share PDF'
                     : 'Share',
               ),
               style: OutlinedButton.styleFrom(
