@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -49,7 +50,9 @@ ThemeData _buildTheme() {
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
     dividerColor: scheme.outlineVariant,
-    splashFactory: InkSparkle.splashFactory,
+    // InkSparkle renders an Impeller shader that web cannot decode; the web
+    // engine throws an uncaught FormatException on the first tap without this.
+    splashFactory: kIsWeb ? InkRipple.splashFactory : InkSparkle.splashFactory,
     // Fade-through is lighter than the default zoom transition: no scaled
     // full-page raster during every route push.
     pageTransitionsTheme: const PageTransitionsTheme(
