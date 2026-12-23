@@ -280,12 +280,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = switch (_view) {
-      _ElementsView.home => 'Elements',
-      _ElementsView.shapes => 'Shapes',
-      _ElementsView.photos => 'Photos',
-      _ElementsView.grids => 'Grids',
-    };
     final placeholder = switch (_view) {
       _ElementsView.home => 'Search shapes, grids, photos…',
       _ElementsView.shapes => 'Search shapes…',
@@ -300,7 +294,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
               child: Row(
                 children: [
                   if (_view != _ElementsView.home)
@@ -316,11 +310,12 @@ class _ElementsSheetState extends State<ElementsSheet> {
                   else
                     const SizedBox(width: 4),
                   Expanded(
-                    child: Text(
-                      title,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: GlassSearchBar(
+                      controller: _searchController,
+                      placeholder: placeholder,
+                      surfaceStyle: GlassSurfaceStyle.solid,
+                      onChanged: _onQueryChanged,
+                      onSubmitted: _onQuerySubmitted,
                     ),
                   ),
                   IconButton(
@@ -329,16 +324,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: GlassSearchBar(
-                controller: _searchController,
-                placeholder: placeholder,
-                surfaceStyle: GlassSurfaceStyle.solid,
-                onChanged: _onQueryChanged,
-                onSubmitted: _onQuerySubmitted,
               ),
             ),
             const SizedBox(height: 12),
