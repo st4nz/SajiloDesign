@@ -60,6 +60,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Stop dimming the canvas while edit sheets are open (fdcdf7c)
 - **export:** Keep cutouts upright and read pixel buffers safely (0134d9c)
 - **editor:** Handle empty selection-bar action lists (7382dbf)
 - **export:** Show progress on the button that was tapped (fce3796)
@@ -87,6 +88,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note trimmed shape Style panel (76b3bbb)
 - **changelog:** Note shape Style menu action (f30d893)
 - **changelog:** Note shape stroke styles (02e489b)
 - **changelog:** Note audit bugfixes (3cf69dc)
