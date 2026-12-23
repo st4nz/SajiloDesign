@@ -85,8 +85,15 @@ class _PositionSheetState extends State<PositionSheet> {
     text: (el.rotation * 180 / math.pi).toStringAsFixed(0),
   );
 
+  bool _fieldsDirty = false;
+
   @override
   void dispose() {
+    // Dismissing the sheet (swipe down / barrier) should not drop typed values.
+    if (_tab == 2 && _fieldsDirty) {
+      final apply = _fieldMutation();
+      WidgetsBinding.instance.addPostFrameCallback((_) => widget.mutate(apply));
+    }
     xCtrl.dispose();
     yCtrl.dispose();
     wCtrl.dispose();
@@ -107,6 +114,13 @@ class _PositionSheetState extends State<PositionSheet> {
 
   /// Applies the Advanced fields (aspect-locked when the ratio lock is on).
   void _applyFields() {
+    widget.mutate(_fieldMutation());
+    _fieldsDirty = false;
+    _syncControllers();
+  }
+
+  /// Mutation applying the Advanced fields, aspect-locked when locked.
+  void Function() _fieldMutation() {
     final x = _read(xCtrl);
     final y = _read(yCtrl);
     var w = _read(wCtrl);
@@ -131,14 +145,13 @@ class _PositionSheetState extends State<PositionSheet> {
         w = (h.clamp(20.0, 10000.0) / oldH) * oldW;
       }
     }
-    widget.mutate(() {
+    return () {
       if (x != null) el.x = x;
       if (y != null) el.y = y;
       if (w != null) el.width = w.clamp(20.0, 10000.0);
       if (h != null) el.height = h.clamp(20.0, 10000.0);
       if (rot != null) el.rotation = rot * math.pi / 180;
-    });
-    _syncControllers();
+    };
   }
 
   void _switchTab(int tab) {
@@ -341,6 +354,7 @@ class _PositionSheetState extends State<PositionSheet> {
                 borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
               ),
             ),
+            onChanged: (_) => _fieldsDirty = true,
             onSubmitted: (_) {
               _applyFields();
               setState(() {});
