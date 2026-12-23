@@ -1100,16 +1100,16 @@ void main() {
     expect(slider.min, 0);
     expect(slider.max, 100);
 
-    // Plus steps toward transparent, minus steps back.
+    // Plus steps toward transparent one percent at a time, minus back.
     await tester.tap(find.byTooltip('More transparent'));
     await tester.pumpAndSettle();
-    expect(find.text('5%'), findsOneWidget);
+    expect(find.text('1%'), findsOneWidget);
     await tester.tap(find.byTooltip('More transparent'));
     await tester.pumpAndSettle();
-    expect(find.text('10%'), findsOneWidget);
+    expect(find.text('2%'), findsOneWidget);
     await tester.tap(find.byTooltip('Less transparent'));
     await tester.pumpAndSettle();
-    expect(find.text('5%'), findsOneWidget);
+    expect(find.text('1%'), findsOneWidget);
 
     // Dragging to the far right makes the element fully transparent.
     await tester.drag(sliderFinder, const Offset(400, 0));

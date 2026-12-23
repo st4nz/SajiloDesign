@@ -885,7 +885,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       _StepButton(
                         icon: Icons.remove,
                         tooltip: 'Less transparent',
-                        onTap: pct <= 0 ? null : () => step(-5),
+                        onTap: pct <= 0 ? null : () => step(-1),
                       ),
                       Expanded(
                         child: Slider(
@@ -893,7 +893,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           value: pct.toDouble(),
                           min: 0,
                           max: 100,
-                          divisions: 20,
+                          divisions: 100,
                           label: '$pct%',
                           onChangeStart: (_) => _startGesture(),
                           onChanged: (v) {
@@ -907,7 +907,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       _StepButton(
                         icon: Icons.add,
                         tooltip: 'More transparent',
-                        onTap: pct >= 100 ? null : () => step(5),
+                        onTap: pct >= 100 ? null : () => step(1),
                       ),
                     ],
                   ),
