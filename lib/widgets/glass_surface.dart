@@ -45,16 +45,12 @@ class GlassSurface extends StatelessWidget {
     super.key,
     required this.child,
     this.borderRadius = 20,
-    this.tint,
     this.padding,
-    this.shadows,
   });
 
   final Widget child;
   final double borderRadius;
-  final Color? tint;
   final EdgeInsetsGeometry? padding;
-  final List<BoxShadow>? shadows;
 
   @override
   Widget build(BuildContext context) {
