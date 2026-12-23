@@ -88,6 +88,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// recomputed from the available canvas height on each build.
   double _elementsMinExtent = 0.4;
 
+  // Captured during build so gesture/sheet code can map canvas coordinates
+  // to screen space (see _panSelectionAboveSheet).
+  double? _canvasTopOnScreen;
+  double? _canvasSlotHeight;
+  double _canvasDesignScale = 1;
+
   @override
   void initState() {
     super.initState();
@@ -127,6 +133,25 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _selectedIds.clear();
       _cropId = null;
     });
+  }
+
+  /// Canva behavior: when a contextual panel opens over the bottom of the
+  /// screen, pan the canvas so the selected element's center stays in the
+  /// upper part of the visible area instead of hiding behind the panel.
+  void _panSelectionAboveSheet() {
+    final el = _selected;
+    final canvasTop = _canvasTopOnScreen;
+    final slotHeight = _canvasSlotHeight;
+    if (el == null || canvasTop == null || slotHeight == null) return;
+    final m = _zoom.value;
+    final viewScale = m.storage[0].abs();
+    final centerCanvasY = (el.y + el.height / 2) * _canvasDesignScale;
+    final screenY = canvasTop + m.storage[13] + centerCanvasY * viewScale;
+    final limit = slotHeight * 0.38;
+    if (screenY <= limit) return;
+    final moved = m.clone();
+    moved.storage[13] = m.storage[13] + (limit - screenY);
+    _zoom.value = moved;
   }
 
   void _closeElementsPanel() {
@@ -665,14 +690,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         MoreAction(
           icon: Icons.tune_rounded,
           label: 'Text style',
-          onTap: () => TextStyleSheet.show(
-            context,
-            element: el,
-            onLiveUpdate: () => _updateElementLive(el),
-            onGestureStart: _startGesture,
-            onGestureEnd: _endGesture,
-            onToggle: (fn) => _mutate(fn),
-          ),
+          onTap: () => _openTextStyleSheet(el),
         ),
       ],
       if (el.type == ElementType.image) ...[
@@ -709,14 +727,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         MoreAction(
           icon: Icons.tune_rounded,
           label: 'Effects',
-          onTap: () => EffectsSheet.show(
-            context,
-            element: el,
-            onLiveUpdate: () => _updateElementLive(el),
-            onGestureStart: _startGesture,
-            onGestureEnd: _endGesture,
-            onToggle: (fn) => _mutate(fn),
-          ),
+          onTap: () => _openEffectsSheet(el),
         ),
       MoreAction(
         icon: PhosphorIconsRegular.lockSimple,
@@ -798,6 +809,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   /// Canva-style transparency sheet for the selected element.
   Future<void> _showTransparencySheet(EditorElement el) {
+    _panSelectionAboveSheet();
     return GlassModalSheet.show<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
@@ -835,6 +847,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   /// 'More' sheet from the selection pill: a labeled action grid.
   Future<void> _showSelectionMoreSheet() {
+    _panSelectionAboveSheet();
     final single = _selected;
     return GlassModalSheet.show<void>(
       context: context,
@@ -899,14 +912,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         EditorBarAction(
           icon: Icons.tune_rounded,
           label: 'Style',
-          onTap: () => TextStyleSheet.show(
-            context,
-            element: el,
-            onLiveUpdate: () => _updateElementLive(el),
-            onGestureStart: _startGesture,
-            onGestureEnd: _endGesture,
-            onToggle: (fn) => _mutate(fn),
-          ),
+          onTap: () => _openTextStyleSheet(el),
         ),
       if (el.type == ElementType.image) ...[
         EditorBarAction(
@@ -932,14 +938,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         EditorBarAction(
           icon: Icons.tune_rounded,
           label: 'Effects',
-          onTap: () => EffectsSheet.show(
-            context,
-            element: el,
-            onLiveUpdate: () => _updateElementLive(el),
-            onGestureStart: _startGesture,
-            onGestureEnd: _endGesture,
-            onToggle: (fn) => _mutate(fn),
-          ),
+          onTap: () => _openEffectsSheet(el),
         ),
       EditorBarAction(
         icon: Icons.opacity,
@@ -1079,7 +1078,34 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
+  /// Opens the text style panel, keeping the selection visible above it.
+  void _openTextStyleSheet(EditorElement el) {
+    _panSelectionAboveSheet();
+    TextStyleSheet.show(
+      context,
+      element: el,
+      onLiveUpdate: () => _updateElementLive(el),
+      onGestureStart: _startGesture,
+      onGestureEnd: _endGesture,
+      onToggle: (fn) => _mutate(fn),
+    );
+  }
+
+  /// Opens the effects panel, keeping the selection visible above it.
+  void _openEffectsSheet(EditorElement el) {
+    _panSelectionAboveSheet();
+    EffectsSheet.show(
+      context,
+      element: el,
+      onLiveUpdate: () => _updateElementLive(el),
+      onGestureStart: _startGesture,
+      onGestureEnd: _endGesture,
+      onToggle: (fn) => _mutate(fn),
+    );
+  }
+
   Future<void> _pickColor(EditorElement el) async {
+    _panSelectionAboveSheet();
     final allowGradient = el.type != ElementType.image;
     final picked = await ColorPickerSheet.show(
       context,
@@ -1348,6 +1374,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showAlignSheet(EditorElement el) async {
+    _panSelectionAboveSheet();
     await GlassModalSheet.show<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
@@ -1371,6 +1398,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showMultiAlignSheet() async {
+    _panSelectionAboveSheet();
     final list = _selectionList;
     if (list.length < 2) return;
 
@@ -1507,6 +1535,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   void _showLayersSheet() {
+    _panSelectionAboveSheet();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -2309,6 +2338,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           final canvasLeft = (outer.maxWidth - canvasWidth) / 2;
                           final canvasTop =
                               (outer.maxHeight - canvasHeight) / 2;
+                          _canvasTopOnScreen = canvasTop;
+                          _canvasSlotHeight = outer.maxHeight;
+                          _canvasDesignScale = scale;
                           return Stack(
                             children: [
                               Center(
