@@ -189,7 +189,7 @@ class BgRemovalService {
   static Future<Uint8List> _loadImageBytes(String path) async {
     if (path.startsWith('asset:')) {
       final data = await rootBundle.load(path.substring(6));
-      return data.buffer.asUint8List();
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     }
     if (path.startsWith('http://') || path.startsWith('https://')) {
       final res = await http
@@ -340,7 +340,12 @@ _PreparedInput _decodeAndPreprocess(Uint8List bytes) {
   if (decoded == null) {
     throw const BgRemovalException('Unsupported or corrupted image.');
   }
-  return _PreparedInput(inputTensor: BgRemovalService.preprocessImage(decoded));
+  // Re-encoding drops EXIF, so apply its rotation now to keep the cutout
+  // oriented the way Flutter displayed the original photo.
+  final upright = img.bakeOrientation(decoded);
+  return _PreparedInput(
+    inputTensor: BgRemovalService.preprocessImage(upright),
+  );
 }
 
 Uint8List _applyMaskAndEncode(_PostProcessInput args) {
@@ -348,9 +353,10 @@ Uint8List _applyMaskAndEncode(_PostProcessInput args) {
   if (decoded == null) {
     throw const BgRemovalException('Unsupported or corrupted image.');
   }
+  final upright = img.bakeOrientation(decoded);
   final normalized = BgRemovalService.normalizeMask(args.rawMask);
   final masked = BgRemovalService.applyAlphaMask(
-    decoded,
+    upright,
     normalized,
     maskWidth: args.width,
     maskHeight: args.height,

@@ -79,7 +79,7 @@ class CanvasExporter {
     if (options.format == ExportFormat.png) {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       if (data == null) throw StateError('Failed to encode PNG.');
-      return data.buffer.asUint8List();
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     }
 
     final rgba = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
@@ -88,6 +88,7 @@ class CanvasExporter {
       width: image.width,
       height: image.height,
       bytes: rgba.buffer,
+      bytesOffset: rgba.offsetInBytes,
       numChannels: 4,
       order: img.ChannelOrder.rgba,
     );
