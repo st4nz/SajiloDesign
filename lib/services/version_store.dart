@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +21,22 @@ class DraftVersion {
 class VersionStore {
   static const _key = 'draft_versions_v1';
   static const _maxPerDraft = 8;
+  static Future<void>? _inFlight;
+
+  /// Serializes read-modify-write so a queued [record] can never overwrite a
+  /// [clear] or another snapshot.
+  static Future<T> _enqueue<T>(Future<T> Function() action) async {
+    final prev = _inFlight;
+    final completer = Completer<void>();
+    _inFlight = completer.future;
+    try {
+      if (prev != null) await prev;
+      return await action();
+    } finally {
+      completer.complete();
+      if (identical(_inFlight, completer.future)) _inFlight = null;
+    }
+  }
 
   static Future<Map<String, dynamic>> _read() async {
     final prefs = await SharedPreferences.getInstance();
@@ -45,7 +62,7 @@ class VersionStore {
   }
 
   /// Records [draft] unless it matches the newest stored version.
-  static Future<void> record(Draft draft) async {
+  static Future<void> record(Draft draft) => _enqueue(() async {
     final all = await _read();
     final list = [
       for (final entry in (all[draft.id] as List? ?? const []))
@@ -62,28 +79,29 @@ class VersionStore {
     }
     all[draft.id] = list;
     await _write(all);
-  }
+  });
 
   /// Oldest first.
-  static Future<List<DraftVersion>> load(String draftId) async {
-    final all = await _read();
-    return [
-      for (final entry in (all[draftId] as List? ?? const []))
-        if (entry is Map && entry['draft'] is Map)
-          DraftVersion(
-            savedAt:
-                DateTime.tryParse(entry['at'] as String? ?? '') ??
-                DateTime.fromMillisecondsSinceEpoch(0),
-            draft: Draft.fromJson(
-              Map<String, dynamic>.from(entry['draft'] as Map),
-            ),
-          ),
-    ];
-  }
+  static Future<List<DraftVersion>> load(String draftId) =>
+      _enqueue(() async {
+        final all = await _read();
+        return [
+          for (final entry in (all[draftId] as List? ?? const []))
+            if (entry is Map && entry['draft'] is Map)
+              DraftVersion(
+                savedAt:
+                    DateTime.tryParse(entry['at'] as String? ?? '') ??
+                    DateTime.fromMillisecondsSinceEpoch(0),
+                draft: Draft.fromJson(
+                  Map<String, dynamic>.from(entry['draft'] as Map),
+                ),
+              ),
+        ];
+      });
 
-  static Future<void> clear(String draftId) async {
+  static Future<void> clear(String draftId) => _enqueue(() async {
     final all = await _read();
     if (all.remove(draftId) == null) return;
     await _write(all);
-  }
+  });
 }

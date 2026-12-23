@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,8 +42,23 @@ class RecentElementEntry {
 class RecentElementsStore {
   static const _storageKey = 'recent_elements_v1';
   static const maxItems = 12;
+  static Future<void>? _inFlight;
 
-  static Future<List<RecentElementEntry>> load() async {
+  /// Serializes read-modify-write so rapid picks never overwrite each other.
+  static Future<T> _enqueue<T>(Future<T> Function() action) async {
+    final prev = _inFlight;
+    final completer = Completer<void>();
+    _inFlight = completer.future;
+    try {
+      if (prev != null) await prev;
+      return await action();
+    } finally {
+      completer.complete();
+      if (identical(_inFlight, completer.future)) _inFlight = null;
+    }
+  }
+
+  static Future<List<RecentElementEntry>> _loadUnlocked() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_storageKey);
@@ -59,10 +75,13 @@ class RecentElementsStore {
     }
   }
 
+  static Future<List<RecentElementEntry>> load() =>
+      _enqueue(_loadUnlocked);
+
   static Future<List<RecentElementEntry>> record(
     RecentElementEntry entry,
-  ) async {
-    final current = await load();
+  ) => _enqueue(() async {
+    final current = await _loadUnlocked();
     final updated = <RecentElementEntry>[
       entry,
       ...current.where((item) => item.key != entry.key),
@@ -78,5 +97,5 @@ class RecentElementsStore {
       // Best-effort persistence outside real device storage.
     }
     return trimmed;
-  }
+  });
 }

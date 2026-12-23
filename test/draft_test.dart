@@ -90,6 +90,48 @@ void main() {
     },
   );
 
+  test('upsert skips one broken draft instead of wiping the others', () async {
+    SharedPreferences.setMockInitialValues({
+      'drafts_v1':
+          '[{"id":"good","title":"Good","width":1080,"height":1080,'
+          '"backgroundColor":4294967295,"elements":[]},'
+          '{"id":"bad","backgroundColor":"not-a-color"}]',
+    });
+
+    await DraftStore.upsert(
+      Draft(
+        id: 'new',
+        title: 'New',
+        width: 1080,
+        height: 1080,
+        createdAt: DateTime(2026, 12, 20),
+      ),
+    );
+
+    final saved = await DraftStore.load();
+    expect(saved.map((d) => d.id).toSet(), {'good', 'new'});
+  });
+
+  test('upsert aborts instead of overwriting an unreadable store', () async {
+    SharedPreferences.setMockInitialValues({'drafts_v1': '{not json'});
+
+    await expectLater(
+      DraftStore.upsert(
+        Draft(
+          id: 'new',
+          title: 'New',
+          width: 1080,
+          height: 1080,
+          createdAt: DateTime(2026, 12, 20),
+        ),
+      ),
+      throwsA(anything),
+    );
+    expect(await DraftStore.load(), isEmpty);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('drafts_v1'), '{not json');
+  });
+
   test('Draft JSON round-trips a background gradient and photo', () {
     final draft = Draft(
       id: 'grad',

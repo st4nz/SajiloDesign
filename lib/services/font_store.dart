@@ -79,8 +79,15 @@ class FontStore {
     );
   }
 
+  static Future<void>? _loadInFlight;
+
   /// Loads previously imported fonts from local storage into Flutter.
-  static Future<void> loadAll() async {
+  /// Concurrent calls share one pass so a second load cannot overwrite a font
+  /// imported while the first was still running.
+  static Future<void> loadAll() =>
+      _loadInFlight ??= _loadAll().whenComplete(() => _loadInFlight = null);
+
+  static Future<void> _loadAll() async {
     final saved = await _readSaved();
     final valid = <CustomFont>[];
     for (final font in saved) {
@@ -93,6 +100,9 @@ class FontStore {
         // Skip unreadable or corrupt font files.
       }
     }
+    // Keep fonts imported while this pass was in flight.
+    final savedFamilies = {for (final font in saved) font.family};
+    valid.addAll(_fonts.where((f) => !savedFamilies.contains(f.family)));
     _fonts = valid;
     if (valid.length != saved.length) {
       await _writeSaved(valid);

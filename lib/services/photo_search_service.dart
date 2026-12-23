@@ -38,6 +38,10 @@ class PhotoSearchService {
 
   final http.Client _client;
 
+  /// Releases the underlying HTTP client. Call when the caller owns the
+  /// service (i.e. did not inject its own client).
+  void close() => _client.close();
+
   Future<List<RemotePhoto>> search(String query, {int limit = 20}) async {
     final q = query.trim();
     if (q.isEmpty) return const <RemotePhoto>[];
@@ -175,9 +179,11 @@ class PhotoSearchService {
   /// Downloads [photo] into the local `uploads/` folder so drafts keep working
   /// offline. On web (no filesystem), returns the thumbnail/full URL directly.
   Future<String> downloadToUploads(RemotePhoto photo) async {
-    final downloadUrl = photo.thumbnailUrl.isNotEmpty
-        ? photo.thumbnailUrl
-        : photo.imageUrl;
+    // Prefer the full-size original so saved photos stay sharp; the thumbnail
+    // is only a fallback for sources that omit a full URL.
+    final downloadUrl = photo.imageUrl.isNotEmpty
+        ? photo.imageUrl
+        : photo.thumbnailUrl;
     if (kIsWeb) return downloadUrl;
 
     final res = await _client

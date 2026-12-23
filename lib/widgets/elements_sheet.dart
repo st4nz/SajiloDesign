@@ -109,6 +109,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
+    if (widget.photoService == null) _photoService.close();
     super.dispose();
   }
 
@@ -188,6 +189,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
     try {
       final path = await _photoService.downloadToUploads(photo);
       if (!mounted) return;
+      // Clear the spinner before handing off: with closeOnSelect false the
+      // panel stays open and a stuck id blocks every later photo tap.
+      setState(() => _downloadingPhotoId = null);
       _recordAndClose(
         RecentElementEntry(
           kind: RecentElementKind.photo,
@@ -330,6 +334,10 @@ class _ElementsSheetState extends State<ElementsSheet> {
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
+                // Keep only the incoming view mounted: two live ListViews
+                // would fight over the shared sheet scroll controller.
+                layoutBuilder: (current, _) =>
+                    current ?? const SizedBox.shrink(),
                 child: switch (_view) {
                   _ElementsView.home => _buildHome(theme),
                   _ElementsView.shapes => _buildShapesView(),
