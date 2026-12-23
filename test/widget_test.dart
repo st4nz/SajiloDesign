@@ -4,6 +4,7 @@ import 'package:design_maker/main.dart';
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
+import 'package:design_maker/screens/editor/element_action_pill.dart';
 import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
@@ -1101,5 +1102,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ElementsSheet), findsNothing);
     expect(find.byType(EditorBottomBar), findsOneWidget);
+  });
+
+  testWidgets('adding from the inline Elements panel keeps the sheet attached', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'elements_add',
+      title: 'Elements add',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Elements'));
+    await tester.pumpAndSettle();
+
+    // Adding a shape selects it, which floats the action pill over the canvas
+    // while the panel stays open; the sheet must not be re-created (its
+    // controller asserts when attached to two states at once).
+    await tester.enterText(find.byType(EditableText), 'star');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Star').first);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ElementsSheet), findsOneWidget);
+    expect(find.byType(ElementActionPill), findsOneWidget);
   });
 }

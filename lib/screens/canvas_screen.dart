@@ -1297,6 +1297,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           tooltip: 'Remove font',
                           onPressed: () async {
                             await FontStore.remove(font);
+                            if (!context.mounted) return;
                             if (el.fontFamily == font.family) {
                               el.fontFamily = null;
                               _updateElement(el);
@@ -1408,7 +1409,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
               onTap: () async {
                 Navigator.pop(context);
                 final path = await _pickAndStoreImage(ImageSource.gallery);
-                if (path == null) return;
+                if (path == null || !mounted) return;
                 _mutate(() => _backgroundImagePath = path);
               },
             ),
@@ -1435,7 +1436,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       allowGradientStyle: false,
       title: 'Background',
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     _mutate(() {
       _background = picked.color;
       _backgroundGradientEnd = picked.gradientEnd;
@@ -2485,9 +2486,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                   ),
                                 ),
                               ),
+                              // Keys keep Flutter matching these by identity: the
+                              // sheet's controller asserts if a rebuild shifts the
+                              // children list and re-creates the sheet state.
                               if (_selectionPillRect(scale, canvasWidth)
                                   case final Rect pillRect)
                                 Positioned(
+                                  key: const ValueKey('selection-pill'),
                                   left: canvasLeft + pillRect.left,
                                   top: canvasTop + pillRect.top,
                                   child: ElementActionPill(
@@ -2503,6 +2508,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                   _selectedIds.length == 1 &&
                                   _selected != null)
                                 Positioned(
+                                  key: const ValueKey('color-swatch-strip'),
                                   left: 0,
                                   right: 0,
                                   bottom: 0,
@@ -2522,6 +2528,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                 ),
                               if (_activeTool == EditorTool.elements)
                                 Positioned.fill(
+                                  key: const ValueKey('elements-sheet'),
                                   child: LayoutBuilder(
                                     builder: (context, slot) {
                                       // Keep the collapsed sheet above the search bar's
