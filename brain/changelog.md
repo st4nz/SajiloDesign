@@ -40,6 +40,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **widgets:** Drop unused GlassSurface tint and shadow parameters (3d526d9)
 - **editor:** Tighten color picker spacing (8e5dbd2)
 - **editor:** Drop tooltips from color mode toggle pills (11cec19)
 - **editor:** Lighter labels and tighter spacing in contextual bar (7067ceb)
@@ -56,6 +57,15 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **export:** Keep cutouts upright and read pixel buffers safely (0134d9c)
+- **editor:** Handle empty selection-bar action lists (7382dbf)
+- **export:** Show progress on the button that was tapped (fce3796)
+- **editor:** Sync the hex field when switching gradient stop (12cfb1e)
+- **updater:** Dismiss the download dialog exactly once (c49ff1e)
+- **shell:** Harden draft dialog and duplicate flows (ab6f8a9)
+- **storage:** Stop local stores from clobbering each other (1c4da82)
+- **editor:** Guard sheet callbacks against unmount after await (e0b2ffb)
+- **editor:** Keep the inline elements sheet attached across rebuilds (ffcac26)
 - **editor:** Guard setState after await in color picker and rename paths (d846d67)
 - **editor:** Hide gradient styles for backgrounds, show active stop in hex pill (30391ce)
 - **editor:** Revert live color preview on cancel, single undo step on Done, unstack More-sheet panels, gradient text (10aa0e5)
@@ -74,6 +84,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note mounted guards (944b92f)
 - **changelog:** Note picker bugfixes (ff43f47)
 - **changelog:** Note bug-hunt fixes (7335881)
 - **changelog:** Note strip overlay fix (c47ce17)
@@ -113,6 +124,10 @@ This file is auto-updated and categorized from Conventional Commits by
 - **changelog:** Note elements sheet title removal (90d88a5)
 - **changelog:** Note splash overflow fix under Unreleased (1ba3870)
 - **brain:** Record the editor depth added (369ce40)
+
+### Maintenance
+
+- Cover audit regressions for stores, sheets and bars (3119635)
 
 ## [0.3.0] - 2026-12-20
 
