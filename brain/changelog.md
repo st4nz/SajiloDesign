@@ -54,6 +54,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Pin picker check button top-right, clamp knobs, tighten sheet height (cca3075)
 - **editor:** Alpha slider checker order, hex pill styling and lighter picker scrim (ed15132)
 - **editor:** Snapshot shape paint properties so color edits repaint without resizing (e5fca55)
 - **editor:** Repaint shapes when color or geometry changes; elements are mutated in place (c4d5a00)
@@ -66,6 +67,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note color flow rework (b3d2f2c)
 - **changelog:** Note toggle polish (0143b24)
 - **changelog:** Note picker polish (d4fe11f)
 - **changelog:** Note color picker redesign (3bccb24)
