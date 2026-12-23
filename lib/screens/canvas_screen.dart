@@ -1576,13 +1576,18 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _handleTool(EditorTool tool) async {
+    if (tool == EditorTool.elements && _activeTool == EditorTool.elements) {
+      setState(() => _activeTool = null);
+      return;
+    }
     setState(() => _activeTool = tool);
     switch (tool) {
       case EditorTool.templates:
         await _showTemplatesSheet();
         break;
       case EditorTool.elements:
-        await _showElementsSheet();
+        // Rendered inline between the canvas and the bottom bar so the
+        // toolbar stays reachable (Canva-style panel).
         break;
       case EditorTool.text:
         _addText();
@@ -1742,9 +1747,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
     query.dispose();
   }
 
-  Future<void> _showElementsSheet() async {
-    await ElementsSheet.show(
-      context,
+  Widget _buildElementsPanel() {
+    return ElementsSheet(
+      closeOnSelect: false,
       onAddShape: _addShape,
       onAddGrid: _addGrid,
       onAddText: _addText,
@@ -2078,6 +2083,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           maxScale: 4,
                           child: GestureDetector(
                             onDoubleTap: () => _zoom.value = Matrix4.identity(),
+                            onTap: () {
+                              if (_activeTool == EditorTool.elements) {
+                                setState(() => _activeTool = null);
+                              }
+                            },
                             child: Container(
                               width: canvasWidth,
                               height: canvasHeight,
@@ -2329,6 +2339,26 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         onSendBack: _sendBack,
                         onDuplicate: _duplicateSelected,
                         onDelete: _deleteSelected,
+                      ),
+                    if (_activeTool == EditorTool.elements)
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border(
+                            top: BorderSide(
+                              color: theme.colorScheme.outlineVariant,
+                            ),
+                          ),
+                        ),
+                        height: (constraints.maxHeight * 0.45).clamp(
+                          260.0,
+                          460.0,
+                        ),
+                        child: MediaQuery.removePadding(
+                          context: context,
+                          removeBottom: true,
+                          child: _buildElementsPanel(),
+                        ),
                       ),
                     EditorBottomBar(
                       activeTool: _activeTool,

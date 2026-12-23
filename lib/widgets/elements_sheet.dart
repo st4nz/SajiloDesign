@@ -28,7 +28,11 @@ class ElementsSheet extends StatefulWidget {
     this.photoService,
     this.scrollController,
     this.scrollPhysics,
+    this.closeOnSelect = true,
   });
+
+  /// Whether tapping an element closes the sheet. Keep true for the modal
+  /// presentation; pass false when embedded inline above the editor toolbar.
 
   final ValueChanged<ShapeType> onAddShape;
   final ValueChanged<GridDefinition> onAddGrid;
@@ -39,6 +43,7 @@ class ElementsSheet extends StatefulWidget {
   final PhotoSearchService? photoService;
   final ScrollController? scrollController;
   final ScrollPhysics? scrollPhysics;
+  final bool closeOnSelect;
 
   static Future<void> show(
     BuildContext context, {
@@ -115,7 +120,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
 
   void _recordAndClose(RecentElementEntry entry, VoidCallback apply) {
     unawaited(RecentElementsStore.record(entry));
-    Navigator.of(context).pop();
+    if (widget.closeOnSelect) Navigator.of(context).pop();
     apply();
   }
 
@@ -347,7 +352,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     ),
                     onSelectPhoto: _selectRemotePhoto,
                     onPickGallery: () {
-                      Navigator.of(context).pop();
+                      if (widget.closeOnSelect) Navigator.of(context).pop();
                       widget.onPickGallery();
                     },
                   ),

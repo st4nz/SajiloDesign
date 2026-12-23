@@ -4,7 +4,9 @@ import 'package:design_maker/main.dart';
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
+import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/draft_store.dart';
+import 'package:design_maker/widgets/elements_sheet.dart';
 import 'package:design_maker/widgets/template_preview.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -999,5 +1001,39 @@ void main() {
       saved.backgroundGradientEnd?.toARGB32(),
       const Color(0xFF445566).toARGB32(),
     );
+  });
+
+  testWidgets('Elements opens inline while the bottom toolbar stays visible', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'elements_inline',
+      title: 'Elements inline',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Elements'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ElementsSheet), findsOneWidget);
+    expect(find.byType(EditorBottomBar), findsOneWidget);
+    expect(find.text('Browse categories'), findsOneWidget);
+
+    // Tapping the Elements tool again closes the panel.
+    await tester.tap(find.text('Elements'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ElementsSheet), findsNothing);
+    expect(find.byType(EditorBottomBar), findsOneWidget);
   });
 }
