@@ -39,6 +39,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **editor:** Tighten color picker spacing (8e5dbd2)
 - **editor:** Drop tooltips from color mode toggle pills (11cec19)
 - **editor:** Lighter labels and tighter spacing in contextual bar (7067ceb)
 - **editor:** Pure black icons and labels in the main tool row (8f857d7)
@@ -67,6 +68,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note picker fixes (e824fdb)
 - **changelog:** Note color flow rework (b3d2f2c)
 - **changelog:** Note toggle polish (0143b24)
 - **changelog:** Note picker polish (d4fe11f)
