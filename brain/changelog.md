@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **shapes:** Add Stroke color to the contextual bar (281c187)
 - **shapes:** Trim the Style panel to stroke pattern and weight (47cc9c5)
 - **shapes:** Give shapes their own Style action in the menu (b0103d7)
 - **shapes:** Add stroke styles with a Style panel (6603763)
@@ -89,6 +90,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note fixed canvas pan on sheet open (6ea1adb)
 - **changelog:** Note undimmed editor sheets (c307c89)
 - **changelog:** Note trimmed shape Style panel (76b3bbb)
 - **changelog:** Note shape Style menu action (f30d893)
