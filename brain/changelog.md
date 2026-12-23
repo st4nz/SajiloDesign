@@ -9,6 +9,30 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+### Added
+
+- **editor:** Local version history with restore (4c0797d)
+- **grids:** Choose spacing and corner radius when adding a grid (8d79034)
+- **shapes:** Fill toggle and shadows for shapes and images (7902331)
+- **images:** Crop by panning and zooming inside the frame (95abf40)
+- **editor:** Multi-select, grouping, and grouped moves (813b72f)
+- **background:** Background photo plus color/gradient sheet (2374bb2)
+- **canvas:** Element smart guides, rulers, grid and margin overlays (f8bf974)
+- **layers:** Thumbnails and renameable layers (03eeaaf)
+- **editor:** Edge resize handles, 15° rotation snapping, numeric position fields (b6fb279)
+- **images:** Filter presets, saturation, temperature, tint, vignette, duotone (207d14c)
+- **text:** Outline, shadow controls, decoration, vertical align, word spacing (9bc7867)
+- **editor:** Full color picker with gradients for elements and background (011d77f)
+- **editor:** Resize from every corner, show size readout, and pinch to zoom/rotate (35007c4)
+
+### Fixed
+
+- **splash:** Scale brand lockup in narrow viewports so it never overflows (5328a2f)
+
+### Documentation
+
+- **brain:** Record the editor depth added (369ce40)
+
 ## [0.3.0] - 2026-12-20
 
 ### Added
