@@ -2836,12 +2836,14 @@ class _ElementViewState extends State<_ElementView> {
           size: Size(w, h),
           painter: EditorShapePainter(e, widget.scale),
         );
-        if (!e.flipX && !e.flipY) return painted;
-        return Transform.scale(
-          scaleX: e.flipX ? -1.0 : 1.0,
-          scaleY: e.flipY ? -1.0 : 1.0,
-          child: painted,
-        );
+        final shown = !e.flipX && !e.flipY
+            ? painted
+            : Transform.scale(
+                scaleX: e.flipX ? -1.0 : 1.0,
+                scaleY: e.flipY ? -1.0 : 1.0,
+                child: painted,
+              );
+        return applyElementShadow(shown, e, widget.scale);
       case ElementType.image:
         final isCircle = e.shape == ShapeType.circle;
         final scaledStroke = e.strokeWidth * widget.scale;
@@ -2884,10 +2886,12 @@ class _ElementViewState extends State<_ElementView> {
           widget.scale,
           isCircle: isCircle,
         );
-        if (scaledStroke <= 0 || e.strokeColor == null) return clipped;
+        if (scaledStroke <= 0 || e.strokeColor == null) {
+          return applyElementShadow(clipped, e, widget.scale);
+        }
         return Stack(
           children: [
-            clipped,
+            applyElementShadow(clipped, e, widget.scale),
             Positioned.fill(
               child: IgnorePointer(
                 child: DecoratedBox(

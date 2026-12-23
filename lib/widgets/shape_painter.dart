@@ -348,12 +348,18 @@ class EditorShapePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final shape = element.shape ?? ShapeType.rectangle;
+    final isLine =
+        shape == ShapeType.line ||
+        shape == ShapeType.dashedLine ||
+        shape == ShapeType.arrowLine;
+    final showFill = element.filled || isLine;
     paintEditorShape(
       canvas,
       size,
-      shape: element.shape ?? ShapeType.rectangle,
-      color: element.color,
-      gradientEndColor: element.gradientEndColor,
+      shape: shape,
+      color: showFill ? element.color : Colors.transparent,
+      gradientEndColor: showFill ? element.gradientEndColor : null,
       strokeColor: element.strokeColor,
       strokeWidth: element.strokeWidth,
       borderRadius: element.borderRadius,

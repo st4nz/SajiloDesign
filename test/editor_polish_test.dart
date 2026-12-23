@@ -84,6 +84,18 @@ void main() {
     expect(find.byType(ColorFiltered), findsOneWidget);
   });
 
+  test('EditorElement serializes fill and shadow flags', () {
+    final original = EditorElement(
+      id: 's',
+      type: ElementType.shape,
+      filled: false,
+      shadowEnabled: true,
+    );
+    final decoded = EditorElement.fromJson(original.toJson());
+    expect(decoded.filled, isFalse);
+    expect(decoded.shadowEnabled, isTrue);
+  });
+
   test('EditorElement serializes a custom layer name', () {
     final original = EditorElement(
       id: 'n',

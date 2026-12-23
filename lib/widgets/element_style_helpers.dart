@@ -251,6 +251,32 @@ List<double>? _imageMatrix(EditorElement e) {
   return changed ? matrix : null;
 }
 
+/// Paints a blurred, colored silhouette behind [child] when the element has a
+/// shadow enabled. Reuses the child's alpha, so it follows any shape or image.
+Widget applyElementShadow(Widget child, EditorElement e, double scale) {
+  if (!e.shadowEnabled) return child;
+  return Stack(
+    fit: StackFit.passthrough,
+    clipBehavior: Clip.none,
+    children: [
+      Transform.translate(
+        offset: Offset(e.shadowOffsetX * scale, e.shadowOffsetY * scale),
+        child: ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(
+            sigmaX: e.shadowBlur * scale,
+            sigmaY: e.shadowBlur * scale,
+          ),
+          child: ColorFiltered(
+            colorFilter: ColorFilter.mode(e.shadowColor, BlendMode.srcIn),
+            child: child,
+          ),
+        ),
+      ),
+      child,
+    ],
+  );
+}
+
 /// Applies color adjusts, blur, flip H/V, rounded corners and vignette to an
 /// image widget consistently across the editor and previews.
 Widget applyElementImageEffects(

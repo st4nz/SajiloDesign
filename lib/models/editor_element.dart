@@ -66,6 +66,8 @@ class EditorElement {
     this.strokeColor,
     this.strokeWidth = 0,
     this.borderRadius = 0,
+    this.filled = true,
+    this.shadowEnabled = false,
     this.flipX = false,
     this.flipY = false,
     this.brightness = 0,
@@ -124,6 +126,8 @@ class EditorElement {
   Color? strokeColor;
   double strokeWidth;
   double borderRadius;
+  bool filled;
+  bool shadowEnabled;
   bool flipX;
   bool flipY;
   double brightness;
@@ -182,6 +186,8 @@ class EditorElement {
     strokeColor: strokeColor,
     strokeWidth: strokeWidth,
     borderRadius: borderRadius,
+    filled: filled,
+    shadowEnabled: shadowEnabled,
     flipX: flipX,
     flipY: flipY,
     brightness: brightness,
@@ -241,6 +247,8 @@ class EditorElement {
     'strokeColor': strokeColor?.toARGB32(),
     'strokeWidth': strokeWidth,
     'borderRadius': borderRadius,
+    'filled': filled,
+    'shadowEnabled': shadowEnabled,
     'flipX': flipX,
     'flipY': flipY,
     'brightness': brightness,
@@ -313,6 +321,8 @@ class EditorElement {
           : Color(json['strokeColor'] as int),
       strokeWidth: (json['strokeWidth'] as num?)?.toDouble() ?? 0,
       borderRadius: (json['borderRadius'] as num?)?.toDouble() ?? 0,
+      filled: json['filled'] as bool? ?? true,
+      shadowEnabled: json['shadowEnabled'] as bool? ?? false,
       flipX: json['flipX'] as bool? ?? false,
       flipY: json['flipY'] as bool? ?? false,
       brightness: (json['brightness'] as num?)?.toDouble() ?? 0,

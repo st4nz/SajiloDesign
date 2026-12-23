@@ -136,6 +136,79 @@ class _EffectsSheetState extends State<EffectsSheet> {
                 ],
               ),
               const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (e.type == ElementType.shape)
+                    FilterChip(
+                      label: const Text('Fill'),
+                      selected: e.filled,
+                      onSelected: (v) {
+                        widget.onToggle(() => e.filled = v);
+                        setState(() {});
+                      },
+                    ),
+                  FilterChip(
+                    label: const Text('Shadow'),
+                    selected: e.shadowEnabled,
+                    onSelected: (v) {
+                      widget.onToggle(() => e.shadowEnabled = v);
+                      setState(() {});
+                    },
+                  ),
+                ],
+              ),
+              if (e.shadowEnabled) ...[
+                _sliderRow(
+                  label: 'Shadow X',
+                  valueText: e.shadowOffsetX.toStringAsFixed(0),
+                  value: e.shadowOffsetX.clamp(-40.0, 40.0),
+                  min: -40,
+                  max: 40,
+                  onChanged: (v) {
+                    setState(() => e.shadowOffsetX = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _sliderRow(
+                  label: 'Shadow Y',
+                  valueText: e.shadowOffsetY.toStringAsFixed(0),
+                  value: e.shadowOffsetY.clamp(-40.0, 40.0),
+                  min: -40,
+                  max: 40,
+                  onChanged: (v) {
+                    setState(() => e.shadowOffsetY = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _sliderRow(
+                  label: 'Shadow blur',
+                  valueText: e.shadowBlur.toStringAsFixed(0),
+                  value: e.shadowBlur.clamp(0.0, 40.0),
+                  min: 0,
+                  max: 40,
+                  onChanged: (v) {
+                    setState(() => e.shadowBlur = v);
+                    widget.onLiveUpdate();
+                  },
+                ),
+                _colorRow(
+                  label: 'Shadow color',
+                  color: e.shadowColor,
+                  onTap: () async {
+                    final picked = await ColorPickerSheet.show(
+                      context,
+                      initial: e.shadowColor,
+                      allowGradient: false,
+                      title: 'Shadow color',
+                    );
+                    if (picked == null) return;
+                    widget.onToggle(() => e.shadowColor = picked.color);
+                    setState(() {});
+                  },
+                ),
+              ],
+              const SizedBox(height: 8),
               if (isImage) ...[
                 SizedBox(
                   height: 38,
@@ -381,6 +454,34 @@ class _EffectsSheetState extends State<EffectsSheet> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _colorRow({
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const Spacer(),
+          GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.black26),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
