@@ -120,11 +120,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
     setState(() => _activeTool = null);
   }
 
-  /// Collapse the panel once the user drags it nearly closed (Canva-style
-  /// swipe-to-dismiss); drags released higher snap back open.
+  /// Collapse the panel once the user drags it below the open threshold
+  /// (Canva-style swipe-to-dismiss); drags released higher snap back open.
   void _onElementsSheetExtent() {
     final controller = _elementsSheetController;
-    if (controller != null && controller.size <= 0.13 && mounted) {
+    if (controller != null && controller.size <= 0.42 && mounted) {
       _closeElementsPanel();
     }
   }
@@ -2385,7 +2385,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         child: DraggableScrollableSheet(
                           controller: _elementsSheetController,
                           initialChildSize: 1,
-                          minChildSize: 0.12,
+                          // 0.4 keeps the sheet above the search bar's natural
+                          // height (~100px) so its Column never overflows; the
+                          // panel closes instead of shrinking further.
+                          minChildSize: 0.4,
                           maxChildSize: 1,
                           snap: true,
                           snapSizes: const [1.0],
