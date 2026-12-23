@@ -128,13 +128,23 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   /// Tap on empty canvas (Canva behavior): close the elements panel and
   /// deselect, which returns the tool row to the bottom bar.
+  /// Clears selection (Done in the contextual bar) and closes the color strip.
+  void _clearSelection() {
+    setState(() {
+      _selectedIds.clear();
+      _cropId = null;
+      _colorStripVisible = false;
+    });
+  }
+
   void _onCanvasBackgroundTap() {
     _closeElementsPanel();
-    if (_colorStripVisible) _colorStripVisible = false;
+    _colorStripVisible = false;
     if (_selectedIds.isEmpty && _cropId == null) return;
     setState(() {
       _selectedIds.clear();
       _cropId = null;
+      _colorStripVisible = false;
     });
   }
 
@@ -660,7 +670,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   void _deleteSelected() {
-    debugPrint('DELETE tapped, selectedIds=$_selectedIds');
     if (_selectedIds.isEmpty) return;
     _mutate(() {
       _draft = _draft.copyWith(
@@ -668,6 +677,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       );
       _selectedIds.clear();
       _cropId = null;
+      _colorStripVisible = false;
     });
   }
 
@@ -680,13 +690,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
       MoreAction(
         icon: PhosphorIconsRegular.paintBrush,
         label: 'Color',
-        onTap: () => _pickColor(el),
+        onTap: () {
+          Navigator.of(sheetContext).pop();
+          _pickColor(el);
+        },
       ),
       if (el.type == ElementType.text) ...[
         MoreAction(
           icon: PhosphorIconsRegular.textAa,
           label: 'Font',
-          onTap: () => _pickFont(el),
+          onTap: () {
+            Navigator.of(sheetContext).pop();
+            _pickFont(el);
+          },
         ),
         MoreAction(
           icon: PhosphorIconsRegular.textAlignLeft,
@@ -696,14 +712,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
         MoreAction(
           icon: Icons.tune_rounded,
           label: 'Text style',
-          onTap: () => _openTextStyleSheet(el),
+          onTap: () {
+            Navigator.of(sheetContext).pop();
+            _openTextStyleSheet(el);
+          },
         ),
       ],
       if (el.type == ElementType.image) ...[
         MoreAction(
           icon: PhosphorIconsRegular.image,
           label: 'Replace',
-          onTap: () => _replaceImage(el),
+          onTap: () {
+            Navigator.of(sheetContext).pop();
+            _replaceImage(el);
+          },
         ),
         MoreAction(
           icon: Icons.crop,
@@ -733,7 +755,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
         MoreAction(
           icon: Icons.tune_rounded,
           label: 'Effects',
-          onTap: () => _openEffectsSheet(el),
+          onTap: () {
+            Navigator.of(sheetContext).pop();
+            _openEffectsSheet(el);
+          },
         ),
       MoreAction(
         icon: PhosphorIconsRegular.lockSimple,
@@ -897,7 +922,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
           icon: Icons.check,
           label: 'Done',
           highlight: true,
-          onTap: () => setState(() => _selectedIds.clear()),
+          onTap: _clearSelection,
         ),
       ];
     }
@@ -966,7 +991,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         icon: Icons.check,
         label: 'Done',
         highlight: true,
-        onTap: () => setState(() => _selectedIds.clear()),
+        onTap: _clearSelection,
       ),
     ];
   }
@@ -1122,6 +1147,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (_colorStripVisible) setState(() => _colorStripVisible = false);
     _panSelectionAboveSheet(limitFraction: 0.6);
     final allowGradient = el.type != ElementType.image;
+    final prevColor = el.color;
+    final prevEnd = el.gradientEndColor;
+    final prevStyle = el.gradientStyle;
+    final undoDepth = _undo.length;
+
+    void apply(ColorSelection sel) {
+      el.color = sel.color;
+      if (allowGradient) {
+        el.gradientEndColor = sel.gradientEnd;
+        el.gradientStyle = sel.style ?? el.gradientStyle;
+      }
+    }
+
     final picked = await ColorPickerSheet.show(
       context,
       initial: el.color,
@@ -1131,22 +1169,35 @@ class _CanvasScreenState extends State<CanvasScreen> {
       onGestureStart: _startGesture,
       onGestureEnd: _endGesture,
       onColorChanged: (sel) {
-        el.color = sel.color;
-        if (allowGradient) {
-          el.gradientEndColor = sel.gradientEnd;
-          el.gradientStyle = sel.style ?? el.gradientStyle;
-        }
+        apply(sel);
         _updateElementLive(el);
       },
     );
-    if (picked == null) return;
-    _mutate(() {
-      el.color = picked.color;
-      if (allowGradient) {
-        el.gradientEndColor = picked.gradientEnd;
-        el.gradientStyle = picked.style ?? el.gradientStyle;
+    if (_gestureOpen) _endGesture();
+    if (picked == null) {
+      // Cancelled: revert the live preview and drop the session's undo steps.
+      setState(() {
+        el.color = prevColor;
+        if (allowGradient) {
+          el.gradientEndColor = prevEnd;
+          el.gradientStyle = prevStyle;
+        }
+        _draft = _draft.copyWith(elements: [..._elements]);
+      });
+      while (_undo.length > undoDepth) {
+        _undo.removeLast();
       }
-    });
+      _redo.clear();
+      _save();
+      return;
+    }
+    if (_undo.length == undoDepth) {
+      // No live interaction happened: record Done as a single undo step.
+      _mutate(() => apply(picked));
+    } else {
+      setState(() => apply(picked));
+      _save();
+    }
   }
 
   Future<void> _pickFont(EditorElement el) async {
@@ -1827,29 +1878,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
     EditorElement e,
     void Function(void Function()) setModal,
   ) async {
-    final controller = TextEditingController(text: e.name ?? _labelFor(e));
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Rename layer'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Name'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Rename'),
-          ),
-        ],
-      ),
+      builder: (context) => _RenameDialog(initial: e.name ?? _labelFor(e)),
     );
-    controller.dispose();
     if (name == null) return;
     _mutate(() => e.name = name.isEmpty ? null : name);
     setModal(() {});
@@ -1892,143 +1924,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showTemplatesSheet() async {
-    final categories = <String>{
-      for (final t in templates)
-        if (t.category.isNotEmpty) t.category,
-    }.toList()..sort();
-    final query = TextEditingController();
-    String? category;
-    var keepExisting = false;
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModal) {
-          final q = query.text.trim().toLowerCase();
-          final filtered = templates
-              .where(
-                (t) =>
-                    (q.isEmpty ||
-                        t.name.toLowerCase().contains(q) ||
-                        t.category.toLowerCase().contains(q)) &&
-                    (category == null || t.category == category),
-              )
-              .toList();
-          return SizedBox(
-            height: MediaQuery.of(context).size.height * 0.68,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Templates',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                      ),
-                      Text(
-                        '${filtered.length}',
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: TextField(
-                    controller: query,
-                    onChanged: (_) => setModal(() {}),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      hintText: 'Search templates…',
-                      prefixIcon: const Icon(
-                        PhosphorIconsRegular.magnifyingGlass,
-                        size: 18,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  height: 48,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    children: [
-                      ChoiceChip(
-                        label: const Text('All'),
-                        selected: category == null,
-                        onSelected: (_) => setModal(() => category = null),
-                      ),
-                      for (final c in categories) ...[
-                        const SizedBox(width: 8),
-                        ChoiceChip(
-                          label: Text(c),
-                          selected: category == c,
-                          onSelected: (_) => setModal(() => category = c),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                SwitchListTile(
-                  dense: true,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  title: const Text('Keep existing elements'),
-                  value: keepExisting,
-                  onChanged: (v) => setModal(() => keepExisting = v),
-                ),
-                Expanded(
-                  child: filtered.isEmpty
-                      ? Center(
-                          child: Text(
-                            'No templates match.',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                          ),
-                        )
-                      : ListView(
-                          children: [
-                            for (final t in filtered)
-                              ListTile(
-                                leading: SizedBox(
-                                  width: 44,
-                                  height: 54,
-                                  child: TemplatePreview(
-                                    template: t,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                                title: Text(t.name),
-                                subtitle: Text(
-                                  '${t.category} · ${t.sizeLabel}',
-                                ),
-                                onTap: () {
-                                  Navigator.pop(context);
-                                  _applyTemplate(t, keepExisting: keepExisting);
-                                },
-                              ),
-                          ],
-                        ),
-                ),
-              ],
-            ),
-          );
-        },
+      builder: (context) => _TemplatesSheet(
+        onApply: (t, keepExisting) =>
+            _applyTemplate(t, keepExisting: keepExisting),
       ),
     );
-    query.dispose();
   }
 
   Widget _buildElementsPanel({ScrollController? scrollController}) {
@@ -3636,15 +3539,28 @@ class _ElementViewState extends State<_ElementView> {
             _ => 0.0,
           },
         );
+        final text = Text(
+          displayElementText(e),
+          textAlign: align,
+          style: buildElementTextStyle(e, widget.scale),
+        );
         return Container(
           width: w,
           height: h,
           alignment: boxAlign,
-          child: Text(
-            displayElementText(e),
-            textAlign: align,
-            style: buildElementTextStyle(e, widget.scale),
-          ),
+          // Gradient text: mask the glyphs with the element's gradient.
+          child: e.gradientEndColor == null
+              ? text
+              : ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (bounds) => buildElementGradient(
+                    e.color,
+                    e.gradientEndColor!,
+                    e.gradientStyle,
+                    bounds,
+                  ),
+                  child: text,
+                ),
         );
       case ElementType.shape:
         final painted = CustomPaint(
@@ -3849,4 +3765,193 @@ class _CanvasOverlayPainter extends CustomPainter {
       old.margins != margins ||
       old.rulers != rulers ||
       old.designSize != designSize;
+}
+
+/// Template picker sheet body. Owns its search controller so the TextField
+/// never outlives it during the pop animation.
+class _TemplatesSheet extends StatefulWidget {
+  const _TemplatesSheet({required this.onApply});
+
+  final void Function(TemplateItem template, bool keepExisting) onApply;
+
+  @override
+  State<_TemplatesSheet> createState() => _TemplatesSheetState();
+}
+
+class _TemplatesSheetState extends State<_TemplatesSheet> {
+  final TextEditingController _query = TextEditingController();
+  String? _category;
+  bool _keepExisting = false;
+
+  late final List<String> _categories = {
+    for (final t in templates)
+      if (t.category.isNotEmpty) t.category,
+  }.toList()..sort();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _query.text.trim().toLowerCase();
+    final filtered = templates
+        .where(
+          (t) =>
+              (q.isEmpty ||
+                  t.name.toLowerCase().contains(q) ||
+                  t.category.toLowerCase().contains(q)) &&
+              (_category == null || t.category == _category),
+        )
+        .toList();
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.68,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Templates',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                Text(
+                  '${filtered.length}',
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TextField(
+              controller: _query,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: 'Search templates…',
+                prefixIcon: const Icon(
+                  PhosphorIconsRegular.magnifyingGlass,
+                  size: 18,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              children: [
+                ChoiceChip(
+                  label: const Text('All'),
+                  selected: _category == null,
+                  onSelected: (_) => setState(() => _category = null),
+                ),
+                for (final c in _categories) ...[
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: Text(c),
+                    selected: _category == c,
+                    onSelected: (_) => setState(() => _category = c),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          SwitchListTile(
+            dense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            title: const Text('Keep existing elements'),
+            value: _keepExisting,
+            onChanged: (v) => setState(() => _keepExisting = v),
+          ),
+          Expanded(
+            child: filtered.isEmpty
+                ? Center(
+                    child: Text(
+                      'No templates match.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                : ListView(
+                    children: [
+                      for (final t in filtered)
+                        ListTile(
+                          leading: SizedBox(
+                            width: 44,
+                            height: 54,
+                            child: TemplatePreview(
+                              template: t,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                          title: Text(t.name),
+                          subtitle: Text('${t.category} · ${t.sizeLabel}'),
+                          onTap: () {
+                            Navigator.pop(context);
+                            widget.onApply(t, _keepExisting);
+                          },
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rename-layer dialog body owning its text controller.
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Rename layer'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'Name'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: const Text('Rename'),
+        ),
+      ],
+    );
+  }
 }

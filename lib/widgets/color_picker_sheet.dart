@@ -145,11 +145,15 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
     widget.onColorChanged?.call(_selection());
   }
 
-  void _commitHex(String raw) {
+  /// Applies a typed hex value live (guarded so repeated parses of the same
+  /// color never push duplicate undo steps).
+  void _applyHex(String raw) {
     final parsed = _parseHex(raw);
     if (parsed == null) return;
+    final hsv = HSVColor.fromColor(parsed);
+    if (hsv.toColor().toARGB32() == _active.toColor().toARGB32()) return;
     widget.onGestureStart?.call();
-    _setActive(HSVColor.fromColor(parsed));
+    _setActive(hsv);
     widget.onGestureEnd?.call();
   }
 
@@ -297,20 +301,8 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                       isDense: true,
                       border: InputBorder.none,
                     ),
-                    onChanged: (v) {
-                      final parsed = _parseHex(v);
-                      if (parsed != null) {
-                        final hsv = HSVColor.fromColor(parsed);
-                        setState(() {
-                          if (_editingEnd && _gradient) {
-                            _end = hsv;
-                          } else {
-                            _start = hsv;
-                          }
-                        });
-                      }
-                    },
-                    onSubmitted: _commitHex,
+                    onChanged: _applyHex,
+                    onSubmitted: _applyHex,
                   ),
                 ),
                 const SizedBox(width: 8),
