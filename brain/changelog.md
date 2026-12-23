@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **elements:** Grab handle drags to expand and dismiss the panel (4cb5db5)
 - **elements:** Panel expands over the canvas like Canva (93d4879)
 - **elements:** Swipe the inline panel down to dismiss it (835f818)
 - **elements:** Open as inline panel above the toolbar so it stays visible (9c75ac6)
@@ -44,6 +45,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note expandable elements panel (d36a10a)
 - **changelog:** Note delete toast removal (a1f94c0)
 - **changelog:** Note See all color change (220f037)
 - **changelog:** Note panel handle styling (8584b9f)
