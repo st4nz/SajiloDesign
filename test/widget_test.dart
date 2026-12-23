@@ -1008,7 +1008,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '#112233');
     await tester.pump();
-    await tester.tap(find.byTooltip('Gradient'));
+    await tester.tap(find.text('Gradient'));
     await tester.pump();
     await tester.tap(find.byTooltip('End'));
     await tester.pump();
