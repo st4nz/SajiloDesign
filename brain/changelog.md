@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **editor:** Redesign selection more sheet as labeled action grid with neutral icons (845ff01)
 - **editor:** Canva-style selection pill and element-specific bottom bar (2a23329)
 - **elements:** Grab handle drags to expand and dismiss the panel (4cb5db5)
 - **elements:** Panel expands over the canvas like Canva (93d4879)
@@ -49,6 +50,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note align sheet controller fix (0be7b28)
 - **changelog:** Note slider material fix (77bc45a)
 - **changelog:** Note selection pill and contextual bottom bar (20fcffd)
 - **changelog:** Note handle scroll fix (17e6499)
