@@ -201,6 +201,21 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   List<EditorElement> get _elements => _draft.elements;
 
+  /// Guide records compare by value: a drag that keeps the same guide lines
+  /// must not rebuild the editor on every pointer move.
+  static bool _sameGuides(
+    List<({bool vertical, double position})> a,
+    List<({bool vertical, double position})> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].vertical != b[i].vertical || a[i].position != b[i].position) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   List<EditorElement> get _selectionList => [
     for (final e in _elements)
       if (_selectedIds.contains(e.id)) e,
@@ -2638,11 +2653,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                             e.width,
                                                             e.height,
                                                           ),
-                                                          onGuides: (guides) =>
-                                                              setState(
-                                                                () => _guides =
-                                                                    guides,
-                                                              ),
+                                                          onGuides:
+                                                              (guides) {
+                                                                if (_sameGuides(
+                                                                  _guides,
+                                                                  guides,
+                                                                )) {
+                                                                  return;
+                                                                }
+                                                                setState(
+                                                                  () => _guides =
+                                                                      guides,
+                                                                );
+                                                              },
                                                         ),
                                                     for (final guide in _guides)
                                                       Positioned(
