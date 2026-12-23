@@ -41,12 +41,14 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Wrap pill sheets in Material so sliders render (2215737)
 - **elements:** Drive the grab handle via jumpTo so the content stays single-scroll (846b378)
 - **elements:** Stop sheet collapse below search bar height to avoid overflow (5fde678)
 - **splash:** Scale brand lockup in narrow viewports so it never overflows (5328a2f)
 
 ### Documentation
 
+- **changelog:** Note selection pill and contextual bottom bar (20fcffd)
 - **changelog:** Note handle scroll fix (17e6499)
 - **changelog:** Note draggable handle (18ba911)
 - **changelog:** Note expandable elements panel (d36a10a)
