@@ -202,7 +202,7 @@ class _EffectsSheetState extends State<EffectsSheet> {
                       allowGradient: false,
                       title: 'Shadow color',
                     );
-                    if (picked == null) return;
+                    if (picked == null || !mounted) return;
                     widget.onToggle(() => e.shadowColor = picked.color);
                     setState(() {});
                   },
@@ -323,7 +323,7 @@ class _EffectsSheetState extends State<EffectsSheet> {
                             allowGradient: false,
                             title: 'Duotone',
                           );
-                          if (picked == null) return;
+                          if (picked == null || !mounted) return;
                           widget.onToggle(() => e.duotoneColor = picked.color);
                           setState(() {});
                         },
@@ -431,7 +431,7 @@ class _EffectsSheetState extends State<EffectsSheet> {
                         allowGradient: false,
                         title: 'Border color',
                       );
-                      if (picked == null) return;
+                      if (picked == null || !mounted) return;
                       widget.onToggle(() {
                         e.strokeColor = picked.color;
                         if (e.strokeWidth == 0) e.strokeWidth = 6;

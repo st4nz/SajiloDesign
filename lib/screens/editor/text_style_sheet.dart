@@ -61,6 +61,7 @@ class TextStyleSheet extends StatefulWidget {
 
 class _TextStyleSheetState extends State<TextStyleSheet> {
   void _toggle(void Function() fn) {
+    if (!mounted) return;
     widget.onToggle(fn);
     setState(() {});
   }

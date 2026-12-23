@@ -319,6 +319,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           ),
                           onPressed: () async {
                             await FontStore.remove(font);
+                            if (!context.mounted) return;
                             setModal(() {});
                             if (mounted) setState(() {});
                           },
