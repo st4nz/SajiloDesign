@@ -20,21 +20,21 @@ import 'widgets/update_prompt.dart';
 
 ThemeData _buildTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
+  const red = Color(0xFFD62828);
+  const brightRed = Color(0xFFEF4444);
   const surface = Color(0xFFFFFFFF);
   const softSurface = Color(0xFFF3F4F6);
   const ink = Color(0xFF111214);
   const mutedInk = Color(0xFF6B7280);
   const hairline = Color(0xFFECEEF1);
 
-  // The accent is deliberately neutral ink: no red anywhere in the UI —
-  // primary colors icons, sliders, active states and filled buttons.
-  final scheme = ColorScheme.fromSeed(seedColor: ink, brightness: brightness)
+  final scheme = ColorScheme.fromSeed(seedColor: red, brightness: brightness)
       .copyWith(
-        primary: ink,
+        primary: red,
         onPrimary: Colors.white,
-        secondary: ink,
+        secondary: brightRed,
         onSecondary: Colors.white,
-        tertiary: const Color(0xFF565B66),
+        tertiary: const Color(0xFF8F1D1D),
         surface: isDark ? const Color(0xFF111214) : surface,
         onSurface: isDark ? const Color(0xFFF5F6F8) : ink,
         onSurfaceVariant: isDark ? const Color(0xFF9CA3AF) : mutedInk,
