@@ -318,11 +318,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
                       onSubmitted: _onQuerySubmitted,
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 22),
-                    tooltip: 'Close',
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
                 ],
               ),
             ),
