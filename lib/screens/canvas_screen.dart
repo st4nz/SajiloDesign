@@ -2372,6 +2372,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(18),
+                          ),
                           border: Border(
                             top: BorderSide(
                               color: theme.colorScheme.outlineVariant,
@@ -2392,14 +2395,35 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           maxChildSize: 1,
                           snap: true,
                           snapSizes: const [1.0],
-                          builder: (context, scrollController) =>
-                              MediaQuery.removePadding(
-                                context: context,
-                                removeBottom: true,
-                                child: _buildElementsPanel(
-                                  scrollController: scrollController,
+                          builder: (context, scrollController) => Column(
+                            children: [
+                              // Grab-handle affordance: the panel is dismissed
+                              // by dragging its content down, Canva-style.
+                              SizedBox(
+                                height: 16,
+                                width: double.infinity,
+                                child: Center(
+                                  child: Container(
+                                    width: 40,
+                                    height: 4,
+                                    decoration: BoxDecoration(
+                                      color: theme.colorScheme.outlineVariant,
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
                                 ),
                               ),
+                              Expanded(
+                                child: MediaQuery.removePadding(
+                                  context: context,
+                                  removeBottom: true,
+                                  child: _buildElementsPanel(
+                                    scrollController: scrollController,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     EditorBottomBar(
