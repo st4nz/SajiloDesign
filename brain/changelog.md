@@ -35,10 +35,12 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **elements:** Stop sheet collapse below search bar height to avoid overflow (5fde678)
 - **splash:** Scale brand lockup in narrow viewports so it never overflows (5328a2f)
 
 ### Documentation
 
+- **changelog:** Note elements panel swipe dismiss (1e8e64c)
 - **changelog:** Note inline elements panel (68b381c)
 - **changelog:** Note elements search bar spacing (f634a2d)
 - **changelog:** Note elements close button removal (b4da8e3)
