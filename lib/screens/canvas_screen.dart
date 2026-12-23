@@ -826,8 +826,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
     ];
   }
 
-  /// Canva-style transparency sheet for the selected element.
+  /// Canva-style transparency sheet for the selected element. The scale runs
+  /// 0 (opaque) to 100 (invisible) with minus/plus steppers either side.
   Future<void> _showTransparencySheet(EditorElement el) {
+    double opacityFor(int transparency) =>
+        (1 - transparency.clamp(0, 100) / 100).clamp(0.0, 1.0);
+    int transparencyOf(double opacity) =>
+        ((1 - opacity.clamp(0.0, 1.0)) * 100).round();
+
     return GlassModalSheet.show<void>(
       barrierColor: Colors.transparent,
       context: context,
@@ -836,29 +842,79 @@ class _CanvasScreenState extends State<CanvasScreen> {
       builder: (sheetContext) => Material(
         type: MaterialType.transparency,
         child: StatefulBuilder(
-          builder: (context, setSheet) => Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Transparency',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Slider(
-                  value: el.opacity.clamp(0.0, 1.0),
-                  onChangeStart: (_) => _startGesture(),
-                  onChanged: (v) {
-                    el.opacity = v;
-                    _updateElementLive(el);
-                    setSheet(() {});
-                  },
-                  onChangeEnd: (_) => _endGesture(),
-                ),
-              ],
-            ),
-          ),
+          builder: (context, setSheet) {
+            final theme = Theme.of(context);
+            final pct = transparencyOf(el.opacity);
+            void step(int delta) {
+              _mutate(() {
+                el.opacity = opacityFor(pct + delta);
+              });
+              setSheet(() {});
+            }
+
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Transparency',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      Container(
+                        width: 56,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                        ),
+                        child: Text('$pct%', style: theme.textTheme.titleSmall),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      _StepButton(
+                        icon: Icons.remove,
+                        tooltip: 'Less transparent',
+                        onTap: pct <= 0 ? null : () => step(-5),
+                      ),
+                      Expanded(
+                        child: Slider(
+                          key: const ValueKey('transparency-slider'),
+                          value: pct.toDouble(),
+                          min: 0,
+                          max: 100,
+                          divisions: 20,
+                          label: '$pct%',
+                          onChangeStart: (_) => _startGesture(),
+                          onChanged: (v) {
+                            el.opacity = opacityFor(v.round());
+                            _updateElementLive(el);
+                            setSheet(() {});
+                          },
+                          onChangeEnd: (_) => _endGesture(),
+                        ),
+                      ),
+                      _StepButton(
+                        icon: Icons.add,
+                        tooltip: 'More transparent',
+                        onTap: pct >= 100 ? null : () => step(5),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -2787,6 +2843,48 @@ class _CanvasScreenState extends State<CanvasScreen> {
                   ],
                 );
               },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Circular minus/plus stepper used beside sliders in editor sheets.
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.white,
+        shape: CircleBorder(
+          side: BorderSide(
+            color: enabled ? Colors.black26 : const Color(0xFFE5E7EB),
+          ),
+        ),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(
+              icon,
+              size: 20,
+              color: enabled ? Colors.black : Colors.black26,
             ),
           ),
         ),

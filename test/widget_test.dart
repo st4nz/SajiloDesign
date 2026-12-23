@@ -599,9 +599,7 @@ void main() {
       expect(find.text('Double-tap to edit'), findsNothing);
 
       // Undo still works from the toolbar.
-      await tester.tap(
-        find.byIcon(PhosphorIconsRegular.arrowCounterClockwise),
-      );
+      await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
       await tester.pumpAndSettle();
       expect(find.text('Double-tap to edit'), findsOneWidget);
     },
@@ -1070,6 +1068,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('transparency sheet has a 0-100 scale with steppers', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'transparency_scale',
+      title: 'Transparency scale',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Transparency'));
+    await tester.pumpAndSettle();
+
+    // Opaque element starts at 0% transparency.
+    expect(find.text('0%'), findsOneWidget);
+    final sliderFinder = find.byKey(const ValueKey('transparency-slider'));
+    final slider = tester.widget<Slider>(sliderFinder);
+    expect(slider.min, 0);
+    expect(slider.max, 100);
+
+    // Plus steps toward transparent, minus steps back.
+    await tester.tap(find.byTooltip('More transparent'));
+    await tester.pumpAndSettle();
+    expect(find.text('5%'), findsOneWidget);
+    await tester.tap(find.byTooltip('More transparent'));
+    await tester.pumpAndSettle();
+    expect(find.text('10%'), findsOneWidget);
+    await tester.tap(find.byTooltip('Less transparent'));
+    await tester.pumpAndSettle();
+    expect(find.text('5%'), findsOneWidget);
+
+    // Dragging to the far right makes the element fully transparent.
+    await tester.drag(sliderFinder, const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.byIcon(Icons.add), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final saved = (await DraftStore.load()).single;
+    expect(saved.elements.single.opacity, 0);
+  });
+
   testWidgets('Elements opens inline while the bottom toolbar stays visible', (
     tester,
   ) async {
@@ -1104,39 +1156,40 @@ void main() {
     expect(find.byType(EditorBottomBar), findsOneWidget);
   });
 
-  testWidgets('adding from the inline Elements panel keeps the sheet attached', (
-    tester,
-  ) async {
-    final draft = Draft(
-      id: 'elements_add',
-      title: 'Elements add',
-      width: 1080,
-      height: 1080,
-      createdAt: DateTime(2026, 12, 20),
-      updatedAt: DateTime(2026, 12, 20),
-    );
-    await tester.pumpWidget(
-      LiquidGlassWidgets.wrap(
-        theme: const GlassThemeData.minimal(),
-        brightnessResolver: Theme.maybeBrightnessOf,
-        child: MaterialApp(home: CanvasScreen(draft: draft)),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'adding from the inline Elements panel keeps the sheet attached',
+    (tester) async {
+      final draft = Draft(
+        id: 'elements_add',
+        title: 'Elements add',
+        width: 1080,
+        height: 1080,
+        createdAt: DateTime(2026, 12, 20),
+        updatedAt: DateTime(2026, 12, 20),
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(home: CanvasScreen(draft: draft)),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Elements'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Elements'));
+      await tester.pumpAndSettle();
 
-    // Adding a shape selects it, which floats the action pill over the canvas
-    // while the panel stays open; the sheet must not be re-created (its
-    // controller asserts when attached to two states at once).
-    await tester.enterText(find.byType(EditableText), 'star');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Star').first);
-    await tester.pumpAndSettle();
+      // Adding a shape selects it, which floats the action pill over the canvas
+      // while the panel stays open; the sheet must not be re-created (its
+      // controller asserts when attached to two states at once).
+      await tester.enterText(find.byType(EditableText), 'star');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Star').first);
+      await tester.pumpAndSettle();
 
-    expect(tester.takeException(), isNull);
-    expect(find.byType(ElementsSheet), findsOneWidget);
-    expect(find.byType(ElementActionPill), findsOneWidget);
-  });
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ElementsSheet), findsOneWidget);
+      expect(find.byType(ElementActionPill), findsOneWidget);
+    },
+  );
 }
