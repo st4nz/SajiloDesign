@@ -36,6 +36,7 @@ import 'editor/corners_sheet.dart';
 import 'editor/element_action_pill.dart';
 import 'editor/effects_sheet.dart';
 import 'editor/export_sheet.dart';
+import 'editor/nudge_sheet.dart';
 import 'editor/selection_more_sheet.dart';
 import 'editor/text_style_sheet.dart';
 
@@ -746,6 +747,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
             _openCornersSheet(el);
           },
         ),
+      MoreAction(
+        icon: Icons.control_camera,
+        label: 'Nudge',
+        onTap: () {
+          Navigator.of(sheetContext).pop();
+          _openNudgeSheet(el);
+        },
+      ),
       if (el.type == ElementType.image)
         MoreAction(
           icon: Icons.tune_rounded,
@@ -1023,6 +1032,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
         onTap: () => _showAlignSheet(el),
       ),
       EditorBarAction(
+        icon: Icons.control_camera,
+        label: 'Nudge',
+        onTap: () => _openNudgeSheet(el),
+      ),
+      EditorBarAction(
         icon: PhosphorIconsRegular.stack,
         label: 'Layers',
         onTap: _showLayersSheet,
@@ -1181,6 +1195,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
       onLiveUpdate: () => _updateElementLive(el),
       onGestureStart: _startGesture,
       onGestureEnd: _endGesture,
+    );
+  }
+
+  void _openNudgeSheet(EditorElement el) {
+    NudgeSheet.show(
+      context,
+      onStart: _startGesture,
+      onStep: (dx, dy) {
+        if (el.locked) return;
+        el.x += dx * NudgeSheet.step;
+        el.y += dy * NudgeSheet.step;
+        _updateElementLive(el);
+      },
+      onEnd: _endGesture,
     );
   }
 
@@ -3049,36 +3077,6 @@ class _AlignSheetBodyState extends State<_AlignSheetBody> {
                   setState(() {});
                 },
                 child: Text(label),
-              ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Text('Nudge', style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final (label, dx, dy) in const [
-              ('← 1', -1.0, 0.0),
-              ('→ 1', 1.0, 0.0),
-              ('↑ 1', 0.0, -1.0),
-              ('↓ 1', 0.0, 1.0),
-              ('← 10', -10.0, 0.0),
-              ('→ 10', 10.0, 0.0),
-              ('↑ 10', 0.0, -10.0),
-              ('↓ 10', 0.0, 10.0),
-            ])
-              ActionChip(
-                label: Text(label),
-                onPressed: () {
-                  widget.mutate(() {
-                    el.x += dx;
-                    el.y += dy;
-                  });
-                  xCtrl.text = el.x.toStringAsFixed(0);
-                  yCtrl.text = el.y.toStringAsFixed(0);
-                  setState(() {});
-                },
               ),
           ],
         ),
