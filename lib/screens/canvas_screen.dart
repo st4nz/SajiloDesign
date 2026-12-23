@@ -2340,24 +2340,36 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                           ),
                                           child: Column(
                                             children: [
-                                              // Grab-handle affordance: the panel is
-                                              // dismissed by dragging its content
-                                              // down, Canva-style.
+                                              // Grab handle: attached to the
+                                              // sheet's scroll controller so
+                                              // pulling it up expands the panel
+                                              // and pushing down dismisses it.
                                               SizedBox(
-                                                height: 16,
+                                                height: 28,
                                                 width: double.infinity,
-                                                child: Center(
-                                                  child: Container(
-                                                    width: 40,
-                                                    height: 4,
-                                                    decoration: BoxDecoration(
-                                                      color: theme
-                                                          .colorScheme
-                                                          .outlineVariant,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            2,
-                                                          ),
+                                                child: SingleChildScrollView(
+                                                  controller: scrollController,
+                                                  physics:
+                                                      const ClampingScrollPhysics(),
+                                                  child: SizedBox(
+                                                    key: const Key(
+                                                      'elements_drag_handle',
+                                                    ),
+                                                    height: 28,
+                                                    child: Center(
+                                                      child: Container(
+                                                        width: 40,
+                                                        height: 4,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: theme
+                                                              .colorScheme
+                                                              .outlineVariant,
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(2),
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
