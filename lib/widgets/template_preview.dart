@@ -185,7 +185,6 @@ class _PreviewLayer extends StatelessWidget {
                 path: path,
                 fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
                 fallbackColor: e.color,
-                checkFileExists: true,
                 fallbackIconSize: (e.width * scale * (isCircle ? 0.34 : 0.16))
                     .clamp(8.0, 28.0),
               )

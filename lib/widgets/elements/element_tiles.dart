@@ -274,7 +274,6 @@ class RecentElementTile extends StatelessWidget {
             path: entry.value,
             width: 58,
             height: 58,
-            checkFileExists: true,
           ),
         );
     }

@@ -18,7 +18,6 @@ class ElementImage extends StatelessWidget {
     this.cacheWidth,
     this.fallbackColor = const Color(0xFFD9DEE3),
     this.fallbackIconSize = 24,
-    this.checkFileExists = false,
   });
 
   final String? path;
@@ -28,7 +27,6 @@ class ElementImage extends StatelessWidget {
   final int? cacheWidth;
   final Color fallbackColor;
   final double fallbackIconSize;
-  final bool checkFileExists;
 
   Widget _fallback() => Container(
     width: width,
@@ -70,11 +68,8 @@ class ElementImage extends StatelessWidget {
 
     if (kIsWeb) return _fallback();
 
-    final file = File(p);
-    if (checkFileExists && !file.existsSync()) return _fallback();
-
     return Image.file(
-      file,
+      File(p),
       width: width,
       height: height,
       fit: fit,

@@ -6,7 +6,6 @@ import 'package:path_provider/path_provider.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
-import '../models/editor_element.dart';
 import '../services/font_store.dart';
 import '../widgets/element_image.dart';
 import '../widgets/template_preview.dart';
@@ -48,6 +47,41 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  Future<void> _clearUploads() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('Clear uploads?'),
+        content: const Text(
+          'Every saved upload is deleted from this phone. This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final base = await getApplicationDocumentsDirectory();
+      final dir = Directory('${base.path}/uploads');
+      if (await dir.exists()) {
+        await for (final entity in dir.list()) {
+          if (entity is File) await entity.delete();
+        }
+      }
+    } catch (_) {
+      // Best-effort outside real devices (e.g., web or widget tests).
+    }
+    await _loadUploads();
+  }
+
   Future<void> _showUploadsSheet() async {
     await _loadUploads();
     if (!mounted) return;
@@ -55,187 +89,78 @@ class _LibraryScreenState extends State<LibraryScreen> {
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (context) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('My uploads', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 12),
-              if (_uploads.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 28),
-                  child: Center(
-                    child: Text(
-                      'Photos you add in the editor show up here.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                )
-              else
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 320),
-                  child: GridView.builder(
-                    shrinkWrap: true,
-                    itemCount: _uploads.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                        ),
-                    itemBuilder: (context, i) => ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: ElementImage(
-                        path: _uploads[i].path,
-                        fit: BoxFit.cover,
-                        checkFileExists: true,
-                        cacheWidth: 300,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showBackgroundsSheet() async {
-    const swatches = <Color>[
-      Color(0xFFFFFFFF),
-      Color(0xFF111214),
-      Color(0xFFC40D1E),
-      Color(0xFFD62828),
-      Color(0xFFF6C644),
-      Color(0xFF1D4ED8),
-      Color(0xFF0F766E),
-      Color(0xFFE7B67B),
-      Color(0xFFFDF2F2),
-      Color(0xFF1E293B),
-    ];
-    await GlassModalSheet.show<void>(
-      context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (context) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Backgrounds',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Pick any color or fade scrim inside the editor.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (context, setModal) {
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final color in swatches)
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.black.withValues(alpha: .10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'My uploads',
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showShapesSheet() async {
-    const emojis = ['😀', '🔥', '✨', '❤️', '⭐', '🎉', '📸', '🚀'];
-    await GlassModalSheet.show<void>(
-      context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (context) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Stickers & shapes',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final shape in ShapeType.values)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
+                      if (_uploads.isNotEmpty)
+                        TextButton(
+                          onPressed: () async {
+                            await _clearUploads();
+                            if (context.mounted) setModal(() {});
+                          },
+                          child: const Text('Clear uploads'),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (_uploads.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      child: Center(
+                        child: Text(
+                          'Photos you add in the editor show up here.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        shape.name,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
+                    )
+                  else
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 320),
+                      child: GridView.builder(
+                        shrinkWrap: true,
+                        itemCount: _uploads.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              crossAxisSpacing: 8,
+                              mainAxisSpacing: 8,
                             ),
+                        itemBuilder: (context, i) => ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: ElementImage(
+                            path: _uploads[i].path,
+                            fit: BoxFit.cover,
+                            cacheWidth: 300,
+                          ),
+                        ),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final emoji in emojis)
-                    Container(
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(emoji, style: const TextStyle(fontSize: 22)),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -396,20 +321,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 '${templates.length} included templates',
                 const Color(0xFF1D4ED8),
                 widget.onShowTemplates,
-              ),
-              _tile(
-                PhosphorIconsRegular.wall,
-                'Backgrounds',
-                'Solid colors & gradients',
-                const Color(0xFF0F766E),
-                _showBackgroundsSheet,
-              ),
-              _tile(
-                PhosphorIconsRegular.smiley,
-                'Stickers & shapes',
-                '${ShapeType.values.length} shapes & 8 emoji',
-                const Color(0xFFBE185D),
-                _showShapesSheet,
               ),
               _tile(
                 PhosphorIconsRegular.textAa,
