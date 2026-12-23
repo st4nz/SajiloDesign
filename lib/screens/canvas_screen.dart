@@ -1271,60 +1271,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showAlignSheet(EditorElement el) async {
-    final width = _draft.width.toDouble();
-    final height = _draft.height.toDouble();
-    final xCtrl = TextEditingController(text: el.x.toStringAsFixed(0));
-    final yCtrl = TextEditingController(text: el.y.toStringAsFixed(0));
-    final wCtrl = TextEditingController(text: el.width.toStringAsFixed(0));
-    final hCtrl = TextEditingController(text: el.height.toStringAsFixed(0));
-    final rotCtrl = TextEditingController(
-      text: (el.rotation * 180 / math.pi).toStringAsFixed(1),
-    );
-
-    double? read(TextEditingController c) => double.tryParse(c.text.trim());
-
-    void syncRotationField() {
-      rotCtrl.text = (el.rotation * 180 / math.pi).toStringAsFixed(1);
-    }
-
-    void applyFields() {
-      final x = read(xCtrl);
-      final y = read(yCtrl);
-      final w = read(wCtrl);
-      final h = read(hCtrl);
-      final rot = read(rotCtrl);
-      _mutate(() {
-        if (x != null) el.x = x;
-        if (y != null) el.y = y;
-        if (w != null) el.width = w.clamp(20.0, 10000.0);
-        if (h != null) el.height = h.clamp(20.0, 10000.0);
-        if (rot != null) el.rotation = rot * math.pi / 180;
-      });
-    }
-
-    Widget numberField(String label, TextEditingController c) => Expanded(
-      child: TextField(
-        controller: c,
-        keyboardType: const TextInputType.numberWithOptions(
-          decimal: true,
-          signed: true,
-        ),
-        decoration: InputDecoration(
-          labelText: label,
-          isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-      ),
-    );
-
-    final options = <(String, double?, double?)>[
-      ('Left', 0, null),
-      ('Center', (width - el.width) / 2, null),
-      ('Right', width - el.width, null),
-      ('Top', null, 0),
-      ('Middle', null, (height - el.height) / 2),
-      ('Bottom', null, height - el.height),
-    ];
     await GlassModalSheet.show<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
@@ -1335,130 +1281,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
           top: false,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-            child: StatefulBuilder(
-              builder: (context, setModal) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Position & size',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      numberField('X', xCtrl),
-                      const SizedBox(width: 8),
-                      numberField('Y', yCtrl),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      numberField('W', wCtrl),
-                      const SizedBox(width: 8),
-                      numberField('H', hCtrl),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      numberField('Rotation °', rotCtrl),
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: () {
-                          _mutate(() => el.rotation -= math.pi / 2);
-                          syncRotationField();
-                          setModal(() {});
-                        },
-                        child: const Text('−90°'),
-                      ),
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: () {
-                          _mutate(() => el.rotation += math.pi / 2);
-                          syncRotationField();
-                          setModal(() {});
-                        },
-                        child: const Text('+90°'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: applyFields,
-                      child: const Text('Apply'),
-                    ),
-                  ),
-                  const Divider(height: 24),
-                  Text(
-                    'Align to canvas',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final (label, x, y) in options)
-                        OutlinedButton(
-                          onPressed: () {
-                            _mutate(() {
-                              if (x != null) el.x = x;
-                              if (y != null) el.y = y;
-                            });
-                            xCtrl.text = el.x.toStringAsFixed(0);
-                            yCtrl.text = el.y.toStringAsFixed(0);
-                            setModal(() {});
-                          },
-                          child: Text(label),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text('Nudge', style: Theme.of(context).textTheme.labelLarge),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final (label, dx, dy) in const [
-                        ('← 1', -1.0, 0.0),
-                        ('→ 1', 1.0, 0.0),
-                        ('↑ 1', 0.0, -1.0),
-                        ('↓ 1', 0.0, 1.0),
-                        ('← 10', -10.0, 0.0),
-                        ('→ 10', 10.0, 0.0),
-                        ('↑ 10', 0.0, -10.0),
-                        ('↓ 10', 0.0, 10.0),
-                      ])
-                        ActionChip(
-                          label: Text(label),
-                          onPressed: () {
-                            _mutate(() {
-                              el.x += dx;
-                              el.y += dy;
-                            });
-                            xCtrl.text = el.x.toStringAsFixed(0);
-                            yCtrl.text = el.y.toStringAsFixed(0);
-                            setModal(() {});
-                          },
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+            child: _AlignSheetBody(
+              element: el,
+              designWidth: _draft.width.toDouble(),
+              designHeight: _draft.height.toDouble(),
+              mutate: _mutate,
             ),
           ),
         ),
       ),
     );
-    xCtrl.dispose();
-    yCtrl.dispose();
-    wCtrl.dispose();
-    hCtrl.dispose();
-    rotCtrl.dispose();
   }
 
   Future<void> _showMultiAlignSheet() async {
@@ -2789,6 +2621,209 @@ class _CanvasScreenState extends State<CanvasScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Position & size sheet content. Owns its text controllers so they are
+/// disposed when the sheet content unmounts (after the exit animation) rather
+/// than when show()'s future completes, which happens while the sheet is
+/// still animating out and may rebuild once more.
+class _AlignSheetBody extends StatefulWidget {
+  const _AlignSheetBody({
+    required this.element,
+    required this.designWidth,
+    required this.designHeight,
+    required this.mutate,
+  });
+
+  final EditorElement element;
+  final double designWidth;
+  final double designHeight;
+  final void Function(void Function()) mutate;
+
+  @override
+  State<_AlignSheetBody> createState() => _AlignSheetBodyState();
+}
+
+class _AlignSheetBodyState extends State<_AlignSheetBody> {
+  late final EditorElement el = widget.element;
+  late final TextEditingController xCtrl = TextEditingController(
+    text: el.x.toStringAsFixed(0),
+  );
+  late final TextEditingController yCtrl = TextEditingController(
+    text: el.y.toStringAsFixed(0),
+  );
+  late final TextEditingController wCtrl = TextEditingController(
+    text: el.width.toStringAsFixed(0),
+  );
+  late final TextEditingController hCtrl = TextEditingController(
+    text: el.height.toStringAsFixed(0),
+  );
+  late final TextEditingController rotCtrl = TextEditingController(
+    text: (el.rotation * 180 / math.pi).toStringAsFixed(1),
+  );
+
+  double? read(TextEditingController c) => double.tryParse(c.text.trim());
+
+  void applyFields() {
+    final x = read(xCtrl);
+    final y = read(yCtrl);
+    final w = read(wCtrl);
+    final h = read(hCtrl);
+    final rot = read(rotCtrl);
+    widget.mutate(() {
+      if (x != null) el.x = x;
+      if (y != null) el.y = y;
+      if (w != null) el.width = w.clamp(20.0, 10000.0);
+      if (h != null) el.height = h.clamp(20.0, 10000.0);
+      if (rot != null) el.rotation = rot * math.pi / 180;
+    });
+  }
+
+  Widget numberField(String label, TextEditingController c) => Expanded(
+    child: TextField(
+      controller: c,
+      keyboardType: const TextInputType.numberWithOptions(
+        decimal: true,
+        signed: true,
+      ),
+      decoration: InputDecoration(
+        labelText: label,
+        isDense: true,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+    ),
+  );
+
+  @override
+  void dispose() {
+    xCtrl.dispose();
+    yCtrl.dispose();
+    wCtrl.dispose();
+    hCtrl.dispose();
+    rotCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = widget.designWidth;
+    final height = widget.designHeight;
+    final options = <(String, double?, double?)>[
+      ('Left', 0, null),
+      ('Center', (width - el.width) / 2, null),
+      ('Right', width - el.width, null),
+      ('Top', null, 0),
+      ('Middle', null, (height - el.height) / 2),
+      ('Bottom', null, height - el.height),
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Position & size', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            numberField('X', xCtrl),
+            const SizedBox(width: 8),
+            numberField('Y', yCtrl),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            numberField('W', wCtrl),
+            const SizedBox(width: 8),
+            numberField('H', hCtrl),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            numberField('Rotation °', rotCtrl),
+            const SizedBox(width: 8),
+            OutlinedButton(
+              onPressed: () {
+                widget.mutate(() => el.rotation -= math.pi / 2);
+                rotCtrl.text = (el.rotation * 180 / math.pi).toStringAsFixed(1);
+                setState(() {});
+              },
+              child: const Text('−90°'),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton(
+              onPressed: () {
+                widget.mutate(() => el.rotation += math.pi / 2);
+                rotCtrl.text = (el.rotation * 180 / math.pi).toStringAsFixed(1);
+                setState(() {});
+              },
+              child: const Text('+90°'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: applyFields,
+            child: const Text('Apply'),
+          ),
+        ),
+        const Divider(height: 24),
+        Text('Align to canvas', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (label, x, y) in options)
+              OutlinedButton(
+                onPressed: () {
+                  widget.mutate(() {
+                    if (x != null) el.x = x;
+                    if (y != null) el.y = y;
+                  });
+                  xCtrl.text = el.x.toStringAsFixed(0);
+                  yCtrl.text = el.y.toStringAsFixed(0);
+                  setState(() {});
+                },
+                child: Text(label),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Text('Nudge', style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final (label, dx, dy) in const [
+              ('← 1', -1.0, 0.0),
+              ('→ 1', 1.0, 0.0),
+              ('↑ 1', 0.0, -1.0),
+              ('↓ 1', 0.0, 1.0),
+              ('← 10', -10.0, 0.0),
+              ('→ 10', 10.0, 0.0),
+              ('↑ 10', 0.0, -10.0),
+              ('↓ 10', 0.0, 10.0),
+            ])
+              ActionChip(
+                label: Text(label),
+                onPressed: () {
+                  widget.mutate(() {
+                    el.x += dx;
+                    el.y += dy;
+                  });
+                  xCtrl.text = el.x.toStringAsFixed(0);
+                  yCtrl.text = el.y.toStringAsFixed(0);
+                  setState(() {});
+                },
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
