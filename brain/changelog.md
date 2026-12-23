@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **elements:** Open as inline panel above the toolbar so it stays visible (9c75ac6)
 - **editor:** Local version history with restore (4c0797d)
 - **grids:** Choose spacing and corner radius when adding a grid (8d79034)
 - **shapes:** Fill toggle and shadows for shapes and images (7902331)
@@ -37,6 +38,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note elements search bar spacing (f634a2d)
 - **changelog:** Note elements close button removal (b4da8e3)
 - **changelog:** Note elements sheet title removal (90d88a5)
 - **changelog:** Note splash overflow fix under Unreleased (1ba3870)
