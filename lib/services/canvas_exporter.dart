@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data' show BytesBuilder;
 import 'dart:ui' as ui;
 
@@ -55,14 +56,31 @@ class CanvasExporter {
     return '${base}_${DateTime.now().millisecondsSinceEpoch}.${options.extension}';
   }
 
-  /// Captures [boundary] at exact [designWidth] * [options.scale] resolution.
+  /// Ceiling for one export so a 4000 px design at 3× cannot exhaust memory on
+  /// a phone: ~24 MP RGBA (96 MB) and the usual GPU texture limit per side.
+  static const _maxOutputPixels = 24000000;
+  static const _maxOutputSide = 8192;
+
+  /// Captures [boundary] at exact [designWidth] * [options.scale] resolution,
+  /// limited only by what the device can actually allocate.
   static Future<Uint8List> encodeBoundary({
     required RenderRepaintBoundary boundary,
     required int designWidth,
     required ExportOptions options,
   }) async {
     final targetWidth = options.outputWidth(designWidth).toDouble();
-    final pixelRatio = (targetWidth / boundary.size.width).clamp(0.25, 6.0);
+    final size = boundary.size;
+    var pixelRatio = targetWidth / size.width;
+    if (size.width > 0 && size.height > 0) {
+      pixelRatio = math.min(
+        pixelRatio,
+        math.min(
+          math.sqrt(_maxOutputPixels / (size.width * size.height)),
+          _maxOutputSide / math.max(size.width, size.height),
+        ),
+      );
+    }
+    if (pixelRatio < 0.25) pixelRatio = 0.25;
     final image = await boundary.toImage(pixelRatio: pixelRatio);
     try {
       return await encodeImage(image, options);
