@@ -133,9 +133,7 @@ class _IconAction extends StatelessWidget {
             child: Icon(
               icon,
               size: emphasized ? 24 : 22,
-              color: emphasized
-                  ? theme.colorScheme.onSurface
-                  : theme.colorScheme.onSurfaceVariant,
+              color: Colors.black,
             ),
           ),
         ),
