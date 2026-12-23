@@ -35,6 +35,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **editor:** Pure black icons in the contextual bottom bar (4644382)
 - Revert "feat(theme): replace red accent with neutral ink so no icon or control renders red" (bad5252)
 - Revert "docs(changelog): note neutral accent" (461d3da)
 - **editor:** Drop the delete toast; undo stays on the toolbar (5dbf89b)
@@ -55,6 +56,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note contextual bar redesign (c7db72e)
 - **changelog:** Note icon color fix (dd49578)
 - **changelog:** Note neutral accent (0ee1a43)
 - **changelog:** Note more-sheet redesign (97260b6)
