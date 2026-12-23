@@ -57,6 +57,7 @@ class ColorPickerSheet extends StatefulWidget {
     return showModalBottomSheet<ColorSelection>(
       context: context,
       isScrollControlled: true,
+      barrierColor: Colors.black26,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -255,11 +256,10 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
       children: [
         Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
             decoration: BoxDecoration(
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outlineVariant,
-              ),
+              color: Theme.of(context).colorScheme.surfaceContainerHighest
+                  .withValues(alpha: .6),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -303,11 +303,13 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                     onSubmitted: _commitHex,
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '${(_alpha * 100).round()} %',
                   style: const TextStyle(
                     fontFeatures: [FontFeature.tabularFigures()],
                     fontSize: 14,
+                    color: Colors.black54,
                   ),
                 ),
               ],
@@ -619,6 +621,14 @@ extension on _ColorPickerSheetState {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
+                // Checkerboard under the gradient: it shows through the
+                // transparent end and is covered by opaque color at the other.
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(13),
+                    child: CustomPaint(painter: _CheckerPainter()),
+                  ),
+                ),
                 Positioned.fill(
                   child: Container(
                     decoration: BoxDecoration(
@@ -627,13 +637,6 @@ extension on _ColorPickerSheetState {
                         colors: [hueColor.withValues(alpha: 0), hueColor],
                       ),
                     ),
-                  ),
-                ),
-                // Checkerboard shows through the transparent end.
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(13),
-                    child: CustomPaint(painter: _CheckerPainter()),
                   ),
                 ),
                 Positioned(
