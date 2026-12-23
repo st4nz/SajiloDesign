@@ -316,10 +316,61 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
-  void _addGrid(GridDefinition grid) {
+  Future<void> _addGrid(GridDefinition grid) async {
+    var gapRatio = 0.012;
+    var radius = 0.0;
+    final insert = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModal) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${grid.label} grid',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                _gridSlider(
+                  label: 'Spacing',
+                  value: gapRatio,
+                  min: 0,
+                  max: 0.06,
+                  valueText: '${(gapRatio * 100).round()}%',
+                  onChanged: (v) => setModal(() => gapRatio = v),
+                ),
+                _gridSlider(
+                  label: 'Corner radius',
+                  value: radius,
+                  min: 0,
+                  max: 60,
+                  valueText: '${radius.round()} px',
+                  onChanged: (v) => setModal(() => radius = v),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text('Add grid'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (insert != true) return;
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    final cells = grid.buildElements(w, h, _newId);
+    final cells = grid.buildElements(w, h, _newId, gapRatio: gapRatio);
+    for (final cell in cells) {
+      cell.borderRadius = radius;
+    }
     _mutate(() {
       var nextZ = _elements.isEmpty
           ? 0
@@ -330,6 +381,29 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _draft = _draft.copyWith(elements: [..._elements, ...cells]);
       _selectOnly(cells.isEmpty ? null : cells.first.id);
     });
+  }
+
+  Widget _gridSlider({
+    required String label,
+    required double value,
+    required double min,
+    required double max,
+    required String valueText,
+    required ValueChanged<double> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+            const Spacer(),
+            Text(valueText, style: const TextStyle(fontSize: 12)),
+          ],
+        ),
+        Slider(value: value, min: min, max: max, onChanged: onChanged),
+      ],
+    );
   }
 
   Future<Directory> _uploadsDir() async {
