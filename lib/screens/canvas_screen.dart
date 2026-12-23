@@ -21,10 +21,8 @@ import '../services/draft_store.dart';
 import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
 import '../widgets/color_picker_sheet.dart';
-import '../widgets/element_image.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/glass_surface.dart';
-import '../widgets/shape_painter.dart';
 import 'editor/editor_bottom_bar.dart';
 import 'editor/bar_action_icons.dart';
 import 'editor/canvas_overlay_painter.dart';
@@ -34,6 +32,7 @@ import 'editor/corners_sheet.dart';
 import 'editor/element_action_pill.dart';
 import 'editor/effects_sheet.dart';
 import 'editor/grid_options_sheet.dart';
+import 'editor/layers_sheet.dart';
 import 'editor/export_sheet.dart';
 import 'editor/font_picker_sheet.dart';
 import 'editor/multi_align_sheet.dart';
@@ -1490,136 +1489,33 @@ class _CanvasScreenState extends State<CanvasScreen> {
       barrierColor: Colors.transparent,
       context: context,
       isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModal) => ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.6,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Layers',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Long-press to multi-select · ⋮ to rename.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Flexible(
-                child: ReorderableListView(
-                  shrinkWrap: true,
-                  onReorderItem: (oldIndex, newIndex) {
-                    _mutate(() {
-                      final display = _elements.reversed.toList();
-                      final item = display.removeAt(oldIndex);
-                      display.insert(newIndex, item);
-                      _elements
-                        ..clear()
-                        ..addAll(display.reversed);
-                      for (int i = 0; i < _elements.length; i++) {
-                        _elements[i].zIndex = i;
-                      }
-                      _draft = _draft.copyWith(elements: [..._elements]);
-                    });
-                    setModal(() {});
-                  },
-                  children: [
-                    for (final e in _elements.reversed)
-                      ListTile(
-                        key: ValueKey(e.id),
-                        leading: _layerThumb(e),
-                        title: Text(_labelFor(e)),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: Icon(
-                                e.visible
-                                    ? PhosphorIconsRegular.eye
-                                    : PhosphorIconsRegular.eyeSlash,
-                              ),
-                              onPressed: () {
-                                _updateElement(
-                                  e,
-                                  () => e.visible = !e.visible,
-                                );
-                                setModal(() {});
-                              },
-                            ),
-                            IconButton(
-                              isSelected: e.locked,
-                              icon: const Icon(PhosphorIconsRegular.lockSimple),
-                              tooltip: e.locked ? 'Unlock' : 'Lock',
-                              onPressed: () {
-                                _updateElement(e, () => e.locked = !e.locked);
-                                setModal(() {});
-                              },
-                            ),
-                            PopupMenuButton<String>(
-                              onSelected: (value) {
-                                switch (value) {
-                                  case 'rename':
-                                    _renameElement(e, setModal);
-                                  case 'duplicate':
-                                    _duplicateElement(e);
-                                    setModal(() {});
-                                  case 'delete':
-                                    _mutate(() {
-                                      _draft = _draft.copyWith(
-                                        elements: _elements
-                                            .where((x) => x.id != e.id)
-                                            .toList(),
-                                      );
-                                      _selectedIds.remove(e.id);
-                                    });
-                                    setModal(() {});
-                                }
-                              },
-                              itemBuilder: (context) => const [
-                                PopupMenuItem(
-                                  value: 'rename',
-                                  child: Text('Rename'),
-                                ),
-                                PopupMenuItem(
-                                  value: 'duplicate',
-                                  child: Text('Duplicate'),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text('Delete'),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        selected: _selectedIds.contains(e.id),
-                        onTap: () {
-                          _selectElement(e);
-                          setModal(() {});
-                        },
-                        onLongPress: () {
-                          _selectElement(e, toggle: true);
-                          setModal(() {});
-                        },
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+      builder: (context) => LayersSheet(
+        elements: () => _elements,
+        selectedIds: _selectedIds,
+        onReorder: (oldIndex, newIndex) => _mutate(() {
+          final display = _elements.reversed.toList();
+          final item = display.removeAt(oldIndex);
+          display.insert(newIndex, item);
+          _elements
+            ..clear()
+            ..addAll(display.reversed);
+          for (var i = 0; i < _elements.length; i++) {
+            _elements[i].zIndex = i;
+          }
+          _draft = _draft.copyWith(elements: [..._elements]);
+        }),
+        onSelect: (e, toggle) => _selectElement(e, toggle: toggle),
+        onToggleVisible: (e) => _updateElement(e, () => e.visible = !e.visible),
+        onToggleLock: (e) => _updateElement(e, () => e.locked = !e.locked),
+        onRename: (e, name) =>
+            _mutate(() => e.name = name.isEmpty ? null : name),
+        onDuplicate: _duplicateElement,
+        onDelete: (e) => _mutate(() {
+          _draft = _draft.copyWith(
+            elements: _elements.where((x) => x.id != e.id).toList(),
+          );
+          _selectedIds.remove(e.id);
+        }),
       ),
     );
   }
@@ -1643,64 +1539,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     onRestore: _restoreVersion,
   );
 
-
-  String _labelFor(EditorElement e) {
-    final custom = e.name?.trim();
-    if (custom != null && custom.isNotEmpty) return custom;
-    return switch (e.type) {
-      ElementType.text => e.text.isEmpty ? 'Text' : e.text,
-      ElementType.image => 'Image',
-      ElementType.shape => e.shape?.name ?? 'Shape',
-    };
-  }
-
-  Widget _layerThumb(EditorElement e) {
-    const size = 40.0;
-    final Widget child = switch (e.type) {
-      ElementType.image => ElementImage(
-        path: e.imagePath,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        cacheWidth: 120,
-      ),
-      ElementType.shape => CustomPaint(
-        size: const Size(size, size),
-        painter: EditorShapePainter(e, 1),
-      ),
-      ElementType.text => ColoredBox(
-        color: Colors.white,
-        child: Center(
-          child: Text(
-            'T',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: e.color,
-            ),
-          ),
-        ),
-      ),
-    };
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: SizedBox(width: size, height: size, child: child),
-    );
-  }
-
-  Future<void> _renameElement(
-    EditorElement e,
-    void Function(void Function()) setModal,
-  ) async {
-    final name = await showDialog<String>(
-      barrierColor: Colors.transparent,
-      context: context,
-      builder: (context) => _RenameDialog(initial: e.name ?? _labelFor(e)),
-    );
-    if (name == null || !mounted) return;
-    _mutate(() => e.name = name.isEmpty ? null : name);
-    setModal(() {});
-  }
 
   Future<void> _handleTool(EditorTool tool) async {
     if (tool == EditorTool.elements) {
@@ -2476,51 +2314,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Circular minus/plus stepper used beside sliders in editor sheets.
-/// Rename-layer dialog body owning its text controller.
-class _RenameDialog extends StatefulWidget {
-  const _RenameDialog({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_RenameDialog> createState() => _RenameDialogState();
-}
-
-class _RenameDialogState extends State<_RenameDialog> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initial,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Rename layer'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: const InputDecoration(labelText: 'Name'),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _controller.text.trim()),
-          child: const Text('Rename'),
-        ),
-      ],
     );
   }
 }
