@@ -194,7 +194,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,7 +211,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
-                  _checkButton(),
+                  Positioned(right: 0, child: _checkButton()),
                 ],
               )
             else
@@ -529,7 +529,7 @@ extension on _ColorPickerSheetState {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        const height = 200.0;
+        const height = 170.0;
         void update(Offset local) {
           final saturation = (local.dx / width).clamp(0.0, 1.0);
           final value = 1 - (local.dy / height).clamp(0.0, 1.0);
@@ -579,8 +579,12 @@ extension on _ColorPickerSheetState {
                     ),
                   ),
                   Positioned(
-                    left: active.saturation * width - 13,
-                    top: (1 - active.value) * height - 13,
+                    left:
+                        (active.saturation * width).clamp(13.0, width - 13) -
+                        13,
+                    top:
+                        ((1 - active.value) * height).clamp(13.0, height - 13) -
+                        13,
                     child: const _RingKnob(size: 26),
                   ),
                 ],
@@ -634,7 +638,7 @@ extension on _ColorPickerSheetState {
                   ),
                 ),
                 Positioned(
-                  left: (hue / 360) * width - 11,
+                  left: ((hue / 360) * width).clamp(11.0, width - 11) - 11,
                   top: 2,
                   child: const _DotKnob(size: 22),
                 ),
@@ -688,7 +692,7 @@ extension on _ColorPickerSheetState {
                   ),
                 ),
                 Positioned(
-                  left: _alpha * width - 11,
+                  left: (_alpha * width).clamp(11.0, width - 11) - 11,
                   top: 2,
                   child: const _DotKnob(size: 22),
                 ),
