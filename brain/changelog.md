@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **shapes:** Add stroke styles with a Style panel (6603763)
 - **editor:** Pan element bottom edge above panels; no dimming over color picker (a36ccb0)
 - **editor:** Canva color flow — quick swatch strip above bar, compact gradient tab (5bd97b1)
 - **editor:** Canva-style color picker with live preview, alpha slider and gradient styles (6c22a7b)
@@ -84,6 +85,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note audit bugfixes (3cf69dc)
 - **changelog:** Note mounted guards (944b92f)
 - **changelog:** Note picker bugfixes (ff43f47)
 - **changelog:** Note bug-hunt fixes (7335881)
