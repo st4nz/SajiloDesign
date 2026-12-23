@@ -1028,6 +1028,45 @@ void main() {
     );
   });
 
+  testWidgets('selection more sheet and transparency sheet render sliders', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'more_sheet',
+      title: 'More sheet',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+
+    // The pill's more button opens the full contextual controls.
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(PhosphorIconsRegular.trash), findsAtLeastNWidgets(1));
+    expect(tester.takeException(), isNull);
+    // Dismiss by tapping the scrim above the fitted sheet.
+    await tester.tapAt(const Offset(50, 80));
+    await tester.pumpAndSettle();
+
+    // Transparency opens its own slider sheet.
+    await tester.tap(find.text('Transparency'));
+    await tester.pumpAndSettle();
+    expect(find.text('Transparency'), findsAtLeastNWidgets(1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Elements opens inline while the bottom toolbar stays visible', (
     tester,
   ) async {

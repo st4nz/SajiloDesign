@@ -712,28 +712,31 @@ class _CanvasScreenState extends State<CanvasScreen> {
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheet) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Transparency',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Slider(
-                value: el.opacity.clamp(0.0, 1.0),
-                onChangeStart: (_) => _startGesture(),
-                onChanged: (v) {
-                  el.opacity = v;
-                  _updateElementLive(el);
-                  setSheet(() {});
-                },
-                onChangeEnd: (_) => _endGesture(),
-              ),
-            ],
+      builder: (sheetContext) => Material(
+        type: MaterialType.transparency,
+        child: StatefulBuilder(
+          builder: (context, setSheet) => Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Transparency',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Slider(
+                  value: el.opacity.clamp(0.0, 1.0),
+                  onChangeStart: (_) => _startGesture(),
+                  onChanged: (v) {
+                    el.opacity = v;
+                    _updateElementLive(el);
+                    setSheet(() {});
+                  },
+                  onChangeEnd: (_) => _endGesture(),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -747,20 +750,23 @@ class _CanvasScreenState extends State<CanvasScreen> {
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (sheetContext) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: single != null
-            ? _buildSelectionActions(
-                single,
-                onCrop: () {
-                  Navigator.of(sheetContext).pop();
-                  setState(() {
-                    _cropId = _cropId == single.id ? null : single.id;
-                  });
-                },
-              )
-            : _buildMultiSelectionActions(),
+      builder: (sheetContext) => Material(
+        type: MaterialType.transparency,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: single != null
+              ? _buildSelectionActions(
+                  single,
+                  onCrop: () {
+                    Navigator.of(sheetContext).pop();
+                    setState(() {
+                      _cropId = _cropId == single.id ? null : single.id;
+                    });
+                  },
+                )
+              : _buildMultiSelectionActions(),
+        ),
       ),
     );
   }
