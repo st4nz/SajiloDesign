@@ -312,74 +312,79 @@ class ElementViewState extends State<ElementView> {
       top: top - _pad,
       child: IgnorePointer(
         ignoring: passThrough,
-        child: Transform.rotate(
-          angle: e.rotation,
-          child: SizedBox(
-            width: w + _pad * 2,
-            height: h + _pad * 2,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: _pad,
-                  top: _pad,
-                  width: w,
-                  height: h,
-                  child: GestureDetector(
-                    onTap: widget.onSelect,
-                    onLongPress: _editing ? null : widget.onLongPress,
-                    onDoubleTap: _editing
-                        ? null
-                        : () {
-                            if (e.type == ElementType.text) {
-                              _beginEdit();
-                            } else if (e.type == ElementType.image) {
-                              widget.onEdit();
-                            }
-                          },
-                    onScaleStart: _editing ? null : _scaleStart,
-                    onScaleUpdate: _editing ? null : _scaleUpdate,
-                    onScaleEnd: _editing ? null : _scaleEnd,
-                    child: Opacity(
-                      opacity: e.opacity,
-                      child: _editing
-                          ? _buildTextEditor(e, w, h)
-                          : _render(e, w, h),
-                    ),
-                  ),
-                ),
-                if (showFrame) ...[
+        child: RepaintBoundary(
+          key: ValueKey('element-boundary-${e.id}'),
+          child: Transform.rotate(
+            angle: e.rotation,
+            child: SizedBox(
+              width: w + _pad * 2,
+              height: h + _pad * 2,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
                   Positioned(
                     left: _pad,
                     top: _pad,
                     width: w,
                     height: h,
-                    child: IgnorePointer(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: widget.cropping ? Colors.green : Colors.blue,
-                            width: 1.5,
+                    child: GestureDetector(
+                      onTap: widget.onSelect,
+                      onLongPress: _editing ? null : widget.onLongPress,
+                      onDoubleTap: _editing
+                          ? null
+                          : () {
+                              if (e.type == ElementType.text) {
+                                _beginEdit();
+                              } else if (e.type == ElementType.image) {
+                                widget.onEdit();
+                              }
+                            },
+                      onScaleStart: _editing ? null : _scaleStart,
+                      onScaleUpdate: _editing ? null : _scaleUpdate,
+                      onScaleEnd: _editing ? null : _scaleEnd,
+                      child: Opacity(
+                        opacity: e.opacity,
+                        child: _editing
+                            ? _buildTextEditor(e, w, h)
+                            : _render(e, w, h),
+                      ),
+                    ),
+                  ),
+                  if (showFrame) ...[
+                    Positioned(
+                      left: _pad,
+                      top: _pad,
+                      width: w,
+                      height: h,
+                      child: IgnorePointer(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: widget.cropping
+                                  ? Colors.green
+                                  : Colors.blue,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  if (widget.showHandles) ...[
-                    _handle(Alignment.topLeft, s, 'topLeft', w, h),
-                    _handle(Alignment.topRight, s, 'topRight', w, h),
-                    _handle(Alignment.bottomLeft, s, 'bottomLeft', w, h),
-                    _handle(Alignment.bottomRight, s, 'bottomRight', w, h),
-                    _handle(Alignment.topCenter, s, 'topCenter', w, h),
-                    _handle(Alignment.bottomCenter, s, 'bottomCenter', w, h),
-                    _handle(Alignment.centerLeft, s, 'centerLeft', w, h),
-                    _handle(Alignment.centerRight, s, 'centerRight', w, h),
-                    _rotateHandle(w),
+                    if (widget.showHandles) ...[
+                      _handle(Alignment.topLeft, s, 'topLeft', w, h),
+                      _handle(Alignment.topRight, s, 'topRight', w, h),
+                      _handle(Alignment.bottomLeft, s, 'bottomLeft', w, h),
+                      _handle(Alignment.bottomRight, s, 'bottomRight', w, h),
+                      _handle(Alignment.topCenter, s, 'topCenter', w, h),
+                      _handle(Alignment.bottomCenter, s, 'bottomCenter', w, h),
+                      _handle(Alignment.centerLeft, s, 'centerLeft', w, h),
+                      _handle(Alignment.centerRight, s, 'centerRight', w, h),
+                      _rotateHandle(w),
+                    ],
+                    if (_sizing) _sizeBadge(e),
+                    if (widget.cropping) _cropBadge(e),
                   ],
-                  if (_sizing) _sizeBadge(e),
-                  if (widget.cropping) _cropBadge(e),
                 ],
-              ],
+              ),
             ),
           ),
         ),
