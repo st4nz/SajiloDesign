@@ -11,6 +11,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Added
 
+- **elements:** Swipe the inline panel down to dismiss it (835f818)
 - **elements:** Open as inline panel above the toolbar so it stays visible (9c75ac6)
 - **editor:** Local version history with restore (4c0797d)
 - **grids:** Choose spacing and corner radius when adding a grid (8d79034)
@@ -38,6 +39,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Note inline elements panel (68b381c)
 - **changelog:** Note elements search bar spacing (f634a2d)
 - **changelog:** Note elements close button removal (b4da8e3)
 - **changelog:** Note elements sheet title removal (90d88a5)
