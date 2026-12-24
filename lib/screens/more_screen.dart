@@ -11,13 +11,14 @@ import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../services/font_store.dart';
 import '../services/template_suggestions.dart';
+import '../widgets/draft_options_sheet.dart';
 import '../widgets/element_image.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 import '../widgets/update_prompt.dart';
 
 /// Minimalist, card-free More hub matching SajiloDesign's visual language:
-/// soft backdrop, Poppins hierarchy, black icons/text, and hairline dividers.
+/// soft backdrop, scroll-morphing headers, black icons/text, and hairlines.
 class MoreScreen extends StatefulWidget {
   const MoreScreen({
     super.key,
@@ -326,7 +327,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         ),
                         (
                           'Recovering deleted work',
-                          'Deleted designs move to More → Trash instead of disappearing right away. Tap restore to put any design back in Library.',
+                          'Deleted designs move to More → Trash instead of disappearing right away. Open a card menu to restore it back to Library.',
                         ),
                         (
                           'Feedback & bugs',
@@ -376,7 +377,7 @@ class _MoreScreenState extends State<MoreScreen> {
   }
 }
 
-/// Scroll-morphing pinned header matching Home, Templates, and Library.
+/// Scroll-morphing pinned header for the main More tab.
 class _MoreHeaderDelegate extends SliverPersistentHeaderDelegate {
   _MoreHeaderDelegate({required this.theme, required this.scrollController});
 
@@ -464,6 +465,308 @@ class _MoreHeaderDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(covariant _MoreHeaderDelegate oldDelegate) {
     return oldDelegate.theme != theme ||
         oldDelegate.scrollController != scrollController;
+  }
+}
+
+/// Shared large-title -> compact pinned header for More push pages, matching
+/// Templates and Library (with optional tucking search bar, zero saveLayer).
+class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _SubPageHeaderDelegate({
+    required this.theme,
+    required this.title,
+    required this.onBack,
+    this.trailingAction,
+    this.searchController,
+    this.searchFocus,
+    this.searchHint,
+    this.query = '',
+    this.onQueryChanged,
+    this.onClear,
+    this.onSearchTap,
+  });
+
+  final ThemeData theme;
+  final String title;
+  final VoidCallback onBack;
+  final Widget? trailingAction;
+  final TextEditingController? searchController;
+  final FocusNode? searchFocus;
+  final String? searchHint;
+  final String query;
+  final ValueChanged<String>? onQueryChanged;
+  final VoidCallback? onClear;
+  final VoidCallback? onSearchTap;
+
+  bool get _hasSearch => searchController != null;
+
+  @override
+  double get maxExtent => _hasSearch ? 158.0 : 98.0;
+
+  @override
+  double get minExtent => 54.0;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final t = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+    final ease = Curves.easeOutCubic.transform(t);
+    final barAlpha = Curves.easeInOutCubic.transform(
+      ((t - 0.12) / 0.72).clamp(0.0, 1.0),
+    );
+
+    final titleLeft = lerpDouble(20.0, 52.0, ease)!;
+    final titleTop = lerpDouble(50.0, 0.0, ease)!;
+    final titleHeight = lerpDouble(38.0, minExtent, ease)!;
+    final titleScale = lerpDouble(1.0, 0.72, ease)!;
+
+    final searchLinear = (1.0 - (t / 0.55)).clamp(0.0, 1.0);
+    final searchAlpha = Curves.easeOut.transform(searchLinear);
+    final searchScale = lerpDouble(0.95, 1.0, searchAlpha)!;
+    final searchTop = lerpDouble(98.0, 74.0, t)!;
+
+    final iconLinear = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
+    final iconAlpha = Curves.easeOutCubic.transform(iconLinear);
+    final iconScale = 0.72 + 0.28 * Curves.easeOutBack.transform(iconLinear);
+
+    return RepaintBoundary(
+      child: ClipRect(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.96 * barAlpha),
+            border: Border(
+              bottom: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(
+                  alpha: barAlpha,
+                ),
+              ),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.045 * barAlpha),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.hardEdge,
+            children: [
+              if (_hasSearch)
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  top: searchTop,
+                  height: 48,
+                  child: IgnorePointer(
+                    ignoring: t > 0.45,
+                    child: ExcludeSemantics(
+                      excluding: t > 0.45,
+                      child: Transform.scale(
+                        scale: searchScale,
+                        alignment: Alignment.topCenter,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: searchAlpha),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: Colors.black.withValues(
+                                alpha: 0.06 * searchAlpha,
+                              ),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(
+                                  alpha: 0.04 * searchAlpha,
+                                ),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                PhosphorIconsRegular.magnifyingGlass,
+                                size: 19,
+                                color: theme.colorScheme.onSurfaceVariant
+                                    .withValues(alpha: searchAlpha),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: TextField(
+                                  controller: searchController,
+                                  focusNode: searchFocus,
+                                  onChanged: onQueryChanged,
+                                  onTapOutside: (_) =>
+                                      FocusScope.of(context).unfocus(),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: searchAlpha),
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: searchHint ?? 'Search',
+                                    hintStyle: theme.textTheme.bodyMedium
+                                        ?.copyWith(
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant
+                                              .withValues(alpha: searchAlpha),
+                                        ),
+                                    filled: false,
+                                    isDense: true,
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (query.isNotEmpty)
+                                GestureDetector(
+                                  onTap: onClear,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(4),
+                                    child: Icon(
+                                      Icons.close_rounded,
+                                      size: 18,
+                                      color: theme.colorScheme.onSurfaceVariant
+                                          .withValues(alpha: searchAlpha),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              // Always-accessible back button.
+              Positioned(
+                left: 4,
+                top: 3,
+                width: 48,
+                height: 48,
+                child: IconButton(
+                  tooltip: 'Back',
+                  onPressed: onBack,
+                  icon: Icon(
+                    PhosphorIconsRegular.caretLeft,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              // Single morphing title.
+              Positioned(
+                left: titleLeft,
+                right: _hasSearch ? 128 : 96,
+                top: titleTop,
+                height: titleHeight,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Transform.scale(
+                    scale: titleScale,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                  ),
+                ),
+              ),
+              // Optional trailing actions (search icon + Import / Clear / Empty).
+              Positioned(
+                right: 8,
+                top: 3,
+                height: 48,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_hasSearch)
+                      IgnorePointer(
+                        ignoring: t < 0.5,
+                        child: ExcludeSemantics(
+                          excluding: t < 0.5,
+                          child: Transform.translate(
+                            offset: Offset(10.0 * (1.0 - iconAlpha), 0),
+                            child: Transform.scale(
+                              scale: iconScale,
+                              child: IconButton(
+                                tooltip: searchHint ?? 'Search',
+                                onPressed: onSearchTap,
+                                icon: Icon(
+                                  PhosphorIconsRegular.magnifyingGlass,
+                                  size: 20,
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: iconAlpha,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ?trailingAction,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _SubPageHeaderDelegate oldDelegate) {
+    return oldDelegate.theme != theme ||
+        oldDelegate.title != title ||
+        oldDelegate.query != query ||
+        oldDelegate.trailingAction != trailingAction ||
+        oldDelegate.searchController != searchController;
+  }
+}
+
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.child});
+  final Widget child;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _pressed = false;
+
+  void _setPressed(bool next) {
+    if (_pressed != next) setState(() => _pressed = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => _setPressed(true),
+      onPointerUp: (_) => _setPressed(false),
+      onPointerCancel: (_) => _setPressed(false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.96 : 1.0,
+        duration: Duration(milliseconds: _pressed ? 90 : 180),
+        curve: _pressed ? Curves.easeOutCubic : Curves.easeOutBack,
+        child: widget.child,
+      ),
+    );
   }
 }
 
@@ -568,55 +871,6 @@ class _MenuRow extends StatelessWidget {
   }
 }
 
-/// Shared clean backdrop + AppBar shell for More sub-pages so every page
-/// matches the app's atmospheric aesthetic instead of flat white Material.
-class _SubPageShell extends StatelessWidget {
-  const _SubPageShell({required this.title, required this.body, this.actions});
-
-  final String title;
-  final Widget body;
-  final List<Widget>? actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return GlassBackdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          leading: IconButton(
-            tooltip: 'Back',
-            onPressed: () => Navigator.of(context).pop(),
-            icon: Icon(
-              PhosphorIconsRegular.caretLeft,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          title: Text(
-            title,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          actions: actions,
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Divider(
-              height: 1,
-              thickness: 0.7,
-              color: Colors.black.withValues(alpha: .07),
-            ),
-          ),
-        ),
-        body: body,
-      ),
-    );
-  }
-}
-
 class _FontsPage extends StatefulWidget {
   const _FontsPage();
 
@@ -625,6 +879,10 @@ class _FontsPage extends StatefulWidget {
 }
 
 class _FontsPageState extends State<_FontsPage> {
+  final _scrollCtrl = ScrollController();
+  final _searchCtrl = TextEditingController();
+  final _searchFocus = FocusNode();
+  String _query = '';
   String? _error;
 
   @override
@@ -633,6 +891,25 @@ class _FontsPageState extends State<_FontsPage> {
     FontStore.loadAll().then((_) {
       if (mounted) setState(() {});
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    _searchCtrl.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _jumpToSearch() async {
+    if (_scrollCtrl.hasClients && _scrollCtrl.offset > 0) {
+      await _scrollCtrl.animateTo(
+        0,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+    if (mounted) _searchFocus.requestFocus();
   }
 
   Future<void> _importFont() async {
@@ -651,85 +928,136 @@ class _FontsPageState extends State<_FontsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ink = theme.colorScheme.onSurface;
-    final customFonts = FontStore.fonts;
-    final bundled = editorFonts.where((f) => f.family != null).toList();
+    final q = _query.trim().toLowerCase();
+    final customFonts = FontStore.fonts
+        .where((f) => q.isEmpty || f.label.toLowerCase().contains(q))
+        .toList();
+    final bundled = editorFonts
+        .where(
+          (f) =>
+              f.family != null &&
+              (q.isEmpty || f.label.toLowerCase().contains(q)),
+        )
+        .toList();
 
-    return _SubPageShell(
-      title: 'My fonts',
-      actions: [
-        TextButton.icon(
-          onPressed: _importFont,
-          style: TextButton.styleFrom(
-            foregroundColor: ink,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-          ),
-          icon: const Icon(PhosphorIconsRegular.uploadSimple, size: 17),
-          label: Text(
-            'Import',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: ink,
-              fontWeight: FontWeight.w600,
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            controller: _scrollCtrl,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
             ),
-          ),
-        ),
-        const SizedBox(width: 6),
-      ],
-      body: ListView(
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
-        children: [
-          Text(
-            'Import .ttf or .otf fonts (like Preeti) directly from this phone.',
-            style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              _error!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.error,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-          const SizedBox(height: 24),
-          if (customFonts.isNotEmpty) ...[
-            const _SectionLabel('Imported'),
-            for (var i = 0; i < customFonts.length; i++) ...[
-              _FontRow(
-                label: customFonts[i].label,
-                family: customFonts[i].family,
-                onDelete: () async {
-                  await FontStore.remove(customFonts[i]);
-                  if (mounted) setState(() {});
-                },
-              ),
-              if (i < customFonts.length - 1)
-                Divider(
-                  height: 1,
-                  thickness: 0.7,
-                  color: Colors.black.withValues(alpha: .07),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SubPageHeaderDelegate(
+                  theme: theme,
+                  title: 'My fonts',
+                  onBack: () => Navigator.of(context).pop(),
+                  searchController: _searchCtrl,
+                  searchFocus: _searchFocus,
+                  searchHint: 'Search fonts',
+                  query: _query,
+                  onQueryChanged: (v) => setState(() => _query = v),
+                  onClear: () {
+                    _searchCtrl.clear();
+                    setState(() => _query = '');
+                  },
+                  onSearchTap: _jumpToSearch,
+                  trailingAction: TextButton.icon(
+                    onPressed: _importFont,
+                    style: TextButton.styleFrom(
+                      foregroundColor: ink,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(
+                      PhosphorIconsRegular.uploadSimple,
+                      size: 17,
+                    ),
+                    label: Text(
+                      'Import',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
-            ],
-            const SizedBox(height: 28),
-          ],
-          const _SectionLabel('Included Devanagari'),
-          for (var i = 0; i < bundled.length; i++) ...[
-            _FontRow(
-              label: bundled[i].label,
-              family: bundled[i].family,
-              variableWeight: bundled[i].variableWeight,
-            ),
-            if (i < bundled.length - 1)
-              Divider(
-                height: 1,
-                thickness: 0.7,
-                color: Colors.black.withValues(alpha: .07),
               ),
-          ],
-        ],
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    if (_error != null) ...[
+                      Text(
+                        _error!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (customFonts.isEmpty && bundled.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 48),
+                        child: Text(
+                          'No fonts match "${_query.trim()}".',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      )
+                    else ...[
+                      if (customFonts.isNotEmpty) ...[
+                        const _SectionLabel('Imported'),
+                        for (var i = 0; i < customFonts.length; i++) ...[
+                          _FontRow(
+                            label: customFonts[i].label,
+                            family: customFonts[i].family,
+                            onDelete: () async {
+                              await FontStore.remove(customFonts[i]);
+                              if (mounted) setState(() {});
+                            },
+                          ),
+                          if (i < customFonts.length - 1)
+                            Divider(
+                              height: 1,
+                              thickness: 0.7,
+                              color: Colors.black.withValues(alpha: .07),
+                            ),
+                        ],
+                        const SizedBox(height: 28),
+                      ],
+                      if (bundled.isNotEmpty) ...[
+                        const _SectionLabel('Included Devanagari'),
+                        for (var i = 0; i < bundled.length; i++) ...[
+                          _FontRow(
+                            label: bundled[i].label,
+                            family: bundled[i].family,
+                            variableWeight: bundled[i].variableWeight,
+                          ),
+                          if (i < bundled.length - 1)
+                            Divider(
+                              height: 1,
+                              thickness: 0.7,
+                              color: Colors.black.withValues(alpha: .07),
+                            ),
+                        ],
+                      ],
+                    ],
+                  ]),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -818,12 +1146,35 @@ class _UploadsPage extends StatefulWidget {
 }
 
 class _UploadsPageState extends State<_UploadsPage> {
+  final _scrollCtrl = ScrollController();
+  final _searchCtrl = TextEditingController();
+  final _searchFocus = FocusNode();
   List<File> _uploads = const [];
+  String _query = '';
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    _searchCtrl.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _jumpToSearch() async {
+    if (_scrollCtrl.hasClients && _scrollCtrl.offset > 0) {
+      await _scrollCtrl.animateTo(
+        0,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+    if (mounted) _searchFocus.requestFocus();
   }
 
   Future<void> _load() async {
@@ -882,53 +1233,127 @@ class _UploadsPageState extends State<_UploadsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return _SubPageShell(
-      title: 'My uploads',
-      actions: [
-        if (_uploads.isNotEmpty)
-          TextButton(
-            onPressed: _clearAll,
-            style: TextButton.styleFrom(
-              foregroundColor: theme.colorScheme.error,
+    final q = _query.trim().toLowerCase();
+    final filtered = q.isEmpty
+        ? _uploads
+        : _uploads
+              .where((f) => f.uri.pathSegments.last.toLowerCase().contains(q))
+              .toList();
+
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            controller: _scrollCtrl,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
             ),
-            child: const Text('Clear all'),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SubPageHeaderDelegate(
+                  theme: theme,
+                  title: 'My uploads',
+                  onBack: () => Navigator.of(context).pop(),
+                  searchController: _searchCtrl,
+                  searchFocus: _searchFocus,
+                  searchHint: 'Search uploads',
+                  query: _query,
+                  onQueryChanged: (v) => setState(() => _query = v),
+                  onClear: () {
+                    _searchCtrl.clear();
+                    setState(() => _query = '');
+                  },
+                  onSearchTap: _jumpToSearch,
+                  trailingAction: _uploads.isNotEmpty
+                      ? TextButton(
+                          onPressed: _clearAll,
+                          style: TextButton.styleFrom(
+                            foregroundColor: theme.colorScheme.error,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text('Clear all'),
+                        )
+                      : null,
+                ),
+              ),
+              if (_uploads.isEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _EmptyPageState(
+                    icon: PhosphorIconsRegular.cloudArrowUp,
+                    title: 'No uploads yet',
+                    message: 'Photos you add in the editor show up here.',
+                  ),
+                )
+              else if (filtered.isEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.all(20),
+                  sliver: SliverToBoxAdapter(
+                    child: GlassSurface(
+                      borderRadius: 18,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 40,
+                      ),
+                      child: Text(
+                        'No uploads match "${_query.trim()}".',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                        ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, i) => _PressScale(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.black.withValues(alpha: .06),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: .05),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(13),
+                            child: ElementImage(
+                              path: filtered[i].path,
+                              fit: BoxFit.cover,
+                              cacheWidth: 300,
+                            ),
+                          ),
+                        ),
+                      ),
+                      childCount: filtered.length,
+                    ),
+                  ),
+                ),
+            ],
           ),
-        const SizedBox(width: 6),
-      ],
-      body: _uploads.isEmpty
-          ? const _EmptyPageState(
-              icon: PhosphorIconsRegular.cloudArrowUp,
-              title: 'No uploads yet',
-              message: 'Photos you add in the editor show up here.',
-            )
-          : GridView.builder(
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
-              ),
-              padding: const EdgeInsets.all(20),
-              itemCount: _uploads.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-              ),
-              itemBuilder: (context, i) => DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.black.withValues(alpha: .06),
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(13),
-                  child: ElementImage(
-                    path: _uploads[i].path,
-                    fit: BoxFit.cover,
-                    cacheWidth: 300,
-                  ),
-                ),
-              ),
-            ),
+        ),
+      ),
     );
   }
 }
@@ -951,131 +1376,230 @@ class _TrashPage extends StatefulWidget {
 }
 
 class _TrashPageState extends State<_TrashPage> {
+  final _scrollCtrl = ScrollController();
   late List<Draft> _items = [...widget.initialItems];
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
+  }
+
+  void _showTrashItemSheet(Draft draft) {
+    final theme = Theme.of(context);
+    final timeLabel = TemplateSuggestions.relativeTime(draft.updatedAt);
+
+    GlassModalSheet.show<void>(
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetCtx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.black.withValues(alpha: .08),
+                        ),
+                      ),
+                      child: DraftPreview(
+                        draft: draft,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            draft.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${draft.sizeLabel} · $timeLabel',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const GlassDivider(),
+              GlassListTile(
+                leading: const Icon(Icons.restore_rounded),
+                title: const Text('Restore'),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  widget.onRestore(draft);
+                  setState(() {
+                    _items = _items.where((d) => d.id != draft.id).toList();
+                  });
+                },
+              ),
+              const GlassDivider(),
+              GlassListTile(
+                leading: Icon(
+                  PhosphorIconsRegular.trash,
+                  color: theme.colorScheme.error,
+                ),
+                title: Text(
+                  'Delete permanently',
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  widget.onDeleteForever(draft);
+                  setState(() {
+                    _items = _items.where((d) => d.id != draft.id).toList();
+                  });
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ink = theme.colorScheme.onSurface;
-    return _SubPageShell(
-      title: 'Trash',
-      actions: [
-        if (_items.isNotEmpty)
-          TextButton(
-            onPressed: () async {
-              final emptied = await widget.onEmptyTrash();
-              if (emptied && mounted) {
-                setState(() => _items = const []);
-              }
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: theme.colorScheme.error,
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            controller: _scrollCtrl,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
             ),
-            child: const Text('Empty'),
-          ),
-        const SizedBox(width: 6),
-      ],
-      body: _items.isEmpty
-          ? const _EmptyPageState(
-              icon: PhosphorIconsRegular.trash,
-              title: 'Trash is empty',
-              message: 'Deleted designs appear here so you can restore them.',
-            )
-          : ListView.separated(
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
-              ),
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-              itemCount: _items.length,
-              separatorBuilder: (_, _) => Divider(
-                height: 1,
-                thickness: 0.7,
-                color: Colors.black.withValues(alpha: .07),
-              ),
-              itemBuilder: (context, i) {
-                final draft = _items[i];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: Colors.black.withValues(alpha: .08),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SubPageHeaderDelegate(
+                  theme: theme,
+                  title: 'Trash',
+                  onBack: () => Navigator.of(context).pop(),
+                  trailingAction: _items.isNotEmpty
+                      ? TextButton(
+                          onPressed: () async {
+                            final emptied = await widget.onEmptyTrash();
+                            if (emptied && mounted) {
+                              setState(() => _items = const []);
+                            }
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: theme.colorScheme.error,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: .05),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: DraftPreview(
-                          draft: draft,
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              draft.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: ink,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${draft.sizeLabel} · ${TemplateSuggestions.relativeTime(draft.updatedAt)}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Restore',
-                        onPressed: () {
-                          widget.onRestore(draft);
-                          setState(() {
-                            _items = _items
-                                .where((d) => d.id != draft.id)
-                                .toList();
-                          });
-                        },
-                        icon: Icon(Icons.restore_rounded, size: 21, color: ink),
-                      ),
-                      IconButton(
-                        tooltip: 'Delete permanently',
-                        onPressed: () {
-                          widget.onDeleteForever(draft);
-                          setState(() {
-                            _items = _items
-                                .where((d) => d.id != draft.id)
-                                .toList();
-                          });
-                        },
-                        icon: Icon(
-                          PhosphorIconsRegular.trash,
-                          size: 20,
-                          color: theme.colorScheme.error,
-                        ),
-                      ),
-                    ],
+                          child: const Text('Empty'),
+                        )
+                      : null,
+                ),
+              ),
+              if (_items.isEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _EmptyPageState(
+                    icon: PhosphorIconsRegular.trash,
+                    title: 'Trash is empty',
+                    message:
+                        'Deleted designs appear here so you can restore them.',
                   ),
-                );
-              },
-            ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 16,
+                          childAspectRatio: .96,
+                        ),
+                    delegate: SliverChildBuilderDelegate((context, i) {
+                      final draft = _items[i];
+                      return _PressScale(
+                        child: GestureDetector(
+                          onTap: () => _showTrashItemSheet(draft),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Stack(
+                                  children: [
+                                    GlassSurface(
+                                      borderRadius: 18,
+                                      padding: const EdgeInsets.all(8),
+                                      child: SizedBox.expand(
+                                        child: DraftPreview(
+                                          draft: draft,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 10,
+                                      right: 10,
+                                      child: DraftOptionsButton(
+                                        onTap: () => _showTrashItemSheet(draft),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                draft.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                '${draft.sizeLabel} · ${TemplateSuggestions.relativeTime(draft.updatedAt)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }, childCount: _items.length),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1090,45 +1614,65 @@ class _InfoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ink = theme.colorScheme.onSurface;
-    return _SubPageShell(
-      title: title,
-      body: ListView.separated(
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 40),
-        itemCount: sections.length,
-        separatorBuilder: (_, _) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 18),
-          child: Divider(
-            height: 1,
-            thickness: 0.7,
-            color: Colors.black.withValues(alpha: .07),
-          ),
-        ),
-        itemBuilder: (context, i) {
-          final (heading, body) = sections[i];
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                heading,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: ink,
-                  fontWeight: FontWeight.w700,
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SubPageHeaderDelegate(
+                  theme: theme,
+                  title: title,
+                  onBack: () => Navigator.of(context).pop(),
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                body,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: ink.withValues(alpha: .82),
-                  height: 1.55,
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate((context, i) {
+                    if (i.isOdd) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        child: Divider(
+                          height: 1,
+                          thickness: 0.7,
+                          color: Colors.black.withValues(alpha: .07),
+                        ),
+                      );
+                    }
+                    final (heading, body) = sections[i ~/ 2];
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          heading,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: ink,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          body,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: ink.withValues(alpha: .82),
+                            height: 1.55,
+                          ),
+                        ),
+                      ],
+                    );
+                  }, childCount: sections.length * 2 - 1),
                 ),
               ),
             ],
-          );
-        },
+          ),
+        ),
       ),
     );
   }
