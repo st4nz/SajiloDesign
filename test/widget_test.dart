@@ -1374,4 +1374,81 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'whole-canvas selection, swipe to add page, and Pages overview work',
+    (tester) async {
+      final draft = Draft(
+        id: 'pages_test',
+        title: 'Pages test',
+        width: 1080,
+        height: 1080,
+        createdAt: DateTime(2026, 12, 24),
+        updatedAt: DateTime(2026, 12, 24),
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(home: CanvasScreen(draft: draft)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Page indicator starts at 1/1.
+      expect(find.text('1/1'), findsOneWidget);
+
+      // Tapping empty artboard selects the whole canvas page.
+      final artboardRect = tester.getRect(
+        find.byKey(const ValueKey('artboard-frame')),
+      );
+      await tester.tapAt(artboardRect.center);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('artboard-selected-border')),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Color'), findsOneWidget);
+      expect(find.byTooltip('Add page'), findsOneWidget);
+
+      // Tapping outside the artboard clears whole-canvas selection.
+      await tester.tapAt(
+        Offset(artboardRect.left - 30, artboardRect.center.dy),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('artboard-selected-border')),
+        findsNothing,
+      );
+
+      // Swiping left past the last page adds page 2 and advances to it.
+      await tester.dragFrom(artboardRect.center, const Offset(-180, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('2/2'), findsOneWidget);
+
+      // Tapping the page indicator opens the numbered Pages overview grid.
+      await tester.tap(find.byKey(const ValueKey('page-indicator-pill')));
+      await tester.pumpAndSettle();
+      expect(find.text('Pages'), findsOneWidget);
+      expect(find.byKey(const ValueKey('overview-page-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('overview-page-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('overview-add-page')), findsOneWidget);
+
+      // Add a third page from the overview grid and jump back to page 1.
+      final addCard = find.byKey(const ValueKey('overview-add-page'));
+      await tester.ensureVisible(addCard);
+      await tester.pumpAndSettle();
+      await tester.tap(addCard);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('overview-page-3')), findsOneWidget);
+
+      final page1 = find.byKey(const ValueKey('overview-page-1'));
+      await tester.ensureVisible(page1);
+      await tester.pumpAndSettle();
+      await tester.tap(page1);
+      await tester.pumpAndSettle();
+      expect(find.text('1/3'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

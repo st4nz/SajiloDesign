@@ -2,6 +2,49 @@ import 'package:flutter/material.dart';
 
 import 'editor_element.dart';
 
+/// One canvas page inside a multi-page [Draft]. Page 0 mirrors the draft's
+/// top-level `elements` and `background*` fields so existing previews, tests,
+/// and saved JSON remain backwards-compatible.
+class CanvasPage {
+  CanvasPage({
+    this.elements = const [],
+    this.backgroundColor = const Color(0xFFFFFFFF),
+    this.backgroundGradientEnd,
+    this.backgroundImagePath,
+  });
+
+  final List<EditorElement> elements;
+  final Color backgroundColor;
+  final Color? backgroundGradientEnd;
+  final String? backgroundImagePath;
+
+  CanvasPage copy() => CanvasPage(
+    elements: elements.map((e) => e.copy()).toList(),
+    backgroundColor: backgroundColor,
+    backgroundGradientEnd: backgroundGradientEnd,
+    backgroundImagePath: backgroundImagePath,
+  );
+
+  factory CanvasPage.fromJson(Map<String, dynamic> json) => CanvasPage(
+    elements: decodeElements(json['elements']),
+    backgroundColor: json['backgroundColor'] == null
+        ? const Color(0xFFFFFFFF)
+        : Color(json['backgroundColor'] as int),
+    backgroundGradientEnd: json['backgroundGradientEnd'] == null
+        ? null
+        : Color(json['backgroundGradientEnd'] as int),
+    backgroundImagePath: json['backgroundImagePath'] as String?,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'elements': elements.map((e) => e.toJson()).toList(),
+    'backgroundColor': backgroundColor.toARGB32(),
+    if (backgroundGradientEnd != null)
+      'backgroundGradientEnd': backgroundGradientEnd!.toARGB32(),
+    if (backgroundImagePath != null) 'backgroundImagePath': backgroundImagePath,
+  };
+}
+
 class Draft {
   Draft({
     required this.id,
@@ -15,6 +58,7 @@ class Draft {
     this.backgroundColor = const Color(0xFFFFFFFF),
     this.backgroundGradientEnd,
     this.backgroundImagePath,
+    this.extraPages = const [],
   }) : updatedAt = updatedAt ?? createdAt;
 
   final String id;
@@ -28,8 +72,44 @@ class Draft {
   final Color backgroundColor;
   final Color? backgroundGradientEnd;
   final String? backgroundImagePath;
+  final List<CanvasPage> extraPages;
 
   String get sizeLabel => '$width × $height';
+
+  int get pageCount => 1 + extraPages.length;
+
+  List<CanvasPage> get pages => [
+    CanvasPage(
+      elements: elements,
+      backgroundColor: backgroundColor,
+      backgroundGradientEnd: backgroundGradientEnd,
+      backgroundImagePath: backgroundImagePath,
+    ),
+    ...extraPages,
+  ];
+
+  /// Returns a copy of [base] whose page 0 mirrors top-level fields and
+  /// remaining pages live in [extraPages].
+  static Draft fromPages(
+    Draft base,
+    List<CanvasPage> pages, {
+    DateTime? updatedAt,
+  }) {
+    final first = pages.isEmpty ? CanvasPage() : pages.first;
+    final rest = pages.length > 1
+        ? pages.sublist(1).map((p) => p.copy()).toList()
+        : const <CanvasPage>[];
+    return base.copyWith(
+      updatedAt: updatedAt,
+      elements: first.elements.map((e) => e.copy()).toList(),
+      backgroundColor: first.backgroundColor,
+      backgroundGradientEnd: first.backgroundGradientEnd,
+      clearBackgroundGradient: first.backgroundGradientEnd == null,
+      backgroundImagePath: first.backgroundImagePath,
+      clearBackgroundImage: first.backgroundImagePath == null,
+      extraPages: rest,
+    );
+  }
 
   Draft copyWith({
     String? title,
@@ -41,6 +121,7 @@ class Draft {
     bool clearBackgroundGradient = false,
     String? backgroundImagePath,
     bool clearBackgroundImage = false,
+    List<CanvasPage>? extraPages,
   }) => Draft(
     id: id,
     title: title ?? this.title,
@@ -57,11 +138,19 @@ class Draft {
     backgroundImagePath: clearBackgroundImage
         ? null
         : backgroundImagePath ?? this.backgroundImagePath,
+    extraPages: extraPages ?? this.extraPages,
   );
 
   factory Draft.fromJson(Map<String, dynamic> json) {
     final createdAt =
         DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now();
+    final rawExtra = json['extraPages'];
+    final extraPages = rawExtra is List
+        ? rawExtra
+              .whereType<Map>()
+              .map((m) => CanvasPage.fromJson(Map<String, dynamic>.from(m)))
+              .toList()
+        : const <CanvasPage>[];
     return Draft(
       id: json['id'] as String? ?? '',
       title: json['title'] as String? ?? 'Untitled design',
@@ -79,6 +168,7 @@ class Draft {
           ? null
           : Color(json['backgroundGradientEnd'] as int),
       backgroundImagePath: json['backgroundImagePath'] as String?,
+      extraPages: extraPages,
     );
   }
 
@@ -95,5 +185,7 @@ class Draft {
     if (backgroundGradientEnd != null)
       'backgroundGradientEnd': backgroundGradientEnd!.toARGB32(),
     if (backgroundImagePath != null) 'backgroundImagePath': backgroundImagePath,
+    if (extraPages.isNotEmpty)
+      'extraPages': extraPages.map((p) => p.toJson()).toList(),
   };
 }

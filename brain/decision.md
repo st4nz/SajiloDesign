@@ -82,6 +82,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Unsnapped drag anchor, scoped `_canvasTick` rebuilds, and free pasteboard with export-only crop.**
   Because mutating `e.x`/`e.y` in place with snap deltas trapped elements on guide lines, Flutter's default `ScaleGestureRecognizer` pan slop (`36px`) made drags feel stuck, full-screen `setState` ran on every drag frame, and `ClipRRect` blocked elements from leaving the artboard. Drags now lower element `touchSlop` to `4px` (winning cleanly over `InteractiveViewer`), track unsnapped pointer coordinates (`_dragRawX`/`_dragRawY`), divide deltas by live zoom scale, use `HitTestBehavior.opaque` + `DragStartBehavior.down`, notify only the canvas layer via `_canvasTick`, allow elements anywhere on the stage behind a subtle `#F1F2F4` crop veil, and render an export-only clipped `RepaintBoundary` strictly to the artboard frame.
 
+- **2026-12-24 — Whole-canvas selection and backwards-compatible multi-page drafts (`extraPages`).**
+  Because page 0 continues mirroring `Draft`'s top-level `elements` and `background*` fields while pages 1..n persist in `extraPages`, every existing preview, test, and saved JSON keeps working unchanged. Tapping the empty artboard selects the whole page (blue outline + Color/Photo/Add page/Duplicate/Delete/Select all/Done bar); swiping horizontally on the stage slides side-by-side (and past the last page adds a new blank canvas); the centered page dots + `X/Y` count pill below the canvas or a 2-finger pinch-down (`scale < 0.80`) opens the numbered `PagesOverviewScreen` grid.
+
 ## Format for new entries
 
 ```

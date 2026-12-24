@@ -24,6 +24,8 @@ import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/elements_sheet.dart';
+import '../widgets/pages_overview_sheet.dart';
+import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
 import 'editor/bar_action_icons.dart';
 import 'editor/canvas_overlay_painter.dart';
@@ -48,17 +50,10 @@ import 'editor/uploads_sheet.dart';
 
 /// What undo/redo restores: elements plus the canvas background.
 class _EditorSnapshot {
-  _EditorSnapshot(
-    this.elements,
-    this.background,
-    this.backgroundGradientEnd,
-    this.backgroundImagePath,
-  );
+  _EditorSnapshot(this.pages, this.pageIndex);
 
-  final List<EditorElement> elements;
-  final Color background;
-  final Color? backgroundGradientEnd;
-  final String? backgroundImagePath;
+  final List<CanvasPage> pages;
+  final int pageIndex;
 }
 
 /// One action a selection offers; the bar and the 'More' sheet each render a
@@ -102,6 +97,12 @@ class CanvasScreen extends StatefulWidget {
 
 class _CanvasScreenState extends State<CanvasScreen> {
   late Draft _draft;
+  late List<CanvasPage> _pages;
+  int _pageIndex = 0;
+  bool _canvasSelected = false;
+  bool _pagesOverviewOpen = false;
+  bool _isZoomedIn = false;
+  final ValueNotifier<double> _pageSwipeDx = ValueNotifier<double>(0);
   final Set<String> _selectedIds = {};
   String? _cropId;
   final List<_EditorSnapshot> _undo = [];
@@ -138,6 +139,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
   void initState() {
     super.initState();
     _draft = widget.draft;
+    _pages = _draft.pages.map((p) => p.copy()).toList();
+    _pageIndex = 0;
     _background = _draft.backgroundColor;
     _backgroundGradientEnd = _draft.backgroundGradientEnd;
     _backgroundImagePath = _draft.backgroundImagePath;
@@ -152,6 +155,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (_gestureOpen && _gestureDirty) _save();
     _zoom.dispose();
     _canvasTick.dispose();
+    _pageSwipeDx.dispose();
     _elementsSheetController?.dispose();
     super.dispose();
   }
@@ -172,22 +176,40 @@ class _CanvasScreenState extends State<CanvasScreen> {
     setState(() {
       _selectedIds.clear();
       _cropId = null;
+      _canvasSelected = false;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
     });
+    _canvasTick.value++;
+  }
+
+  /// Tap on empty space inside the artboard selects the whole canvas page
+  /// (Canva-style), exposing page-level background and page actions.
+  void _onArtboardTap() {
+    _closeElementsPanel();
+    setState(() {
+      _selectedIds.clear();
+      _cropId = null;
+      _colorStripVisible = false;
+      _strokeColorStripVisible = false;
+      _canvasSelected = true;
+    });
+    _canvasTick.value++;
   }
 
   void _onCanvasBackgroundTap() {
     _closeElementsPanel();
     _colorStripVisible = false;
     _strokeColorStripVisible = false;
-    if (_selectedIds.isEmpty && _cropId == null) return;
+    if (_selectedIds.isEmpty && _cropId == null && !_canvasSelected) return;
     setState(() {
       _selectedIds.clear();
       _cropId = null;
+      _canvasSelected = false;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
     });
+    _canvasTick.value++;
   }
 
   void _closeElementsPanel() {
@@ -250,9 +272,127 @@ class _CanvasScreenState extends State<CanvasScreen> {
     };
   }
 
+  void _syncActivePage() {
+    _pages[_pageIndex] = CanvasPage(
+      elements: _elements.map((e) => e.copy()).toList(),
+      backgroundColor: _background,
+      backgroundGradientEnd: _backgroundGradientEnd,
+      backgroundImagePath: _backgroundImagePath,
+    );
+  }
+
+  void _loadPageIntoActive(int index) {
+    final target = index.clamp(0, _pages.length - 1);
+    final page = _pages[target];
+    _pageIndex = target;
+    _draft = _draft.copyWith(
+      elements: page.elements.map((e) => e.copy()).toList(),
+      backgroundColor: page.backgroundColor,
+      backgroundGradientEnd: page.backgroundGradientEnd,
+      clearBackgroundGradient: page.backgroundGradientEnd == null,
+      backgroundImagePath: page.backgroundImagePath,
+      clearBackgroundImage: page.backgroundImagePath == null,
+    );
+    _background = page.backgroundColor;
+    _backgroundGradientEnd = page.backgroundGradientEnd;
+    _backgroundImagePath = page.backgroundImagePath;
+    _selectedIds.clear();
+    _cropId = null;
+    _canvasSelected = false;
+    _colorStripVisible = false;
+    _strokeColorStripVisible = false;
+    _guides = const [];
+    _zoom.value = Matrix4.identity();
+    _isZoomedIn = false;
+  }
+
+  void _switchToPage(int index) {
+    if (index == _pageIndex || index < 0 || index >= _pages.length) return;
+    _syncActivePage();
+    setState(() => _loadPageIntoActive(index));
+    _canvasTick.value++;
+  }
+
+  void _addPage({int? afterIndex}) {
+    _syncActivePage();
+    final insertAt = (afterIndex ?? _pageIndex) + 1;
+    _mutate(() {
+      _pages.insert(insertAt, CanvasPage());
+      _loadPageIntoActive(insertAt);
+    });
+    _canvasTick.value++;
+  }
+
+  void _duplicatePage(int index) {
+    _syncActivePage();
+    final source = _pages[index.clamp(0, _pages.length - 1)];
+    final copy = source.copy();
+    final insertAt = index + 1;
+    _mutate(() {
+      _pages.insert(insertAt, copy);
+      _loadPageIntoActive(insertAt);
+    });
+    _canvasTick.value++;
+  }
+
+  void _deletePage(int index) {
+    if (_pages.length <= 1) return;
+    _syncActivePage();
+    _mutate(() {
+      _pages.removeAt(index);
+      final nextIndex = index.clamp(0, _pages.length - 1);
+      _loadPageIntoActive(nextIndex);
+    });
+    _canvasTick.value++;
+  }
+
+  Future<void> _openPagesOverview() async {
+    if (_pagesOverviewOpen || !mounted) return;
+    _pagesOverviewOpen = true;
+    _syncActivePage();
+    _zoom.value = Matrix4.identity();
+    _isZoomedIn = false;
+    try {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (routeContext) => StatefulBuilder(
+            builder: (context, setModalState) => PagesOverviewScreen(
+              pages: _pages,
+              currentIndex: _pageIndex,
+              designWidth: _draft.width,
+              designHeight: _draft.height,
+              onSelect: (idx) {
+                _switchToPage(idx);
+                Navigator.of(routeContext).pop();
+              },
+              onAdd: () {
+                _addPage(afterIndex: _pages.length - 1);
+                setModalState(() {});
+              },
+              onDuplicate: (idx) {
+                _duplicatePage(idx);
+                setModalState(() {});
+              },
+              onDelete: (idx) {
+                _deletePage(idx);
+                setModalState(() {});
+              },
+              onClose: () => Navigator.of(routeContext).pop(),
+            ),
+          ),
+        ),
+      );
+    } finally {
+      _pagesOverviewOpen = false;
+      if (mounted) setState(() {});
+    }
+  }
+
   void _selectElement(EditorElement e, {bool toggle = false}) {
     final ids = _groupMembers(e);
     setState(() {
+      _canvasSelected = false;
       if (toggle) {
         if (_selectedIds.containsAll(ids)) {
           _selectedIds.removeAll(ids);
@@ -270,16 +410,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   void _selectOnly(String? id) {
     _selectedIds.clear();
-    if (id != null) _selectedIds.add(id);
+    if (id != null) {
+      _selectedIds.add(id);
+      _canvasSelected = false;
+    }
     if (_cropId != null && _cropId != id) _cropId = null;
   }
 
-  _EditorSnapshot _snapshot() => _EditorSnapshot(
-    _elements.map((e) => e.copy()).toList(),
-    _background,
-    _backgroundGradientEnd,
-    _backgroundImagePath,
-  );
+  _EditorSnapshot _snapshot() {
+    _syncActivePage();
+    return _EditorSnapshot(_pages.map((p) => p.copy()).toList(), _pageIndex);
+  }
 
   void _pushHistory() {
     _undo.add(_snapshot());
@@ -290,20 +431,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _saveQueue = Future<void>.value();
   bool _saveFailed = false;
 
-  /// Persists the current draft. Writes are queued so a fast gesture-end save
-  /// can never be overwritten by an earlier, slower one, and each one touches
-  /// only this draft's key.
+  /// Persists the current draft (all pages). Writes are queued so a fast
+  /// gesture-end save can never be overwritten by an earlier, slower one.
   void _save() {
+    _syncActivePage();
     final now = DateTime.now();
-    final snapshot = _draft.copyWith(
-      updatedAt: now,
-      elements: _elements.map((e) => e.copy()).toList(),
-      backgroundColor: _background,
-      backgroundGradientEnd: _backgroundGradientEnd,
-      clearBackgroundGradient: _backgroundGradientEnd == null,
-      backgroundImagePath: _backgroundImagePath,
-      clearBackgroundImage: _backgroundImagePath == null,
-    );
+    final snapshot = Draft.fromPages(_draft, _pages, updatedAt: now);
     _draft = _draft.copyWith(
       updatedAt: now,
       backgroundColor: _background,
@@ -311,6 +444,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       clearBackgroundGradient: _backgroundGradientEnd == null,
       backgroundImagePath: _backgroundImagePath,
       clearBackgroundImage: _backgroundImagePath == null,
+      extraPages: snapshot.extraPages,
     );
     _saveQueue = _saveQueue
         .then((_) => DraftStore.upsert(snapshot))
@@ -404,21 +538,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   void _restore(_EditorSnapshot snapshot) {
     setState(() {
-      _draft = _draft.copyWith(
-        elements: snapshot.elements.map((e) => e.copy()).toList(),
-      );
-      _background = snapshot.background;
-      _backgroundGradientEnd = snapshot.backgroundGradientEnd;
-      _backgroundImagePath = snapshot.backgroundImagePath;
-      if (_selectedIds.isNotEmpty) {
-        _selectedIds.removeWhere(
-          (id) => !_draft.elements.any((e) => e.id == id),
-        );
-      }
-      if (_cropId != null && !_draft.elements.any((e) => e.id == _cropId)) {
-        _cropId = null;
-      }
+      _pages = snapshot.pages.map((p) => p.copy()).toList();
+      if (_pages.isEmpty) _pages = [CanvasPage()];
+      _loadPageIntoActive(snapshot.pageIndex.clamp(0, _pages.length - 1));
     });
+    _canvasTick.value++;
     _save();
   }
 
@@ -807,6 +931,64 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// Bottom-bar actions for the current selection (Canva-style); null shows
   /// the normal tool row.
   List<EditorBarAction>? _selectionBarItems() {
+    if (_selectedIds.isEmpty && _canvasSelected) {
+      return [
+        EditorBarAction(
+          icon: PhosphorIconsRegular.paintBrush,
+          label: 'Color',
+          swatchColor: _background,
+          onTap: _pickBackgroundColor,
+        ),
+        EditorBarAction(
+          icon: PhosphorIconsRegular.image,
+          label: _backgroundImagePath == null ? 'Photo' : 'Replace',
+          onTap: () async {
+            final path = await _pickAndStoreImage(ImageSource.gallery);
+            if (path == null || !mounted) return;
+            _mutate(() => _backgroundImagePath = path);
+          },
+        ),
+        if (_backgroundImagePath != null)
+          EditorBarAction(
+            icon: PhosphorIconsRegular.trash,
+            label: 'Clear photo',
+            onTap: () => _mutate(() => _backgroundImagePath = null),
+          ),
+        EditorBarAction(
+          icon: PhosphorIconsRegular.plus,
+          label: 'Add page',
+          onTap: _addPage,
+        ),
+        EditorBarAction(
+          icon: PhosphorIconsRegular.copy,
+          label: 'Duplicate',
+          onTap: () => _duplicatePage(_pageIndex),
+        ),
+        if (_pages.length > 1)
+          EditorBarAction(
+            icon: PhosphorIconsRegular.trash,
+            label: 'Delete',
+            onTap: () => _deletePage(_pageIndex),
+          ),
+        if (_elements.isNotEmpty)
+          EditorBarAction(
+            icon: Icons.select_all_rounded,
+            label: 'Select all',
+            onTap: () => setState(() {
+              _canvasSelected = false;
+              _selectedIds
+                ..clear()
+                ..addAll(_elements.map((e) => e.id));
+            }),
+          ),
+        EditorBarAction(
+          icon: Icons.check_rounded,
+          label: 'Done',
+          highlight: true,
+          onTap: _clearSelection,
+        ),
+      ];
+    }
     final el = _selected;
     final kinds = _selectionKinds().where(_barKinds.contains).toList();
     if (kinds.isEmpty) return null;
@@ -1955,325 +2137,508 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                 children: [
                                   InteractiveViewer(
                                     transformationController: _zoom,
-                                    minScale: 0.8,
+                                    minScale: 0.6,
                                     maxScale: 4,
+                                    panEnabled: _isZoomedIn,
+                                    onInteractionUpdate: (details) {
+                                      if (!_pagesOverviewOpen &&
+                                          details.pointerCount >= 2 &&
+                                          _currentZoomScale() < 0.80) {
+                                        unawaited(_openPagesOverview());
+                                      }
+                                    },
+                                    onInteractionEnd: (_) {
+                                      final zoomed = _currentZoomScale() > 1.05;
+                                      if (zoomed != _isZoomedIn && mounted) {
+                                        setState(() => _isZoomedIn = zoomed);
+                                      }
+                                    },
                                     child: SizedBox(
                                       width: outer.maxWidth,
                                       height: outer.maxHeight,
-                                      child: ValueListenableBuilder<int>(
-                                        valueListenable: _canvasTick,
-                                        builder: (context, _, _) {
-                                          final sortedElements = [..._elements]
-                                            ..sort(
-                                              (a, b) =>
-                                                  a.zIndex.compareTo(b.zIndex),
-                                            );
-                                          final activeTargets = _gestureOpen
-                                              ? _cachedSnapTargets
-                                              : snapRects;
+                                      child: ValueListenableBuilder<double>(
+                                        valueListenable: _pageSwipeDx,
+                                        builder: (context, swipeDx, child) {
+                                          final pageGap = canvasWidth + 24;
+                                          final nextPage =
+                                              _pageIndex < _pages.length - 1
+                                              ? _pages[_pageIndex + 1]
+                                              : null;
+                                          final prevPage = _pageIndex > 0
+                                              ? _pages[_pageIndex - 1]
+                                              : null;
                                           return Stack(
                                             clipBehavior: Clip.none,
                                             children: [
-                                              Positioned.fill(
-                                                child: GestureDetector(
-                                                  behavior: HitTestBehavior
-                                                      .translucent,
-                                                  onDoubleTap: () =>
-                                                      _zoom.value =
-                                                          Matrix4.identity(),
-                                                  onTap: _onCanvasBackgroundTap,
-                                                ),
-                                              ),
-                                              // Artboard frame (white page + subtle drop shadow).
-                                              Positioned(
-                                                left: canvasLeft,
-                                                top: canvasTop,
-                                                width: canvasWidth,
-                                                height: canvasHeight,
-                                                child: IgnorePointer(
-                                                  child: DecoratedBox(
-                                                    key: const ValueKey(
-                                                      'artboard-frame',
-                                                    ),
-                                                    decoration:
-                                                        _backgroundDecoration(
-                                                          forExport: false,
-                                                        ).copyWith(
-                                                          borderRadius:
-                                                              BorderRadius.zero,
-                                                          boxShadow: [
-                                                            BoxShadow(
-                                                              color: Colors
-                                                                  .black
-                                                                  .withValues(
-                                                                    alpha: 0.06,
-                                                                  ),
-                                                              blurRadius: 12,
-                                                              offset:
-                                                                  const Offset(
-                                                                    0,
-                                                                    4,
-                                                                  ),
-                                                            ),
-                                                          ],
-                                                        ),
+                                              if (swipeDx < -2)
+                                                Positioned(
+                                                  left:
+                                                      canvasLeft +
+                                                      pageGap +
+                                                      swipeDx,
+                                                  top: canvasTop,
+                                                  width: canvasWidth,
+                                                  height: canvasHeight,
+                                                  child: IgnorePointer(
+                                                    child: nextPage != null
+                                                        ? _PagePeekCard(
+                                                            page: nextPage,
+                                                            width: _draft.width
+                                                                .toDouble(),
+                                                            height: _draft
+                                                                .height
+                                                                .toDouble(),
+                                                          )
+                                                        : const _NewPagePeekCard(),
                                                   ),
                                                 ),
+                                              if (swipeDx > 2 &&
+                                                  prevPage != null)
+                                                Positioned(
+                                                  left:
+                                                      canvasLeft -
+                                                      pageGap +
+                                                      swipeDx,
+                                                  top: canvasTop,
+                                                  width: canvasWidth,
+                                                  height: canvasHeight,
+                                                  child: IgnorePointer(
+                                                    child: _PagePeekCard(
+                                                      page: prevPage,
+                                                      width: _draft.width
+                                                          .toDouble(),
+                                                      height: _draft.height
+                                                          .toDouble(),
+                                                    ),
+                                                  ),
+                                                ),
+                                              Transform.translate(
+                                                offset: Offset(swipeDx, 0),
+                                                child: child,
                                               ),
-                                              // Live elements live in the full-stage Stack so they
-                                              // can move freely outside the frame and stay grabbable.
-                                              for (final e in sortedElements)
-                                                if (e.visible)
-                                                  ElementView(
-                                                    key: ValueKey(
-                                                      'element-${e.id}',
-                                                    ),
-                                                    element: e,
-                                                    scale: scale,
-                                                    origin: origin,
-                                                    getZoomScale:
-                                                        _currentZoomScale,
-                                                    selected: _selectedIds
-                                                        .contains(e.id),
-                                                    showHandles:
-                                                        _selectedIds.length ==
-                                                            1 &&
-                                                        _cropId == null,
-                                                    cropping: _cropId == e.id,
-                                                    selectionCount:
-                                                        _selectedIds.length,
-                                                    canvasSize: Size(
-                                                      canvasWidth,
-                                                      canvasHeight,
-                                                    ),
-                                                    onSelect: () =>
-                                                        _selectElement(e),
-                                                    onLongPress: () =>
-                                                        _selectElement(
-                                                          e,
-                                                          toggle: true,
-                                                        ),
-                                                    onMoveSelection:
-                                                        _moveSelection,
-                                                    onChanged:
-                                                        _updateElementLive,
-                                                    onGestureStart:
-                                                        _startGesture,
-                                                    onGestureEnd: _endGesture,
-                                                    onEdit: () =>
-                                                        _replaceImage(e),
-                                                    designSize: designSize,
-                                                    snapTargets: activeTargets,
-                                                    snapExclude: Rect.fromLTWH(
-                                                      e.x,
-                                                      e.y,
-                                                      e.width,
-                                                      e.height,
-                                                    ),
-                                                    onGuides: (guides) {
-                                                      if (_sameGuides(
-                                                        _guides,
-                                                        guides,
+                                            ],
+                                          );
+                                        },
+                                        child: ValueListenableBuilder<int>(
+                                          valueListenable: _canvasTick,
+                                          builder: (context, _, _) {
+                                            final sortedElements =
+                                                [..._elements]..sort(
+                                                  (a, b) => a.zIndex.compareTo(
+                                                    b.zIndex,
+                                                  ),
+                                                );
+                                            final activeTargets = _gestureOpen
+                                                ? _cachedSnapTargets
+                                                : snapRects;
+                                            final artboardRect = Rect.fromLTWH(
+                                              canvasLeft,
+                                              canvasTop,
+                                              canvasWidth,
+                                              canvasHeight,
+                                            );
+                                            return Stack(
+                                              clipBehavior: Clip.none,
+                                              children: [
+                                                Positioned.fill(
+                                                  child: GestureDetector(
+                                                    behavior: HitTestBehavior
+                                                        .translucent,
+                                                    onDoubleTap: _isZoomedIn
+                                                        ? () => _zoom.value =
+                                                              Matrix4.identity()
+                                                        : null,
+                                                    onTapUp: (details) {
+                                                      if (artboardRect.contains(
+                                                        details.localPosition,
                                                       )) {
-                                                        return;
+                                                        _onArtboardTap();
+                                                      } else {
+                                                        _onCanvasBackgroundTap();
                                                       }
-                                                      _guides = guides;
-                                                      _canvasTick.value++;
+                                                    },
+                                                    onHorizontalDragUpdate:
+                                                        _isZoomedIn
+                                                        ? null
+                                                        : (details) {
+                                                            final next =
+                                                                _pageSwipeDx
+                                                                    .value +
+                                                                details
+                                                                    .delta
+                                                                    .dx;
+                                                            _pageSwipeDx.value =
+                                                                (_pageIndex ==
+                                                                        0 &&
+                                                                    next > 0)
+                                                                ? next * 0.28
+                                                                : next;
+                                                          },
+                                                    onHorizontalDragEnd:
+                                                        _isZoomedIn
+                                                        ? null
+                                                        : (details) {
+                                                            final dx =
+                                                                _pageSwipeDx
+                                                                    .value;
+                                                            final vx =
+                                                                details
+                                                                    .primaryVelocity ??
+                                                                0;
+                                                            _pageSwipeDx.value =
+                                                                0;
+                                                            if (dx < -72 ||
+                                                                vx < -450) {
+                                                              if (_pageIndex <
+                                                                  _pages.length -
+                                                                      1) {
+                                                                _switchToPage(
+                                                                  _pageIndex +
+                                                                      1,
+                                                                );
+                                                              } else {
+                                                                _addPage();
+                                                              }
+                                                            } else if ((dx >
+                                                                        72 ||
+                                                                    vx > 450) &&
+                                                                _pageIndex >
+                                                                    0) {
+                                                              _switchToPage(
+                                                                _pageIndex - 1,
+                                                              );
+                                                            }
+                                                          },
+                                                    onHorizontalDragCancel: () {
+                                                      _pageSwipeDx.value = 0;
                                                     },
                                                   ),
-                                              // Subtle stage veil outside the artboard so users see
-                                              // overhanging elements clearly while knowing the exact crop.
-                                              if (!_exporting) ...[
-                                                if (canvasTop > 0)
-                                                  Positioned(
-                                                    left: 0,
-                                                    right: 0,
-                                                    top: 0,
-                                                    height: canvasTop,
-                                                    child: const IgnorePointer(
-                                                      child: ColoredBox(
-                                                        color: Color(
-                                                          0x6BF1F2F4,
-                                                        ),
+                                                ),
+                                                // Artboard frame (white page + subtle drop shadow).
+                                                Positioned(
+                                                  left: canvasLeft,
+                                                  top: canvasTop,
+                                                  width: canvasWidth,
+                                                  height: canvasHeight,
+                                                  child: IgnorePointer(
+                                                    child: DecoratedBox(
+                                                      key: const ValueKey(
+                                                        'artboard-frame',
                                                       ),
+                                                      decoration:
+                                                          _backgroundDecoration(
+                                                            forExport: false,
+                                                          ).copyWith(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .zero,
+                                                            boxShadow: [
+                                                              BoxShadow(
+                                                                color: Colors
+                                                                    .black
+                                                                    .withValues(
+                                                                      alpha:
+                                                                          0.06,
+                                                                    ),
+                                                                blurRadius: 12,
+                                                                offset:
+                                                                    const Offset(
+                                                                      0,
+                                                                      4,
+                                                                    ),
+                                                              ),
+                                                            ],
+                                                          ),
                                                     ),
                                                   ),
-                                                if (canvasTop + canvasHeight <
-                                                    outer.maxHeight)
+                                                ),
+                                                if (_canvasSelected &&
+                                                    !_exporting)
                                                   Positioned(
-                                                    left: 0,
-                                                    right: 0,
-                                                    top:
-                                                        canvasTop +
-                                                        canvasHeight,
-                                                    bottom: 0,
-                                                    child: const IgnorePointer(
-                                                      child: ColoredBox(
-                                                        color: Color(
-                                                          0x6BF1F2F4,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                if (canvasLeft > 0)
-                                                  Positioned(
-                                                    left: 0,
+                                                    left: canvasLeft,
                                                     top: canvasTop,
-                                                    width: canvasLeft,
+                                                    width: canvasWidth,
                                                     height: canvasHeight,
-                                                    child: const IgnorePointer(
-                                                      child: ColoredBox(
-                                                        color: Color(
-                                                          0x6BF1F2F4,
+                                                    child: IgnorePointer(
+                                                      child: DecoratedBox(
+                                                        key: const ValueKey(
+                                                          'artboard-selected-border',
+                                                        ),
+                                                        decoration: BoxDecoration(
+                                                          border: Border.all(
+                                                            color: const Color(
+                                                              0xFF2563EB,
+                                                            ),
+                                                            width: 2.5,
+                                                          ),
                                                         ),
                                                       ),
                                                     ),
                                                   ),
-                                                if (canvasLeft + canvasWidth <
-                                                    outer.maxWidth)
+                                                // Live elements live in the full-stage Stack so they
+                                                // can move freely outside the frame and stay grabbable.
+                                                for (final e in sortedElements)
+                                                  if (e.visible)
+                                                    ElementView(
+                                                      key: ValueKey(
+                                                        'element-${e.id}',
+                                                      ),
+                                                      element: e,
+                                                      scale: scale,
+                                                      origin: origin,
+                                                      getZoomScale:
+                                                          _currentZoomScale,
+                                                      selected: _selectedIds
+                                                          .contains(e.id),
+                                                      showHandles:
+                                                          _selectedIds.length ==
+                                                              1 &&
+                                                          _cropId == null,
+                                                      cropping: _cropId == e.id,
+                                                      selectionCount:
+                                                          _selectedIds.length,
+                                                      canvasSize: Size(
+                                                        canvasWidth,
+                                                        canvasHeight,
+                                                      ),
+                                                      onSelect: () =>
+                                                          _selectElement(e),
+                                                      onLongPress: () =>
+                                                          _selectElement(
+                                                            e,
+                                                            toggle: true,
+                                                          ),
+                                                      onMoveSelection:
+                                                          _moveSelection,
+                                                      onChanged:
+                                                          _updateElementLive,
+                                                      onGestureStart:
+                                                          _startGesture,
+                                                      onGestureEnd: _endGesture,
+                                                      onEdit: () =>
+                                                          _replaceImage(e),
+                                                      designSize: designSize,
+                                                      snapTargets:
+                                                          activeTargets,
+                                                      snapExclude:
+                                                          Rect.fromLTWH(
+                                                            e.x,
+                                                            e.y,
+                                                            e.width,
+                                                            e.height,
+                                                          ),
+                                                      onGuides: (guides) {
+                                                        if (_sameGuides(
+                                                          _guides,
+                                                          guides,
+                                                        )) {
+                                                          return;
+                                                        }
+                                                        _guides = guides;
+                                                        _canvasTick.value++;
+                                                      },
+                                                    ),
+                                                // Subtle stage veil outside the artboard so users see
+                                                // overhanging elements clearly while knowing the exact crop.
+                                                if (!_exporting) ...[
+                                                  if (canvasTop > 0)
+                                                    Positioned(
+                                                      left: 0,
+                                                      right: 0,
+                                                      top: 0,
+                                                      height: canvasTop,
+                                                      child:
+                                                          const IgnorePointer(
+                                                            child: ColoredBox(
+                                                              color: Color(
+                                                                0x6BF1F2F4,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                    ),
+                                                  if (canvasTop + canvasHeight <
+                                                      outer.maxHeight)
+                                                    Positioned(
+                                                      left: 0,
+                                                      right: 0,
+                                                      top:
+                                                          canvasTop +
+                                                          canvasHeight,
+                                                      bottom: 0,
+                                                      child:
+                                                          const IgnorePointer(
+                                                            child: ColoredBox(
+                                                              color: Color(
+                                                                0x6BF1F2F4,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                    ),
+                                                  if (canvasLeft > 0)
+                                                    Positioned(
+                                                      left: 0,
+                                                      top: canvasTop,
+                                                      width: canvasLeft,
+                                                      height: canvasHeight,
+                                                      child:
+                                                          const IgnorePointer(
+                                                            child: ColoredBox(
+                                                              color: Color(
+                                                                0x6BF1F2F4,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                    ),
+                                                  if (canvasLeft + canvasWidth <
+                                                      outer.maxWidth)
+                                                    Positioned(
+                                                      left:
+                                                          canvasLeft +
+                                                          canvasWidth,
+                                                      right: 0,
+                                                      top: canvasTop,
+                                                      height: canvasHeight,
+                                                      child:
+                                                          const IgnorePointer(
+                                                            child: ColoredBox(
+                                                              color: Color(
+                                                                0x6BF1F2F4,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                    ),
+                                                ],
+                                                for (final guide in _guides)
                                                   Positioned(
                                                     left:
                                                         canvasLeft +
-                                                        canvasWidth,
-                                                    right: 0,
+                                                        (guide.vertical
+                                                            ? guide.position *
+                                                                  scale
+                                                            : 0),
+                                                    top:
+                                                        canvasTop +
+                                                        (guide.vertical
+                                                            ? 0
+                                                            : guide.position *
+                                                                  scale),
+                                                    child: IgnorePointer(
+                                                      child: Container(
+                                                        width: guide.vertical
+                                                            ? 1
+                                                            : canvasWidth,
+                                                        height: guide.vertical
+                                                            ? canvasHeight
+                                                            : 1,
+                                                        color: const Color(
+                                                          0xFFE11D48,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                if (_showGrid ||
+                                                    _showMargins ||
+                                                    _showRulers)
+                                                  Positioned(
+                                                    left: canvasLeft,
                                                     top: canvasTop,
+                                                    width: canvasWidth,
                                                     height: canvasHeight,
-                                                    child: const IgnorePointer(
-                                                      child: ColoredBox(
-                                                        color: Color(
-                                                          0x6BF1F2F4,
+                                                    child: IgnorePointer(
+                                                      child: CustomPaint(
+                                                        painter:
+                                                            CanvasOverlayPainter(
+                                                              scale: scale,
+                                                              designSize:
+                                                                  designSize,
+                                                              grid: _showGrid,
+                                                              margins:
+                                                                  _showMargins,
+                                                              rulers:
+                                                                  _showRulers,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                // Export-only clipped boundary: saves strictly what
+                                                // lies inside the designed frame with zero UI chrome.
+                                                if (_exporting)
+                                                  Positioned(
+                                                    left: canvasLeft,
+                                                    top: canvasTop,
+                                                    width: canvasWidth,
+                                                    height: canvasHeight,
+                                                    child: IgnorePointer(
+                                                      child: RepaintBoundary(
+                                                        key: _canvasKey,
+                                                        child: ClipRect(
+                                                          child: DecoratedBox(
+                                                            decoration:
+                                                                _backgroundDecoration(
+                                                                  forExport:
+                                                                      true,
+                                                                ),
+                                                            child: Stack(
+                                                              fit: StackFit
+                                                                  .expand,
+                                                              children: [
+                                                                for (final e
+                                                                    in sortedElements)
+                                                                  if (e.visible)
+                                                                    ElementView(
+                                                                      key: ValueKey(
+                                                                        'export-element-${e.id}',
+                                                                      ),
+                                                                      element:
+                                                                          e,
+                                                                      scale:
+                                                                          scale,
+                                                                      selected:
+                                                                          false,
+                                                                      showHandles:
+                                                                          false,
+                                                                      cropping:
+                                                                          false,
+                                                                      selectionCount:
+                                                                          0,
+                                                                      canvasSize: Size(
+                                                                        canvasWidth,
+                                                                        canvasHeight,
+                                                                      ),
+                                                                      onSelect:
+                                                                          _noop,
+                                                                      onLongPress:
+                                                                          _noop,
+                                                                      onMoveSelection:
+                                                                          _noopOffset,
+                                                                      onChanged:
+                                                                          _noopElement,
+                                                                      onGestureStart:
+                                                                          _noop,
+                                                                      onGestureEnd:
+                                                                          _noop,
+                                                                      onEdit:
+                                                                          _noop,
+                                                                      designSize:
+                                                                          designSize,
+                                                                      snapTargets:
+                                                                          const [],
+                                                                      snapExclude:
+                                                                          Rect.zero,
+                                                                      onGuides:
+                                                                          _noopGuides,
+                                                                    ),
+                                                              ],
+                                                            ),
+                                                          ),
                                                         ),
                                                       ),
                                                     ),
                                                   ),
                                               ],
-                                              for (final guide in _guides)
-                                                Positioned(
-                                                  left:
-                                                      canvasLeft +
-                                                      (guide.vertical
-                                                          ? guide.position *
-                                                                scale
-                                                          : 0),
-                                                  top:
-                                                      canvasTop +
-                                                      (guide.vertical
-                                                          ? 0
-                                                          : guide.position *
-                                                                scale),
-                                                  child: IgnorePointer(
-                                                    child: Container(
-                                                      width: guide.vertical
-                                                          ? 1
-                                                          : canvasWidth,
-                                                      height: guide.vertical
-                                                          ? canvasHeight
-                                                          : 1,
-                                                      color: const Color(
-                                                        0xFFE11D48,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              if (_showGrid ||
-                                                  _showMargins ||
-                                                  _showRulers)
-                                                Positioned(
-                                                  left: canvasLeft,
-                                                  top: canvasTop,
-                                                  width: canvasWidth,
-                                                  height: canvasHeight,
-                                                  child: IgnorePointer(
-                                                    child: CustomPaint(
-                                                      painter:
-                                                          CanvasOverlayPainter(
-                                                            scale: scale,
-                                                            designSize:
-                                                                designSize,
-                                                            grid: _showGrid,
-                                                            margins:
-                                                                _showMargins,
-                                                            rulers: _showRulers,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              // Export-only clipped boundary: saves strictly what
-                                              // lies inside the designed frame with zero UI chrome.
-                                              if (_exporting)
-                                                Positioned(
-                                                  left: canvasLeft,
-                                                  top: canvasTop,
-                                                  width: canvasWidth,
-                                                  height: canvasHeight,
-                                                  child: IgnorePointer(
-                                                    child: RepaintBoundary(
-                                                      key: _canvasKey,
-                                                      child: ClipRect(
-                                                        child: DecoratedBox(
-                                                          decoration:
-                                                              _backgroundDecoration(
-                                                                forExport: true,
-                                                              ),
-                                                          child: Stack(
-                                                            fit:
-                                                                StackFit.expand,
-                                                            children: [
-                                                              for (final e
-                                                                  in sortedElements)
-                                                                if (e.visible)
-                                                                  ElementView(
-                                                                    key: ValueKey(
-                                                                      'export-element-${e.id}',
-                                                                    ),
-                                                                    element: e,
-                                                                    scale:
-                                                                        scale,
-                                                                    selected:
-                                                                        false,
-                                                                    showHandles:
-                                                                        false,
-                                                                    cropping:
-                                                                        false,
-                                                                    selectionCount:
-                                                                        0,
-                                                                    canvasSize: Size(
-                                                                      canvasWidth,
-                                                                      canvasHeight,
-                                                                    ),
-                                                                    onSelect:
-                                                                        _noop,
-                                                                    onLongPress:
-                                                                        _noop,
-                                                                    onMoveSelection:
-                                                                        _noopOffset,
-                                                                    onChanged:
-                                                                        _noopElement,
-                                                                    onGestureStart:
-                                                                        _noop,
-                                                                    onGestureEnd:
-                                                                        _noop,
-                                                                    onEdit:
-                                                                        _noop,
-                                                                    designSize:
-                                                                        designSize,
-                                                                    snapTargets:
-                                                                        const [],
-                                                                    snapExclude:
-                                                                        Rect.zero,
-                                                                    onGuides:
-                                                                        _noopGuides,
-                                                                  ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                            ],
-                                          );
-                                        },
+                                            );
+                                          },
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -2312,6 +2677,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                         ),
                                       );
                                     },
+                                  ),
+                                  // Canva-style page dots + count floating below the
+                                  // canvas behind open panels (no layout height cost).
+                                  Positioned(
+                                    key: const ValueKey('page-indicator-slot'),
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 4,
+                                    child: _PageIndicatorBar(
+                                      pageCount: _pages.length,
+                                      currentIndex: _pageIndex,
+                                      onTap: _openPagesOverview,
+                                    ),
                                   ),
                                   // Quick color swatch strip: floats over the canvas
                                   // bottom edge (no layout cost, so the canvas never
@@ -2533,7 +2911,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         ),
                       ),
                       EditorBottomBar(
-                        activeTool: _selectedIds.isEmpty ? _activeTool : null,
+                        activeTool: _selectedIds.isEmpty && !_canvasSelected
+                            ? _activeTool
+                            : null,
                         actions: _selectionBarItems(),
                         onTool: (tool) => _handleTool(tool),
                       ),
@@ -2544,6 +2924,136 @@ class _CanvasScreenState extends State<CanvasScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PageIndicatorBar extends StatelessWidget {
+  const _PageIndicatorBar({
+    required this.pageCount,
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  final int pageCount;
+  final int currentIndex;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleDots = math.min(pageCount, 7);
+    final activeDot = pageCount <= 7
+        ? currentIndex
+        : ((currentIndex / (pageCount - 1)) * (visibleDots - 1)).round();
+    return Material(
+      type: MaterialType.transparency,
+      child: Center(
+        child: Tooltip(
+          message: 'All pages',
+          child: InkWell(
+            key: const ValueKey('page-indicator-pill'),
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < visibleDots; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == activeDot ? 16 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: i == activeDot
+                            ? const Color(0xFF4B5563)
+                            : const Color(0xFFBDC3CC),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${currentIndex + 1}/$pageCount',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF4B5563),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PagePeekCard extends StatelessWidget {
+  const _PagePeekCard({
+    required this.page,
+    required this.width,
+    required this.height,
+  });
+
+  final CanvasPage page;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: page.backgroundColor,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: DesignPreview(
+        width: width,
+        height: height,
+        backgroundColor: page.backgroundColor,
+        elements: page.elements,
+      ),
+    );
+  }
+}
+
+class _NewPagePeekCard extends StatelessWidget {
+  const _NewPagePeekCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.72),
+        border: Border.all(
+          color: Colors.black.withValues(alpha: 0.16),
+          width: 1.5,
+        ),
+      ),
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(PhosphorIconsRegular.plus, size: 32, color: Color(0xFF111214)),
+          SizedBox(height: 8),
+          Text(
+            'New page',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF111214),
+            ),
+          ),
+        ],
       ),
     );
   }

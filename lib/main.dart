@@ -473,6 +473,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       createdAt: now,
       updatedAt: now,
       elements: draft.elements.map((e) => e.copy()).toList(),
+      extraPages: draft.extraPages.map((p) => p.copy()).toList(),
     );
     await DraftStore.upsert(copy);
     await _loadDrafts();

@@ -208,4 +208,55 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('drafts_v1'), isNull);
   });
+
+  test('Draft JSON round-trips multi-page extraPages backwards-compatibly', () {
+    final p1 = EditorElement(
+      id: 'p1_el',
+      type: ElementType.text,
+      x: 10,
+      y: 20,
+      width: 200,
+      height: 80,
+      text: 'Page 1',
+    );
+    final p2 = EditorElement(
+      id: 'p2_el',
+      type: ElementType.shape,
+      x: 30,
+      y: 40,
+      width: 150,
+      height: 150,
+      color: const Color(0xFFD62828),
+    );
+    final draft = Draft(
+      id: 'multi_1',
+      title: 'Carousel',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 24),
+      elements: [p1],
+      extraPages: [
+        CanvasPage(elements: [p2], backgroundColor: const Color(0xFFFDE68A)),
+      ],
+    );
+    expect(draft.pageCount, 2);
+
+    final restored = Draft.fromJson(draft.toJson());
+    expect(restored.pageCount, 2);
+    expect(restored.elements.single.text, 'Page 1');
+    expect(restored.extraPages.single.elements.single.id, 'p2_el');
+    expect(restored.extraPages.single.backgroundColor, const Color(0xFFFDE68A));
+
+    final rebuilt = Draft.fromPages(restored, [
+      restored.pages[0],
+      restored.pages[1],
+    ]);
+    expect(rebuilt.pageCount, 2);
+    expect(rebuilt.elements.single.id, 'p1_el');
+    expect(rebuilt.extraPages.single.elements.single.id, 'p2_el');
+
+    final legacyJson = draft.toJson()..remove('extraPages');
+    final legacy = Draft.fromJson(legacyJson);
+    expect(legacy.pageCount, 1);
+  });
 }
