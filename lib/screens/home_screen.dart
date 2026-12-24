@@ -201,40 +201,29 @@ class HomeScreen extends StatelessWidget {
             ),
           const SizedBox(height: 26),
 
-          // Browse categories with live counts, deep-linking to filtered Templates.
+          // Browse categories strip: rounded square preview image above label.
           _SectionHeader(
             title: 'Browse categories',
             action: '${templateCategories.length}',
           ),
           const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const spacing = 12.0;
-              final twoColWidth = (constraints.maxWidth - spacing) / 2;
-              return Wrap(
-                spacing: spacing,
-                runSpacing: spacing,
-                children: [
-                  for (var i = 0; i < templateCategories.length; i++)
-                    SizedBox(
-                      width:
-                          (templateCategories.length.isOdd &&
-                              i == templateCategories.length - 1)
-                          ? constraints.maxWidth
-                          : twoColWidth,
-                      child: _CategoryTile(
-                        label: templateCategories[i],
-                        count: templates
-                            .where((t) => t.category == templateCategories[i])
-                            .length,
-                        icon: categoryIcon(templateCategories[i]),
-                        tint: categoryTint(templateCategories[i]),
-                        onTap: () => onOpenCategory(templateCategories[i]),
-                      ),
-                    ),
-                ],
-              );
-            },
+          SizedBox(
+            height: 136,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: templateCategories.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) {
+                final category = templateCategories[i];
+                return _CategoryTile(
+                  label: category,
+                  imageAsset: categoryImage(category),
+                  icon: categoryIcon(category),
+                  tint: categoryTint(category),
+                  onTap: () => onOpenCategory(category),
+                );
+              },
+            ),
           ),
           const SizedBox(height: 26),
 
@@ -242,7 +231,7 @@ class HomeScreen extends StatelessWidget {
           Text('Quick sizes', style: theme.textTheme.titleMedium),
           const SizedBox(height: 12),
           SizedBox(
-            height: 112,
+            height: 136,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: canvasPresets.length,
@@ -703,102 +692,73 @@ class _QuickSizeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final meta = switch (index) {
-      0 => (const Color(0xFFD62828), const Color(0xFFFDF2F2), '1:1', 'Post'),
-      1 => (const Color(0xFFDB2777), const Color(0xFFFDF2F8), '9:16', 'Story'),
-      2 => (const Color(0xFFD97706), const Color(0xFFFFFBEB), 'A4', 'Poster'),
-      3 => (const Color(0xFF2563EB), const Color(0xFFEFF6FF), '16:9', 'Slides'),
-      _ => (const Color(0xFF0D9488), const Color(0xFFF0FDFA), '16:9', 'Thumb'),
+      0 => (const Color(0xFFFDF2F2), 'assets/sizes/post.jpg', 'Post'),
+      1 => (const Color(0xFFFDF2F8), 'assets/sizes/story.jpg', 'Story'),
+      2 => (const Color(0xFFFFFBEB), 'assets/sizes/poster.jpg', 'Poster'),
+      3 => (const Color(0xFFEFF6FF), 'assets/sizes/slides.jpg', 'Slides'),
+      _ => (const Color(0xFFF0FDFA), 'assets/sizes/thumbnail.jpg', 'Thumb'),
     };
-    final accent = meta.$1;
-    final bg = meta.$2;
-    final ratioLabel = meta.$3;
-    final shortName = meta.$4;
-
-    final aspect = preset.width / preset.height;
-    final frameW = aspect >= 1 ? 26.0 : 26.0 * aspect;
-    final frameH = aspect >= 1 ? 26.0 / aspect : 26.0;
+    final bg = meta.$1;
+    final imageAsset = meta.$2;
+    final shortName = meta.$3;
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: 126,
-        padding: const EdgeInsets.all(11),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: theme.colorScheme.outlineVariant),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
+      child: SizedBox(
+        width: 90,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: bg,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: frameW,
-                    height: frameH,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: .16),
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: accent, width: 1.5),
-                    ),
-                  ),
+            Container(
+              width: 90,
+              height: 90,
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: Colors.black.withValues(alpha: .06),
+                  width: 1,
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: bg,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        ratioLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          color: accent,
-                        ),
-                      ),
-                    ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(17),
+                child: Image.asset(
+                  imageAsset,
+                  width: 90,
+                  height: 90,
+                  fit: BoxFit.cover,
                 ),
-              ],
+              ),
             ),
-            const Spacer(),
+            const SizedBox(height: 8),
             Text(
               shortName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(fontSize: 13),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+              ),
             ),
+            const SizedBox(height: 1),
             Text(
               preset.sizeLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                height: 1.2,
+              ),
             ),
           ],
         ),
@@ -810,14 +770,14 @@ class _QuickSizeChip extends StatelessWidget {
 class _CategoryTile extends StatelessWidget {
   const _CategoryTile({
     required this.label,
-    required this.count,
+    required this.imageAsset,
     required this.icon,
     required this.tint,
     required this.onTap,
   });
 
   final String label;
-  final int count;
+  final String? imageAsset;
   final IconData icon;
   final Color tint;
   final VoidCallback onTap;
@@ -825,56 +785,54 @@ class _CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final subtitle = count == 0
-        ? 'Coming soon'
-        : count == 1
-        ? '1 template'
-        : '$count templates';
-
     return GestureDetector(
       onTap: onTap,
-      child: GlassSurface(
-        borderRadius: 18,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        child: Row(
+      child: SizedBox(
+        width: 90,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 90,
+              height: 90,
               decoration: BoxDecoration(
-                color: tint.withValues(alpha: .12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: tint, size: 20),
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(fontSize: 10.5),
+                color: tint.withValues(alpha: .10),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: Colors.black.withValues(alpha: .06),
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(17),
+                child: imageAsset != null
+                    ? Image.asset(
+                        imageAsset!,
+                        width: 90,
+                        height: 90,
+                        fit: BoxFit.cover,
+                      )
+                    : Center(child: Icon(icon, color: tint, size: 32)),
+              ),
             ),
-            Icon(
-              PhosphorIconsRegular.caretRight,
-              size: 14,
-              color: theme.colorScheme.onSurfaceVariant,
+            const SizedBox(height: 8),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+              ),
             ),
           ],
         ),

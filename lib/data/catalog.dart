@@ -44,6 +44,8 @@ IconData categoryIcon(String category) => switch (category) {
   'News' => PhosphorIconsRegular.article,
   'Sports' => PhosphorIconsRegular.squaresFour,
   'Marriage Invitation' => PhosphorIconsRegular.sparkle,
+  'Birthdays' => PhosphorIconsRegular.sticker,
+  'Resume' => PhosphorIconsRegular.layout,
   _ => PhosphorIconsRegular.square,
 };
 
@@ -51,7 +53,18 @@ Color categoryTint(String category) => switch (category) {
   'News' => const Color(0xFFD62828),
   'Sports' => const Color(0xFF1D4ED8),
   'Marriage Invitation' => const Color(0xFFBE185D),
+  'Birthdays' => const Color(0xFFEA580C),
+  'Resume' => const Color(0xFF0F766E),
   _ => const Color(0xFF4B5563),
+};
+
+String? categoryImage(String category) => switch (category) {
+  'News' => 'assets/categories/news.jpg',
+  'Sports' => 'assets/categories/sports.jpg',
+  'Marriage Invitation' => 'assets/categories/marriage.jpg',
+  'Birthdays' => 'assets/categories/birthdays.jpg',
+  'Resume' => 'assets/categories/resume.jpg',
+  _ => null,
 };
 
 class FontOption {
@@ -99,7 +112,13 @@ const canvasPresets = <CanvasPreset>[
 ];
 
 /// Template categories shown in Home and Templates.
-const templateCategories = <String>['News', 'Sports', 'Marriage Invitation'];
+const templateCategories = <String>[
+  'News',
+  'Sports',
+  'Marriage Invitation',
+  'Birthdays',
+  'Resume',
+];
 
 /// Starter templates (populated from exact user-provided layouts).
 final templates = <TemplateItem>[...newsTemplates, ...marriageTemplates];

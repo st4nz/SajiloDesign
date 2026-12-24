@@ -66,6 +66,8 @@ flutter:
 
   # Bundled template preview images and offline ML model.
   assets:
+    - assets/categories/
+    - assets/sizes/
     - assets/templates/images/
     - assets/models/u2netp.tflite
 
