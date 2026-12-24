@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
@@ -192,15 +193,52 @@ class CanvasExporter {
     return Gal.putImageBytes(bytes, name: name);
   }
 
-  /// Writes [bytes] to a temporary file and opens Android's share sheet.
+  static const _shareChannel = MethodChannel('com.sajilodesign.app/share');
+
+  /// Returns the subset of [packages] installed on this Android device.
+  /// Returns null on non-Android platforms (where package visibility isn't
+  /// available, such as browsers).
+  static Future<Set<String>?> installedAndroidApps(
+    List<String> packages,
+  ) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+    try {
+      final result = await _shareChannel
+          .invokeMethod<List<Object?>>('installedApps', {'packages': packages})
+          .timeout(const Duration(milliseconds: 800));
+      return result?.whereType<String>().toSet();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Writes [bytes] to a temporary file and opens Android's share sheet, or
+  /// targets [androidPackage] directly when provided and available.
   static Future<void> shareBytes({
     required String title,
     required Uint8List bytes,
     required ExportOptions options,
+    String? androidPackage,
   }) async {
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/${buildFileName(title, options)}');
     await file.writeAsBytes(bytes, flush: true);
+    if (androidPackage != null &&
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final opened =
+            await _shareChannel.invokeMethod<bool>('shareToPackage', {
+              'path': file.path,
+              'mimeType': options.mimeType,
+              'packageName': androidPackage,
+            }) ??
+            false;
+        if (opened) return;
+      } catch (_) {
+        // Fall through to the system share sheet.
+      }
+    }
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: options.mimeType)],

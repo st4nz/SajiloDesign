@@ -151,6 +151,7 @@ class _ExportSheetState extends State<ExportSheet> {
     if (_busy) return;
     final picked = await showModalBottomSheet<ExportFormat>(
       context: context,
+      showDragHandle: false,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (sheetContext) => _FileTypePickerSheet(selected: _format),

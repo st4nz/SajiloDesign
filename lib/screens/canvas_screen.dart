@@ -1927,13 +1927,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _showShareSheet() async {
     await showShareSheet(
       context,
-      onShareTarget: (_) async {
+      onShareTarget: (packageName) async {
         const options = ExportOptions(format: ExportFormat.png);
         final bytes = await _renderExport(options);
         await CanvasExporter.shareBytes(
           title: _draft.title,
           bytes: bytes,
           options: options,
+          androidPackage: packageName,
         );
       },
       onDownload: _showExportSheet,
@@ -1943,6 +1944,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _showExportSheet() async {
     await showModalBottomSheet<void>(
       context: context,
+      showDragHandle: false,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => ExportSheet(

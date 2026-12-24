@@ -16,6 +16,7 @@ Future<void> showDownloadCompleteSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    showDragHandle: false,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (sheetContext) => _DownloadCompleteSheet(
