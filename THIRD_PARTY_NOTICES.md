@@ -88,6 +88,9 @@ full `OFL.txt` sits beside its font files.
 - **JetBrains Mono** (`JetBrainsMono.ttf`, `JetBrainsMono-Italic.ttf`) —
   Copyright 2020 The JetBrains Mono Project Authors
   (https://github.com/JetBrains/JetBrainsMono).
+- **Tinos** (`Tinos-Regular.ttf`, `Tinos-Bold.ttf`, `Tinos-Italic.ttf`,
+  `Tinos-BoldItalic.ttf`) — Copyright 2026 The Tinos Project Authors
+  (https://github.com/googlefonts/tinos); metric-compatible with Times New Roman.
 - **Playfair Display** (`PlayfairDisplay.ttf`, `PlayfairDisplay-Italic.ttf`) —
   Copyright 2017 The Playfair Display Project Authors, with Reserved Font Name
   "Playfair Display".

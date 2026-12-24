@@ -122,6 +122,7 @@ const editorFonts = <FontOption>[
     family: 'PlayfairDisplay',
     variableWeight: true,
   ),
+  FontOption(label: 'Tinos (Times)', family: 'Tinos'),
   FontOption(label: 'Lora', family: 'Lora', variableWeight: true),
   FontOption(
     label: 'Libre Baskerville',

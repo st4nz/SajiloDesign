@@ -219,6 +219,17 @@ flutter:
     - family: Lobster
       fonts:
         - asset: assets/fonts/Lobster/Lobster-Regular.ttf
+    # Metric-compatible stand-in for Times New Roman.
+    - family: Tinos
+      fonts:
+        - asset: assets/fonts/Tinos/Tinos-Regular.ttf
+        - asset: assets/fonts/Tinos/Tinos-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Tinos/Tinos-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Tinos/Tinos-BoldItalic.ttf
+          weight: 700
+          style: italic
 
   # To add assets to your application, add an assets section, like this:
   # assets:
