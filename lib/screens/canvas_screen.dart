@@ -20,6 +20,7 @@ import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
 import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
+import '../widgets/camera_roll_sheet.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/glass_surface.dart';
@@ -487,7 +488,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
-
   Future<Directory> _uploadsDir() async {
     final dir = await getApplicationDocumentsDirectory();
     final folder = Directory('${dir.path}/uploads');
@@ -551,11 +551,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     await dest.writeAsBytes(bytes, flush: true);
     await _loadUploads();
     return dest.path;
-  }
-
-  Future<void> _addImage(ImageSource source) async {
-    final path = await _pickAndStoreImage(source);
-    if (path != null) _addImagePath(path);
   }
 
   Future<void> _replaceImage(EditorElement el) async {
@@ -908,7 +903,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
         endGesture: _endGesture,
       );
 
-
   /// 'More' sheet from the selection pill: a labeled action grid.
   Future<void> _showSelectionMoreSheet() {
     return GlassModalSheet.show<void>(
@@ -916,9 +910,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (sheetContext) => SelectionMoreSheet(
-        actions: _selectionSheetActions(sheetContext),
-      ),
+      builder: (sheetContext) =>
+          SelectionMoreSheet(actions: _selectionSheetActions(sheetContext)),
     );
   }
 
@@ -1265,8 +1258,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _pickStrokeColor(EditorElement el) =>
       _pickColorFor(el, stroke: true);
 
-  Future<void> _pickColor(EditorElement el) =>
-      _pickColorFor(el, stroke: false);
+  Future<void> _pickColor(EditorElement el) => _pickColorFor(el, stroke: false);
 
   /// Shared picker flow for fill and stroke color: live-previews on the canvas,
   /// reverts and drops the session's undo steps on cancel, and records Done as
@@ -1347,12 +1339,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
     }
   }
 
-  Future<void> _pickFont(EditorElement el) => showFontPicker(
-    context,
-    element: el,
-    updateElement: _updateElement,
-  );
-
+  Future<void> _pickFont(EditorElement el) =>
+      showFontPicker(context, element: el, updateElement: _updateElement);
 
   /// Applies [change] to [el] as one undoable step. The change runs inside the
   /// history capture, so undo restores the value from before it.
@@ -1502,7 +1490,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
-
   void _showLayersSheet() {
     showModalBottomSheet(
       barrierColor: Colors.transparent,
@@ -1558,7 +1545,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     onRestore: _restoreVersion,
   );
 
-
   Future<void> _handleTool(EditorTool tool) async {
     if (tool == EditorTool.elements) {
       if (_activeTool == EditorTool.elements) {
@@ -1581,9 +1567,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
         _addText();
         break;
       case EditorTool.cameraRoll:
-        // Straight to the system gallery; the camera lives on the Uploads
-        // sheet's first tile (Canva-style).
-        await _addImage(ImageSource.gallery);
+        final picked = await CameraRollSheet.show(context);
+        if (picked != null && mounted) {
+          _addImagePath(picked.path);
+          await _loadUploads();
+        }
         break;
       case EditorTool.uploads:
         await _showUploadsSheet();
@@ -1998,25 +1986,25 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                           ),
                                                           snapTargets:
                                                               snapRects,
-                                                          snapExclude: Rect.fromLTWH(
-                                                            e.x,
-                                                            e.y,
-                                                            e.width,
-                                                            e.height,
-                                                          ),
-                                                          onGuides:
-                                                              (guides) {
-                                                                if (_sameGuides(
-                                                                  _guides,
+                                                          snapExclude:
+                                                              Rect.fromLTWH(
+                                                                e.x,
+                                                                e.y,
+                                                                e.width,
+                                                                e.height,
+                                                              ),
+                                                          onGuides: (guides) {
+                                                            if (_sameGuides(
+                                                              _guides,
+                                                              guides,
+                                                            )) {
+                                                              return;
+                                                            }
+                                                            setState(
+                                                              () => _guides =
                                                                   guides,
-                                                                )) {
-                                                                  return;
-                                                                }
-                                                                setState(
-                                                                  () => _guides =
-                                                                      guides,
-                                                                );
-                                                              },
+                                                            );
+                                                          },
                                                         ),
                                                     for (final guide in _guides)
                                                       Positioned(

@@ -103,9 +103,7 @@ void main() {
     expect(find.text('Start creating'), findsOneWidget);
   });
 
-  testWidgets('Create (+) opens the size sheet and creates a saved draft', (
-    tester,
-  ) async {
+  testWidgets('Create (+) opens the Camera roll sheet', (tester) async {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
@@ -115,6 +113,23 @@ void main() {
         matching: find.byIcon(PhosphorIconsBold.plus),
       ),
     );
+    await tester.pumpAndSettle();
+    expect(find.text('Camera roll'), findsOneWidget);
+    expect(find.text('Recents'), findsOneWidget);
+    expect(find.text('Camera'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Camera roll'), findsNothing);
+  });
+
+  testWidgets('Start creating opens the size sheet and creates a saved draft', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignMakerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
     expect(find.text('Instagram post'), findsOneWidget);
 
@@ -313,12 +328,7 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsBold.plus),
-      ),
-    );
+    await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
@@ -359,12 +369,7 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsBold.plus),
-      ),
-    );
+    await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
@@ -406,12 +411,7 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsBold.plus),
-      ),
-    );
+    await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
@@ -459,12 +459,7 @@ void main() {
       await tester.pumpWidget(const DesignMakerApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(GlassTabBar),
-          matching: find.byIcon(PhosphorIconsBold.plus),
-        ),
-      );
+      await tester.tap(find.text('Start creating'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Instagram post'));
       await tester.pumpAndSettle();
@@ -509,12 +504,7 @@ void main() {
       await tester.pumpWidget(const DesignMakerApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(GlassTabBar),
-          matching: find.byIcon(PhosphorIconsBold.plus),
-        ),
-      );
+      await tester.tap(find.text('Start creating'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Instagram post'));
       await tester.pumpAndSettle();
@@ -542,12 +532,7 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsBold.plus),
-      ),
-    );
+    await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
@@ -582,12 +567,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Create a draft so Home switches from Start creating to Continue designing.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsBold.plus),
-      ),
-    );
+    await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();

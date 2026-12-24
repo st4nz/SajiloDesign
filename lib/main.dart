@@ -9,6 +9,7 @@ import 'icons/phosphor_icons.dart';
 
 import 'data/catalog.dart';
 import 'models/draft.dart';
+import 'models/editor_element.dart';
 import 'screens/canvas_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
@@ -19,6 +20,7 @@ import 'services/canvas_exporter.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
 import 'services/trash_store.dart';
+import 'widgets/camera_roll_sheet.dart';
 import 'widgets/glass_surface.dart';
 import 'widgets/template_preview.dart';
 import 'widgets/update_prompt.dart';
@@ -353,6 +355,47 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     setState(() => _tab = 2); // land on Library after leaving the canvas
   }
 
+  Future<void> _openCameraRoll() async {
+    final picked = await CameraRollSheet.show(context);
+    if (picked == null || !mounted) return;
+    final srcW = picked.width > 0 ? picked.width : 1080;
+    final srcH = picked.height > 0 ? picked.height : 1080;
+    final scale = 1080.0 / (srcW > srcH ? srcW : srcH);
+    final width = (srcW * scale).round().clamp(400, 1440);
+    final height = (srcH * scale).round().clamp(400, 1440);
+    final now = DateTime.now();
+    final id = now.microsecondsSinceEpoch.toString();
+    final draft = Draft(
+      id: id,
+      title: picked.title,
+      width: width,
+      height: height,
+      createdAt: now,
+      updatedAt: now,
+      backgroundColor: const Color(0xFFFFFFFF),
+      elements: [
+        EditorElement(
+          id: '${id}_0',
+          type: ElementType.image,
+          x: 0,
+          y: 0,
+          width: width.toDouble(),
+          height: height.toDouble(),
+          imagePath: picked.path,
+        ),
+      ],
+    );
+    setState(() => _drafts = [draft, ..._drafts]);
+    await DraftStore.upsert(draft);
+    if (!mounted) return;
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: draft)));
+    await _loadDrafts();
+    if (!mounted) return;
+    setState(() => _tab = 2);
+  }
+
   void _showCreateSheet() {
     GlassModalSheet.show<void>(
       context: context,
@@ -682,7 +725,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             icon: const Icon(PhosphorIconsBold.plus),
             iconColor: Theme.of(context).colorScheme.onSurface,
             label: 'Create',
-            onTap: _showCreateSheet,
+            onTap: () => unawaited(_openCameraRoll()),
           ),
         ),
       ),

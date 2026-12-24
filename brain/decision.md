@@ -73,6 +73,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Shared scroll-morphing pinned headers without `Opacity` `saveLayer`.**
   Because `Opacity` allocated an offscreen layer per scroll frame and caused jitter on Android. Headers across Home, Templates, Library, More, and pushed sub-pages interpolate colors/transforms directly inside a `RepaintBoundary` + `ClipRect`.
 
+- **2026-12-24 — Bottom bar `+` and editor Camera roll share a custom `CameraRollSheet`.**
+  Because the user wanted a Canva-style in-app Camera roll (centered title, `Recents ∨` album dropdown, 3-column grid with `Camera` tile first) instead of jumping straight to the OS picker. Backed by `photo_manager` on Android with graceful `ImagePicker` fallback on web/denied permission. Blank canvas presets remain on Home (`Start creating` / `Start designing`).
+
 ## Format for new entries
 
 ```
