@@ -109,143 +109,146 @@ class _MoreScreenState extends State<MoreScreen> {
         builder: (context, setModal) {
           final theme = Theme.of(context);
           final ink = theme.colorScheme.onSurface;
-          return SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text('Sajilo', style: theme.textTheme.headlineSmall),
-                      Text(
-                        'Design',
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: theme.colorScheme.primary,
+          return Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text('Sajilo', style: theme.textTheme.headlineSmall),
+                        Text(
+                          'Design',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      Container(
-                        width: 5,
-                        height: 5,
-                        margin: const EdgeInsets.only(top: 7),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primary,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (_versionLabel.isNotEmpty)
+                        const SizedBox(width: 4),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
+                          width: 5,
+                          height: 5,
+                          margin: const EdgeInsets.only(top: 7),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            _versionLabel,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: ink,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            color: theme.colorScheme.primary,
+                            shape: BoxShape.circle,
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Open-source, offline-first design app built with Flutter. Your work stays on this phone.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: ink,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'GPL-3.0 · github.com/st4nz/SajiloDesign',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 20),
-                  Divider(
-                    height: 1,
-                    color: Colors.black.withValues(alpha: .08),
-                  ),
-                  const SizedBox(height: 4),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: checking
-                        ? null
-                        : () async {
-                            setModal(() {
-                              checking = true;
-                              upToDate = false;
-                            });
-                            final found = await UpdatePrompt.checkAndShow(
-                              this.context,
-                              manual: true,
-                            );
-                            if (context.mounted) {
-                              setModal(() {
-                                checking = false;
-                                upToDate = !found;
-                              });
-                            }
-                          },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                        horizontal: 2,
-                      ),
-                      child: Row(
-                        children: [
-                          if (checking)
-                            SizedBox(
-                              width: 19,
-                              height: 19,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: ink,
-                              ),
-                            )
-                          else if (upToDate)
-                            Icon(Icons.check_rounded, size: 20, color: ink)
-                          else
-                            Icon(
-                              Icons.system_update_outlined,
-                              size: 20,
-                              color: ink,
+                        const Spacer(),
+                        if (_versionLabel.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
                             ),
-                          const SizedBox(width: 14),
-                          Expanded(
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
                             child: Text(
-                              checking
-                                  ? 'Checking for updates…'
-                                  : upToDate
-                                  ? 'Up to date'
-                                  : 'Check for updates',
-                              style: theme.textTheme.bodyLarge?.copyWith(
+                              _versionLabel,
+                              style: theme.textTheme.labelSmall?.copyWith(
                                 color: ink,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                          if (!checking && !upToDate)
-                            Icon(
-                              PhosphorIconsRegular.caretRight,
-                              size: 14,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Open-source, offline-first design app built with Flutter. Your work stays on this phone.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: ink,
+                        height: 1.5,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    Text(
+                      'GPL-3.0 · github.com/st4nz/SajiloDesign',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 20),
+                    Divider(
+                      height: 1,
+                      color: Colors.black.withValues(alpha: .08),
+                    ),
+                    const SizedBox(height: 4),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: checking
+                          ? null
+                          : () async {
+                              setModal(() {
+                                checking = true;
+                                upToDate = false;
+                              });
+                              final found = await UpdatePrompt.checkAndShow(
+                                this.context,
+                                manual: true,
+                              );
+                              if (context.mounted) {
+                                setModal(() {
+                                  checking = false;
+                                  upToDate = !found;
+                                });
+                              }
+                            },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                          horizontal: 2,
+                        ),
+                        child: Row(
+                          children: [
+                            if (checking)
+                              SizedBox(
+                                width: 19,
+                                height: 19,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: ink,
+                                ),
+                              )
+                            else if (upToDate)
+                              Icon(Icons.check_rounded, size: 20, color: ink)
+                            else
+                              Icon(
+                                Icons.system_update_outlined,
+                                size: 20,
+                                color: ink,
+                              ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                checking
+                                    ? 'Checking for updates…'
+                                    : upToDate
+                                    ? 'Up to date'
+                                    : 'Check for updates',
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: ink,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            if (!checking && !upToDate)
+                              Icon(
+                                PhosphorIconsRegular.caretRight,
+                                size: 14,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );

@@ -92,6 +92,12 @@ void main() {
     expect(find.text('Help & feedback'), findsOneWidget);
     expect(find.text('Privacy policy'), findsOneWidget);
 
+    await tester.tap(find.text('About'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check for updates'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Check for updates'))).pop();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.text('Start creating'), findsOneWidget);
