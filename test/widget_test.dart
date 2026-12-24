@@ -558,6 +558,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Recently opened'), findsOneWidget);
     expect(find.byTooltip('Draft options'), findsOneWidget);
+    await tester.tap(find.byTooltip('Draft options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Make a copy'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Download'))).pop();
+    await tester.pumpAndSettle();
     expect(find.text('Matched to your 1080 × 1080 canvas'), findsOneWidget);
 
     // Tapping Sports under Browse categories opens Templates pre-filtered.

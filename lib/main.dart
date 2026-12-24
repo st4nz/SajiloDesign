@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'icons/phosphor_icons.dart';
@@ -14,9 +15,11 @@ import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/canvas_exporter.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
 import 'widgets/glass_surface.dart';
+import 'widgets/template_preview.dart';
 import 'widgets/update_prompt.dart';
 
 ThemeData _buildTheme() {
@@ -459,6 +462,67 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await DraftStore.remove(draft.id);
   }
 
+  Future<void> _downloadDraft(Draft draft) async {
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
+    final key = GlobalKey();
+    final previewW = 360.0;
+    final previewH = previewW * (draft.height / draft.width);
+    final entry = OverlayEntry(
+      builder: (_) => IgnorePointer(
+        child: Opacity(
+          opacity: 0.001,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: previewW,
+              height: previewH,
+              child: RepaintBoundary(
+                key: key,
+                child: DraftPreview(draft: draft),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(entry);
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      final boundary =
+          key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) {
+        throw StateError('Design preview is not ready to export.');
+      }
+      const options = ExportOptions(format: ExportFormat.png);
+      final bytes = await CanvasExporter.encodeBoundary(
+        boundary: boundary,
+        designWidth: draft.width,
+        options: options,
+      );
+      await CanvasExporter.saveToGallery(
+        title: draft.title,
+        bytes: bytes,
+        options: options,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Saved "${draft.title}" to Gallery (${draft.sizeLabel})',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not download design: $e')));
+    } finally {
+      entry.remove();
+    }
+  }
+
   Future<void> _openDraft(Draft draft) async {
     await Navigator.of(
       context,
@@ -487,7 +551,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 ),
               ),
               onOpenDraft: (draft) => unawaited(_openDraft(draft)),
-              onRenameDraft: (draft) => unawaited(_renameDraft(draft)),
+              onDownloadDraft: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicateDraft: (draft) => unawaited(_duplicateDraft(draft)),
               onDeleteDraft: (draft) => unawaited(_deleteDraft(draft)),
               onOpenDrafts: () => setState(() => _tab = 3),

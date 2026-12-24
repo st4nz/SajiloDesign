@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
@@ -18,7 +19,7 @@ class HomeScreen extends StatelessWidget {
     required this.onCreatePreset,
     required this.onOpenTemplates,
     required this.onOpenCategory,
-    this.onRenameDraft,
+    this.onDownloadDraft,
     this.onDuplicateDraft,
     this.onDeleteDraft,
   });
@@ -26,7 +27,7 @@ class HomeScreen extends StatelessWidget {
   final List<Draft> drafts;
   final ValueChanged<TemplateItem> onUseTemplate;
   final ValueChanged<Draft> onOpenDraft;
-  final ValueChanged<Draft>? onRenameDraft;
+  final ValueChanged<Draft>? onDownloadDraft;
   final ValueChanged<Draft>? onDuplicateDraft;
   final ValueChanged<Draft>? onDeleteDraft;
   final VoidCallback onOpenDrafts;
@@ -175,8 +176,8 @@ class HomeScreen extends StatelessWidget {
                   return _RecentDraftTile(
                     draft: draft,
                     onTap: () => onOpenDraft(draft),
-                    onRename: onRenameDraft != null
-                        ? () => onRenameDraft!(draft)
+                    onDownload: onDownloadDraft != null
+                        ? () => onDownloadDraft!(draft)
                         : null,
                     onDuplicate: onDuplicateDraft != null
                         ? () => onDuplicateDraft!(draft)
@@ -332,21 +333,125 @@ class _RecentDraftTile extends StatelessWidget {
   const _RecentDraftTile({
     required this.draft,
     required this.onTap,
-    this.onRename,
+    this.onDownload,
     this.onDuplicate,
     this.onDelete,
   });
 
   final Draft draft;
   final VoidCallback onTap;
-  final VoidCallback? onRename;
+  final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
   final VoidCallback? onDelete;
+
+  void _showOptionsSheet(BuildContext context) {
+    final theme = Theme.of(context);
+    final timeLabel = TemplateSuggestions.relativeTime(draft.updatedAt);
+
+    GlassModalSheet.show<void>(
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.black.withValues(alpha: .08),
+                        ),
+                      ),
+                      child: DraftPreview(
+                        draft: draft,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            draft.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${draft.sizeLabel} · $timeLabel',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const GlassDivider(),
+              if (onDownload != null)
+                GlassListTile(
+                  leading: const Icon(PhosphorIconsRegular.downloadSimple),
+                  title: const Text('Download'),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onDownload!();
+                  },
+                ),
+              if (onDuplicate != null)
+                GlassListTile(
+                  leading: const Icon(PhosphorIconsRegular.copy),
+                  title: const Text('Make a copy'),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onDuplicate!();
+                  },
+                ),
+              if (onDelete != null) ...[
+                const GlassDivider(),
+                GlassListTile(
+                  leading: Icon(
+                    PhosphorIconsRegular.trash,
+                    color: theme.colorScheme.error,
+                  ),
+                  title: Text(
+                    'Delete',
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onDelete!();
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasMenu = onRename != null || onDuplicate != null || onDelete != null;
+    final hasMenu =
+        onDownload != null || onDuplicate != null || onDelete != null;
     final clampedRatio = (draft.width / draft.height).clamp(0.68, 1.5);
 
     return GestureDetector(
@@ -416,56 +521,36 @@ class _RecentDraftTile extends StatelessWidget {
                       Positioned(
                         top: 10,
                         right: 10,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(11),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: .08),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: PopupMenuButton<String>(
-                            tooltip: 'Draft options',
-                            padding: EdgeInsets.zero,
-                            iconSize: 20,
-                            icon: Icon(
-                              Icons.more_horiz_rounded,
-                              size: 20,
-                              color: theme.colorScheme.onSurface,
+                        child: Tooltip(
+                          message: 'Draft options',
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(11),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: .09),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
-                            onSelected: (value) {
-                              if (value == 'rename') onRename?.call();
-                              if (value == 'duplicate') onDuplicate?.call();
-                              if (value == 'delete') onDelete?.call();
-                            },
-                            itemBuilder: (_) => [
-                              if (onRename != null)
-                                const PopupMenuItem(
-                                  value: 'rename',
-                                  child: Text('Rename'),
-                                ),
-                              if (onDuplicate != null)
-                                const PopupMenuItem(
-                                  value: 'duplicate',
-                                  child: Text('Duplicate'),
-                                ),
-                              if (onDelete != null)
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text(
-                                    'Delete',
-                                    style: TextStyle(
-                                      color: theme.colorScheme.error,
-                                    ),
+                            child: Material(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(11),
+                              child: InkWell(
+                                onTap: () => _showOptionsSheet(context),
+                                borderRadius: BorderRadius.circular(11),
+                                child: SizedBox(
+                                  width: 36,
+                                  height: 36,
+                                  child: Icon(
+                                    Icons.more_horiz_rounded,
+                                    size: 20,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                 ),
-                            ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
