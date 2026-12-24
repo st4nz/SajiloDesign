@@ -487,6 +487,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 ),
               ),
               onOpenDraft: (draft) => unawaited(_openDraft(draft)),
+              onRenameDraft: (draft) => unawaited(_renameDraft(draft)),
+              onDuplicateDraft: (draft) => unawaited(_duplicateDraft(draft)),
+              onDeleteDraft: (draft) => unawaited(_deleteDraft(draft)),
               onOpenDrafts: () => setState(() => _tab = 3),
               onCreate: _showCreateSheet,
               onCreatePreset: (preset) => unawaited(

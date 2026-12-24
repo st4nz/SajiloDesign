@@ -556,8 +556,8 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Continue designing'), findsOneWidget);
-    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Recently opened'), findsOneWidget);
+    expect(find.byTooltip('Draft options'), findsOneWidget);
     expect(find.text('Matched to your 1080 × 1080 canvas'), findsOneWidget);
 
     // Tapping Sports under Browse categories opens Templates pre-filtered.

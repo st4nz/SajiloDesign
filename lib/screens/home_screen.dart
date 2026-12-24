@@ -18,11 +18,17 @@ class HomeScreen extends StatelessWidget {
     required this.onCreatePreset,
     required this.onOpenTemplates,
     required this.onOpenCategory,
+    this.onRenameDraft,
+    this.onDuplicateDraft,
+    this.onDeleteDraft,
   });
 
   final List<Draft> drafts;
   final ValueChanged<TemplateItem> onUseTemplate;
   final ValueChanged<Draft> onOpenDraft;
+  final ValueChanged<Draft>? onRenameDraft;
+  final ValueChanged<Draft>? onDuplicateDraft;
+  final ValueChanged<Draft>? onDeleteDraft;
   final VoidCallback onOpenDrafts;
   final VoidCallback onCreate;
   final ValueChanged<CanvasPreset> onCreatePreset;
@@ -124,36 +130,64 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 30),
 
-          // Top dynamic section: Continue designing (last edited) or Start creating.
+          // Top dynamic section: Recently opened strip or Start creating hero.
           if (recentDrafts.isNotEmpty) ...[
-            _SectionHeader(
-              title: 'Continue designing',
-              action: 'See all',
-              onAction: onOpenDrafts,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Recently opened',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: onOpenDrafts,
+                  style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.onSurfaceVariant,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    'See all',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
-            _ContinueCard(
-              draft: recentDrafts.first,
-              onTap: () => onOpenDraft(recentDrafts.first),
-            ),
-            if (recentDrafts.length > 1) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 138,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: (recentDrafts.length - 1).clamp(0, 4),
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, i) {
-                    final draft = recentDrafts[i + 1];
-                    return _RecentDraftTile(
-                      draft: draft,
-                      onTap: () => onOpenDraft(draft),
-                    );
-                  },
-                ),
+            SizedBox(
+              height: 162,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: recentDrafts.length.clamp(0, 6),
+                separatorBuilder: (_, _) => const SizedBox(width: 14),
+                itemBuilder: (context, i) {
+                  final draft = recentDrafts[i];
+                  return _RecentDraftTile(
+                    draft: draft,
+                    onTap: () => onOpenDraft(draft),
+                    onRename: onRenameDraft != null
+                        ? () => onRenameDraft!(draft)
+                        : null,
+                    onDuplicate: onDuplicateDraft != null
+                        ? () => onDuplicateDraft!(draft)
+                        : null,
+                    onDelete: onDeleteDraft != null
+                        ? () => onDeleteDraft!(draft)
+                        : null,
+                  );
+                },
               ),
-            ],
+            ),
           ] else
             _HeroCard(
               title: 'Start creating',
@@ -294,162 +328,162 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _ContinueCard extends StatelessWidget {
-  const _ContinueCard({required this.draft, required this.onTap});
+class _RecentDraftTile extends StatelessWidget {
+  const _RecentDraftTile({
+    required this.draft,
+    required this.onTap,
+    this.onRename,
+    this.onDuplicate,
+    this.onDelete,
+  });
 
   final Draft draft;
   final VoidCallback onTap;
+  final VoidCallback? onRename;
+  final VoidCallback? onDuplicate;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final timeLabel = TemplateSuggestions.relativeTime(draft.updatedAt);
-    final layerCount = draft.elements.length;
-    final layerLabel = layerCount == 1 ? '1 layer' : '$layerCount layers';
-    final kindLabel = draft.category ?? 'Design';
+    final hasMenu = onRename != null || onDuplicate != null || onDelete != null;
+    final clampedRatio = (draft.width / draft.height).clamp(0.68, 1.5);
 
     return GestureDetector(
       onTap: onTap,
-      child: GlassSurface(
-        borderRadius: 20,
-        padding: const EdgeInsets.all(14),
-        child: Row(
+      child: SizedBox(
+        width: 152,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 78,
-              height: 98,
+              height: 126,
+              width: 152,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: theme.colorScheme.outlineVariant),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: .06),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: DraftPreview(
-                draft: draft,
-                borderRadius: BorderRadius.circular(13),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    draft.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(height: 1.25),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '$kindLabel · ${draft.sizeLabel}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '$timeLabel · $layerLabel',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall,
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 13,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Resume',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Stack(
+                  children: [
+                    // Centered page preview rising from bottom edge of the tray.
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: AspectRatio(
+                            aspectRatio: clampedRatio,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(10),
+                                ),
+                                border: Border(
+                                  top: BorderSide(
+                                    color: Colors.black.withValues(alpha: .06),
+                                  ),
+                                  left: BorderSide(
+                                    color: Colors.black.withValues(alpha: .06),
+                                  ),
+                                  right: BorderSide(
+                                    color: Colors.black.withValues(alpha: .06),
+                                  ),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: .07),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: DraftPreview(
+                                draft: draft,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(9),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          PhosphorIconsRegular.caretRight,
-                          size: 12,
-                          color: Colors.white,
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                    // Floating white rounded-square overflow menu button.
+                    if (hasMenu)
+                      Positioned(
+                        top: 10,
+                        right: 10,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(11),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: .08),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: PopupMenuButton<String>(
+                            tooltip: 'Draft options',
+                            padding: EdgeInsets.zero,
+                            iconSize: 20,
+                            icon: Icon(
+                              Icons.more_horiz_rounded,
+                              size: 20,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                            onSelected: (value) {
+                              if (value == 'rename') onRename?.call();
+                              if (value == 'duplicate') onDuplicate?.call();
+                              if (value == 'delete') onDelete?.call();
+                            },
+                            itemBuilder: (_) => [
+                              if (onRename != null)
+                                const PopupMenuItem(
+                                  value: 'rename',
+                                  child: Text('Rename'),
+                                ),
+                              if (onDuplicate != null)
+                                const PopupMenuItem(
+                                  value: 'duplicate',
+                                  child: Text('Duplicate'),
+                                ),
+                              if (onDelete != null)
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text(
+                                    'Delete',
+                                    style: TextStyle(
+                                      color: theme.colorScheme.error,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 9),
+            Text(
+              draft.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RecentDraftTile extends StatelessWidget {
-  const _RecentDraftTile({required this.draft, required this.onTap});
-
-  final Draft draft;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: GlassSurface(
-        borderRadius: 16,
-        padding: const EdgeInsets.all(8),
-        child: SizedBox(
-          width: 108,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(11),
-                    border: Border.all(color: theme.colorScheme.outlineVariant),
-                  ),
-                  child: DraftPreview(
-                    draft: draft,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                draft.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                TemplateSuggestions.relativeTime(draft.updatedAt),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
-              ),
-            ],
-          ),
         ),
       ),
     );
