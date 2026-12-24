@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../icons/phosphor_icons.dart';
 import '../../models/draft.dart';
 import '../../services/version_store.dart';
+import '../../widgets/empty_state_view.dart';
 
 /// Shows the saved versions of draft [draftId]. [onRestore] applies a chosen
 /// version to the canvas.
@@ -47,9 +48,11 @@ Future<void> showVersionHistorySheet(
           ),
           Flexible(
             child: versions.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text('No saved versions yet.'),
+                ? const EmptyStateView(
+                    imageAsset: 'assets/empty/history.png',
+                    title: 'No saved versions yet.',
+                    message: 'Snapshots save automatically as you edit.',
+                    compact: true,
                   )
                 : ListView(
                     shrinkWrap: true,

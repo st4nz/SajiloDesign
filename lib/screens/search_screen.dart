@@ -1,11 +1,11 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
 import '../widgets/category_tile.dart';
+import '../widgets/empty_state_view.dart';
 import '../widgets/template_preview.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -186,33 +186,19 @@ class _SearchScreenState extends State<SearchScreen> {
 
                 // Category sections with horizontally scrollable template rails.
                 if (grouped.isEmpty)
-                  GlassContainer.card(
-                    surfaceStyle: GlassSurfaceStyle.solid,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 44,
-                    ),
-                    child: Column(
-                      children: [
-                        Icon(
-                          PhosphorIconsRegular.layout,
-                          size: 36,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          _query.trim().isNotEmpty
-                              ? 'No templates match "${_query.trim()}".'
-                              : activeCategory == 'All'
-                              ? 'No templates yet.'
-                              : 'No $activeCategory templates yet.',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
+                  EmptyStateView(
+                    imageAsset: _query.trim().isNotEmpty
+                        ? 'assets/empty/search.png'
+                        : 'assets/empty/templates.png',
+                    title: _query.trim().isNotEmpty
+                        ? 'No templates match "${_query.trim()}".'
+                        : activeCategory == 'All'
+                        ? 'No templates yet.'
+                        : 'No $activeCategory templates yet.',
+                    message: _query.trim().isNotEmpty
+                        ? 'Try a different keyword or category.'
+                        : 'New layouts for this category will appear here.',
+                    compact: true,
                   )
                 else
                   for (final entry in grouped.entries) ...[

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../widgets/draft_options_sheet.dart';
+import '../widgets/empty_state_view.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
@@ -110,23 +111,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
             if (filtered.isEmpty)
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
-                sliver: SliverToBoxAdapter(
-                  child: GlassSurface(
-                    borderRadius: 18,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 40,
-                    ),
-                    child: Text(
-                      'No drafts match "${_query.trim()}".',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyStateView(
+                  imageAsset: 'assets/empty/search.png',
+                  title: 'No drafts match "${_query.trim()}".',
+                  message: 'Try a different keyword or size.',
+                  compact: true,
                 ),
               )
             else
@@ -482,43 +473,14 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(32, 0, 32, 96),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GlassSurface(
-              borderRadius: 24,
-              child: SizedBox(
-                width: 84,
-                height: 84,
-                child: Icon(
-                  PhosphorIconsRegular.folderOpen,
-                  size: 38,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text('No drafts yet', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(
-              'Designs you create are saved on this phone\nand show up here.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: onCreate,
-              icon: const Icon(PhosphorIconsRegular.plus, size: 18),
-              label: const Text('Create a design'),
-            ),
-          ],
-        ),
+    return EmptyStateView(
+      imageAsset: 'assets/empty/drafts.png',
+      title: 'No drafts yet',
+      message: 'Designs you create are saved on this phone\nand show up here.',
+      action: FilledButton.icon(
+        onPressed: onCreate,
+        icon: const Icon(PhosphorIconsRegular.plus, size: 18),
+        label: const Text('Create a design'),
       ),
     );
   }

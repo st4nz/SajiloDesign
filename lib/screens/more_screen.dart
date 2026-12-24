@@ -13,6 +13,7 @@ import '../services/font_store.dart';
 import '../services/template_suggestions.dart';
 import '../widgets/draft_options_sheet.dart';
 import '../widgets/element_image.dart';
+import '../widgets/empty_state_view.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 import '../widgets/update_prompt.dart';
@@ -1004,15 +1005,11 @@ class _FontsPageState extends State<_FontsPage> {
                       const SizedBox(height: 16),
                     ],
                     if (customFonts.isEmpty && bundled.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 48),
-                        child: Text(
-                          'No fonts match "${_query.trim()}".',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
+                      EmptyStateView(
+                        imageAsset: 'assets/empty/search.png',
+                        title: 'No fonts match "${_query.trim()}".',
+                        message: 'Try another font name.',
+                        compact: true,
                       )
                     else ...[
                       if (customFonts.isNotEmpty) ...[
@@ -1284,30 +1281,20 @@ class _UploadsPageState extends State<_UploadsPage> {
               if (_uploads.isEmpty)
                 const SliverFillRemaining(
                   hasScrollBody: false,
-                  child: _EmptyPageState(
+                  child: EmptyStateView(
                     imageAsset: 'assets/empty/uploads.png',
                     title: 'No uploads yet',
                     message: 'Photos you add in the editor show up here.',
                   ),
                 )
               else if (filtered.isEmpty)
-                SliverPadding(
-                  padding: const EdgeInsets.all(20),
-                  sliver: SliverToBoxAdapter(
-                    child: GlassSurface(
-                      borderRadius: 18,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 40,
-                      ),
-                      child: Text(
-                        'No uploads match "${_query.trim()}".',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: EmptyStateView(
+                    imageAsset: 'assets/empty/search.png',
+                    title: 'No uploads match "${_query.trim()}".',
+                    message: 'Try a different filename.',
+                    compact: true,
                   ),
                 )
               else
@@ -1524,7 +1511,7 @@ class _TrashPageState extends State<_TrashPage> {
               if (_items.isEmpty)
                 const SliverFillRemaining(
                   hasScrollBody: false,
-                  child: _EmptyPageState(
+                  child: EmptyStateView(
                     imageAsset: 'assets/empty/trash.png',
                     title: 'Trash is empty',
                     message:
@@ -1668,95 +1655,6 @@ class _InfoPage extends StatelessWidget {
                       ],
                     );
                   }, childCount: sections.length * 2 - 1),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyPageState extends StatelessWidget {
-  const _EmptyPageState({
-    required this.imageAsset,
-    required this.title,
-    required this.message,
-  });
-
-  final String imageAsset;
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final ink = theme.colorScheme.onSurface;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(32, 0, 32, 72),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0.0, end: 1.0),
-          duration: const Duration(milliseconds: 360),
-          curve: Curves.easeOutCubic,
-          builder: (context, t, child) => Transform.translate(
-            offset: Offset(0, 12.0 * (1.0 - t)),
-            child: Transform.scale(scale: 0.95 + 0.05 * t, child: child),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: 216,
-                height: 216,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Soft luminous halo behind the translucent glass artwork.
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            Colors.white.withValues(alpha: 0.78),
-                            Colors.white.withValues(alpha: 0.25),
-                            Colors.white.withValues(alpha: 0.0),
-                          ],
-                          stops: const [0.0, 0.55, 1.0],
-                        ),
-                      ),
-                      child: const SizedBox(width: 212, height: 212),
-                    ),
-                    Image.asset(
-                      imageAsset,
-                      width: 212,
-                      height: 212,
-                      fit: BoxFit.contain,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: ink,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.4,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 260),
-                child: Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.5,
-                  ),
                 ),
               ),
             ],

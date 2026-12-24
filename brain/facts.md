@@ -18,7 +18,7 @@ Durable facts about me and the project. Update when something becomes true.
   search inside Elements).
 - Drafts stored with `shared_preferences` under key `drafts_v1`.
 - Bottom bar: Home · Templates · Create (+) · Library · More (drafts moved to Library; deleted drafts go to local `TrashStore` under `trash/`).
-- Template categories: `News`, `Sports`, `Marriage Invitation`, `Birthdays`, `Resume` with 512×512 JPEG preview strips in `assets/categories/`; Quick sizes ("Start designing") use 512×512 JPEGs in `assets/sizes/`; Trash/Uploads empty states use transparent 512×512 PNGs in `assets/empty/`.
+- Template categories: `News`, `Sports`, `Marriage Invitation`, `Birthdays`, `Resume` with 512×512 JPEG preview strips in `assets/categories/`; Quick sizes ("Start designing") use 512×512 JPEGs in `assets/sizes/`; empty states (`trash`, `uploads`, `drafts`, `templates`, `search`, `history`) use transparent 512×512 PNGs in `assets/empty/` rendered via `EmptyStateView`.
 - Toast policy: zero `SnackBar` / `ScaffoldMessenger` calls in `lib/`; feedback uses inline status or `GlassDialog`.
 - Android `applicationId`: `com.sajilodesign.app`.
 - Tests: `flutter test` (navigation, draft storage, and editor persistence).

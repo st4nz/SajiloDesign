@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../icons/phosphor_icons.dart';
 import '../../widgets/element_image.dart';
+import '../../widgets/empty_state_view.dart';
 
 /// Editor photo-library sheet: search, upload, camera tile, and every saved
 /// upload in a grid. Tapping an upload closes the sheet and hands its path
@@ -130,9 +131,10 @@ class _UploadsSheetState extends State<UploadsSheet> {
             ),
             Flexible(
               child: uploads.isEmpty && q.isNotEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text('No uploads match "${_query.text}"'),
+                  ? EmptyStateView(
+                      imageAsset: 'assets/empty/search.png',
+                      title: 'No uploads match "${_query.text}"',
+                      compact: true,
                     )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
@@ -170,9 +172,10 @@ class _UploadsSheetState extends State<UploadsSheet> {
                           ),
                         ),
                         if (uploads.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 16),
-                            child: Text('No uploads yet'),
+                          const EmptyStateView(
+                            imageAsset: 'assets/empty/uploads.png',
+                            title: 'No uploads yet',
+                            compact: true,
                           ),
                       ],
                     ),
