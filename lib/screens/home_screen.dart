@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -9,7 +11,7 @@ import '../widgets/category_tile.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.drafts,
@@ -38,8 +40,32 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<String> onOpenCategory;
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _scrollCtrl = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final drafts = widget.drafts;
+    final onUseTemplate = widget.onUseTemplate;
+    final onOpenDraft = widget.onOpenDraft;
+    final onDownloadDraft = widget.onDownloadDraft;
+    final onDuplicateDraft = widget.onDuplicateDraft;
+    final onDeleteDraft = widget.onDeleteDraft;
+    final onOpenDrafts = widget.onOpenDrafts;
+    final onCreate = widget.onCreate;
+    final onCreatePreset = widget.onCreatePreset;
+    final onOpenTemplates = widget.onOpenTemplates;
+    final onOpenCategory = widget.onOpenCategory;
     final recentDrafts = [...drafts]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final suggested = TemplateSuggestions.ranked(templates, recentDrafts);
@@ -47,222 +73,375 @@ class HomeScreen extends StatelessWidget {
 
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
-        children: [
-          // Brand wordmark header.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text('Sajilo', style: theme.textTheme.headlineMedium),
-              Text(
-                'Design',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Container(
-                width: 6,
-                height: 6,
-                margin: const EdgeInsets.only(top: 10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 80),
-
-          // Centered greeting headline above the search bar.
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(text: 'What are you '),
-                  TextSpan(
-                    text: 'designing',
-                    style: TextStyle(
-                      color: theme.colorScheme.primary,
-                      decoration: TextDecoration.underline,
-                      decorationStyle: TextDecorationStyle.wavy,
-                      decorationColor: theme.colorScheme.primary,
-                      decorationThickness: 2,
-                    ),
-                  ),
-                  const TextSpan(text: ' today?'),
-                ],
-              ),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontSize: 24,
-                height: 1.22,
-              ),
+      child: CustomScrollView(
+        controller: _scrollCtrl,
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
+        slivers: [
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _HomeHeaderDelegate(
+              theme: theme,
+              scrollController: _scrollCtrl,
+              onSearchTap: onOpenTemplates,
             ),
           ),
-          const SizedBox(height: 18),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                const SizedBox(height: 66),
 
-          // Solid-glass search bar jumping straight to Templates.
-          GestureDetector(
-            onTap: onOpenTemplates,
-            child: GlassSurface(
-              borderRadius: 18,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: [
-                  Icon(
-                    PhosphorIconsRegular.magnifyingGlass,
-                    size: 19,
-                    color: theme.colorScheme.onSurfaceVariant,
+                // Centered greeting headline above the search bar.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(text: 'What are you '),
+                        TextSpan(
+                          text: 'designing',
+                          style: TextStyle(
+                            color: theme.colorScheme.primary,
+                            decoration: TextDecoration.underline,
+                            decorationStyle: TextDecorationStyle.wavy,
+                            decorationColor: theme.colorScheme.primary,
+                            decorationThickness: 2,
+                          ),
+                        ),
+                        const TextSpan(text: ' today?'),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontSize: 24,
+                      height: 1.22,
+                    ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
+                ),
+                const SizedBox(height: 18),
+
+                // Solid-glass search bar jumping straight to Templates.
+                GestureDetector(
+                  onTap: onOpenTemplates,
+                  child: GlassSurface(
+                    borderRadius: 18,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          PhosphorIconsRegular.magnifyingGlass,
+                          size: 19,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Search News & Sports templates',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 30),
+
+                // 1. Recently opened strip or Start creating hero.
+                if (recentDrafts.isNotEmpty) ...[
+                  _SectionHeader(
+                    title: 'Recently opened',
+                    action: 'See all',
+                    onAction: onOpenDrafts,
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 162,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: recentDrafts.length.clamp(0, 6),
+                      separatorBuilder: (_, _) => const SizedBox(width: 14),
+                      itemBuilder: (context, i) {
+                        final draft = recentDrafts[i];
+                        return _RecentDraftTile(
+                          draft: draft,
+                          onTap: () => onOpenDraft(draft),
+                          onDownload: onDownloadDraft != null
+                              ? () => onDownloadDraft(draft)
+                              : null,
+                          onDuplicate: onDuplicateDraft != null
+                              ? () => onDuplicateDraft(draft)
+                              : null,
+                          onDelete: onDeleteDraft != null
+                              ? () => onDeleteDraft(draft)
+                              : null,
+                        );
+                      },
+                    ),
+                  ),
+                ] else
+                  _HeroCard(
+                    title: 'Start creating',
+                    subtitle: 'Blank canvas or ready layout',
+                    onTap: onCreate,
+                  ),
+                const SizedBox(height: 26),
+
+                // 2. Start designing quick-create canvas size cards.
+                Text(
+                  'Start designing',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 136,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: canvasPresets.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (context, i) => _QuickSizeChip(
+                      preset: canvasPresets[i],
+                      index: i,
+                      onTap: () => onCreatePreset(canvasPresets[i]),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 26),
+
+                // 3. Dynamic personalized suggestions rail.
+                _SectionHeader(
+                  title: 'Templates you might like',
+                  action: 'See all',
+                  onAction: onOpenTemplates,
+                ),
+                const SizedBox(height: 2),
+                Text(suggestionReason, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 12),
+                if (suggested.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 32,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
                     child: Text(
-                      'Search News & Sports templates',
+                      'No templates yet.',
+                      textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  )
+                else
+                  SizedBox(
+                    height: 248,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: suggested.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 14),
+                      itemBuilder: (context, index) => _SuggestedTemplateCard(
+                        template: suggested[index],
+                        onTap: () => onUseTemplate(suggested[index]),
+                      ),
+                    ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 30),
+                const SizedBox(height: 26),
 
-          // 1. Recently opened strip or Start creating hero.
-          if (recentDrafts.isNotEmpty) ...[
-            _SectionHeader(
-              title: 'Recently opened',
-              action: 'See all',
-              onAction: onOpenDrafts,
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 162,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: recentDrafts.length.clamp(0, 6),
-                separatorBuilder: (_, _) => const SizedBox(width: 14),
-                itemBuilder: (context, i) {
-                  final draft = recentDrafts[i];
-                  return _RecentDraftTile(
-                    draft: draft,
-                    onTap: () => onOpenDraft(draft),
-                    onDownload: onDownloadDraft != null
-                        ? () => onDownloadDraft!(draft)
-                        : null,
-                    onDuplicate: onDuplicateDraft != null
-                        ? () => onDuplicateDraft!(draft)
-                        : null,
-                    onDelete: onDeleteDraft != null
-                        ? () => onDeleteDraft!(draft)
-                        : null,
-                  );
-                },
-              ),
-            ),
-          ] else
-            _HeroCard(
-              title: 'Start creating',
-              subtitle: 'Blank canvas or ready layout',
-              onTap: onCreate,
-            ),
-          const SizedBox(height: 26),
-
-          // 2. Start designing quick-create canvas size cards.
-          Text(
-            'Start designing',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 136,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: canvasPresets.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => _QuickSizeChip(
-                preset: canvasPresets[i],
-                index: i,
-                onTap: () => onCreatePreset(canvasPresets[i]),
-              ),
-            ),
-          ),
-          const SizedBox(height: 26),
-
-          // 3. Dynamic personalized suggestions rail.
-          _SectionHeader(
-            title: 'Templates you might like',
-            action: 'See all',
-            onAction: onOpenTemplates,
-          ),
-          const SizedBox(height: 2),
-          Text(suggestionReason, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 12),
-          if (suggested.isEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Text(
-                'No templates yet.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                // 4. Browse template categories strip: preview image above label.
+                Text(
+                  'Browse template categories',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            )
-          else
-            SizedBox(
-              height: 248,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: suggested.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 14),
-                itemBuilder: (context, index) => _SuggestedTemplateCard(
-                  template: suggested[index],
-                  onTap: () => onUseTemplate(suggested[index]),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 136,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: templateCategories.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (context, i) {
+                      final category = templateCategories[i];
+                      return CategoryTile(
+                        label: category,
+                        imageAsset: categoryImage(category),
+                        icon: categoryIcon(category),
+                        tint: categoryTint(category),
+                        onTap: () => onOpenCategory(category),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ),
-          const SizedBox(height: 26),
-
-          // 4. Browse template categories strip: preview image above label.
-          Text(
-            'Browse template categories',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 136,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: templateCategories.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, i) {
-                final category = templateCategories[i];
-                return CategoryTile(
-                  label: category,
-                  imageAsset: categoryImage(category),
-                  icon: categoryIcon(category),
-                  tint: categoryTint(category),
-                  onTap: () => onOpenCategory(category),
-                );
-              },
+              ]),
             ),
           ),
         ],
       ),
     );
+  }
+}
+
+/// Pins the SajiloDesign wordmark with a scroll-linked shrink and white wash,
+/// and glides in a search icon once the inline Home search bar scrolls past.
+class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _HomeHeaderDelegate({
+    required this.theme,
+    required this.scrollController,
+    required this.onSearchTap,
+  });
+
+  final ThemeData theme;
+  final ScrollController scrollController;
+  final VoidCallback onSearchTap;
+
+  @override
+  double get maxExtent => 60.0;
+
+  @override
+  double get minExtent => 54.0;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return RepaintBoundary(
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: scrollController,
+          builder: (context, _) {
+            final offset = scrollController.hasClients
+                ? scrollController.offset
+                : 0.0;
+            final headerRaw = ((offset - 8.0) / 56.0).clamp(0.0, 1.0);
+            final headerT = Curves.easeOutCubic.transform(headerRaw);
+            final barAlpha = Curves.easeInOutCubic.transform(headerRaw);
+
+            // Bring in the compact search icon right as the inline bar leaves.
+            final iconRaw = ((offset - 150.0) / 64.0).clamp(0.0, 1.0);
+            final iconAlpha = Curves.easeOutCubic.transform(iconRaw);
+            final iconScale =
+                0.72 + 0.28 * Curves.easeOutBack.transform(iconRaw);
+
+            final wordmarkScale = lerpDouble(1.0, 0.76, headerT)!;
+            final wordmarkTop = lerpDouble(8.0, 0.0, headerT)!;
+            final wordmarkHeight = lerpDouble(46.0, minExtent, headerT)!;
+
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.96 * barAlpha),
+                border: Border(
+                  bottom: BorderSide(
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: barAlpha,
+                    ),
+                  ),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.045 * barAlpha),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned(
+                    left: 20,
+                    right: 64,
+                    top: wordmarkTop,
+                    height: wordmarkHeight,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Transform.scale(
+                        scale: wordmarkScale,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Sajilo',
+                              style: theme.textTheme.headlineMedium,
+                            ),
+                            Text(
+                              'Design',
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Container(
+                              width: 6,
+                              height: 6,
+                              margin: const EdgeInsets.only(top: 10),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 8,
+                    top: 3,
+                    width: 48,
+                    height: 48,
+                    child: IgnorePointer(
+                      ignoring: iconRaw < 0.5,
+                      child: ExcludeSemantics(
+                        excluding: iconRaw < 0.5,
+                        child: Transform.translate(
+                          offset: Offset(10.0 * (1.0 - iconAlpha), 0),
+                          child: Transform.scale(
+                            scale: iconScale,
+                            child: IconButton(
+                              tooltip: 'Search templates',
+                              onPressed: onSearchTap,
+                              icon: Icon(
+                                PhosphorIconsRegular.magnifyingGlass,
+                                size: 20,
+                                color: theme.colorScheme.onSurface.withValues(
+                                  alpha: iconAlpha,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _HomeHeaderDelegate oldDelegate) {
+    return oldDelegate.theme != theme ||
+        oldDelegate.scrollController != scrollController;
   }
 }
 
