@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// Shared slider row used across the editor: the label sits top-left with the
 /// current value in a rounded box at the top-right, and the track runs
@@ -87,16 +88,24 @@ class EditorSlider extends StatelessWidget {
           children: [
             if (leading != null) ...[leading!, const SizedBox(width: 8)],
             Expanded(
-              child: Slider(
-                key: sliderKey,
-                value: value.clamp(min, max).toDouble(),
-                min: min,
-                max: max,
-                divisions: divisions,
-                label: valueText,
-                onChangeStart: onChangeStart,
-                onChanged: onChanged,
-                onChangeEnd: onChangeEnd,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: GlassSlider(
+                  key: sliderKey,
+                  value: value.clamp(min, max).toDouble(),
+                  min: min,
+                  max: max,
+                  divisions: divisions,
+                  label: label,
+                  activeColor: Colors.black,
+                  inactiveColor: const Color(0xFFE5E7EB),
+                  thumbColor: Colors.white,
+                  trackHeight: 5.0,
+                  thumbRadius: 13.0,
+                  onChangeStart: onChangeStart,
+                  onChanged: onChanged,
+                  onChangeEnd: onChangeEnd,
+                ),
               ),
             ),
             if (trailing != null) ...[const SizedBox(width: 8), trailing!],

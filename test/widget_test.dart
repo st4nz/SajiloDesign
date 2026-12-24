@@ -1199,7 +1199,7 @@ void main() {
     // Opaque element starts at 0% transparency.
     expect(find.text('0%'), findsOneWidget);
     final sliderFinder = find.byKey(const ValueKey('transparency-slider'));
-    final slider = tester.widget<Slider>(sliderFinder);
+    final slider = tester.widget<GlassSlider>(sliderFinder);
     expect(slider.min, 0);
     expect(slider.max, 100);
 

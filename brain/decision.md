@@ -46,11 +46,8 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-20 — Switch project license from MIT to `GPL-3.0-only`.**
   Because strong copyleft keeps forks and derivative builds open-source while remaining compatible with bundled third-party licenses (Phosphor Icons MIT, fonts SIL OFL 1.1, U²-Net-P Apache-2.0). Alternative considered: dual-licensing `GPL-3.0 OR BSD-3-Clause` (rejected: recipients could simply choose permissive BSD-3-Clause, defeating copyleft).
 
-- **2026-12-23 — One shared slider row (`EditorSlider`) for every slider.**
-  Because the Transparency slider's label + value-box-on-top layout was the
-  clearest readout, so the whole editor reuses it instead of per-sheet
-  variants with mismatched number labels. Alternative considered: per-panel
-  slider styles (rejected: drifted apart and hid the value while dragging).
+- **2026-12-24 — Every slider uses `liquid_glass_widgets`'s `GlassSlider` via `EditorSlider`.**
+  Because the user wanted consistent native-feeling sliders everywhere instead of mixing Material `Slider` themes (Download Size, Stroke weight, EditorSlider). `EditorSlider` and the Download Size slider now share `GlassSlider` (`activeColor: Colors.black`, `inactiveColor: #E5E7EB`, `thumbColor: Colors.white`, `trackHeight: 5`, `thumbRadius: 13`). Safe inside solid sheets/cards under `GlassThemeData.minimal()` with zero resting shader layers.
 
 - **2026-12-23 — Position panel uses Arrange / Align / Advanced tabs.**
   Because the reference separates layer order, canvas alignment, and the

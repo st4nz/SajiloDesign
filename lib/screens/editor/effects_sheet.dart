@@ -552,55 +552,27 @@ class _EffectsSheetState extends State<EffectsSheet> {
   }
 
   Widget _strokeWeightRow(EditorElement e, ThemeData theme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Stroke weight',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: Slider(
-                key: const ValueKey('stroke-weight-slider'),
-                value: e.strokeWidth.clamp(0.0, 24.0),
-                min: 0.0,
-                max: 24.0,
-                onChangeStart: (_) => widget.onGestureStart(),
-                onChanged: (v) {
-                  setState(() {
-                    e.strokeWidth = v;
-                    if (v > 0) {
-                      if (e.strokeStyle == StrokeStyle.none) {
-                        e.strokeStyle = StrokeStyle.solid;
-                      }
-                      e.strokeColor ??= const Color(0xFF111214);
-                    }
-                  });
-                  widget.onLiveUpdate();
-                },
-                onChangeEnd: (_) => widget.onGestureEnd(),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Container(
-              width: 56,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
-              ),
-              child: Text(
-                '${e.strokeWidth.round()}',
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
-          ],
-        ),
-      ],
+    return EditorSlider(
+      label: 'Stroke weight',
+      sliderKey: const ValueKey('stroke-weight-slider'),
+      value: e.strokeWidth.clamp(0.0, 24.0),
+      min: 0.0,
+      max: 24.0,
+      valueText: '${e.strokeWidth.round()}',
+      onChangeStart: (_) => widget.onGestureStart(),
+      onChanged: (v) {
+        setState(() {
+          e.strokeWidth = v;
+          if (v > 0) {
+            if (e.strokeStyle == StrokeStyle.none) {
+              e.strokeStyle = StrokeStyle.solid;
+            }
+            e.strokeColor ??= const Color(0xFF111214);
+          }
+        });
+        widget.onLiveUpdate();
+      },
+      onChangeEnd: (_) => widget.onGestureEnd(),
     );
   }
 

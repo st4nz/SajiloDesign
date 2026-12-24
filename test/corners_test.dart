@@ -122,14 +122,14 @@ void main() {
     expect(find.text('Corner rounding'), findsOneWidget);
     expect(find.text('Sides'), findsOneWidget);
 
-    final roundingSlider = tester.widget<Slider>(
+    final roundingSlider = tester.widget<GlassSlider>(
       find.byKey(const ValueKey('corner-rounding-slider')),
     );
     expect(roundingSlider.min, 0);
     expect(roundingSlider.max, 100);
     expect(roundingSlider.divisions, 100);
 
-    final sidesSlider = tester.widget<Slider>(
+    final sidesSlider = tester.widget<GlassSlider>(
       find.byKey(const ValueKey('sides-slider')),
     );
     expect(sidesSlider.min, 3);

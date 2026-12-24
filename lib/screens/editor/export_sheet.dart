@@ -403,34 +403,25 @@ class _ExportSheetState extends State<ExportSheet> {
                               ],
                             ),
                             const SizedBox(height: 6),
-                            SliderTheme(
-                              data: SliderTheme.of(context).copyWith(
-                                activeTrackColor: Colors.black,
-                                inactiveTrackColor: const Color(0xFFE2E8F0),
-                                thumbColor: Colors.black,
-                                trackHeight: 4,
-                                overlayColor: Colors.black.withValues(
-                                  alpha: 0.08,
-                                ),
-                                thumbShape: const RoundSliderThumbShape(
-                                  enabledThumbRadius: 9,
-                                  elevation: 1,
-                                ),
-                              ),
-                              child: Slider(
-                                value: _scaleIndex.toDouble(),
-                                min: 0,
-                                max: (_scales.length - 1).toDouble(),
-                                divisions: _scales.length - 1,
-                                onChanged: _busy
-                                    ? null
-                                    : (v) {
-                                        setState(() => _scaleIndex = v.round());
-                                        if (_saveSettings) {
-                                          unawaited(_persistSettings());
-                                        }
-                                      },
-                              ),
+                            GlassSlider(
+                              value: _scaleIndex.toDouble(),
+                              min: 0,
+                              max: (_scales.length - 1).toDouble(),
+                              divisions: _scales.length - 1,
+                              label: 'Size',
+                              activeColor: Colors.black,
+                              inactiveColor: const Color(0xFFE5E7EB),
+                              thumbColor: Colors.white,
+                              trackHeight: 5.0,
+                              thumbRadius: 13.0,
+                              onChanged: _busy
+                                  ? null
+                                  : (v) {
+                                      setState(() => _scaleIndex = v.round());
+                                      if (_saveSettings) {
+                                        unawaited(_persistSettings());
+                                      }
+                                    },
                             ),
                             const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 6),
