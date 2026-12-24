@@ -49,9 +49,6 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Custom Canva-inspired `SajiloSlider` powers every slider.**
   Replaces `GlassSlider`/Material `Slider` across `EditorSlider` (Spacing, Corners, Transparency, Text style, Effects, Stroke weight) and Download Size with a single shader-free `CustomPainter` slider matching the Canva reference in brand red: `8px` rounded pill track (`#E6E8EC` bg, `#D62828` fill; fills from center when `min < 0 && max > 0`), small `#757A82` end-cap dot on the right tip, `27px` white circle thumb with `1.2px` `#D1D5DB` border + soft shadow (grows to `30px` + faint red halo while dragging), optional `defaultValue` tick notch with haptic snap (`10` on Grid spacing, `1×` on Download Size), instant `touchSlop: 4` drag/tap response, and full slider `Semantics`.
 
-- **2026-12-24 — Contextual bar options open docked above the bar with active highlight.**
-  Tapping Spacing, Corners, Transparency, Effects, Style, Position, Nudge, or Layers from the contextual selection bar docks the panel directly above `_SelectionBar` inside the stage `Stack` (instead of sliding a modal over the bar) and highlights the active item with a soft brand-red pill (`#1AD62828`) + `#D62828` icon/label so users always see which option is open and can switch tabs in one tap. Color and Stroke swatch strips share the same active highlight and toggle cleanly.
-
 - **2026-12-23 — Position panel uses Arrange / Align / Advanced tabs.**
   Because the reference separates layer order, canvas alignment, and the
   numeric width/height/ratio/x/y/rotate fields instead of stacking every

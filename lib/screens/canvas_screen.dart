@@ -134,7 +134,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
   bool _removingBg = false;
   bool _colorStripVisible = false;
   bool _strokeColorStripVisible = false;
-  _SelKind? _openPanel;
   DraggableScrollableController? _elementsSheetController;
 
   /// Sheet fraction below which the elements panel counts as dismissed;
@@ -186,7 +185,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _canvasSelected = false;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
-      _openPanel = null;
     });
     _canvasTick.value++;
   }
@@ -201,7 +199,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _cropId = null;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
-      _openPanel = null;
       _canvasSelected = true;
     });
     _canvasTick.value++;
@@ -209,19 +206,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   void _onCanvasBackgroundTap() {
     _closeElementsPanel();
-    if (_openPanel != null || _colorStripVisible || _strokeColorStripVisible) {
-      // First tap on empty canvas closes the open panel while keeping the
-      // element selected (Canva flow); a second tap deselects.
-      setState(() {
-        _openPanel = null;
-        _colorStripVisible = false;
-        _strokeColorStripVisible = false;
-      });
-      return;
-    }
-    if (_selectedIds.isEmpty && _cropId == null && !_canvasSelected) {
-      return;
-    }
+    _colorStripVisible = false;
+    _strokeColorStripVisible = false;
+    if (_selectedIds.isEmpty && _cropId == null && !_canvasSelected) return;
     setState(() {
       _selectedIds.clear();
       _wholeGridId = null;
@@ -229,7 +216,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _canvasSelected = false;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
-      _openPanel = null;
     });
     _canvasTick.value++;
   }
@@ -428,7 +414,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     setState(() {
       _canvasSelected = false;
       _wholeGridId = null;
-      _openPanel = null;
       if (toggle) {
         if (_selectedIds.containsAll(ids)) {
           _selectedIds.removeAll(ids);
@@ -448,7 +433,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
   void _selectOnly(String? id) {
     _selectedIds.clear();
     _wholeGridId = null;
-    _openPanel = null;
     if (id != null) {
       _selectedIds.add(id);
       _canvasSelected = false;
@@ -684,7 +668,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _cropId = null;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
-      _openPanel = null;
       _wholeGridId = cells.isEmpty ? null : gridId;
       _selectedIds
         ..clear()
@@ -745,7 +728,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _cropId = null;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
-      _openPanel = null;
       _wholeGridId = gridId;
       _selectedIds
         ..clear()
@@ -788,183 +770,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (members.isEmpty) return;
     final gapRatio = members.first.gridSpacingRatio ?? _defaultGridSpacingRatio;
     _updateGesture(() => _layoutGridInBounds(gridId, newBounds, gapRatio));
-  }
-
-  void _togglePanel(_SelKind kind) {
-    setState(() {
-      _colorStripVisible = false;
-      _strokeColorStripVisible = false;
-      _openPanel = _openPanel == kind ? null : kind;
-    });
-  }
-
-  Widget? _buildDockedPanel(double maxHeight) {
-    final kind = _openPanel;
-    if (kind == null) return null;
-    final el = _selected;
-    Widget? body;
-    switch (kind) {
-      case _SelKind.gridSpacing:
-        final gid = _activeWholeGridId ?? el?.gridId;
-        if (gid == null) return null;
-        final members = _gridMembers(gid);
-        if (members.isEmpty) return null;
-        final currentRatio =
-            (members.first.gridSpacingRatio ?? _defaultGridSpacingRatio).clamp(
-              0.0,
-              _maxGridSpacingRatio,
-            );
-        final spacing = (currentRatio / _maxGridSpacingRatio) * 100.0;
-        body = Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-          child: EditorSlider(
-            label: 'Spacing',
-            valueText: '${spacing.round()}',
-            value: spacing,
-            min: 0,
-            max: 100,
-            defaultValue: 10,
-            onChangeStart: (_) => _startGesture(),
-            onChanged: (v) {
-              final ratio = (v / 100.0) * _maxGridSpacingRatio;
-              _updateGesture(() => _applyGridSpacing(gid, ratio));
-              setState(() {});
-            },
-            onChangeEnd: (_) => _endGesture(),
-          ),
-        );
-      case _SelKind.corners:
-        if (el == null) return null;
-        body = CornersSheet(
-          key: ValueKey('docked-corners-${el.id}'),
-          element: el,
-          onLiveUpdate: () => _updateElementLive(el),
-          onGestureStart: _startGesture,
-          onGestureEnd: _endGesture,
-          onClose: () => setState(() => _openPanel = null),
-        );
-      case _SelKind.transparency:
-        if (el == null) return null;
-        body = TransparencyPanel(
-          key: ValueKey('docked-transparency-${el.id}'),
-          element: el,
-          mutate: _mutate,
-          liveUpdate: _updateElementLive,
-          startGesture: _startGesture,
-          endGesture: _endGesture,
-        );
-      case _SelKind.effects:
-      case _SelKind.shapeStyle:
-        if (el == null) return null;
-        body = EffectsSheet(
-          key: ValueKey('docked-effects-${el.id}'),
-          element: el,
-          onLiveUpdate: () => _updateElementLive(el),
-          onGestureStart: _startGesture,
-          onGestureEnd: _endGesture,
-          onToggle: (fn) => _mutate(fn),
-          onClose: () => setState(() => _openPanel = null),
-        );
-      case _SelKind.textStyle:
-        if (el == null) return null;
-        body = TextStyleSheet(
-          key: ValueKey('docked-text-style-${el.id}'),
-          element: el,
-          onLiveUpdate: () => _updateElementLive(el),
-          onGestureStart: _startGesture,
-          onGestureEnd: _endGesture,
-          onToggle: (fn) => _mutate(fn),
-        );
-      case _SelKind.position:
-        if (el == null) return null;
-        body = PositionSheet(
-          key: ValueKey('docked-position-${el.id}'),
-          element: el,
-          designWidth: _draft.width.toDouble(),
-          designHeight: _draft.height.toDouble(),
-          mutate: _mutate,
-          onForward: () => _reorderSelected(1),
-          onBackward: () => _reorderSelected(-1),
-          onToFront: _bringFront,
-          onToBack: _sendBack,
-          onClose: () => setState(() => _openPanel = null),
-        );
-      case _SelKind.nudge:
-        if (el == null) return null;
-        body = NudgeSheet(
-          key: ValueKey('docked-nudge-${el.id}'),
-          onStart: _startGesture,
-          onStep: (dx, dy) {
-            if (el.locked) return;
-            el.x += dx * NudgeSheet.step;
-            el.y += dy * NudgeSheet.step;
-            _updateElementLive(el);
-          },
-          onEnd: _endGesture,
-          onClose: () => setState(() => _openPanel = null),
-        );
-      case _SelKind.layers:
-        body = LayersSheet(
-          key: const ValueKey('docked-layers'),
-          elements: () => _elements,
-          selectedIds: _selectedIds,
-          onReorder: (oldIndex, newIndex) => _mutate(() {
-            final display = _elements.reversed.toList();
-            final item = display.removeAt(oldIndex);
-            display.insert(newIndex, item);
-            _elements
-              ..clear()
-              ..addAll(display.reversed);
-            for (var i = 0; i < _elements.length; i++) {
-              _elements[i].zIndex = i;
-            }
-            _draft = _draft.copyWith(elements: [..._elements]);
-          }),
-          onSelect: (e, toggle) => _selectElement(e, toggle: toggle),
-          onToggleVisible: (e) => _updateElement(e, () => e.visible = !e.visible),
-          onToggleLock: (e) => _updateElement(e, () => e.locked = !e.locked),
-          onRename: (e, name) =>
-              _mutate(() => e.name = name.isEmpty ? null : name),
-          onDuplicate: _duplicateElement,
-          onDelete: (e) => _mutate(() {
-            _draft = _draft.copyWith(
-              elements: _elements.where((x) => x.id != e.id).toList(),
-            );
-            _selectedIds.remove(e.id);
-          }),
-        );
-      default:
-        return null;
-    }
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: math.max(120, maxHeight * 0.60)),
-      child: Material(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        elevation: 6,
-        shadowColor: Colors.black.withValues(alpha: 0.14),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            Container(
-              width: 34,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD1D5DB),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                child: body,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Future<void> _openGridSpacingSheet(String gridId) async {
@@ -1387,13 +1192,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
             icon: PhosphorIconsRegular.paintBrush,
             label: 'Color',
             swatchColor: el!.color,
-            active: _colorStripVisible,
             onTap: _openColorStrip,
           ),
           _SelKind.stroke => EditorBarAction(
             icon: Icons.border_color,
             label: 'Stroke color',
-            active: _strokeColorStripVisible,
             glyph: StrokeColorGlyph(
               color: el!.strokeColor,
               visible: el.strokeStyle != StrokeStyle.none && el.strokeWidth > 0,
@@ -1408,8 +1211,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
           _SelKind.textStyle => EditorBarAction(
             icon: Icons.tune_rounded,
             label: 'Style',
-            active: _openPanel == _SelKind.textStyle,
-            onTap: () => _togglePanel(_SelKind.textStyle),
+            onTap: () => _openTextStyleSheet(el!),
           ),
           _SelKind.replace => EditorBarAction(
             icon: PhosphorIconsRegular.image,
@@ -1419,10 +1221,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
           _SelKind.crop => EditorBarAction(
             icon: Icons.crop,
             label: 'Crop',
-            active: _cropId == el!.id,
             onTap: () => setState(() {
-              _openPanel = null;
-              _cropId = _cropId == el.id ? null : el.id;
+              _cropId = _cropId == el!.id ? null : el.id;
             }),
           ),
           _SelKind.removeBg => EditorBarAction(
@@ -1433,20 +1233,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
           _SelKind.shapeStyle => EditorBarAction(
             icon: Icons.line_style,
             label: 'Style',
-            active: _openPanel == _SelKind.shapeStyle,
-            onTap: () => _togglePanel(_SelKind.shapeStyle),
+            onTap: () => _openEffectsSheet(el!),
           ),
           _SelKind.corners => EditorBarAction(
             icon: Icons.rounded_corner,
             label: 'Corners',
-            active: _openPanel == _SelKind.corners,
-            onTap: () => _togglePanel(_SelKind.corners),
+            onTap: () => _openCornersSheet(el!),
           ),
           _SelKind.gridSpacing => EditorBarAction(
             icon: PhosphorIconsRegular.squaresFour,
             label: 'Spacing',
-            active: _openPanel == _SelKind.gridSpacing,
-            onTap: () => _togglePanel(_SelKind.gridSpacing),
+            onTap: () {
+              final gid = _activeWholeGridId ?? el?.gridId;
+              if (gid != null) _openGridSpacingSheet(gid);
+            },
           ),
           _SelKind.selectGrid => EditorBarAction(
             icon: PhosphorIconsRegular.selectionForeground,
@@ -1459,33 +1259,28 @@ class _CanvasScreenState extends State<CanvasScreen> {
           _SelKind.effects => EditorBarAction(
             icon: Icons.tune_rounded,
             label: 'Effects',
-            active: _openPanel == _SelKind.effects,
-            onTap: () => _togglePanel(_SelKind.effects),
+            onTap: () => _openEffectsSheet(el!),
           ),
           _SelKind.transparency => EditorBarAction(
             icon: Icons.opacity,
             label: 'Transparency',
-            active: _openPanel == _SelKind.transparency,
             glyph: const TransparencyGlyph(),
-            onTap: () => _togglePanel(_SelKind.transparency),
+            onTap: () => _showTransparencySheet(el!),
           ),
           _SelKind.position => EditorBarAction(
             icon: Icons.open_with,
             label: 'Position',
-            active: _openPanel == _SelKind.position,
-            onTap: () => _togglePanel(_SelKind.position),
+            onTap: () => _showAlignSheet(el!),
           ),
           _SelKind.nudge => EditorBarAction(
             icon: Icons.control_camera,
             label: 'Nudge',
-            active: _openPanel == _SelKind.nudge,
-            onTap: () => _togglePanel(_SelKind.nudge),
+            onTap: () => _openNudgeSheet(el!),
           ),
           _SelKind.layers => EditorBarAction(
             icon: PhosphorIconsRegular.stack,
             label: 'Layers',
-            active: _openPanel == _SelKind.layers,
-            onTap: () => _togglePanel(_SelKind.layers),
+            onTap: _showLayersSheet,
           ),
           _SelKind.group => EditorBarAction(
             icon: PhosphorIconsRegular.squaresFour,
@@ -1512,6 +1307,18 @@ class _CanvasScreenState extends State<CanvasScreen> {
         },
     ];
   }
+
+  /// Canva-style transparency sheet for the selected element. The scale runs
+  /// 0 (opaque) to 100 (invisible) with minus/plus steppers either side.
+  Future<void> _showTransparencySheet(EditorElement el) =>
+      showTransparencySheet(
+        context,
+        element: el,
+        mutate: _mutate,
+        liveUpdate: _updateElementLive,
+        startGesture: _startGesture,
+        endGesture: _endGesture,
+      );
 
   /// 'More' sheet from the selection pill: a labeled action grid.
   Future<void> _showSelectionMoreSheet() {
@@ -1865,18 +1672,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// full picker opens from the strip's rainbow + / arrow.
   void _openColorStrip() {
     setState(() {
-      _colorStripVisible = !_colorStripVisible;
+      _colorStripVisible = true;
       _strokeColorStripVisible = false;
-      _openPanel = null;
     });
   }
 
   /// Same swatch-strip flow as Color, but for the shape's stroke color.
   void _openStrokeColorStrip() {
     setState(() {
-      _strokeColorStripVisible = !_strokeColorStripVisible;
+      _strokeColorStripVisible = true;
       _colorStripVisible = false;
-      _openPanel = null;
     });
   }
 
@@ -2080,6 +1885,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
         _ => 'left',
       };
     });
+  }
+
+  Future<void> _showAlignSheet(EditorElement el) async {
+    await PositionSheet.show(
+      context,
+      element: el,
+      designWidth: _draft.width.toDouble(),
+      designHeight: _draft.height.toDouble(),
+      mutate: _mutate,
+      onForward: () => _reorderSelected(1),
+      onBackward: () => _reorderSelected(-1),
+      onToFront: _bringFront,
+      onToBack: _sendBack,
+    );
   }
 
   /// Moves the selected element one step up (+1) or down (-1) the layer stack.
@@ -3373,28 +3192,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                             _pickStrokeColor(_selected!),
                                       ),
                                     ),
-                                  // Docked contextual panel sits right above the
-                                  // selection bar so users always see which option
-                                  // is active and can switch tabs in one tap.
-                                  if (_openPanel != null &&
-                                      _activeTool != EditorTool.elements)
-                                    () {
-                                      final panel = _buildDockedPanel(
-                                        outer.maxHeight,
-                                      );
-                                      if (panel == null) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      return Positioned(
-                                        key: const ValueKey(
-                                          'docked-contextual-panel',
-                                        ),
-                                        left: 0,
-                                        right: 0,
-                                        bottom: 0,
-                                        child: panel,
-                                      );
-                                    }(),
                                   if (_activeTool == EditorTool.elements)
                                     Positioned.fill(
                                       key: const ValueKey('elements-sheet'),

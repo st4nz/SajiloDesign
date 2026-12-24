@@ -21,7 +21,6 @@ class PositionSheet extends StatefulWidget {
     required this.onBackward,
     required this.onToFront,
     required this.onToBack,
-    this.onClose,
   });
 
   final EditorElement element;
@@ -32,7 +31,6 @@ class PositionSheet extends StatefulWidget {
   final VoidCallback onBackward;
   final VoidCallback onToFront;
   final VoidCallback onToBack;
-  final VoidCallback? onClose;
 
   static Future<void> show(
     BuildContext context, {
@@ -502,12 +500,7 @@ class _PositionSheetState extends State<PositionSheet> {
                     tooltip: 'Done',
                     onPressed: () {
                       if (_tab == 2) _applyFields();
-                      final close = widget.onClose;
-                      if (close != null) {
-                        close();
-                      } else {
-                        Navigator.of(context).pop();
-                      }
+                      Navigator.of(context).pop();
                     },
                     icon: const Icon(Icons.check),
                   ),

@@ -4,78 +4,6 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../models/editor_element.dart';
 import '../../widgets/editor_slider.dart';
 
-/// Reusable transparency control body rendered either inside a docked panel
-/// above the contextual bar or inside [showTransparencySheet].
-class TransparencyPanel extends StatefulWidget {
-  const TransparencyPanel({
-    super.key,
-    required this.element,
-    required this.mutate,
-    required this.liveUpdate,
-    required this.startGesture,
-    required this.endGesture,
-  });
-
-  final EditorElement element;
-  final void Function(void Function()) mutate;
-  final void Function(EditorElement) liveUpdate;
-  final void Function() startGesture;
-  final void Function() endGesture;
-
-  @override
-  State<TransparencyPanel> createState() => _TransparencyPanelState();
-}
-
-class _TransparencyPanelState extends State<TransparencyPanel> {
-  double _opacityFor(int transparency) =>
-      (1 - transparency.clamp(0, 100) / 100).clamp(0.0, 1.0);
-
-  int _transparencyOf(double opacity) =>
-      ((1 - opacity.clamp(0.0, 1.0)) * 100).round();
-
-  void _step(int delta) {
-    final pct = _transparencyOf(widget.element.opacity);
-    widget.mutate(() {
-      widget.element.opacity = _opacityFor(pct + delta);
-    });
-    setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pct = _transparencyOf(widget.element.opacity);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
-      child: EditorSlider(
-        label: 'Transparency',
-        valueText: '$pct%',
-        sliderKey: const ValueKey('transparency-slider'),
-        value: pct.toDouble(),
-        min: 0,
-        max: 100,
-        divisions: 100,
-        leading: _StepButton(
-          icon: Icons.remove,
-          tooltip: 'Less transparent',
-          onTap: pct <= 0 ? null : () => _step(-1),
-        ),
-        trailing: _StepButton(
-          icon: Icons.add,
-          tooltip: 'More transparent',
-          onTap: pct >= 100 ? null : () => _step(1),
-        ),
-        onChangeStart: (_) => widget.startGesture(),
-        onChanged: (v) {
-          widget.element.opacity = _opacityFor(v.round());
-          widget.liveUpdate(widget.element);
-          setState(() {});
-        },
-        onChangeEnd: (_) => widget.endGesture(),
-      ),
-    );
-  }
-}
-
 /// Canva-style transparency sheet for [element]. The scale runs 0 (opaque) to
 /// 100 (invisible) with minus/plus steppers either side.
 ///
@@ -90,6 +18,11 @@ Future<void> showTransparencySheet(
   required void Function() startGesture,
   required void Function() endGesture,
 }) {
+  double opacityFor(int transparency) =>
+      (1 - transparency.clamp(0, 100) / 100).clamp(0.0, 1.0);
+  int transparencyOf(double opacity) =>
+      ((1 - opacity.clamp(0.0, 1.0)) * 100).round();
+
   return GlassModalSheet.show<void>(
     barrierColor: Colors.transparent,
     context: context,
@@ -97,12 +30,46 @@ Future<void> showTransparencySheet(
     surfaceStyle: GlassSurfaceStyle.solid,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
-      child: TransparencyPanel(
-        element: element,
-        mutate: mutate,
-        liveUpdate: liveUpdate,
-        startGesture: startGesture,
-        endGesture: endGesture,
+      child: StatefulBuilder(
+        builder: (context, setSheet) {
+          final pct = transparencyOf(element.opacity);
+          void step(int delta) {
+            mutate(() {
+              element.opacity = opacityFor(pct + delta);
+            });
+            setSheet(() {});
+          }
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            child: EditorSlider(
+              label: 'Transparency',
+              valueText: '$pct%',
+              sliderKey: const ValueKey('transparency-slider'),
+              value: pct.toDouble(),
+              min: 0,
+              max: 100,
+              divisions: 100,
+              leading: _StepButton(
+                icon: Icons.remove,
+                tooltip: 'Less transparent',
+                onTap: pct <= 0 ? null : () => step(-1),
+              ),
+              trailing: _StepButton(
+                icon: Icons.add,
+                tooltip: 'More transparent',
+                onTap: pct >= 100 ? null : () => step(1),
+              ),
+              onChangeStart: (_) => startGesture(),
+              onChanged: (v) {
+                element.opacity = opacityFor(v.round());
+                liveUpdate(element);
+                setSheet(() {});
+              },
+              onChangeEnd: (_) => endGesture(),
+            ),
+          );
+        },
       ),
     ),
   );
