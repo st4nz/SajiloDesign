@@ -1853,28 +1853,30 @@ class _CanvasScreenState extends State<CanvasScreen> {
                             ),
                           ],
                         ),
-                        IconButton(
-                          tooltip: 'Undo',
-                          icon: Icon(
-                            PhosphorIconsRegular.arrowCounterClockwise,
-                            size: 22,
-                            color: _undo.isEmpty
-                                ? Colors.white.withValues(alpha: 0.45)
-                                : Colors.white,
+                        if (_undo.isNotEmpty || _redo.isNotEmpty) ...[
+                          IconButton(
+                            tooltip: 'Undo',
+                            icon: Icon(
+                              PhosphorIconsRegular.arrowCounterClockwise,
+                              size: 22,
+                              color: _undo.isEmpty
+                                  ? Colors.white.withValues(alpha: 0.45)
+                                  : Colors.white,
+                            ),
+                            onPressed: _undo.isEmpty ? null : _undoAction,
                           ),
-                          onPressed: _undo.isEmpty ? null : _undoAction,
-                        ),
-                        IconButton(
-                          tooltip: 'Redo',
-                          icon: Icon(
-                            PhosphorIconsRegular.arrowClockwise,
-                            size: 22,
-                            color: _redo.isEmpty
-                                ? Colors.white.withValues(alpha: 0.45)
-                                : Colors.white,
+                          IconButton(
+                            tooltip: 'Redo',
+                            icon: Icon(
+                              PhosphorIconsRegular.arrowClockwise,
+                              size: 22,
+                              color: _redo.isEmpty
+                                  ? Colors.white.withValues(alpha: 0.45)
+                                  : Colors.white,
+                            ),
+                            onPressed: _redo.isEmpty ? null : _redoAction,
                           ),
-                          onPressed: _redo.isEmpty ? null : _redoAction,
-                        ),
+                        ],
                         IconButton(
                           tooltip: 'Export',
                           icon: const Icon(

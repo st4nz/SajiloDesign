@@ -135,9 +135,11 @@ void main() {
 
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
-    // Canvas editor header for the new draft.
+    // Canvas editor header for the new draft: Undo/Redo stay hidden until edited.
     expect(find.byTooltip('Export'), findsOneWidget);
     expect(find.byTooltip('View options'), findsOneWidget);
+    expect(find.byTooltip('Undo'), findsNothing);
+    expect(find.byTooltip('Redo'), findsNothing);
 
     await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
     await tester.pumpAndSettle();

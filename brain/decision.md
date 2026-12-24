@@ -77,7 +77,7 @@ How decisions get made on this project, and the record of ones already made.
   Because the user wanted a Canva-style in-app Camera roll (centered title, `Recents ∨` album dropdown, 3-column grid with `Camera` tile first) instead of jumping straight to the OS picker. Backed by `photo_manager` on Android with graceful `ImagePicker` fallback on web/denied permission. Blank canvas presets remain on Home (`Start creating` / `Start designing`).
 
 - **2026-12-24 — Editor (`CanvasScreen`) uses a full-bleed red gradient top bar and sharp-cornered blank stage.**
-  Because the user wants the Canva-style editor chrome (`#8F1D1D → #D62828 → #EF4444` header with borderless white `<`, `•••`, Undo, Redo, Export icons, no title/size clutter, flat `#F1F2F4` stage, sharp square artboard with no empty-state text). Bottom toolbar stays solid white per `AGENTS.md`.
+  Because the user wants the Canva-style editor chrome (`#8F1D1D → #D62828 → #EF4444` header with borderless white `<`, `•••`, Export icons, Undo/Redo hidden until history exists so the bar stays uncluttered and doesn't shift under taps once active, no title/size clutter, flat `#F1F2F4` stage, sharp square artboard with no empty-state text). Bottom toolbar stays solid white per `AGENTS.md`.
 
 ## Format for new entries
 
