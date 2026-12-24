@@ -197,6 +197,11 @@ void main() {
       ),
       findsOneWidget,
     );
+    final titleRect = tester.getRect(find.text('Templates').first);
+    final searchRect = tester.getRect(
+      find.byKey(const ValueKey('templates_search_bar')),
+    );
+    expect(titleRect.bottom, lessThan(searchRect.top));
     expect(find.text('News Template 1'), findsOneWidget);
     expect(find.text('News Template 2'), findsOneWidget);
     expect(templates.any((t) => t.name == 'News Template 4'), isTrue);

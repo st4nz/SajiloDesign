@@ -288,11 +288,11 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
       ((t - 0.12) / 0.72).clamp(0.0, 1.0),
     );
 
-    // Search bar smoothly tucks away across the first 65% of collapse.
-    final searchLinear = (1.0 - (t / 0.65)).clamp(0.0, 1.0);
-    final searchAlpha = Curves.easeOutCubic.transform(searchLinear);
-    final searchScale = lerpDouble(0.94, 1.0, searchAlpha)!;
-    final searchTop = lerpDouble(8.0, 64.0, ease)!;
+    // Search bar gently lifts and fades out before it can touch the title.
+    final searchLinear = (1.0 - (t / 0.55)).clamp(0.0, 1.0);
+    final searchAlpha = Curves.easeOut.transform(searchLinear);
+    final searchScale = lerpDouble(0.95, 1.0, searchAlpha)!;
+    final searchTop = lerpDouble(64.0, 44.0, t)!;
 
     // Compact search icon slides & softly pops into the right slot.
     final iconLinear = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
@@ -305,167 +305,172 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
     final titleTop = lerpDouble(12.0, 0.0, ease)!;
 
     return RepaintBoundary(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.96 * barAlpha),
-          border: Border(
-            bottom: BorderSide(
-              color: theme.colorScheme.outlineVariant.withValues(
-                alpha: barAlpha,
+      child: ClipRect(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.96 * barAlpha),
+            border: Border(
+              bottom: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(
+                  alpha: barAlpha,
+                ),
               ),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.045 * barAlpha),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.045 * barAlpha),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          clipBehavior: Clip.none,
-          children: [
-            // Collapsing inline search bar (fades alphas directly; no saveLayer).
-            Positioned(
-              left: 20,
-              right: 20,
-              top: searchTop,
-              height: 48,
-              child: IgnorePointer(
-                ignoring: t > 0.45,
-                child: ExcludeSemantics(
-                  excluding: t > 0.45,
-                  child: Transform.scale(
-                    scale: searchScale,
-                    alignment: Alignment.topCenter,
-                    child: Container(
-                      key: const ValueKey('templates_search_bar'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: searchAlpha),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: Colors.black.withValues(
-                            alpha: 0.06 * searchAlpha,
-                          ),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: 0.04 * searchAlpha,
-                            ),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            PhosphorIconsRegular.magnifyingGlass,
-                            size: 19,
-                            color: theme.colorScheme.onSurfaceVariant
-                                .withValues(alpha: searchAlpha),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: TextField(
-                              controller: searchController,
-                              focusNode: searchFocus,
-                              onChanged: onQueryChanged,
-                              onTapOutside: (_) =>
-                                  FocusScope.of(context).unfocus(),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurface.withValues(
-                                  alpha: searchAlpha,
-                                ),
-                              ),
-                              decoration: InputDecoration(
-                                hintText: 'Search templates',
-                                hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant
-                                      .withValues(alpha: searchAlpha),
-                                ),
-                                filled: false,
-                                isDense: true,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (query.isNotEmpty)
-                            GestureDetector(
-                              onTap: onClear,
-                              child: Padding(
-                                padding: const EdgeInsets.all(4),
-                                child: Icon(
-                                  Icons.close_rounded,
-                                  size: 18,
-                                  color: theme.colorScheme.onSurfaceVariant
-                                      .withValues(alpha: searchAlpha),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            // Single morphing "Templates" title.
-            Positioned(
-              left: 20,
-              right: 64,
-              top: titleTop,
-              height: titleHeight,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Transform.scale(
-                  scale: titleScale,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Templates',
-                    maxLines: 1,
-                    softWrap: false,
-                    style: theme.textTheme.headlineMedium,
-                  ),
-                ),
-              ),
-            ),
-
-            // Compact top-right search button that glides in as search collapses.
-            Positioned(
-              right: 8,
-              top: 3,
-              width: 48,
-              height: 48,
-              child: IgnorePointer(
-                ignoring: t < 0.5,
-                child: ExcludeSemantics(
-                  excluding: t < 0.5,
-                  child: Transform.translate(
-                    offset: Offset(10.0 * (1.0 - iconAlpha), 0),
+          child: Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.hardEdge,
+            children: [
+              // Collapsing inline search bar (fades alphas directly; no saveLayer).
+              Positioned(
+                left: 20,
+                right: 20,
+                top: searchTop,
+                height: 48,
+                child: IgnorePointer(
+                  ignoring: t > 0.45,
+                  child: ExcludeSemantics(
+                    excluding: t > 0.45,
                     child: Transform.scale(
-                      scale: iconScale,
-                      child: IconButton(
-                        tooltip: 'Search templates',
-                        onPressed: onSearchTap,
-                        icon: Icon(
-                          PhosphorIconsRegular.magnifyingGlass,
-                          size: 20,
-                          color: theme.colorScheme.onSurface.withValues(
-                            alpha: iconAlpha,
+                      scale: searchScale,
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        key: const ValueKey('templates_search_bar'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: searchAlpha),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: Colors.black.withValues(
+                              alpha: 0.06 * searchAlpha,
+                            ),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                alpha: 0.04 * searchAlpha,
+                              ),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              PhosphorIconsRegular.magnifyingGlass,
+                              size: 19,
+                              color: theme.colorScheme.onSurfaceVariant
+                                  .withValues(alpha: searchAlpha),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TextField(
+                                controller: searchController,
+                                focusNode: searchFocus,
+                                onChanged: onQueryChanged,
+                                onTapOutside: (_) =>
+                                    FocusScope.of(context).unfocus(),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: searchAlpha,
+                                  ),
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: 'Search templates',
+                                  hintStyle: theme.textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: theme
+                                            .colorScheme
+                                            .onSurfaceVariant
+                                            .withValues(alpha: searchAlpha),
+                                      ),
+                                  filled: false,
+                                  isDense: true,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (query.isNotEmpty)
+                              GestureDetector(
+                                onTap: onClear,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4),
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                    color: theme.colorScheme.onSurfaceVariant
+                                        .withValues(alpha: searchAlpha),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Single morphing "Templates" title.
+              Positioned(
+                left: 20,
+                right: 64,
+                top: titleTop,
+                height: titleHeight,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Transform.scale(
+                    scale: titleScale,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Templates',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                  ),
+                ),
+              ),
+
+              // Compact top-right search button that glides in as search collapses.
+              Positioned(
+                right: 8,
+                top: 3,
+                width: 48,
+                height: 48,
+                child: IgnorePointer(
+                  ignoring: t < 0.5,
+                  child: ExcludeSemantics(
+                    excluding: t < 0.5,
+                    child: Transform.translate(
+                      offset: Offset(10.0 * (1.0 - iconAlpha), 0),
+                      child: Transform.scale(
+                        scale: iconScale,
+                        child: IconButton(
+                          tooltip: 'Search templates',
+                          onPressed: onSearchTap,
+                          icon: Icon(
+                            PhosphorIconsRegular.magnifyingGlass,
+                            size: 20,
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: iconAlpha,
+                            ),
                           ),
                         ),
                       ),
@@ -473,8 +478,8 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
