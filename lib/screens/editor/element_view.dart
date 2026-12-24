@@ -8,6 +8,7 @@ import '../../models/editor_element.dart';
 import '../../icons/phosphor_icons.dart';
 import '../../widgets/element_image.dart';
 import '../../widgets/element_style_helpers.dart';
+import '../../widgets/grid_placeholder_painter.dart';
 import '../../widgets/shape_painter.dart';
 import '../../widgets/snap_helper.dart';
 
@@ -244,6 +245,8 @@ class ElementViewState extends State<ElementView> {
     }
     if (details.pointerCount < 2) {
       _sizing = false;
+      // Individual photo slots stay locked to their grid cell.
+      if (e.gridId != null) return;
       if (widget.selectionCount > 1) {
         widget.onMoveSelection(
           Offset(
@@ -262,7 +265,7 @@ class ElementViewState extends State<ElementView> {
       return;
     }
     _sizing = true;
-    if (widget.selectionCount > 1) return;
+    if (widget.selectionCount > 1 || e.gridId != null) return;
     final ratio = _lastScale == 0 ? 1.0 : details.scale / _lastScale;
     _lastScale = details.scale;
     final center = Offset(e.x + e.width / 2, e.y + e.height / 2);
@@ -757,37 +760,46 @@ class ElementViewState extends State<ElementView> {
         final isCircle = e.shape == ShapeType.circle;
         final scaledStroke = e.strokeWidth * widget.scale;
         final content = e.imagePath == null
-            ? Container(
-                width: w,
-                height: h,
-                color: e.color,
-                alignment: (!isCircle && h > w * 0.9)
-                    ? const Alignment(0, -0.58)
-                    : Alignment.center,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      PhosphorIconsRegular.image,
-                      size: (math.min(w, h) * (isCircle ? 0.28 : 0.14)).clamp(
-                        16.0,
-                        44.0,
+            ? (e.gridId != null
+                  ? SizedBox(
+                      width: w,
+                      height: h,
+                      child: const CustomPaint(
+                        painter: CanvaPlaceholderPainter(),
                       ),
-                      color: const Color(0xFF171513).withValues(alpha: .55),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      e.text.isEmpty ? 'Add photo' : e.text,
-                      style: TextStyle(
-                        fontSize: (math.min(w, h) * (isCircle ? 0.1 : 0.042))
-                            .clamp(9.0, 14.0),
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF171513).withValues(alpha: .65),
+                    )
+                  : Container(
+                      width: w,
+                      height: h,
+                      color: e.color,
+                      alignment: (!isCircle && h > w * 0.9)
+                          ? const Alignment(0, -0.58)
+                          : Alignment.center,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            PhosphorIconsRegular.image,
+                            size: (math.min(w, h) * (isCircle ? 0.28 : 0.14))
+                                .clamp(16.0, 44.0),
+                            color: const Color(0xFF171513)
+                                .withValues(alpha: .55),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            e.text.isEmpty ? 'Add photo' : e.text,
+                            style: TextStyle(
+                              fontSize:
+                                  (math.min(w, h) * (isCircle ? 0.1 : 0.042))
+                                      .clamp(9.0, 14.0),
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF171513)
+                                  .withValues(alpha: .65),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-              )
+                    ))
             : _imageContent(e, w, h);
         final clipped = applyElementImageEffects(
           SizedBox(width: w, height: h, child: content),

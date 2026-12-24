@@ -597,24 +597,17 @@ class _ElementsSheetState extends State<ElementsSheet> {
       key: const ValueKey('elements_grids'),
       controller: widget.scrollController,
       physics: widget.scrollPhysics,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        Text(
-          'Tap a grid to add photo slots. Double-tap any slot on the canvas to drop in a photo.',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 14),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: grids.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.05,
+            crossAxisCount: 3,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 0.90,
           ),
           itemBuilder: (context, i) => _gridTile(grids[i], expanded: true),
         ),

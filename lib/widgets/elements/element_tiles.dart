@@ -5,6 +5,7 @@ import '../../icons/phosphor_icons.dart';
 import '../../models/editor_element.dart';
 import '../../services/recent_elements_store.dart';
 import '../element_image.dart';
+import '../grid_placeholder_painter.dart';
 import '../shape_painter.dart';
 
 class ElementCategoryCard extends StatelessWidget {
@@ -36,21 +37,24 @@ class ElementCategoryCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.black.withValues(alpha: 0.06),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 116, maxHeight: 116),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.black.withValues(alpha: 0.06),
+                      ),
                     ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(13.5),
-                    child: Image.asset(
-                      asset,
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(13.5),
+                      child: Image.asset(
+                        asset,
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                      ),
                     ),
                   ),
                 ),
@@ -160,36 +164,25 @@ class GridElementTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final preview = Container(
-      width: expanded ? double.infinity : width,
-      height: expanded ? null : height,
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: CustomPaint(painter: GridPreviewPainter(grid.cells)),
-    );
+    final preview = expanded
+        ? CustomPaint(painter: GridPreviewPainter(grid.cells))
+        : Container(
+            width: width,
+            height: height,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: CustomPaint(painter: GridPreviewPainter(grid.cells)),
+          );
 
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(expanded ? 4 : 10),
       onTap: onTap,
-      child: SizedBox(
-        width: expanded ? null : width,
-        child: Column(
-          mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
-          children: [
-            if (expanded) Expanded(child: preview) else preview,
-            const SizedBox(height: 5),
-            Text(
-              grid.label,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
+      child: expanded
+          ? SizedBox.expand(child: preview)
+          : SizedBox(width: width, child: preview),
     );
   }
 }
@@ -358,25 +351,14 @@ class GridPreviewPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFF6366F1).withValues(alpha: 0.35)
-      ..style = PaintingStyle.fill;
-    final border = Paint()
-      ..color = const Color(0xFF4338CA).withValues(alpha: 0.65)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
     const gap = 3.0;
     for (final c in cells) {
       final left = c.left * size.width + (c.left > 0.001 ? gap / 2 : 0);
       final top = c.top * size.height + (c.top > 0.001 ? gap / 2 : 0);
       final right = c.right * size.width - (c.right < 0.999 ? gap / 2 : 0);
       final bottom = c.bottom * size.height - (c.bottom < 0.999 ? gap / 2 : 0);
-      final rrect = RRect.fromRectAndRadius(
-        Rect.fromLTRB(left, top, right, bottom),
-        const Radius.circular(3),
-      );
-      canvas.drawRRect(rrect, paint);
-      canvas.drawRRect(rrect, border);
+      final rect = Rect.fromLTRB(left, top, right, bottom);
+      paintCanvaPlaceholder(canvas, rect);
     }
   }
 

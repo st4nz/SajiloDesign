@@ -191,19 +191,15 @@ class GridDefinition {
     double canvasWidth,
     double canvasHeight,
     String Function() newId, {
-    double gapRatio = 0.012,
+    double gapRatio = 0.014,
+    String? gridId,
   }) {
     final gap =
         (canvasWidth < canvasHeight ? canvasWidth : canvasHeight) * gapRatio;
     final outer = gap;
     final innerW = canvasWidth - outer * 2;
     final innerH = canvasHeight - outer * 2;
-    const tones = <Color>[
-      Color(0xFFE4E6EB),
-      Color(0xFFD8DCE3),
-      Color(0xFFCED3DC),
-      Color(0xFFDFE3E8),
-    ];
+    final resolvedGridId = gridId;
 
     return [
       for (var i = 0; i < cells.length; i++)
@@ -219,12 +215,15 @@ class GridDefinition {
             id: newId(),
             type: ElementType.image,
             shape: ShapeType.rectangle,
+            gridId: resolvedGridId,
+            gridCell: c,
+            gridSpacingRatio: gapRatio,
             x: left,
             y: top,
             width: (right - left).clamp(24.0, canvasWidth),
             height: (bottom - top).clamp(24.0, canvasHeight),
-            color: tones[i % tones.length],
-            text: 'Add photo',
+            color: const Color(0xFFC5EBFF),
+            text: '',
           );
         }(),
     ];

@@ -94,6 +94,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Editor `•••` menu uses an anchored top-right white popover below the header.**
   Replaces the pink-tinted M3 `PopupMenuButton` and avoids covering the canvas from the bottom. Anchors directly under `•••` via `_moreButtonKey` with a transparent dismiss barrier, crisp white card, draft title + size readout, `Version history` (plus conditional `Select all`/`Deselect`), and live compact black `Switch` toggles for `Rulers`, `Grid`, and `Margins`.
 
+- **2026-12-24 — Grids insert directly with Canva sky/cloud/hills placeholders and locked single slots.**
+  Tapping a grid in the 3-column Elements → Grids view inserts it immediately (`gapRatio: 0.014`, `borderRadius: 0`) with no pre-insert popup. Each cell stores `gridId`, `gridCell`, and `gridSpacingRatio` and renders `CanvaPlaceholderPainter` when empty. Individual slots allow per-photo Replace, Crop, Remove BG, Corners (radius), Effects, and Transparency, cannot be resized or deleted singly, and expose a contextual **Spacing** sheet (live gap slider + whole-grid **Delete grid**).
+
 ## Format for new entries
 
 ```

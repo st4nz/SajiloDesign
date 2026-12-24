@@ -46,6 +46,9 @@ class EditorElement {
     this.visible = true,
     this.locked = false,
     this.groupId,
+    this.gridId,
+    this.gridCell,
+    this.gridSpacingRatio,
     this.text = 'Text',
     this.name,
     this.fontSize = 32,
@@ -109,6 +112,9 @@ class EditorElement {
   bool visible;
   bool locked;
   String? groupId;
+  String? gridId;
+  Rect? gridCell;
+  double? gridSpacingRatio;
   String text;
   String? name;
   double fontSize;
@@ -179,6 +185,15 @@ class EditorElement {
     'visible': visible,
     'locked': locked,
     'groupId': groupId,
+    if (gridId != null) 'gridId': gridId,
+    if (gridCell != null)
+      'gridCell': [
+        gridCell!.left,
+        gridCell!.top,
+        gridCell!.right,
+        gridCell!.bottom,
+      ],
+    if (gridSpacingRatio != null) 'gridSpacingRatio': gridSpacingRatio,
     'text': text,
     'name': name,
     'fontSize': fontSize,
@@ -248,6 +263,17 @@ class EditorElement {
       visible: json['visible'] as bool? ?? true,
       locked: json['locked'] as bool? ?? false,
       groupId: json['groupId'] as String?,
+      gridId: json['gridId'] as String?,
+      gridCell:
+          json['gridCell'] is List && (json['gridCell'] as List).length == 4
+          ? Rect.fromLTRB(
+              ((json['gridCell'] as List)[0] as num).toDouble(),
+              ((json['gridCell'] as List)[1] as num).toDouble(),
+              ((json['gridCell'] as List)[2] as num).toDouble(),
+              ((json['gridCell'] as List)[3] as num).toDouble(),
+            )
+          : null,
+      gridSpacingRatio: (json['gridSpacingRatio'] as num?)?.toDouble(),
       text: json['text'] as String? ?? 'Text',
       name: json['name'] as String?,
       fontSize: (json['fontSize'] as num?)?.toDouble() ?? 32,

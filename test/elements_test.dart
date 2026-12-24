@@ -208,4 +208,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(addedShape, ShapeType.star);
   });
+
+  test('grid metadata round-trips through JSON cleanly', () {
+    final grid = elementGrids.first;
+    var i = 0;
+    final cells = grid.buildElements(
+      1080,
+      1080,
+      () => 'g_${i++}',
+      gapRatio: 0.02,
+      gridId: 'grid_abc',
+    );
+    expect(cells.length, grid.cells.length);
+    for (var j = 0; j < cells.length; j++) {
+      final restored = EditorElement.fromJson(cells[j].toJson());
+      expect(restored.gridId, 'grid_abc');
+      expect(restored.gridCell, grid.cells[j]);
+      expect(restored.gridSpacingRatio, 0.02);
+      expect(restored.text, isEmpty);
+    }
+  });
 }

@@ -6,6 +6,7 @@ import '../models/draft.dart';
 import '../models/editor_element.dart';
 import 'element_image.dart';
 import 'element_style_helpers.dart';
+import 'grid_placeholder_painter.dart';
 import 'shape_painter.dart';
 
 export 'shape_painter.dart' show buildSmoothFadeGradient;
@@ -193,28 +194,27 @@ class _PreviewLayer extends StatelessWidget {
                 fallbackColor: e.color,
                 // Decode near the on-screen size: a full-resolution photo in
                 // a 100 px card wastes memory and frame time.
-                cacheWidth: (e.width *
-                        scale *
-                        MediaQuery.devicePixelRatioOf(context))
-                    .round()
-                    .clamp(32, 2048),
+                cacheWidth:
+                    (e.width * scale * MediaQuery.devicePixelRatioOf(context))
+                        .round()
+                        .clamp(32, 2048),
                 fallbackIconSize: (e.width * scale * (isCircle ? 0.34 : 0.16))
                     .clamp(8.0, 28.0),
               )
-            : Container(
-                color: e.color,
-                alignment: (!isCircle && e.height > e.width * 0.9)
-                    ? const Alignment(0, -0.58)
-                    : Alignment.center,
-                child: Icon(
-                  PhosphorIconsRegular.image,
-                  size: (e.width * scale * (isCircle ? 0.34 : 0.16)).clamp(
-                    8.0,
-                    28.0,
-                  ),
-                  color: const Color(0xFF171513).withValues(alpha: .38),
-                ),
-              );
+            : (e.gridId != null
+                  ? const CustomPaint(painter: CanvaPlaceholderPainter())
+                  : Container(
+                      color: e.color,
+                      alignment: (!isCircle && e.height > e.width * 0.9)
+                          ? const Alignment(0, -0.58)
+                          : Alignment.center,
+                      child: Icon(
+                        PhosphorIconsRegular.image,
+                        size: (e.width * scale * (isCircle ? 0.34 : 0.16))
+                            .clamp(8.0, 28.0),
+                        color: const Color(0xFF171513).withValues(alpha: .38),
+                      ),
+                    ));
         final clipped = applyElementImageEffects(
           content,
           e,

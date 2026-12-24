@@ -1576,4 +1576,65 @@ void main() {
     expect(find.byType(CustomPaint), findsAtLeastNWidgets(1));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'grids insert directly with locked single slots and contextual Spacing',
+    (tester) async {
+      final draft = Draft(
+        id: 'grid_flow',
+        title: 'Grid flow',
+        width: 1080,
+        height: 1080,
+        createdAt: DateTime(2026, 12, 24),
+        updatedAt: DateTime(2026, 12, 24),
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(home: CanvasScreen(draft: draft)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Elements'));
+      await tester.pumpAndSettle();
+      final gridsTile = find.text('Grids').first;
+      await tester.ensureVisible(gridsTile);
+      await tester.pumpAndSettle();
+      await tester.tap(gridsTile);
+      await tester.pumpAndSettle();
+
+      // Tap first grid tile -> inserts immediately with no popup dialog.
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('elements_grids')),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Add grid'), findsNothing);
+
+      // Selected grid slot exposes Corners & Spacing, no Delete pill or handles.
+      expect(find.byTooltip('Corners'), findsOneWidget);
+      expect(find.byTooltip('Spacing'), findsOneWidget);
+      expect(find.byType(ElementActionPill), findsNothing);
+      expect(
+        find.byKey(const ValueKey('element-resize-topLeft')),
+        findsNothing,
+      );
+
+      // Spacing sheet adjusts gap and offers whole-grid Delete grid.
+      await tester.tap(find.byTooltip('Spacing'));
+      await tester.pumpAndSettle();
+      expect(find.text('Grid spacing'), findsOneWidget);
+      expect(find.text('Delete grid'), findsOneWidget);
+      await tester.tap(find.text('Delete grid'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Spacing'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

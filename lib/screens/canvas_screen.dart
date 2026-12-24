@@ -24,6 +24,7 @@ import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/download_complete_sheet.dart';
+import '../widgets/editor_slider.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/pages_overview_sheet.dart';
 import '../widgets/share_sheet.dart';
@@ -36,7 +37,6 @@ import 'editor/element_view.dart';
 import 'editor/corners_sheet.dart';
 import 'editor/element_action_pill.dart';
 import 'editor/effects_sheet.dart';
-import 'editor/grid_options_sheet.dart';
 import 'editor/layers_sheet.dart';
 import 'editor/export_sheet.dart';
 import 'editor/font_picker_sheet.dart';
@@ -72,6 +72,7 @@ enum _SelKind {
   removeBg,
   shapeStyle,
   corners,
+  gridSpacing,
   effects,
   transparency,
   position,
@@ -620,16 +621,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
-  Future<void> _addGrid(GridDefinition grid) async {
-    final options = await showGridOptionsSheet(context, grid);
-    if (options == null) return;
-    final (gapRatio, radius) = options;
+  /// Adds [grid] directly with default spacing and Canva-style photo slots
+  /// (no pre-insert spacing/radius popup).
+  void _addGrid(GridDefinition grid) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    final cells = grid.buildElements(w, h, _newId, gapRatio: gapRatio);
-    for (final cell in cells) {
-      cell.borderRadius = radius;
-    }
+    final gridId = 'grid_${_newId()}';
+    final cells = grid.buildElements(
+      w,
+      h,
+      _newId,
+      gapRatio: 0.014,
+      gridId: gridId,
+    );
     _mutate(() {
       var nextZ = _elements.isEmpty
           ? 0
@@ -640,6 +644,127 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _draft = _draft.copyWith(elements: [..._elements, ...cells]);
       _selectOnly(cells.isEmpty ? null : cells.first.id);
     });
+  }
+
+  void _applyGridSpacing(String gridId, double gapRatio) {
+    final members = _elements
+        .where((e) => e.gridId == gridId && e.gridCell != null)
+        .toList();
+    if (members.isEmpty) return;
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final gap = math.min(w, h) * gapRatio;
+    final outer = gap;
+    final innerW = w - outer * 2;
+    final innerH = h - outer * 2;
+    for (final cell in members) {
+      final c = cell.gridCell!;
+      final left = outer + c.left * innerW + (c.left > 0.001 ? gap / 2 : 0);
+      final top = outer + c.top * innerH + (c.top > 0.001 ? gap / 2 : 0);
+      final right = outer + c.right * innerW - (c.right < 0.999 ? gap / 2 : 0);
+      final bottom =
+          outer + c.bottom * innerH - (c.bottom < 0.999 ? gap / 2 : 0);
+      cell.x = left;
+      cell.y = top;
+      cell.width = (right - left).clamp(24.0, w);
+      cell.height = (bottom - top).clamp(24.0, h);
+      cell.gridSpacingRatio = gapRatio;
+    }
+  }
+
+  void _deleteGrid(String gridId) {
+    _mutate(() {
+      _draft = _draft.copyWith(
+        elements: _elements.where((e) => e.gridId != gridId).toList(),
+      );
+      _selectedIds.clear();
+      _cropId = null;
+      _colorStripVisible = false;
+      _strokeColorStripVisible = false;
+    });
+  }
+
+  Future<void> _openGridSpacingSheet(EditorElement slot) async {
+    final gridId = slot.gridId;
+    if (gridId == null) return;
+    var gapRatio = (slot.gridSpacingRatio ?? 0.014).clamp(0.0, 0.06);
+    _startGesture();
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: false,
+      barrierColor: Colors.transparent,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => Material(
+          color: Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          clipBehavior: Clip.antiAlias,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD1D5DB),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Grid spacing',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF111214),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  EditorSlider(
+                    label: 'Spacing',
+                    valueText: '${(gapRatio * 100).round()}%',
+                    value: gapRatio,
+                    min: 0,
+                    max: 0.06,
+                    onChanged: (v) {
+                      setSheetState(() => gapRatio = v);
+                      _updateGesture(() => _applyGridSpacing(gridId, v));
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      _endGesture();
+                      _deleteGrid(gridId);
+                    },
+                    icon: const Icon(PhosphorIconsRegular.trash, size: 18),
+                    label: const Text('Delete grid'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFD62828),
+                      side: const BorderSide(color: Color(0xFFFCA5A5)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (_gestureOpen) {
+      _endGesture();
+    }
   }
 
   Future<Directory> _uploadsDir() async {
@@ -859,6 +984,25 @@ class _CanvasScreenState extends State<CanvasScreen> {
     final el = _selected;
     if (el == null) return const [];
     final isImage = el.type == ElementType.image;
+    final isGridSlot = el.gridId != null;
+    if (isGridSlot) {
+      // Single grid slots cannot be deleted or resized individually; users can
+      // replace/crop/adjust corner radius/effects per photo and adjust spacing
+      // for the entire grid from the contextual bar.
+      return [
+        _SelKind.replace,
+        if (el.imagePath != null && el.imagePath!.isNotEmpty) ...[
+          _SelKind.crop,
+          _SelKind.removeBg,
+        ],
+        _SelKind.corners,
+        _SelKind.gridSpacing,
+        _SelKind.effects,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.done,
+      ];
+    }
     return [
       _SelKind.color,
       if (el.type == ElementType.shape) _SelKind.stroke,
@@ -899,6 +1043,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _SelKind.removeBg,
     _SelKind.shapeStyle,
     _SelKind.corners,
+    _SelKind.gridSpacing,
     _SelKind.effects,
     _SelKind.transparency,
     _SelKind.position,
@@ -921,6 +1066,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _SelKind.removeBg,
     _SelKind.shapeStyle,
     _SelKind.corners,
+    _SelKind.gridSpacing,
     _SelKind.nudge,
     _SelKind.effects,
     _SelKind.lockSize,
@@ -1050,6 +1196,11 @@ class _CanvasScreenState extends State<CanvasScreen> {
             icon: Icons.rounded_corner,
             label: 'Corners',
             onTap: () => _openCornersSheet(el!),
+          ),
+          _SelKind.gridSpacing => EditorBarAction(
+            icon: PhosphorIconsRegular.squaresFour,
+            label: 'Spacing',
+            onTap: () => _openGridSpacingSheet(el!),
           ),
           _SelKind.effects => EditorBarAction(
             icon: Icons.tune_rounded,
@@ -1282,6 +1433,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// the current selection, or null when nothing is selected or cropping.
   Rect? _selectionPillRect(double scale, double canvasWidth) {
     if (_selectedIds.isEmpty || _cropId != null) return null;
+    // Grid slots cannot be individually deleted or duplicated.
+    if (_selectedIds.length == 1 && _selected?.gridId != null) return null;
     Rect? bounds;
     for (final e in _elements) {
       if (!_selectedIds.contains(e.id)) continue;
@@ -2586,7 +2739,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                       showHandles:
                                                           _selectedIds.length ==
                                                               1 &&
-                                                          _cropId == null,
+                                                          _cropId == null &&
+                                                          e.gridId == null,
                                                       cropping: _cropId == e.id,
                                                       selectionCount:
                                                           _selectedIds.length,
