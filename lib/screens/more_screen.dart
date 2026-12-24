@@ -883,10 +883,14 @@ class _FontsPage extends StatefulWidget {
 }
 
 class _FontsPageState extends State<_FontsPage> {
+  static const _defaultPreview = 'नमस्ते · सजिलो डिजाइन';
+
   final _scrollCtrl = ScrollController();
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
+  final _previewCtrl = TextEditingController();
   String _query = '';
+  String _previewText = '';
   String? _error;
 
   @override
@@ -902,6 +906,7 @@ class _FontsPageState extends State<_FontsPage> {
     _scrollCtrl.dispose();
     _searchCtrl.dispose();
     _searchFocus.dispose();
+    _previewCtrl.dispose();
     super.dispose();
   }
 
@@ -932,6 +937,9 @@ class _FontsPageState extends State<_FontsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ink = theme.colorScheme.onSurface;
+    final sample = _previewText.trim().isEmpty
+        ? _defaultPreview
+        : _previewText.trim();
     final q = _query.trim().toLowerCase();
     final customFonts = FontStore.fonts
         .where((f) => q.isEmpty || f.label.toLowerCase().contains(q))
@@ -1007,6 +1015,66 @@ class _FontsPageState extends State<_FontsPage> {
                       ),
                       const SizedBox(height: 16),
                     ],
+                    const _SectionLabel('Preview text'),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: Colors.black.withValues(alpha: 0.06),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _previewCtrl,
+                              onChanged: (v) =>
+                                  setState(() => _previewText = v),
+                              onTapOutside: (_) =>
+                                  FocusScope.of(context).unfocus(),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: ink,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: _defaultPreview,
+                                hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                                filled: false,
+                                isDense: true,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (_previewText.isNotEmpty)
+                            GestureDetector(
+                              onTap: () {
+                                _previewCtrl.clear();
+                                setState(() => _previewText = '');
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(4),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
                     if (customFonts.isEmpty && bundled.isEmpty)
                       EmptyStateView(
                         imageAsset: 'assets/empty/search.png',
@@ -1021,6 +1089,7 @@ class _FontsPageState extends State<_FontsPage> {
                           _FontRow(
                             label: customFonts[i].label,
                             family: customFonts[i].family,
+                            previewText: sample,
                             onDelete: () async {
                               await FontStore.remove(customFonts[i]);
                               if (mounted) setState(() {});
@@ -1041,6 +1110,7 @@ class _FontsPageState extends State<_FontsPage> {
                           _FontRow(
                             label: bundled[i].label,
                             family: bundled[i].family,
+                            previewText: sample,
                             variableWeight: bundled[i].variableWeight,
                           ),
                           if (i < bundled.length - 1)
@@ -1067,12 +1137,14 @@ class _FontRow extends StatelessWidget {
   const _FontRow({
     required this.label,
     required this.family,
+    required this.previewText,
     this.variableWeight = false,
     this.onDelete,
   });
 
   final String label;
   final String? family;
+  final String previewText;
   final bool variableWeight;
   final VoidCallback? onDelete;
 
@@ -1083,22 +1155,8 @@ class _FontRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(
-            width: 52,
-            child: Text(
-              'अ क',
-              style: TextStyle(
-                fontFamily: family,
-                fontSize: 22,
-                color: ink,
-                fontVariations: variableWeight
-                    ? const [FontVariation('wght', 600)]
-                    : null,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1107,19 +1165,23 @@ class _FontRow extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(color: ink),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 5),
                 Text(
-                  'नमस्ते · SajiloDesign',
-                  maxLines: 1,
+                  previewText,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: family,
-                    fontSize: 13.5,
-                    color: theme.colorScheme.onSurfaceVariant,
+                    fontSize: 20,
+                    height: 1.35,
+                    color: ink,
                     fontVariations: variableWeight
-                        ? const [FontVariation('wght', 400)]
+                        ? const [FontVariation('wght', 500)]
                         : null,
                   ),
                 ),
