@@ -18,6 +18,7 @@ import 'screens/splash_screen.dart';
 import 'services/canvas_exporter.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
+import 'services/trash_store.dart';
 import 'widgets/glass_surface.dart';
 import 'widgets/template_preview.dart';
 import 'widgets/update_prompt.dart';
@@ -59,9 +60,7 @@ ThemeData _buildTheme() {
     // Fade-through is lighter than the default zoom transition: no scaled
     // full-page raster during every route push.
     pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-      },
+      builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},
     ),
     textTheme: baseText.copyWith(
       headlineLarge: TextStyle(
@@ -275,11 +274,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _tab = 0; // 0=Home, 1=Templates, 2=Library, 3=More
   String _templatesCategory = 'All';
   List<Draft> _drafts = const [];
+  List<Draft> _trash = const [];
 
   @override
   void initState() {
     super.initState();
     _loadDrafts();
+    _loadTrash();
     unawaited(FontStore.loadAll());
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -306,6 +307,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final drafts = await DraftStore.load();
     if (!mounted) return;
     setState(() => _drafts = drafts);
+  }
+
+  Future<void> _loadTrash() async {
+    final trash = await TrashStore.load();
+    if (!mounted) return;
+    setState(() => _trash = trash);
   }
 
   Future<void> _createDesign({
@@ -432,7 +439,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final confirmed = await GlassDialog.show<bool>(
       context: context,
       title: 'Delete draft?',
-      message: 'Delete "${draft.title}"? This cannot be undone.',
+      message: 'Move "${draft.title}" to Trash? You can restore it from More.',
       actions: [
         GlassDialogAction(
           label: 'Cancel',
@@ -446,8 +453,48 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       ],
     );
     if (confirmed != true || !mounted) return;
-    setState(() => _drafts = _drafts.where((d) => d.id != draft.id).toList());
+    setState(() {
+      _drafts = _drafts.where((d) => d.id != draft.id).toList();
+      _trash = [draft, ..._trash.where((d) => d.id != draft.id)];
+    });
     await DraftStore.remove(draft.id);
+    await TrashStore.upsert(draft);
+  }
+
+  Future<void> _restoreDraft(Draft draft) async {
+    setState(() {
+      _trash = _trash.where((d) => d.id != draft.id).toList();
+      _drafts = [draft, ..._drafts.where((d) => d.id != draft.id)];
+    });
+    await TrashStore.remove(draft.id);
+    await DraftStore.upsert(draft);
+  }
+
+  Future<void> _deleteForever(Draft draft) async {
+    setState(() => _trash = _trash.where((d) => d.id != draft.id).toList());
+    await TrashStore.remove(draft.id);
+  }
+
+  Future<void> _emptyTrash() async {
+    final confirmed = await GlassDialog.show<bool>(
+      context: context,
+      title: 'Empty trash?',
+      message: 'All deleted designs will be removed permanently.',
+      actions: [
+        GlassDialogAction(
+          label: 'Cancel',
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        GlassDialogAction(
+          label: 'Empty',
+          isDestructive: true,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _trash = const []);
+    await TrashStore.clear();
   }
 
   Future<void> _downloadDraft(Draft draft) async {
@@ -581,7 +628,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onDuplicate: (draft) => unawaited(_duplicateDraft(draft)),
               onDelete: (draft) => unawaited(_deleteDraft(draft)),
             ),
-            const MoreScreen(),
+            MoreScreen(
+              trash: _trash,
+              onRestoreDraft: (draft) => unawaited(_restoreDraft(draft)),
+              onDeleteForever: (draft) => unawaited(_deleteForever(draft)),
+              onEmptyTrash: () => unawaited(_emptyTrash()),
+            ),
           ],
         ),
         bottomBar: GlassTabBar.bottom(

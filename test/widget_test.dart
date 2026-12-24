@@ -86,7 +86,11 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('My fonts'), findsOneWidget);
+    expect(find.text('My uploads'), findsOneWidget);
+    expect(find.text('Trash'), findsOneWidget);
+    expect(find.text('Help & feedback'), findsOneWidget);
+    expect(find.text('Privacy policy'), findsOneWidget);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
