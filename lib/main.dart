@@ -542,18 +542,32 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         options: options,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Saved "${draft.title}" to Gallery (${draft.sizeLabel})',
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Saved to Gallery',
+        message: '"${draft.title}" (${draft.sizeLabel})',
+        actions: [
+          GlassDialogAction(
+            label: 'Done',
+            isPrimary: true,
+            onPressed: () => Navigator.of(context).pop(),
           ),
-        ),
+        ],
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not download design: $e')));
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Could not download design',
+        message: '$e',
+        actions: [
+          GlassDialogAction(
+            label: 'OK',
+            isPrimary: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
     } finally {
       entry.remove();
     }

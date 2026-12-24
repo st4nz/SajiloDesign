@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../icons/phosphor_icons.dart';
 import '../../models/draft.dart';
@@ -60,8 +61,18 @@ class _ExportSheetState extends State<ExportSheet> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Export failed: $e')));
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Export failed',
+        message: '$e',
+        actions: [
+          GlassDialogAction(
+            label: 'OK',
+            isPrimary: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
     } finally {
       if (mounted) setState(() => _busy = null);
     }

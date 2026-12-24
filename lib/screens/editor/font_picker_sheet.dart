@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../data/catalog.dart';
 import '../../icons/phosphor_icons.dart';
@@ -49,10 +50,17 @@ Future<void> showFontPicker(
                             Navigator.pop(context, imported.family);
                           } catch (e) {
                             if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Could not import font: $e'),
-                              ),
+                            await GlassDialog.show<void>(
+                              context: context,
+                              title: 'Could not import font',
+                              message: '$e',
+                              actions: [
+                                GlassDialogAction(
+                                  label: 'OK',
+                                  isPrimary: true,
+                                  onPressed: () => Navigator.of(context).pop(),
+                                ),
+                              ],
                             );
                           }
                         },

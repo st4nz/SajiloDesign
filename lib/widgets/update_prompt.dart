@@ -10,20 +10,14 @@ import '../services/update_service.dart';
 class UpdatePrompt {
   UpdatePrompt._();
 
-  static Future<void> checkAndShow(
+  /// Checks GitHub Releases for a newer APK. Returns `true` when an update
+  /// prompt was shown, or `false` when already up to date / unavailable.
+  static Future<bool> checkAndShow(
     BuildContext context, {
     bool manual = false,
   }) async {
     final update = await UpdateService.check(force: manual);
-    if (!context.mounted) return;
-    if (update == null) {
-      if (manual) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('You\'re on the latest version.')),
-        );
-      }
-      return;
-    }
+    if (update == null || !context.mounted) return false;
 
     final accepted = await GlassDialog.show<bool>(
       context: context,
@@ -38,6 +32,7 @@ class UpdatePrompt {
         ),
         GlassDialogAction(
           label: 'Update',
+          isPrimary: true,
           onPressed: () => Navigator.of(context).pop(true),
         ),
       ],
@@ -45,10 +40,11 @@ class UpdatePrompt {
     if (accepted != true) {
       // "Later": don't nag, but remind again after a day.
       await UpdateService.snooze(const Duration(hours: 24));
-      return;
+      return true;
     }
-    if (!context.mounted) return;
+    if (!context.mounted) return true;
     await _downloadAndInstall(context, update);
+    return true;
   }
 
   static Future<void> _downloadAndInstall(
@@ -86,8 +82,18 @@ class UpdatePrompt {
     } catch (error) {
       closeDialog();
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Update failed: $error')));
+        await GlassDialog.show<void>(
+          context: context,
+          title: 'Update failed',
+          message: '$error',
+          actions: [
+            GlassDialogAction(
+              label: 'OK',
+              isPrimary: true,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        );
       }
     } finally {
       progress.dispose();

@@ -323,8 +323,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
   void _reportSaveFailure() {
     if (_saveFailed || !mounted) return;
     _saveFailed = true;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      const SnackBar(content: Text('Could not save your changes.')),
+    unawaited(
+      GlassDialog.show<void>(
+        context: context,
+        title: 'Could not save',
+        message: 'Your latest changes could not be written to device storage.',
+        actions: [
+          GlassDialogAction(
+            label: 'OK',
+            isPrimary: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
     );
   }
 
@@ -505,12 +516,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (picked == null) return null;
     if (kIsWeb) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Adding device photos is supported on the Android app.',
+        await GlassDialog.show<void>(
+          context: context,
+          title: 'Android only',
+          message: 'Adding device photos is supported on the Android app.',
+          actions: [
+            GlassDialogAction(
+              label: 'OK',
+              isPrimary: true,
+              onPressed: () => Navigator.of(context).pop(),
             ),
-          ),
+          ],
         );
       }
       return null;
@@ -583,17 +599,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
         el.imagePath = resultPath;
       });
       await _loadUploads();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Background removed'),
-          action: SnackBarAction(label: 'Undo', onPressed: _undoAction),
-        ),
-      );
     } on BgRemovalException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Background removal failed',
+        message: e.message,
+        actions: [
+          GlassDialogAction(
+            label: 'OK',
+            isPrimary: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
     } finally {
       if (mounted) setState(() => _removingBg = false);
     }
@@ -1673,13 +1692,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
               options: options,
             );
             if (!mounted) return;
-            ScaffoldMessenger.of(this.context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Saved ${options.format.name.toUpperCase()} to Gallery '
-                  '(${options.sizeLabel(_draft.width, _draft.height)})',
+            await GlassDialog.show<void>(
+              context: this.context,
+              title: 'Saved to Gallery',
+              message:
+                  '${options.format.name.toUpperCase()} · '
+                  '${options.sizeLabel(_draft.width, _draft.height)}',
+              actions: [
+                GlassDialogAction(
+                  label: 'Done',
+                  isPrimary: true,
+                  onPressed: () => Navigator.of(this.context).pop(),
                 ),
-              ),
+              ],
             );
           },
           onShare: (options) async {
