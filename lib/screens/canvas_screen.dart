@@ -1283,7 +1283,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (kinds.isEmpty) return null;
     return [
       for (final kind in kinds)
-        switch (kind) {
+        if (kind == _SelKind.photoColors)
+          ..._photoColorBarActions(el!)
+        else
+          switch (kind) {
           _SelKind.color => EditorBarAction(
             icon: PhosphorIconsRegular.paintBrush,
             label: 'Color',
@@ -1314,16 +1317,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
             label: 'Replace',
             onTap: () => _replaceImage(el!),
           ),
-          _SelKind.photoColors => EditorBarAction(
-            icon: Icons.palette_outlined,
-            label: 'Colors',
-            glyph: PhotoColorsGlyph(
-              colors: el!.imagePath == null
-                  ? const []
-                  : (ImagePaletteService.cached(el.imagePath!) ?? const []),
-            ),
-            onTap: () => _openPhotoColorsSheet(el),
-          ),
+          _SelKind.photoColors => throw StateError('Handled separately'),
           _SelKind.adjust => EditorBarAction(
             icon: Icons.tune_rounded,
             label: 'Adjust',
@@ -1873,7 +1867,26 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
-  Future<void> _openPhotoColorsSheet(EditorElement el) async {
+  List<EditorBarAction> _photoColorBarActions(EditorElement el) {
+    final path = el.imagePath;
+    if (path == null || path.isEmpty) return const [];
+    final colors = ImagePaletteService.cached(path) ?? const [];
+    if (colors.isEmpty) return const [];
+    return [
+      for (var i = 0; i < colors.length; i++)
+        EditorBarAction(
+          icon: Icons.circle,
+          label: 'Color ${i + 1}',
+          swatchColor: colors[i],
+          onTap: () => _openPhotoColorsSheet(el, initialIndex: i),
+        ),
+    ];
+  }
+
+  Future<void> _openPhotoColorsSheet(
+    EditorElement el, {
+    int initialIndex = 0,
+  }) async {
     final path = el.imagePath;
     if (path == null || path.isEmpty) return;
     final colors = await ImagePaletteService.extractFromPath(path);
@@ -1883,6 +1896,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     await ImageColorsSheet.show(
       context,
       colors: colors,
+      initialIndex: initialIndex,
       onSetBackground: (c) => _mutate(() {
         _background = c;
         _backgroundGradientEnd = null;

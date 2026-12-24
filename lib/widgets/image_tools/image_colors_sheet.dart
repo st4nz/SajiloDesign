@@ -10,12 +10,14 @@ class ImageColorsSheet extends StatefulWidget {
     required this.colors,
     required this.onSetBackground,
     required this.onSetBorder,
+    this.initialIndex = 0,
     this.onClose,
   });
 
   final List<Color> colors;
   final ValueChanged<Color> onSetBackground;
   final ValueChanged<Color> onSetBorder;
+  final int initialIndex;
   final VoidCallback? onClose;
 
   static Future<void> show(
@@ -23,6 +25,7 @@ class ImageColorsSheet extends StatefulWidget {
     required List<Color> colors,
     required ValueChanged<Color> onSetBackground,
     required ValueChanged<Color> onSetBorder,
+    int initialIndex = 0,
   }) {
     return GlassModalSheet.show<void>(
       barrierColor: Colors.transparent,
@@ -31,6 +34,7 @@ class ImageColorsSheet extends StatefulWidget {
       surfaceStyle: GlassSurfaceStyle.solid,
       builder: (sheetContext) => ImageColorsSheet(
         colors: colors,
+        initialIndex: initialIndex,
         onSetBackground: onSetBackground,
         onSetBorder: onSetBorder,
         onClose: () => Navigator.of(sheetContext).pop(),
@@ -43,7 +47,9 @@ class ImageColorsSheet extends StatefulWidget {
 }
 
 class _ImageColorsSheetState extends State<ImageColorsSheet> {
-  int _selectedIndex = 0;
+  late int _selectedIndex = widget.colors.isEmpty
+      ? 0
+      : widget.initialIndex.clamp(0, widget.colors.length - 1);
   bool _copied = false;
 
   String _hex(Color c) {
