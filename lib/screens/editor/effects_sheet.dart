@@ -27,6 +27,7 @@ class EffectsSheet extends StatefulWidget {
     required this.onGestureStart,
     required this.onGestureEnd,
     required this.onToggle,
+    this.onClose,
   });
 
   final EditorElement element;
@@ -34,6 +35,7 @@ class EffectsSheet extends StatefulWidget {
   final VoidCallback onGestureStart;
   final VoidCallback onGestureEnd;
   final ValueChanged<VoidCallback> onToggle;
+  final VoidCallback? onClose;
 
   static Future<void> show(
     BuildContext context, {
@@ -477,7 +479,14 @@ class _EffectsSheetState extends State<EffectsSheet> {
                   ),
                   IconButton(
                     tooltip: 'Done',
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () {
+                      final close = widget.onClose;
+                      if (close != null) {
+                        close();
+                      } else {
+                        Navigator.of(context).pop();
+                      }
+                    },
                     icon: const Icon(Icons.check),
                   ),
                 ],

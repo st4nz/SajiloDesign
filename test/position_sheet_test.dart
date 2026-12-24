@@ -167,9 +167,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(back.width, 200);
 
-    // Type a new width, then dismiss the sheet instead of pressing Done.
+    // Type a new width, then dismiss the docked panel instead of pressing Done.
     await tester.enterText(find.byType(TextField).first, '260');
-    Navigator.of(tester.element(find.byKey(const ValueKey('pos-tab-2')))).pop();
+    await tester.tap(find.byTooltip('Position'));
     await tester.pumpAndSettle();
 
     expect(back.width, 260);

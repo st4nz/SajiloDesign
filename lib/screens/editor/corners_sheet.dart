@@ -13,12 +13,14 @@ class CornersSheet extends StatefulWidget {
     required this.onLiveUpdate,
     required this.onGestureStart,
     required this.onGestureEnd,
+    this.onClose,
   });
 
   final EditorElement element;
   final VoidCallback onLiveUpdate;
   final VoidCallback onGestureStart;
   final VoidCallback onGestureEnd;
+  final VoidCallback? onClose;
 
   static const int minSides = 3;
   static const int maxSides = 17;
@@ -120,7 +122,14 @@ class _CornersSheetState extends State<CornersSheet> {
                   ),
                   IconButton(
                     tooltip: 'Done',
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () {
+                      final close = widget.onClose;
+                      if (close != null) {
+                        close();
+                      } else {
+                        Navigator.of(context).pop();
+                      }
+                    },
                     icon: const Icon(Icons.check),
                   ),
                 ],

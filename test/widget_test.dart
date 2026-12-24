@@ -896,7 +896,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('pos-width')), '321');
     await tester.enterText(find.byKey(const ValueKey('pos-height')), '123');
-    await tester.tap(find.byTooltip('Done').last);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('docked-contextual-panel')),
+        matching: find.byTooltip('Done'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final applied = (await DraftStore.load())
@@ -917,7 +922,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('pos-rotate')), '90');
-    await tester.tap(find.byTooltip('Done').last);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('docked-contextual-panel')),
+        matching: find.byTooltip('Done'),
+      ),
+    );
     await tester.pumpAndSettle();
     final rotated = (await DraftStore.load())
         .firstWhere((d) => d.id == draftId)
@@ -1642,14 +1652,21 @@ void main() {
         findsNothing,
       );
 
-      // Spacing sheet uses 0-100 scale and has no Delete grid button inside.
+      // Spacing opens docked above the bar on a 0-100 scale with no Delete button.
       await tester.tap(find.byTooltip('Spacing'));
       await tester.pumpAndSettle();
-      expect(find.text('Grid spacing'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('docked-contextual-panel')),
+        findsOneWidget,
+      );
       expect(find.text('10'), findsOneWidget);
       expect(find.text('Delete grid'), findsNothing);
-      await tester.tapAt(const Offset(10, 10));
+      await tester.tap(find.byTooltip('Spacing'));
       await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('docked-contextual-panel')),
+        findsNothing,
+      );
 
       // Tapping Grid selects the whole grid again so Delete removes every slot.
       await tester.tap(find.byTooltip('Grid'));

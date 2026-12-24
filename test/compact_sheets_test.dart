@@ -69,30 +69,35 @@ void main() {
     await tester.tapAt(const Offset(50, 80));
     await tester.pumpAndSettle();
 
+    final panelDone = find.descendant(
+      of: find.byKey(const ValueKey('docked-contextual-panel')),
+      matching: find.byTooltip('Done'),
+    );
+
     // Style: pattern row + weight slider.
     await open('Style');
     final styleTop = tester.getRect(find.text('Stroke weight')).top;
     expect(styleTop, greaterThan(screenHeight - maxSheetHeight));
-    await tester.tap(find.byTooltip('Done').last);
+    await tester.tap(panelDone);
     await tester.pumpAndSettle();
 
     // Corners: two sliders.
     await open('Corners');
     final cornersTop = tester.getRect(find.text('Corner rounding')).top;
     expect(cornersTop, greaterThan(screenHeight - screenHeight * 0.42));
-    await tester.tap(find.byTooltip('Done').last);
+    await tester.tap(panelDone);
     await tester.pumpAndSettle();
 
     // Nudge: a single compact row of arrows.
     await open('Nudge');
     final nudgeTop = tester.getRect(find.byTooltip('Up')).top;
     expect(nudgeTop, greaterThan(screenHeight - maxSheetHeight));
-    await tester.tap(find.byTooltip('Done').last);
+    await tester.tap(panelDone);
     await tester.pumpAndSettle();
 
     // Layers with one element should hug too, not take 60% of the screen.
     await open('Layers');
-    final layersTop = tester.getRect(find.text('Layers').last).top;
+    final layersTop = tester.getRect(find.text('Layers').first).top;
     expect(layersTop, greaterThan(screenHeight - screenHeight * 0.4));
   });
 }

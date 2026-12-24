@@ -11,12 +11,14 @@ class NudgeSheet extends StatefulWidget {
     required this.onStep,
     required this.onStart,
     required this.onEnd,
+    this.onClose,
   });
 
   /// One nudge in unit steps: dx/dy are -1, 0, or 1.
   final void Function(double dx, double dy) onStep;
   final VoidCallback onStart;
   final VoidCallback onEnd;
+  final VoidCallback? onClose;
 
   /// Design pixels moved per step.
   static const double step = 1;
@@ -135,7 +137,14 @@ class _NudgeSheetState extends State<NudgeSheet> {
                   ),
                   IconButton(
                     tooltip: 'Done',
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () {
+                      final close = widget.onClose;
+                      if (close != null) {
+                        close();
+                      } else {
+                        Navigator.of(context).pop();
+                      }
+                    },
                     icon: const Icon(Icons.check),
                   ),
                 ],

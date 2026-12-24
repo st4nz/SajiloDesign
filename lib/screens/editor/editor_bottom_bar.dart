@@ -19,6 +19,7 @@ class EditorBarAction {
     required this.label,
     required this.onTap,
     this.highlight = false,
+    this.active = false,
     this.swatchColor,
     this.glyph,
   });
@@ -38,6 +39,9 @@ class EditorBarAction {
 
   /// Marks the entry as the current mode (e.g. the Done button).
   final bool highlight;
+
+  /// Highlights the entry while its docked panel is open above the bar.
+  final bool active;
 }
 
 /// Solid flat bottom toolbar for the canvas editor matching the `#F1F2F4`
@@ -152,6 +156,7 @@ class _SelectionBar extends StatelessWidget {
                           label: action.label,
                           swatchColor: action.swatchColor,
                           glyph: action.glyph,
+                          active: action.active,
                           onTap: action.onTap,
                         ),
                     ],
@@ -194,13 +199,14 @@ class _SelectionBar extends StatelessWidget {
 }
 
 /// One labeled action inside [_SelectionBar]: black icon (or color swatch
-/// circle) above a black label.
+/// circle) above a black label, tinted with a soft brand-red pill when active.
 class _SelectionAction extends StatelessWidget {
   const _SelectionAction({
     required this.icon,
     required this.label,
     required this.swatchColor,
     required this.onTap,
+    this.active = false,
     this.glyph,
   });
 
@@ -208,17 +214,25 @@ class _SelectionAction extends StatelessWidget {
   final String label;
   final Color? swatchColor;
   final Widget? glyph;
+  final bool active;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final fg = active ? const Color(0xFFD62828) : Colors.black;
     return Tooltip(
       message: label,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        child: Padding(
+        child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+          decoration: BoxDecoration(
+            color: active
+                ? const Color(0xFFD62828).withValues(alpha: 0.10)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -233,11 +247,14 @@ class _SelectionAction extends StatelessWidget {
                             color: swatchColor,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: Colors.black.withValues(alpha: .15),
+                              color: active
+                                  ? const Color(0xFFD62828)
+                                  : Colors.black.withValues(alpha: .15),
+                              width: active ? 2 : 1,
                             ),
                           ),
                         )
-                      : glyph ?? Icon(icon, size: 24, color: Colors.black),
+                      : glyph ?? Icon(icon, size: 24, color: fg),
                 ),
               ),
               const SizedBox(height: 4),
@@ -245,11 +262,11 @@ class _SelectionAction extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                  color: fg,
                 ),
               ),
             ],
