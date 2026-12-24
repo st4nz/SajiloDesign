@@ -53,8 +53,10 @@ this repository. Read it before making changes.
    `--version <x.y.z>` on release — CI also runs this on `v*` tags).
 3. Make the smallest change that satisfies the task.
 4. Run `flutter analyze` and `flutter test`.
-5. Commit with a conventional commit message describing the *why*.
-6. Push to `origin main` when asked.
+5. Update `brain/decision.md`, `brain/facts.md`, or `brain/taste.md` whenever
+   a durable decision, new fact, or preference comes up (before committing).
+6. Commit with a conventional commit message describing the *why*.
+7. Push to `origin main` when asked.
 
 ## Naming
 
