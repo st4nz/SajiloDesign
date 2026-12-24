@@ -26,6 +26,7 @@ import '../widgets/color_picker_sheet.dart';
 import '../widgets/download_complete_sheet.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/pages_overview_sheet.dart';
+import '../widgets/share_sheet.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
 import 'editor/bar_action_icons.dart';
@@ -1923,6 +1924,22 @@ class _CanvasScreenState extends State<CanvasScreen> {
     }
   }
 
+  Future<void> _showShareSheet() async {
+    await showShareSheet(
+      context,
+      onShareTarget: (_) async {
+        const options = ExportOptions(format: ExportFormat.png);
+        final bytes = await _renderExport(options);
+        await CanvasExporter.shareBytes(
+          title: _draft.title,
+          bytes: bytes,
+          options: options,
+        );
+      },
+      onDownload: _showExportSheet,
+    );
+  }
+
   Future<void> _showExportSheet() async {
     await GlassModalSheet.show<void>(
       barrierColor: Colors.transparent,
@@ -2162,7 +2179,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                             color: Colors.white,
                             size: 22,
                           ),
-                          onPressed: _showExportSheet,
+                          onPressed: _showShareSheet,
                         ),
                       ],
                     ),

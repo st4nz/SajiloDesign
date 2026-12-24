@@ -520,6 +520,14 @@ void main() {
       await tester.tap(find.byTooltip('Export'));
       await tester.pumpAndSettle();
 
+      // Share sheet shows searchable social targets and bottom Download button.
+      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Facebook'), findsOneWidget);
+      expect(find.text('Instagram'), findsOneWidget);
+      expect(find.text('TikTok'), findsOneWidget);
+      await tester.tap(find.text('Download'));
+      await tester.pumpAndSettle();
+
       expect(find.text('Export'), findsOneWidget);
       expect(find.text('1080 × 1080 px'), findsOneWidget);
       expect(find.text('Transparent background'), findsOneWidget);
