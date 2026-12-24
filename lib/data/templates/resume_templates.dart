@@ -342,4 +342,444 @@ final resumeTemplates = <TemplateItem>[
       ),
     ],
   ),
+  TemplateItem(
+    name: 'Black and White Monochrome CV',
+    category: 'Resume',
+    width: 1240,
+    height: 1754,
+    color: _ink,
+    backgroundColor: Colors.white,
+    buildElements: (w, h, id) =>
+        _resume2Elements(w, h, id, _bar),
+  ),
 ];
+
+const _bar = Color(0xFFEBEBEB);
+
+/// Shared section header: light gray strip with bold caps text.
+List<EditorElement> _sectionHeader(
+  double w,
+  double h,
+  String Function() id,
+  String title,
+  double y,
+  int z,
+) => [
+  EditorElement(
+    id: id(),
+    type: ElementType.shape,
+    shape: ShapeType.rectangle,
+    x: w * 0.05,
+    y: h * y,
+    width: w * 0.90,
+    height: h * 0.026,
+    zIndex: z,
+    locked: true,
+    color: _bar,
+  ),
+  EditorElement(
+    id: id(),
+    type: ElementType.text,
+    x: w * 0.062,
+    y: h * (y + 0.0035),
+    width: w * 0.87,
+    height: h * 0.021,
+    zIndex: z + 1,
+    text: title,
+    fontFamily: 'Montserrat',
+    fontSize: w * 0.018,
+    bold: true,
+    color: _ink,
+    textAlign: 'left',
+    lineHeight: 1.1,
+  ),
+];
+
+List<EditorElement> _resume2Elements(
+  double w,
+  double h,
+  String Function() id,
+  Color bar,
+) {
+  final els = <EditorElement>[];
+  var z = 1;
+  void add(EditorElement e) => els.add(e);
+
+  // Header: name, title, contact strip.
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.05,
+      y: h * 0.048,
+      width: w * 0.90,
+      height: h * 0.045,
+      zIndex: z++,
+      text: 'PRIYA LAMA',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.044,
+      bold: true,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.1,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.05,
+      y: h * 0.099,
+      width: w * 0.90,
+      height: h * 0.024,
+      zIndex: z++,
+      text: 'MARKETING COORDINATOR',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0205,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.2,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.shape,
+      shape: ShapeType.rectangle,
+      x: w * 0.045,
+      y: h * 0.133,
+      width: w * 0.91,
+      height: h * 0.030,
+      zIndex: z++,
+      locked: true,
+      color: bar,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.06,
+      y: h * 0.139,
+      width: w * 0.88,
+      height: h * 0.020,
+      zIndex: z++,
+      text:
+          '+977-980-123-4567  |  priya.lama@example.com  |  Baneshwor, Kathmandu',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.016,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.2,
+    ),
+  );
+
+  // PROFILE
+  els.addAll(_sectionHeader(w, h, id, 'PROFILE', 0.176, z));
+  z += 2;
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.055,
+      y: h * 0.212,
+      width: w * 0.89,
+      height: h * 0.072,
+      zIndex: z++,
+      text:
+          'Marketing coordinator with four years of experience planning campaigns, managing social media content and reporting on performance. Comfortable coordinating cross-functional teams, keeping brand messaging consistent and turning campaign data into clear next steps.',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.45,
+    ),
+  );
+
+  // PROFESSIONAL EXPERIENCE
+  els.addAll(_sectionHeader(w, h, id, 'PROFESSIONAL EXPERIENCE', 0.280, z));
+  z += 2;
+  // Entry 1
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.055,
+      y: h * 0.314,
+      width: w * 0.62,
+      height: h * 0.021,
+      zIndex: z++,
+      text: 'Marketing Coordinator - Vivid Marketing',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      bold: true,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.2,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.66,
+      y: h * 0.314,
+      width: w * 0.285,
+      height: h * 0.021,
+      zIndex: z++,
+      text: 'Jan 2024 - Present',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      bold: true,
+      color: _ink,
+      textAlign: 'right',
+      lineHeight: 1.2,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.065,
+      y: h * 0.341,
+      width: w * 0.88,
+      height: h * 0.056,
+      zIndex: z++,
+      text:
+          '• Managed digital marketing campaigns and social media content.\n'
+          '• Analyzed campaign performance and prepared weekly reports.\n'
+          '• Collaborated with design and sales teams on brand promotions.',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.45,
+    ),
+  );
+  // Entry 2
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.055,
+      y: h * 0.404,
+      width: w * 0.62,
+      height: h * 0.021,
+      zIndex: z++,
+      text: 'Marketing Assistant - Union & Co',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      bold: true,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.2,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.66,
+      y: h * 0.404,
+      width: w * 0.285,
+      height: h * 0.021,
+      zIndex: z++,
+      text: 'Jun 2022 - Dec 2023',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      bold: true,
+      color: _ink,
+      textAlign: 'right',
+      lineHeight: 1.2,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.065,
+      y: h * 0.431,
+      width: w * 0.88,
+      height: h * 0.072,
+      zIndex: z++,
+      text:
+          '• Assisted in developing promotional materials and campaign plans.\n'
+          '• Coordinated content updates across the website and social channels.\n'
+          '• Conducted market research and tracked competitor activity.\n'
+          '• Prepared monthly campaign insight summaries for the team.',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.45,
+    ),
+  );
+  // Entry 3
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.055,
+      y: h * 0.508,
+      width: w * 0.62,
+      height: h * 0.021,
+      zIndex: z++,
+      text: 'Content Associate - Nova Retail Group',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      bold: true,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.2,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.66,
+      y: h * 0.508,
+      width: w * 0.285,
+      height: h * 0.021,
+      zIndex: z++,
+      text: 'Aug 2021 - May 2022',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      bold: true,
+      color: _ink,
+      textAlign: 'right',
+      lineHeight: 1.2,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.065,
+      y: h * 0.535,
+      width: w * 0.88,
+      height: h * 0.056,
+      zIndex: z++,
+      text:
+          '• Wrote product copy and scheduled posts for seasonal launches.\n'
+          '• Tracked engagement metrics and suggested content improvements.\n'
+          '• Supported in-store events with printed and digital collateral.',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.45,
+    ),
+  );
+
+  // EDUCATION
+  els.addAll(_sectionHeader(w, h, id, 'EDUCATION', 0.600, z));
+  z += 2;
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.055,
+      y: h * 0.632,
+      width: w * 0.62,
+      height: h * 0.021,
+      zIndex: z++,
+      text: 'Bachelor of Business Administration',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      bold: true,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.2,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.66,
+      y: h * 0.632,
+      width: w * 0.285,
+      height: h * 0.021,
+      zIndex: z++,
+      text: 'Sep 2017 - Dec 2021',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      bold: true,
+      color: _ink,
+      textAlign: 'right',
+      lineHeight: 1.2,
+    ),
+  );
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.055,
+      y: h * 0.658,
+      width: w * 0.89,
+      height: h * 0.020,
+      zIndex: z++,
+      text: 'Major in Marketing, North Valley University',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.2,
+    ),
+  );
+
+  // PROFESSIONAL SKILLS
+  els.addAll(_sectionHeader(w, h, id, 'PROFESSIONAL SKILLS', 0.690, z));
+  z += 2;
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.065,
+      y: h * 0.722,
+      width: w * 0.88,
+      height: h * 0.092,
+      zIndex: z++,
+      text:
+          '• Digital Marketing\n'
+          '• Market Research\n'
+          '• Project Coordination\n'
+          '• Communication\n'
+          '• Time Management',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.45,
+    ),
+  );
+
+  // ADDITIONAL INFORMATION
+  els.addAll(
+    _sectionHeader(w, h, id, 'ADDITIONAL INFORMATION', 0.820, z),
+  );
+  z += 2;
+  add(
+    EditorElement(
+      id: id(),
+      type: ElementType.text,
+      x: w * 0.065,
+      y: h * 0.852,
+      width: w * 0.88,
+      height: h * 0.120,
+      zIndex: z++,
+      text:
+          '• Languages: English, Nepali, Hindi.\n'
+          '• Certifications: Digital Marketing Certificate, Content Strategy Certificate, Customer Engagement Certificate.\n'
+          '• Awards/Activities: Best Campaign Lead (2023), Innovation Award (2022), Volunteer Coordinator (2021).',
+      fontFamily: 'Montserrat',
+      fontSize: w * 0.0165,
+      color: _ink,
+      textAlign: 'left',
+      lineHeight: 1.45,
+    ),
+  );
+
+  return els;
+}
