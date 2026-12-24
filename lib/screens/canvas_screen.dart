@@ -1941,45 +1941,45 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showExportSheet() async {
-    await GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
+    await showModalBottomSheet<void>(
       context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
-      builder: (context) => Material(
-        type: MaterialType.transparency,
-        child: ExportSheet(
-          draft: _draft,
-          onDownload: (options) async {
-            final bytes = await _renderExport(options);
-            await CanvasExporter.saveToGallery(
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => ExportSheet(
+        draft: _draft,
+        onBack: () {
+          Navigator.of(sheetContext).pop();
+          unawaited(_showShareSheet());
+        },
+        onDownload: (options) async {
+          final bytes = await _renderExport(options);
+          await CanvasExporter.saveToGallery(
+            title: _draft.title,
+            bytes: bytes,
+            options: options,
+          );
+          if (!mounted) return;
+          await showDownloadCompleteSheet(
+            context,
+            title: _draft.title,
+            bytes: bytes,
+            options: options,
+            previewFallback: DraftPreview(draft: _draft),
+            onShare: () => CanvasExporter.shareBytes(
               title: _draft.title,
               bytes: bytes,
               options: options,
-            );
-            if (!mounted) return;
-            await showDownloadCompleteSheet(
-              this.context,
-              title: _draft.title,
-              bytes: bytes,
-              options: options,
-              previewFallback: DraftPreview(draft: _draft),
-              onShare: () => CanvasExporter.shareBytes(
-                title: _draft.title,
-                bytes: bytes,
-                options: options,
-              ),
-            );
-          },
-          onShare: (options) async {
-            final bytes = await _renderExport(options);
-            await CanvasExporter.shareBytes(
-              title: _draft.title,
-              bytes: bytes,
-              options: options,
-            );
-          },
-        ),
+            ),
+          );
+        },
+        onShare: (options) async {
+          final bytes = await _renderExport(options);
+          await CanvasExporter.shareBytes(
+            title: _draft.title,
+            bytes: bytes,
+            options: options,
+          );
+        },
       ),
     );
   }

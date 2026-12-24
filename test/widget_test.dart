@@ -528,17 +528,34 @@ void main() {
       await tester.tap(find.text('Download'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Export'), findsOneWidget);
-      expect(find.text('1080 × 1080 px'), findsOneWidget);
+      expect(find.text('Download'), findsNWidgets(2));
+      expect(find.text('File type'), findsOneWidget);
+      expect(find.text('Suggested'), findsOneWidget);
+      expect(find.textContaining('1,080 × 1,080 px'), findsOneWidget);
       expect(find.text('Transparent background'), findsOneWidget);
+      expect(find.text('Save download settings'), findsOneWidget);
 
+      // Open File type picker and switch to JPG.
+      await tester.tap(find.byKey(const ValueKey('export-file-type-dropdown')));
+      await tester.pumpAndSettle();
+      expect(find.text('Best for sharing'), findsOneWidget);
       await tester.tap(find.text('JPG'));
       await tester.pumpAndSettle();
       expect(find.text('Quality'), findsOneWidget);
-      expect(find.text('90%'), findsOneWidget);
-      expect(find.text('Best quality'), findsOneWidget);
-      expect(find.text('Save JPG to Gallery'), findsOneWidget);
-      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Low'), findsOneWidget);
+      expect(find.text('Medium'), findsOneWidget);
+      expect(find.text('High'), findsOneWidget);
+
+      // Switch to PDF and verify Digital/Print presets + Compress PDF.
+      await tester.tap(find.byKey(const ValueKey('export-file-type-dropdown')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('PDF'));
+      await tester.pumpAndSettle();
+      expect(find.text('Presets'), findsOneWidget);
+      expect(find.text('Digital'), findsOneWidget);
+      expect(find.text('Print'), findsOneWidget);
+      expect(find.text('Compress PDF'), findsOneWidget);
+      expect(find.text('Download PDF'), findsOneWidget);
     },
   );
 

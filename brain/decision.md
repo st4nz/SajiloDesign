@@ -89,7 +89,7 @@ How decisions get made on this project, and the record of ones already made.
   Matches Canva's editor toolbar (`<`, Undo/Redo when history exists | `•••`, quick Download, Export). Both quick Download (1-tap PNG) and Export→Save reuse `showDownloadCompleteSheet` showing a green checkmark, preview card, title, `Saved to your gallery`, outlined `Share`, and brand-red `Done` button (no external Photos launcher dependency).
 
 - **2026-12-24 — Editor Share button opens a searchable social `ShareSheet` with bottom `Download` button.**
-  Shows Facebook, Instagram, TikTok, WhatsApp, Messenger, and More with live search filtering (handing the exported PNG to the OS share sheet via `share_plus` with no extra native app-query plugin). Bottom `Download` button currently opens `ExportSheet` until the user specifies its next behavior.
+  Shows Facebook, Instagram, TikTok, WhatsApp, Messenger, and More with live search filtering (handing the exported PNG to the OS share sheet via `share_plus` with no extra native app-query plugin). Bottom black `Download` button opens the redesigned Canva-style `ExportSheet` (File type dropdown with `PNG Suggested`, `JPG`, `PDF`; Size slider + value box; JPG `Low`/`Medium`/`High`; PDF `Digital`/`Print` + `Compress PDF`; transparent PNG toggle; local `Save download settings` via `shared_preferences`; black `Download` button with white text; no fake Pro crowns or unimplemented formats).
 
 ## Format for new entries
 
