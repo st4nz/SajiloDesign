@@ -9,7 +9,7 @@ const _serif = 'Martel';
 /// Built-in Resume category starter templates.
 final resumeTemplates = <TemplateItem>[
   TemplateItem(
-    name: 'Resume Template 1',
+    name: 'Black and White Minimalist Resume',
     category: 'Resume',
     width: 1240,
     height: 1754,

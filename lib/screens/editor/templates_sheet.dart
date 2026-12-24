@@ -133,7 +133,11 @@ class TemplatesSheetState extends State<TemplatesSheet> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                           ),
-                          title: Text(t.name),
+                          title: Text(
+                            t.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           subtitle: Text('${t.category} · ${t.sizeLabel}'),
                           onTap: () {
                             Navigator.pop(context);
