@@ -56,6 +56,71 @@ License, Version 1.1 (`https://openfontlicense.org`):
 - **Baloo 2** (`Baloo2.ttf`) —
   Copyright 2015 The Baloo Project Authors (Ek Type).
 
+## Bundled Latin fonts
+
+The font files below in `assets/fonts/<Family>/` are licensed under the SIL
+Open Font License, Version 1.1 (`https://openfontlicense.org`). Each family's
+full `OFL.txt` sits beside its font files.
+
+- **Inter** (`Inter.ttf`, `Inter-Italic.ttf`) —
+  Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter).
+- **Montserrat** (`Montserrat.ttf`, `Montserrat-Italic.ttf`) —
+  Copyright 2024 The Montserrat.Git Project Authors
+  (https://github.com/JulietaUla/Montserrat.git).
+- **DM Sans** (`DMSans.ttf`, `DMSans-Italic.ttf`) —
+  Copyright 2014 The DM Sans Project Authors
+  (https://github.com/googlefonts/dm-fonts).
+- **Oswald** (`Oswald.ttf`) —
+  Copyright 2016 The Oswald Project Authors
+  (https://github.com/googlefonts/OswaldFont).
+- **Raleway** (`Raleway.ttf`, `Raleway-Italic.ttf`) —
+  Copyright 2010 The Raleway Project Authors, with Reserved Font Name
+  "Raleway".
+- **Nunito** (`Nunito.ttf`, `Nunito-Italic.ttf`) —
+  Copyright 2014 The Nunito Project Authors
+  (https://github.com/googlefonts/nunito).
+- **Fredoka** (`Fredoka.ttf`) —
+  Copyright 2016 The Fredoka Project Authors
+  (https://github.com/hafontia/Fredoka-One).
+- **Comfortaa** (`Comfortaa.ttf`) —
+  Copyright 2011 The Comfortaa Project Authors, with Reserved Font Name
+  "Comfortaa".
+- **JetBrains Mono** (`JetBrainsMono.ttf`, `JetBrainsMono-Italic.ttf`) —
+  Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono).
+- **Playfair Display** (`PlayfairDisplay.ttf`, `PlayfairDisplay-Italic.ttf`) —
+  Copyright 2017 The Playfair Display Project Authors, with Reserved Font Name
+  "Playfair Display".
+- **Lora** (`Lora.ttf`, `Lora-Italic.ttf`) —
+  Copyright 2011 The Lora Project Authors, with Reserved Font Name "Lora".
+- **Libre Baskerville** (`LibreBaskerville.ttf`, `LibreBaskerville-Italic.ttf`) —
+  Copyright 2012 The Libre Baskerville Project Authors, with Reserved Font Name
+  "Libre Baskerville".
+- **Bebas Neue** (`BebasNeue-Regular.ttf`) —
+  Copyright © 2010 by Dharma Type.
+- **Anton** (`Anton-Regular.ttf`) —
+  Copyright 2020 The Anton Project Authors
+  (https://github.com/googlefonts/AntonFont.git).
+- **Abril Fatface** (`AbrilFatface-Regular.ttf`) —
+  Copyright (c) 2011, TypeTogether (www.type-together.com).
+- **Righteous** (`Righteous-Regular.ttf`) —
+  Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI).
+- **Great Vibes** (`GreatVibes-Regular.ttf`) —
+  Copyright 2015 The Great Vibes Pro Project Authors
+  (https://github.com/googlefonts/great-vibes).
+- **Dancing Script** (`DancingScript.ttf`) —
+  Copyright 2016 The Dancing Script Project Authors, with Reserved Font Name
+  'Dancing Script'.
+- **Caveat** (`Caveat.ttf`) —
+  Copyright 2014 The Caveat Project Authors
+  (https://github.com/googlefonts/caveat).
+- **Pacifico** (`Pacifico-Regular.ttf`) —
+  Copyright 2018 The Pacifico Project Authors
+  (https://github.com/googlefonts/Pacifico).
+- **Lobster** (`Lobster-Regular.ttf`) —
+  Copyright 2010 The Lobster Project Authors, with Reserved Font Name
+  "Lobster".
+
 ## U²-Net-P background removal model
 
 `assets/models/u2netp.tflite` is the lightweight U²-Net-P model by Xuebin Qin

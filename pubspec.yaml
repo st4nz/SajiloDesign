@@ -136,6 +136,90 @@ flutter:
       fonts:
         - asset: assets/fonts/Baloo2.ttf
 
+    # Open-licensed Latin fonts (SIL OFL 1.1, see THIRD_PARTY_NOTICES.md).
+    # Variable fonts cover a full weight range in one file.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter/Inter.ttf
+        - asset: assets/fonts/Inter/Inter-Italic.ttf
+          style: italic
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat/Montserrat.ttf
+        - asset: assets/fonts/Montserrat/Montserrat-Italic.ttf
+          style: italic
+    - family: DMSans
+      fonts:
+        - asset: assets/fonts/DMSans/DMSans.ttf
+        - asset: assets/fonts/DMSans/DMSans-Italic.ttf
+          style: italic
+    - family: Oswald
+      fonts:
+        - asset: assets/fonts/Oswald/Oswald.ttf
+    - family: Raleway
+      fonts:
+        - asset: assets/fonts/Raleway/Raleway.ttf
+        - asset: assets/fonts/Raleway/Raleway-Italic.ttf
+          style: italic
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito/Nunito.ttf
+        - asset: assets/fonts/Nunito/Nunito-Italic.ttf
+          style: italic
+    - family: Fredoka
+      fonts:
+        - asset: assets/fonts/Fredoka/Fredoka.ttf
+    - family: Comfortaa
+      fonts:
+        - asset: assets/fonts/Comfortaa/Comfortaa.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono/JetBrainsMono.ttf
+        - asset: assets/fonts/JetBrainsMono/JetBrainsMono-Italic.ttf
+          style: italic
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay.ttf
+        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-Italic.ttf
+          style: italic
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/Lora/Lora.ttf
+        - asset: assets/fonts/Lora/Lora-Italic.ttf
+          style: italic
+    - family: LibreBaskerville
+      fonts:
+        - asset: assets/fonts/LibreBaskerville/LibreBaskerville.ttf
+        - asset: assets/fonts/LibreBaskerville/LibreBaskerville-Italic.ttf
+          style: italic
+    - family: BebasNeue
+      fonts:
+        - asset: assets/fonts/BebasNeue/BebasNeue-Regular.ttf
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/Anton/Anton-Regular.ttf
+    - family: AbrilFatface
+      fonts:
+        - asset: assets/fonts/AbrilFatface/AbrilFatface-Regular.ttf
+    - family: Righteous
+      fonts:
+        - asset: assets/fonts/Righteous/Righteous-Regular.ttf
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/GreatVibes/GreatVibes-Regular.ttf
+    - family: DancingScript
+      fonts:
+        - asset: assets/fonts/DancingScript/DancingScript.ttf
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/Caveat/Caveat.ttf
+    - family: Pacifico
+      fonts:
+        - asset: assets/fonts/Pacifico/Pacifico-Regular.ttf
+    - family: Lobster
+      fonts:
+        - asset: assets/fonts/Lobster/Lobster-Regular.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

@@ -102,6 +102,47 @@ const editorFonts = <FontOption>[
   FontOption(label: 'Hind', family: 'Hind'),
   FontOption(label: 'Martel', family: 'Martel'),
   FontOption(label: 'Baloo 2', family: 'Baloo2', variableWeight: true),
+  // Latin sans-serif (variable weight range, italic files where bundled).
+  FontOption(label: 'Inter', family: 'Inter', variableWeight: true),
+  FontOption(label: 'Montserrat', family: 'Montserrat', variableWeight: true),
+  FontOption(label: 'DM Sans', family: 'DMSans', variableWeight: true),
+  FontOption(label: 'Oswald', family: 'Oswald', variableWeight: true),
+  FontOption(label: 'Raleway', family: 'Raleway', variableWeight: true),
+  FontOption(label: 'Nunito', family: 'Nunito', variableWeight: true),
+  FontOption(label: 'Fredoka', family: 'Fredoka', variableWeight: true),
+  FontOption(label: 'Comfortaa', family: 'Comfortaa', variableWeight: true),
+  FontOption(
+    label: 'JetBrains Mono',
+    family: 'JetBrainsMono',
+    variableWeight: true,
+  ),
+  // Latin serif.
+  FontOption(
+    label: 'Playfair Display',
+    family: 'PlayfairDisplay',
+    variableWeight: true,
+  ),
+  FontOption(label: 'Lora', family: 'Lora', variableWeight: true),
+  FontOption(
+    label: 'Libre Baskerville',
+    family: 'LibreBaskerville',
+    variableWeight: true,
+  ),
+  // High-impact display.
+  FontOption(label: 'Bebas Neue', family: 'BebasNeue'),
+  FontOption(label: 'Anton', family: 'Anton'),
+  FontOption(label: 'Abril Fatface', family: 'AbrilFatface'),
+  FontOption(label: 'Righteous', family: 'Righteous'),
+  // Script / handwriting.
+  FontOption(label: 'Great Vibes', family: 'GreatVibes'),
+  FontOption(
+    label: 'Dancing Script',
+    family: 'DancingScript',
+    variableWeight: true,
+  ),
+  FontOption(label: 'Caveat', family: 'Caveat', variableWeight: true),
+  FontOption(label: 'Pacifico', family: 'Pacifico'),
+  FontOption(label: 'Lobster', family: 'Lobster'),
 ];
 
 const canvasPresets = <CanvasPreset>[
