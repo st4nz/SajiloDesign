@@ -91,8 +91,8 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Editor Share button opens a searchable social `ShareSheet` with bottom `Download` button.**
   Shows Facebook, Instagram, TikTok, WhatsApp, Messenger, and More with live search filtering (handing the exported PNG to the OS share sheet via `share_plus` with no extra native app-query plugin). Bottom black `Download` button opens the redesigned Canva-style `ExportSheet` (File type dropdown with tinted icon badges including red `Icons.picture_as_pdf_rounded` for PDF, `PNG Suggested`, `JPG`, `PDF`; grouped soft settings cards; Size slider with tick labels; JPG `Low`/`Medium`/`High`; PDF `Digital`/`Print` + stronger `Compress PDF` capping scale to `1×` and JPEG quality to `45%`; transparent PNG toggle; local `Save download settings` via `shared_preferences`; black `Download` button with white text; no fake Pro crowns or unimplemented formats).
 
-- **2026-12-24 — Editor `•••` menu uses a modern rounded white bottom sheet instead of `PopupMenuButton`.**
-  Replaces the pink-tinted M3 popup covering the red header with a clean sheet matching Share/Download/Download complete: design title + size pill header, soft `#F8F9FB` cards for actions (`Version history`, conditional `Select all`/`Deselect`), and live `Switch` toggles for `Rulers`, `Grid`, and `Margins`.
+- **2026-12-24 — Editor `•••` menu uses an anchored top-right white popover below the header.**
+  Replaces the pink-tinted M3 `PopupMenuButton` and avoids covering the canvas from the bottom. Anchors directly under `•••` via `_moreButtonKey` with a transparent dismiss barrier, crisp white card, draft title + size readout, `Version history` (plus conditional `Select all`/`Deselect`), and live compact black `Switch` toggles for `Rulers`, `Grid`, and `Margins`.
 
 ## Format for new entries
 

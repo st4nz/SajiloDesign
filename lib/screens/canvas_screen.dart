@@ -123,6 +123,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   List<File> _uploads = const [];
   int _idCounter = 0;
   final GlobalKey _canvasKey = GlobalKey();
+  final GlobalKey _moreButtonKey = GlobalKey();
   final TransformationController _zoom = TransformationController();
   final ValueNotifier<int> _canvasTick = ValueNotifier<int>(0);
   List<Rect> _cachedSnapTargets = const [];
@@ -1925,97 +1926,99 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   Future<void> _showViewOptionsSheet() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: false,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          void toggle(VoidCallback fn) {
-            setState(fn);
-            _canvasTick.value++;
-            setSheetState(() {});
-          }
+    final media = MediaQuery.of(context);
+    final box = _moreButtonKey.currentContext?.findRenderObject() as RenderBox?;
+    final topOffset = box != null
+        ? box.localToGlobal(Offset(0, box.size.height)).dy + 6
+        : media.padding.top + 58;
+    final rightOffset = box != null
+        ? (media.size.width -
+                  box.localToGlobal(Offset(box.size.width, 0)).dx -
+                  8)
+              .clamp(12.0, media.size.width - 260.0)
+              .toDouble()
+        : 12.0;
 
-          return Material(
-            color: Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            clipBehavior: Clip.antiAlias,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 38,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD1D5DB),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Close view options',
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 160),
+      transitionBuilder: (context, anim, _, child) {
+        final curve = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: curve,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.92, end: 1.0).animate(curve),
+            alignment: Alignment.topRight,
+            child: child,
+          ),
+        );
+      },
+      pageBuilder: (dialogContext, _, _) => Stack(
+        children: [
+          Positioned(
+            top: topOffset,
+            right: rightOffset,
+            width: 248,
+            child: StatefulBuilder(
+              builder: (context, setMenuState) {
+                void toggle(VoidCallback fn) {
+                  setState(fn);
+                  _canvasTick.value++;
+                  setMenuState(() {});
+                }
+
+                return Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  elevation: 10,
+                  shadowColor: Colors.black.withValues(alpha: 0.16),
+                  clipBehavior: Clip.antiAlias,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: Text(
-                            _draft.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF111214),
-                            ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _draft.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF111214),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                _draft.sizeLabel,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF64748B),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F6),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            _draft.sizeLabel,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF475569),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        IconButton(
-                          tooltip: 'Close',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => Navigator.of(sheetContext).pop(),
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            color: Color(0xFF111214),
-                            size: 22,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    _OptionsCard(
-                      children: [
+                        const Divider(height: 1, color: Color(0xFFEAECEF)),
                         _OptionActionRow(
                           icon: Icons.history_rounded,
                           label: 'Version history',
-                          subtitle: 'Restore earlier versions',
                           onTap: () {
-                            Navigator.of(sheetContext).pop();
+                            Navigator.of(dialogContext).pop();
                             _showVersionHistory();
                           },
                         ),
@@ -2025,7 +2028,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                             icon: Icons.select_all_rounded,
                             label: 'Select all',
                             onTap: () {
-                              Navigator.of(sheetContext).pop();
+                              Navigator.of(dialogContext).pop();
                               setState(() {
                                 _canvasSelected = false;
                                 _selectedIds
@@ -2042,56 +2045,51 @@ class _CanvasScreenState extends State<CanvasScreen> {
                             icon: Icons.deselect_rounded,
                             label: 'Deselect',
                             onTap: () {
-                              Navigator.of(sheetContext).pop();
+                              Navigator.of(dialogContext).pop();
                               _clearSelection();
                             },
                           ),
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 2, bottom: 8),
-                      child: Text(
-                        'Guides',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.2,
-                          color: Color(0xFF475569),
+                        const Divider(height: 1, color: Color(0xFFEAECEF)),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(14, 9, 14, 2),
+                          child: Text(
+                            'Guides',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    _OptionsCard(
-                      children: [
                         _OptionSwitchRow(
                           icon: Icons.straighten_rounded,
                           label: 'Rulers',
                           value: _showRulers,
                           onChanged: (v) => toggle(() => _showRulers = v),
                         ),
-                        const Divider(height: 1, color: Color(0xFFEAECEF)),
                         _OptionSwitchRow(
                           icon: Icons.grid_4x4_rounded,
                           label: 'Grid',
                           value: _showGrid,
                           onChanged: (v) => toggle(() => _showGrid = v),
                         ),
-                        const Divider(height: 1, color: Color(0xFFEAECEF)),
                         _OptionSwitchRow(
                           icon: Icons.crop_free_rounded,
                           label: 'Margins',
                           value: _showMargins,
                           onChanged: (v) => toggle(() => _showMargins = v),
                         ),
+                        const SizedBox(height: 6),
                       ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -2268,6 +2266,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                         ],
                         const Spacer(),
                         IconButton(
+                          key: _moreButtonKey,
                           tooltip: 'View options',
                           icon: const Icon(
                             Icons.more_horiz_rounded,
@@ -3129,36 +3128,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 }
 
-class _OptionsCard extends StatelessWidget {
-  const _OptionsCard({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FB),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEAECEF)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(mainAxisSize: MainAxisSize.min, children: children),
-    );
-  }
-}
-
 class _OptionActionRow extends StatelessWidget {
   const _OptionActionRow({
     required this.icon,
     required this.label,
     required this.onTap,
-    this.subtitle,
   });
 
   final IconData icon;
   final String label;
-  final String? subtitle;
   final VoidCallback onTap;
 
   @override
@@ -3166,39 +3144,24 @@ class _OptionActionRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: const Color(0xFF111214)),
-            const SizedBox(width: 12),
+            Icon(icon, size: 19, color: const Color(0xFF111214)),
+            const SizedBox(width: 11),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF111214),
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 1),
-                    Text(
-                      subtitle!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF64748B),
-                      ),
-                    ),
-                  ],
-                ],
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111214),
+                ),
               ),
             ),
             const Icon(
               PhosphorIconsRegular.caretRight,
-              size: 16,
+              size: 14,
               color: Color(0xFF94A3B8),
             ),
           ],
@@ -3224,26 +3187,30 @@ class _OptionSwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+      padding: const EdgeInsets.fromLTRB(14, 1, 8, 1),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: const Color(0xFF111214)),
-          const SizedBox(width: 12),
+          Icon(icon, size: 18, color: const Color(0xFF111214)),
+          const SizedBox(width: 11),
           Expanded(
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 14.5,
+                fontSize: 13.5,
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF111214),
               ),
             ),
           ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeTrackColor: Colors.black,
-            activeThumbColor: Colors.white,
+          Transform.scale(
+            scale: 0.82,
+            alignment: Alignment.centerRight,
+            child: Switch(
+              value: value,
+              onChanged: onChanged,
+              activeTrackColor: Colors.black,
+              activeThumbColor: Colors.white,
+            ),
           ),
         ],
       ),
