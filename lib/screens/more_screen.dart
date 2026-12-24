@@ -1285,7 +1285,7 @@ class _UploadsPageState extends State<_UploadsPage> {
                 const SliverFillRemaining(
                   hasScrollBody: false,
                   child: _EmptyPageState(
-                    icon: PhosphorIconsRegular.cloudArrowUp,
+                    imageAsset: 'assets/empty/uploads.png',
                     title: 'No uploads yet',
                     message: 'Photos you add in the editor show up here.',
                   ),
@@ -1525,7 +1525,7 @@ class _TrashPageState extends State<_TrashPage> {
                 const SliverFillRemaining(
                   hasScrollBody: false,
                   child: _EmptyPageState(
-                    icon: PhosphorIconsRegular.trash,
+                    imageAsset: 'assets/empty/trash.png',
                     title: 'Trash is empty',
                     message:
                         'Deleted designs appear here so you can restore them.',
@@ -1680,12 +1680,12 @@ class _InfoPage extends StatelessWidget {
 
 class _EmptyPageState extends StatelessWidget {
   const _EmptyPageState({
-    required this.icon,
+    required this.imageAsset,
     required this.title,
     required this.message,
   });
 
-  final IconData icon;
+  final String imageAsset;
   final String title;
   final String message;
 
@@ -1695,20 +1695,17 @@ class _EmptyPageState extends StatelessWidget {
     final ink = theme.colorScheme.onSurface;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.fromLTRB(32, 0, 32, 48),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: .04),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(icon, size: 28, color: ink),
+            Image.asset(
+              imageAsset,
+              width: 148,
+              height: 148,
+              fit: BoxFit.contain,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
               title,
               style: theme.textTheme.titleMedium?.copyWith(
