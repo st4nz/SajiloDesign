@@ -135,8 +135,9 @@ void main() {
 
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
-    // Canvas placeholder for the new draft.
-    expect(find.text('1080 × 1080'), findsOneWidget);
+    // Canvas editor header for the new draft.
+    expect(find.byTooltip('Export'), findsOneWidget);
+    expect(find.byTooltip('View options'), findsOneWidget);
 
     await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
     await tester.pumpAndSettle();
