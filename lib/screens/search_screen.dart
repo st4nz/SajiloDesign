@@ -270,53 +270,71 @@ class _SearchScreenState extends State<SearchScreen> {
             top: 0,
             left: 0,
             right: 0,
-            child: AnimatedBuilder(
-              animation: _scrollCtrl,
-              builder: (context, child) {
-                final offset = _scrollCtrl.hasClients ? _scrollCtrl.offset : 0;
-                final raw = ((offset - 28) / 52).clamp(0.0, 1.0);
-                if (raw <= 0.0) return const SizedBox.shrink();
-                final t = Curves.easeOutCubic.transform(raw);
-                return IgnorePointer(
-                  ignoring: t < 0.5,
-                  child: Opacity(
-                    opacity: t,
-                    child: Transform.translate(
-                      offset: Offset(0, -14 * (1 - t)),
-                      child: Container(
-                        key: const ValueKey('compact_templates_header'),
-                        height: 52,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .96),
-                          border: Border(
-                            bottom: BorderSide(
-                              color: theme.colorScheme.outlineVariant
-                                  .withValues(alpha: t),
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _scrollCtrl,
+                builder: (context, _) {
+                  final offset = _scrollCtrl.hasClients
+                      ? _scrollCtrl.offset
+                      : 0.0;
+                  final raw = ((offset - 16.0) / 56.0).clamp(0.0, 1.0);
+                  final t = Curves.easeInOutCubic.transform(raw);
+                  final ink = theme.colorScheme.onSurface.withValues(alpha: t);
+                  // Interpolate color alphas directly (no Opacity saveLayer)
+                  // and keep the header mounted so scrolling never triggers a
+                  // mid-gesture layout/raster hitch.
+                  return IgnorePointer(
+                    ignoring: t < 0.5,
+                    child: ExcludeSemantics(
+                      excluding: t < 0.5,
+                      child: Transform.translate(
+                        offset: Offset(0, -10.0 * (1.0 - t)),
+                        child: Container(
+                          key: const ValueKey('compact_templates_header'),
+                          height: 52,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.96 * t),
+                            border: Border(
+                              bottom: BorderSide(
+                                color: theme.colorScheme.outlineVariant
+                                    .withValues(alpha: t),
+                              ),
                             ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04 * t),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Templates',
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    color: ink,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Search templates',
+                                onPressed: _jumpToSearch,
+                                icon: Icon(
+                                  PhosphorIconsRegular.magnifyingGlass,
+                                  size: 20,
+                                  color: ink,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        child: child,
                       ),
                     ),
-                  ),
-                );
-              },
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text('Templates', style: theme.textTheme.titleLarge),
-                  ),
-                  IconButton(
-                    tooltip: 'Search templates',
-                    onPressed: _jumpToSearch,
-                    icon: Icon(
-                      PhosphorIconsRegular.magnifyingGlass,
-                      size: 20,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
             ),
           ),

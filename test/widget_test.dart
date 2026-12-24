@@ -9,6 +9,7 @@ import 'package:design_maker/screens/editor/bar_action_icons.dart';
 import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
+import 'package:design_maker/widgets/glass_surface.dart';
 import 'package:design_maker/widgets/template_preview.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -190,7 +191,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Browse categories'), findsOneWidget);
-    expect(find.byIcon(PhosphorIconsRegular.magnifyingGlass), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(GlassSurface),
+        matching: find.byIcon(PhosphorIconsRegular.magnifyingGlass),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('News Template 1'), findsOneWidget);
     expect(find.text('News Template 2'), findsOneWidget);
     expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
