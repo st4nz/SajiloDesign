@@ -61,6 +61,18 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-23 — Stay pure Flutter; no Rust/native compute core.**
   Because the UI, text shaping, and gestures are the hard part and Flutter already ships them; a native core would add a second toolchain (Rust + NDK) to build and CI for gains limited to export encoding and background removal. If a hot path ever needs it, port one measured function behind a Dart interface. Alternative considered: Rust core via `flutter_rust_bridge` (rejected for now: build complexity outweighs unmeasured speedups).
 
+- **2026-12-24 — Bottom bar changes to Home · Templates · Create (+) · Library · More.**
+  Because all saved drafts now live in **Library** (with live search), freeing the last tab for a minimalist **More** hub (My fonts, My uploads, Trash, Help & feedback, Privacy policy, About with manual update check).
+
+- **2026-12-24 — Soft-delete drafts into local `TrashStore` (`trash/`).**
+  Because accidental deletes on mobile should be recoverable offline without cloud backups. Users can restore or permanently delete items from **More → Trash**.
+
+- **2026-12-24 — No `SnackBar` bottom toasts anywhere in the app.**
+  Because the user strongly dislikes bottom toast popups (e.g. `"You're on the latest version."`). Use inline status states (like the `Up to date` row inside About) or `GlassDialog` for confirmations and errors.
+
+- **2026-12-24 — Shared scroll-morphing pinned headers without `Opacity` `saveLayer`.**
+  Because `Opacity` allocated an offscreen layer per scroll frame and caused jitter on Android. Headers across Home, Templates, Library, More, and pushed sub-pages interpolate colors/transforms directly inside a `RepaintBoundary` + `ClipRect`.
+
 ## Format for new entries
 
 ```

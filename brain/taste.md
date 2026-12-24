@@ -16,8 +16,13 @@ What I like, what I don't, and where the project is heading.
   max-height cap instead of a fixed fraction of the screen.
 - Local-first, offline-first products.
 - Documentation that is short and true.
+- Canva-style rounded-square pastel preview strips for Home categories and Start designing quick sizes, with labels centered below.
+- Minimalist, card-free grouped lists on **More** using black icons, black text, and hairline dividers; dedicated full pages for sub-items (except **About** popup sheet).
+- One consistent floating white rounded-square `•••` button (`DraftOptionsButton`) and fitted solid bottom sheet across Home, Library, and Trash.
 
 ## I don't like
+
+- Bottom `SnackBar` / toast popups (e.g. "You're on the latest version."). Prefer inline status or `GlassDialog`.
 
 - Cloud requirements for something that can be local.
 - Accounts, analytics, ads, tracking.
