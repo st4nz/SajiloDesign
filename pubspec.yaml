@@ -69,6 +69,7 @@ flutter:
   # Bundled template preview images and offline ML model.
   assets:
     - assets/categories/
+    - assets/elements/
     - assets/empty/
     - assets/sizes/
     - assets/social/

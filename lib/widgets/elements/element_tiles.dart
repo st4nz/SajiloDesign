@@ -14,16 +14,53 @@ class ElementCategoryCard extends StatelessWidget {
     required this.label,
     required this.accent,
     required this.onTap,
+    this.imageAsset,
   });
 
   final IconData icon;
   final String label;
   final Color accent;
   final VoidCallback onTap;
+  final String? imageAsset;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final asset = imageAsset;
+    if (asset != null) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AspectRatio(
+                aspectRatio: 1,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Image.asset(
+                    asset,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Material(
       color: accent.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(16),
@@ -270,11 +307,7 @@ class RecentElementTile extends StatelessWidget {
       case RecentElementKind.photo:
         visual = ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: ElementImage(
-            path: entry.value,
-            width: 58,
-            height: 58,
-          ),
+          child: ElementImage(path: entry.value, width: 58, height: 58),
         );
     }
 
