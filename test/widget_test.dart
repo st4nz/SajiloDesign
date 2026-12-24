@@ -9,7 +9,6 @@ import 'package:design_maker/screens/editor/bar_action_icons.dart';
 import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
-import 'package:design_maker/widgets/glass_surface.dart';
 import 'package:design_maker/widgets/template_preview.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -193,7 +192,7 @@ void main() {
     expect(find.text('Browse categories'), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byType(GlassSurface),
+        of: find.byKey(const ValueKey('templates_search_bar')),
         matching: find.byIcon(PhosphorIconsRegular.magnifyingGlass),
       ),
       findsOneWidget,
