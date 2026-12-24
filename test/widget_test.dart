@@ -555,7 +555,19 @@ void main() {
       expect(find.text('Digital'), findsOneWidget);
       expect(find.text('Print'), findsOneWidget);
       expect(find.text('Compress PDF'), findsOneWidget);
+      expect(
+        find.byIcon(Icons.picture_as_pdf_rounded),
+        findsAtLeastNWidgets(1),
+      );
       expect(find.text('Download PDF'), findsOneWidget);
+
+      // Enabling Compress PDF switches to stronger compression (45%, max 1×).
+      await tester.tap(find.text('Print'));
+      await tester.pumpAndSettle();
+      expect(find.text('2× · 95%'), findsOneWidget);
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      expect(find.text('1× · 45%'), findsOneWidget);
     },
   );
 

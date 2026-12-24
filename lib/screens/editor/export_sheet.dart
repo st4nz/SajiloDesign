@@ -12,11 +12,11 @@ enum _JpgQuality { low, medium, high }
 
 enum _PdfPreset { digital, print }
 
-/// Canva-style Download settings sheet matching IMG_0643–IMG_0646:
-/// File type dropdown (PNG Suggested / JPG / PDF), Size slider, JPG quality
-/// presets, PDF Digital/Print presets + Compress toggle, transparent PNG
-/// toggle, local "Save download settings" persistence, and a black Download
-/// button with white text.
+/// Modern Canva-style Download settings sheet with File type picker (PNG
+/// Suggested / JPG / PDF with dedicated PDF icon), resolution slider, JPG
+/// quality pills, PDF Digital/Print presets + strong Compress PDF (caps scale
+/// to 1× and lowers JPEG quality to 45%), local "Save download settings"
+/// persistence, and a black Download CTA with white text.
 class ExportSheet extends StatefulWidget {
   const ExportSheet({
     super.key,
@@ -96,7 +96,7 @@ class _ExportSheetState extends State<ExportSheet> {
 
   ExportOptions get _options {
     final scale = _format == ExportFormat.pdf
-        ? (_pdfPreset == _PdfPreset.print ? 2.0 : 1.0)
+        ? (_compressPdf ? 1.0 : (_pdfPreset == _PdfPreset.print ? 2.0 : 1.0))
         : _scales[_scaleIndex];
     final quality = switch (_format) {
       ExportFormat.jpg => switch (_jpgQuality) {
@@ -105,7 +105,7 @@ class _ExportSheetState extends State<ExportSheet> {
         _JpgQuality.high => 95,
       },
       ExportFormat.pdf =>
-        _compressPdf ? 65 : (_pdfPreset == _PdfPreset.print ? 95 : 85),
+        _compressPdf ? 45 : (_pdfPreset == _PdfPreset.print ? 95 : 85),
       ExportFormat.png => 100,
     };
     return ExportOptions(
@@ -118,7 +118,7 @@ class _ExportSheetState extends State<ExportSheet> {
 
   String get _scaleValueBox {
     final s = _scales[_scaleIndex];
-    return s % 1 == 0 ? '${s.toInt()}' : '$s';
+    return s % 1 == 0 ? '${s.toInt()}×' : '$s×';
   }
 
   String _formatSize(int w, int h) {
@@ -128,6 +128,24 @@ class _ExportSheetState extends State<ExportSheet> {
     );
     return '${fmt(w)} × ${fmt(h)} px';
   }
+
+  (IconData, Color, Color) _formatIconStyle(ExportFormat f) => switch (f) {
+    ExportFormat.pdf => (
+      Icons.picture_as_pdf_rounded,
+      const Color(0xFFD62828),
+      const Color(0xFFFDECEC),
+    ),
+    ExportFormat.png => (
+      PhosphorIconsRegular.image,
+      const Color(0xFF2563EB),
+      const Color(0xFFEFF6FF),
+    ),
+    ExportFormat.jpg => (
+      PhosphorIconsRegular.image,
+      const Color(0xFF111214),
+      const Color(0xFFF1F2F4),
+    ),
+  };
 
   Future<void> _pickFileType() async {
     if (_busy) return;
@@ -178,25 +196,23 @@ class _ExportSheetState extends State<ExportSheet> {
     final options = _options;
     final outW = options.outputWidth(widget.draft.width);
     final outH = options.outputHeight(widget.draft.height);
-    final formatIcon = _format == ExportFormat.pdf
-        ? PhosphorIconsRegular.article
-        : PhosphorIconsRegular.image;
+    final (icon, iconFg, iconBg) = _formatIconStyle(_format);
 
     return Material(
       color: Colors.white,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Center(
                 child: Container(
-                  width: 36,
+                  width: 38,
                   height: 4,
                   decoration: BoxDecoration(
                     color: const Color(0xFFD1D5DB),
@@ -204,80 +220,130 @@ class _ExportSheetState extends State<ExportSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Row(
                 children: [
-                  IconButton(
-                    tooltip: 'Back',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: _busy
-                        ? null
-                        : () {
-                            if (widget.onBack != null) {
-                              widget.onBack!();
-                            } else {
-                              Navigator.of(context).pop();
-                            }
-                          },
-                    icon: const Icon(
-                      PhosphorIconsRegular.caretLeft,
-                      size: 20,
-                      color: Color(0xFF111214),
+                  Material(
+                    color: const Color(0xFFF3F4F6),
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: _busy
+                          ? null
+                          : () {
+                              if (widget.onBack != null) {
+                                widget.onBack!();
+                              } else {
+                                Navigator.of(context).pop();
+                              }
+                            },
+                      child: const SizedBox(
+                        width: 36,
+                        height: 36,
+                        child: Icon(
+                          PhosphorIconsRegular.caretLeft,
+                          size: 18,
+                          color: Color(0xFF111214),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 2),
-                  const Text(
-                    'Download',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF111214),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'Download',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                        color: Color(0xFF111214),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF3F4F6),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      _formatSize(outW, outH),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF475569),
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              const Text(
-                'File type',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF111214),
-                ),
-              ),
+              const SizedBox(height: 20),
+              const _SectionLabel('File type'),
               const SizedBox(height: 8),
               InkWell(
                 key: const ValueKey('export-file-type-dropdown'),
                 onTap: _busy ? null : _pickFileType,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 child: Container(
-                  height: 52,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFD1D5DB)),
+                    color: const Color(0xFFF8F9FB),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFE5E7EB)),
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        formatIcon,
-                        size: 20,
-                        color: const Color(0xFF111214),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: iconBg,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(icon, size: 21, color: iconFg),
                       ),
-                      const SizedBox(width: 10),
-                      Text(
-                        _format.name.toUpperCase(),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF111214),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  _format.name.toUpperCase(),
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF111214),
+                                  ),
+                                ),
+                                if (_format == ExportFormat.png) ...[
+                                  const SizedBox(width: 8),
+                                  const _SuggestedBadge(),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              switch (_format) {
+                                ExportFormat.png =>
+                                  'Crisp images & transparent layers',
+                                ExportFormat.jpg =>
+                                  'Smaller file, best for sharing',
+                                ExportFormat.pdf =>
+                                  'Single-page document for print',
+                              },
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      if (_format == ExportFormat.png) ...[
-                        const SizedBox(width: 8),
-                        const _SuggestedBadge(),
-                      ],
-                      const Spacer(),
                       const Icon(
                         Icons.keyboard_arrow_down_rounded,
                         color: Color(0xFF111214),
@@ -288,179 +354,275 @@ class _ExportSheetState extends State<ExportSheet> {
                 ),
               ),
               const SizedBox(height: 18),
-              if (_format != ExportFormat.pdf) ...[
-                Row(
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      'Size',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF111214),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '• ${_formatSize(outW, outH)}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF64748B),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SliderTheme(
-                        data: SliderTheme.of(context).copyWith(
-                          activeTrackColor: Colors.black,
-                          inactiveTrackColor: const Color(0xFFE5E7EB),
-                          thumbColor: Colors.white,
-                          trackHeight: 4,
-                          overlayColor: Colors.black.withValues(alpha: 0.08),
-                          thumbShape: const RoundSliderThumbShape(
-                            enabledThumbRadius: 10,
-                            elevation: 2,
-                          ),
+                    if (_format != ExportFormat.pdf) ...[
+                      _SettingsCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'Size',
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF111214),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: const Color(0xFFE5E7EB),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _scaleValueBox,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF111214),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                activeTrackColor: Colors.black,
+                                inactiveTrackColor: const Color(0xFFE2E8F0),
+                                thumbColor: Colors.black,
+                                trackHeight: 4,
+                                overlayColor: Colors.black.withValues(
+                                  alpha: 0.08,
+                                ),
+                                thumbShape: const RoundSliderThumbShape(
+                                  enabledThumbRadius: 9,
+                                  elevation: 1,
+                                ),
+                              ),
+                              child: Slider(
+                                value: _scaleIndex.toDouble(),
+                                min: 0,
+                                max: (_scales.length - 1).toDouble(),
+                                divisions: _scales.length - 1,
+                                onChanged: _busy
+                                    ? null
+                                    : (v) {
+                                        setState(() => _scaleIndex = v.round());
+                                        if (_saveSettings) {
+                                          unawaited(_persistSettings());
+                                        }
+                                      },
+                              ),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 6),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  _ScaleTick('0.5×'),
+                                  _ScaleTick('1×'),
+                                  _ScaleTick('2×'),
+                                  _ScaleTick('3×'),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        child: Slider(
-                          value: _scaleIndex.toDouble(),
-                          min: 0,
-                          max: (_scales.length - 1).toDouble(),
-                          divisions: _scales.length - 1,
-                          onChanged: _busy
-                              ? null
-                              : (v) {
-                                  setState(() => _scaleIndex = v.round());
-                                  if (_saveSettings) {
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (_format == ExportFormat.jpg) ...[
+                      _SettingsCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'Quality',
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF111214),
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  '${options.quality}%',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            _PillSegmented<_JpgQuality>(
+                              value: _jpgQuality,
+                              items: const [
+                                (_JpgQuality.low, 'Low'),
+                                (_JpgQuality.medium, 'Medium'),
+                                (_JpgQuality.high, 'High'),
+                              ],
+                              onChanged: _busy
+                                  ? null
+                                  : (v) {
+                                      setState(() => _jpgQuality = v);
+                                      if (_saveSettings) {
+                                        unawaited(_persistSettings());
+                                      }
+                                    },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (_format == ExportFormat.pdf) ...[
+                      _SettingsCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'Presets',
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF111214),
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  _compressPdf
+                                      ? '1× · 45%'
+                                      : _pdfPreset == _PdfPreset.print
+                                      ? '2× · 95%'
+                                      : '1× · 85%',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            _PillSegmented<_PdfPreset>(
+                              value: _pdfPreset,
+                              items: const [
+                                (_PdfPreset.digital, 'Digital'),
+                                (_PdfPreset.print, 'Print'),
+                              ],
+                              onChanged: _busy
+                                  ? null
+                                  : (v) {
+                                      setState(() => _pdfPreset = v);
+                                      if (_saveSettings) {
+                                        unawaited(_persistSettings());
+                                      }
+                                    },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    _SettingsCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      child: Column(
+                        children: [
+                          if (_format == ExportFormat.png) ...[
+                            _ToggleRow(
+                              icon: Icons.grid_on_rounded,
+                              label: 'Transparent background',
+                              subtitle: 'Keep background empty (alpha PNG)',
+                              value: _transparent,
+                              onChanged: _busy
+                                  ? null
+                                  : (v) {
+                                      setState(() => _transparent = v);
+                                      if (_saveSettings) {
+                                        unawaited(_persistSettings());
+                                      }
+                                    },
+                            ),
+                            const Divider(height: 1, color: Color(0xFFEAECEF)),
+                          ],
+                          if (_format == ExportFormat.pdf) ...[
+                            _ToggleRow(
+                              icon: Icons.compress_rounded,
+                              label: 'Compress PDF',
+                              subtitle: 'Much smaller file · 45%, max 1×',
+                              value: _compressPdf,
+                              onChanged: _busy
+                                  ? null
+                                  : (v) {
+                                      setState(() => _compressPdf = v);
+                                      if (_saveSettings) {
+                                        unawaited(_persistSettings());
+                                      }
+                                    },
+                            ),
+                            const Divider(height: 1, color: Color(0xFFEAECEF)),
+                          ],
+                          _ToggleRow(
+                            icon: Icons.bookmark_outline_rounded,
+                            label: 'Save download settings',
+                            subtitle: 'Remember choices on this device',
+                            value: _saveSettings,
+                            onChanged: _busy
+                                ? null
+                                : (v) {
+                                    setState(() => _saveSettings = v);
                                     unawaited(_persistSettings());
-                                  }
-                                },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 44,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFD1D5DB)),
-                      ),
-                      child: Text(
-                        _scaleValueBox,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111214),
-                        ),
+                                  },
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
-              ],
-              if (_format == ExportFormat.png) ...[
-                _ToggleRow(
-                  label: 'Transparent background',
-                  value: _transparent,
-                  onChanged: _busy
-                      ? null
-                      : (v) {
-                          setState(() => _transparent = v);
-                          if (_saveSettings) unawaited(_persistSettings());
-                        },
-                ),
-                const SizedBox(height: 6),
-              ],
-              if (_format == ExportFormat.jpg) ...[
-                const Text(
-                  'Quality',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF111214),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _PillSegmented<_JpgQuality>(
-                  value: _jpgQuality,
-                  items: const [
-                    (_JpgQuality.low, 'Low'),
-                    (_JpgQuality.medium, 'Medium'),
-                    (_JpgQuality.high, 'High'),
-                  ],
-                  onChanged: _busy
-                      ? null
-                      : (v) {
-                          setState(() => _jpgQuality = v);
-                          if (_saveSettings) unawaited(_persistSettings());
-                        },
-                ),
-                const SizedBox(height: 14),
-              ],
-              if (_format == ExportFormat.pdf) ...[
-                const Text(
-                  'Presets',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF111214),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _PillSegmented<_PdfPreset>(
-                  value: _pdfPreset,
-                  items: const [
-                    (_PdfPreset.digital, 'Digital'),
-                    (_PdfPreset.print, 'Print'),
-                  ],
-                  onChanged: _busy
-                      ? null
-                      : (v) {
-                          setState(() => _pdfPreset = v);
-                          if (_saveSettings) unawaited(_persistSettings());
-                        },
-                ),
-                const SizedBox(height: 14),
-                _ToggleRow(
-                  label: 'Compress PDF',
-                  value: _compressPdf,
-                  onChanged: _busy
-                      ? null
-                      : (v) {
-                          setState(() => _compressPdf = v);
-                          if (_saveSettings) unawaited(_persistSettings());
-                        },
-                ),
-                const SizedBox(height: 6),
-              ],
-              _ToggleRow(
-                label: 'Save download settings',
-                value: _saveSettings,
-                onChanged: _busy
-                    ? null
-                    : (v) {
-                        setState(() => _saveSettings = v);
-                        unawaited(_persistSettings());
-                      },
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               SizedBox(
-                height: 48,
-                child: FilledButton(
+                height: 50,
+                child: FilledButton.icon(
                   onPressed: _busy ? null : _runDownload,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: _busy
+                  icon: _busy
+                      ? const SizedBox.shrink()
+                      : Icon(
+                          _format == ExportFormat.pdf
+                              ? Icons.picture_as_pdf_rounded
+                              : PhosphorIconsRegular.downloadSimple,
+                          size: 19,
+                        ),
+                  label: _busy
                       ? const SizedBox(
                           width: 20,
                           height: 20,
@@ -474,15 +636,80 @@ class _ExportSheetState extends State<ExportSheet> {
                               ? 'Download PDF'
                               : 'Download',
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: 15.5,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.2,
+        color: Color(0xFF475569),
+      ),
+    );
+  }
+}
+
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FB),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFEAECEF)),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _ScaleTick extends StatelessWidget {
+  const _ScaleTick(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w500,
+        color: Color(0xFF64748B),
       ),
     );
   }
@@ -494,7 +721,7 @@ class _SuggestedBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: const Color(0xFF2563EB),
         borderRadius: BorderRadius.circular(10),
@@ -502,7 +729,7 @@ class _SuggestedBadge extends StatelessWidget {
       child: const Text(
         'Suggested',
         style: TextStyle(
-          fontSize: 11,
+          fontSize: 10.5,
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
@@ -513,36 +740,58 @@ class _SuggestedBadge extends StatelessWidget {
 
 class _ToggleRow extends StatelessWidget {
   const _ToggleRow({
+    required this.icon,
     required this.label,
+    required this.subtitle,
     required this.value,
     required this.onChanged,
   });
 
+  final IconData icon;
   final String label;
+  final String subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w400,
-              color: Color(0xFF111214),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 19, color: const Color(0xFF334155)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF111214),
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        Switch(
-          value: value,
-          onChanged: onChanged,
-          activeTrackColor: Colors.black,
-          activeThumbColor: Colors.white,
-        ),
-      ],
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeTrackColor: Colors.black,
+            activeThumbColor: Colors.white,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -563,7 +812,7 @@ class _PillSegmented<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
+        color: const Color(0xFFEAEEF3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -582,7 +831,7 @@ class _PillSegmented<T> extends StatelessWidget {
                     boxShadow: item.$1 == value
                         ? [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
+                              color: Colors.black.withValues(alpha: 0.07),
                               blurRadius: 6,
                               offset: const Offset(0, 2),
                             ),
@@ -595,7 +844,7 @@ class _PillSegmented<T> extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: item.$1 == value
-                          ? FontWeight.w600
+                          ? FontWeight.w700
                           : FontWeight.w500,
                       color: item.$1 == value
                           ? const Color(0xFF111214)
@@ -618,64 +867,94 @@ class _FileTypePickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const entries = <(ExportFormat, String, String, IconData)>[
-      (ExportFormat.jpg, 'JPG', 'Best for sharing', PhosphorIconsRegular.image),
+    const entries = <(ExportFormat, String, String, IconData, Color, Color)>[
+      (
+        ExportFormat.jpg,
+        'JPG',
+        'Best for sharing',
+        PhosphorIconsRegular.image,
+        Color(0xFF111214),
+        Color(0xFFF1F2F4),
+      ),
       (
         ExportFormat.png,
         'PNG',
         'Best for complex images, illustrations',
         PhosphorIconsRegular.image,
+        Color(0xFF2563EB),
+        Color(0xFFEFF6FF),
       ),
       (
         ExportFormat.pdf,
         'PDF',
         'Best for documents and printing',
-        PhosphorIconsRegular.article,
+        Icons.picture_as_pdf_rounded,
+        Color(0xFFD62828),
+        Color(0xFFFDECEC),
       ),
     ];
 
     return Material(
       color: Colors.white,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD1D5DB),
-                  borderRadius: BorderRadius.circular(2),
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD1D5DB),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  'File type',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF111214),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               for (final entry in entries)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Material(
                     color: entry.$1 == selected
-                        ? const Color(0xFFF1F2F4)
+                        ? const Color(0xFFF3F4F6)
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                       onTap: () => Navigator.of(context).pop(entry.$1),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
+                          horizontal: 12,
+                          vertical: 11,
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              entry.$4,
-                              size: 22,
-                              color: const Color(0xFF111214),
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: entry.$6,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(entry.$4, size: 21, color: entry.$5),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
@@ -688,7 +967,7 @@ class _FileTypePickerSheet extends StatelessWidget {
                                         entry.$2,
                                         style: const TextStyle(
                                           fontSize: 15,
-                                          fontWeight: FontWeight.w600,
+                                          fontWeight: FontWeight.w700,
                                           color: Color(0xFF111214),
                                         ),
                                       ),
@@ -711,9 +990,9 @@ class _FileTypePickerSheet extends StatelessWidget {
                             ),
                             if (entry.$1 == selected)
                               const Icon(
-                                Icons.check_rounded,
-                                color: Color(0xFF111214),
-                                size: 20,
+                                Icons.check_circle_rounded,
+                                color: Colors.black,
+                                size: 22,
                               ),
                           ],
                         ),
