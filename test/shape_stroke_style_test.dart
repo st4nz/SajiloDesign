@@ -7,6 +7,7 @@ import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/screens/editor/bar_action_icons.dart';
 import 'package:design_maker/screens/editor/color_swatch_strip.dart';
 import 'package:design_maker/screens/editor/effects_sheet.dart';
+import 'package:design_maker/widgets/editor_slider.dart';
 import 'package:design_maker/widgets/shape_painter.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -115,7 +116,7 @@ void main() {
         reason: '$absent should not show',
       );
     }
-    expect(find.byType(GlassSlider), findsOneWidget);
+    expect(find.byType(SajiloSlider), findsOneWidget);
 
     // Choosing a pattern turns the border on with a default weight.
     await tester.tap(find.byTooltip('Long dashes'));
@@ -142,7 +143,7 @@ void main() {
     expect(element.strokeWidth, 0);
 
     // Dragging the weight back up restores a visible solid border.
-    final slider = tester.widget<GlassSlider>(
+    final slider = tester.widget<SajiloSlider>(
       find.byKey(const ValueKey('stroke-weight-slider')),
     );
     slider.onChanged!(10);

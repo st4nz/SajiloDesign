@@ -826,6 +826,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     value: spacing,
                     min: 0,
                     max: 100,
+                    defaultValue: 10,
                     onChanged: (v) {
                       setSheetState(() => spacing = v);
                       final ratio = (v / 100.0) * _maxGridSpacingRatio;

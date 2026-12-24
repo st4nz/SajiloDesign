@@ -13,6 +13,7 @@ import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/canvas_exporter.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:design_maker/widgets/download_complete_sheet.dart';
+import 'package:design_maker/widgets/editor_slider.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
 import 'package:design_maker/widgets/template_preview.dart';
 import 'package:flutter/gestures.dart';
@@ -1199,7 +1200,7 @@ void main() {
     // Opaque element starts at 0% transparency.
     expect(find.text('0%'), findsOneWidget);
     final sliderFinder = find.byKey(const ValueKey('transparency-slider'));
-    final slider = tester.widget<GlassSlider>(sliderFinder);
+    final slider = tester.widget<SajiloSlider>(sliderFinder);
     expect(slider.min, 0);
     expect(slider.max, 100);
 

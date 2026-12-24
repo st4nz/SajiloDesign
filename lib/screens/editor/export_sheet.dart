@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../icons/phosphor_icons.dart';
 import '../../models/draft.dart';
 import '../../services/canvas_exporter.dart';
+import '../../widgets/editor_slider.dart';
 
 enum _JpgQuality { low, medium, high }
 
@@ -403,17 +404,14 @@ class _ExportSheetState extends State<ExportSheet> {
                               ],
                             ),
                             const SizedBox(height: 6),
-                            GlassSlider(
+                            SajiloSlider(
                               value: _scaleIndex.toDouble(),
                               min: 0,
                               max: (_scales.length - 1).toDouble(),
                               divisions: _scales.length - 1,
+                              defaultValue: 1,
                               label: 'Size',
-                              activeColor: Colors.black,
-                              inactiveColor: const Color(0xFFE5E7EB),
-                              thumbColor: Colors.white,
-                              trackHeight: 5.0,
-                              thumbRadius: 13.0,
+                              valueText: _scaleValueBox,
                               onChanged: _busy
                                   ? null
                                   : (v) {

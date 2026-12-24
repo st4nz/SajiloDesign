@@ -46,8 +46,8 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-20 — Switch project license from MIT to `GPL-3.0-only`.**
   Because strong copyleft keeps forks and derivative builds open-source while remaining compatible with bundled third-party licenses (Phosphor Icons MIT, fonts SIL OFL 1.1, U²-Net-P Apache-2.0). Alternative considered: dual-licensing `GPL-3.0 OR BSD-3-Clause` (rejected: recipients could simply choose permissive BSD-3-Clause, defeating copyleft).
 
-- **2026-12-24 — Every slider uses `liquid_glass_widgets`'s `GlassSlider` via `EditorSlider`.**
-  Because the user wanted consistent native-feeling sliders everywhere instead of mixing Material `Slider` themes (Download Size, Stroke weight, EditorSlider). `EditorSlider` and the Download Size slider now share `GlassSlider` (`activeColor: Colors.black`, `inactiveColor: #E5E7EB`, `thumbColor: Colors.white`, `trackHeight: 5`, `thumbRadius: 13`). Safe inside solid sheets/cards under `GlassThemeData.minimal()` with zero resting shader layers.
+- **2026-12-24 — Custom Canva-inspired `SajiloSlider` powers every slider.**
+  Replaces `GlassSlider`/Material `Slider` across `EditorSlider` (Spacing, Corners, Transparency, Text style, Effects, Stroke weight) and Download Size with a single shader-free `CustomPainter` slider: `4px` rounded track (`#E5E7EB` bg, `#111214` fill; fills from center when `min < 0 && max > 0`), crisp `20px` white circle thumb with `2px` dark border (grows to `24px` + halo while dragging), optional `defaultValue` tick notch with haptic snap (`10` on Grid spacing, `1×` on Download Size), instant `touchSlop: 4` drag/tap response, and full slider `Semantics`.
 
 - **2026-12-23 — Position panel uses Arrange / Align / Advanced tabs.**
   Because the reference separates layer order, canvas alignment, and the

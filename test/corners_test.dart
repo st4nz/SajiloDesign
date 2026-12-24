@@ -5,6 +5,7 @@ import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/screens/editor/corners_sheet.dart';
+import 'package:design_maker/widgets/editor_slider.dart';
 import 'package:design_maker/widgets/shape_painter.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -122,14 +123,14 @@ void main() {
     expect(find.text('Corner rounding'), findsOneWidget);
     expect(find.text('Sides'), findsOneWidget);
 
-    final roundingSlider = tester.widget<GlassSlider>(
+    final roundingSlider = tester.widget<SajiloSlider>(
       find.byKey(const ValueKey('corner-rounding-slider')),
     );
     expect(roundingSlider.min, 0);
     expect(roundingSlider.max, 100);
     expect(roundingSlider.divisions, 100);
 
-    final sidesSlider = tester.widget<GlassSlider>(
+    final sidesSlider = tester.widget<SajiloSlider>(
       find.byKey(const ValueKey('sides-slider')),
     );
     expect(sidesSlider.min, 3);
