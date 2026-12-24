@@ -1924,6 +1924,178 @@ class _CanvasScreenState extends State<CanvasScreen> {
     }
   }
 
+  Future<void> _showViewOptionsSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: false,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          void toggle(VoidCallback fn) {
+            setState(fn);
+            _canvasTick.value++;
+            setSheetState(() {});
+          }
+
+          return Material(
+            color: Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            clipBehavior: Clip.antiAlias,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 38,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFD1D5DB),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _draft.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF111214),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3F4F6),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            _draft.sizeLabel,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF475569),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        IconButton(
+                          tooltip: 'Close',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => Navigator.of(sheetContext).pop(),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Color(0xFF111214),
+                            size: 22,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _OptionsCard(
+                      children: [
+                        _OptionActionRow(
+                          icon: Icons.history_rounded,
+                          label: 'Version history',
+                          subtitle: 'Restore earlier versions',
+                          onTap: () {
+                            Navigator.of(sheetContext).pop();
+                            _showVersionHistory();
+                          },
+                        ),
+                        if (_elements.isNotEmpty) ...[
+                          const Divider(height: 1, color: Color(0xFFEAECEF)),
+                          _OptionActionRow(
+                            icon: Icons.select_all_rounded,
+                            label: 'Select all',
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              setState(() {
+                                _canvasSelected = false;
+                                _selectedIds
+                                  ..clear()
+                                  ..addAll(_elements.map((e) => e.id));
+                              });
+                              _canvasTick.value++;
+                            },
+                          ),
+                        ],
+                        if (_selectedIds.isNotEmpty) ...[
+                          const Divider(height: 1, color: Color(0xFFEAECEF)),
+                          _OptionActionRow(
+                            icon: Icons.deselect_rounded,
+                            label: 'Deselect',
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              _clearSelection();
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 2, bottom: 8),
+                      child: Text(
+                        'Guides',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+                    ),
+                    _OptionsCard(
+                      children: [
+                        _OptionSwitchRow(
+                          icon: Icons.straighten_rounded,
+                          label: 'Rulers',
+                          value: _showRulers,
+                          onChanged: (v) => toggle(() => _showRulers = v),
+                        ),
+                        const Divider(height: 1, color: Color(0xFFEAECEF)),
+                        _OptionSwitchRow(
+                          icon: Icons.grid_4x4_rounded,
+                          label: 'Grid',
+                          value: _showGrid,
+                          onChanged: (v) => toggle(() => _showGrid = v),
+                        ),
+                        const Divider(height: 1, color: Color(0xFFEAECEF)),
+                        _OptionSwitchRow(
+                          icon: Icons.crop_free_rounded,
+                          label: 'Margins',
+                          value: _showMargins,
+                          onChanged: (v) => toggle(() => _showMargins = v),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> _showShareSheet() async {
     await showShareSheet(
       context,
@@ -2095,66 +2267,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           ),
                         ],
                         const Spacer(),
-                        PopupMenuButton<String>(
+                        IconButton(
+                          tooltip: 'View options',
                           icon: const Icon(
                             Icons.more_horiz_rounded,
                             color: Colors.white,
                             size: 24,
                           ),
-                          tooltip: 'View options',
-                          onSelected: (value) {
-                            if (value == 'history') {
-                              _showVersionHistory();
-                              return;
-                            }
-                            setState(() {
-                              switch (value) {
-                                case 'selectAll':
-                                  _selectedIds
-                                    ..clear()
-                                    ..addAll(_elements.map((e) => e.id));
-                                case 'deselect':
-                                  _selectedIds.clear();
-                                case 'rulers':
-                                  _showRulers = !_showRulers;
-                                case 'grid':
-                                  _showGrid = !_showGrid;
-                                case 'margins':
-                                  _showMargins = !_showMargins;
-                              }
-                            });
-                          },
-                          itemBuilder: (context) => [
-                            const PopupMenuItem(
-                              value: 'history',
-                              child: Text('Version history'),
-                            ),
-                            if (_elements.isNotEmpty)
-                              const PopupMenuItem(
-                                value: 'selectAll',
-                                child: Text('Select all'),
-                              ),
-                            if (_selectedIds.isNotEmpty)
-                              const PopupMenuItem(
-                                value: 'deselect',
-                                child: Text('Deselect'),
-                              ),
-                            CheckedPopupMenuItem(
-                              value: 'rulers',
-                              checked: _showRulers,
-                              child: const Text('Rulers'),
-                            ),
-                            CheckedPopupMenuItem(
-                              value: 'grid',
-                              checked: _showGrid,
-                              child: const Text('Grid'),
-                            ),
-                            CheckedPopupMenuItem(
-                              value: 'margins',
-                              checked: _showMargins,
-                              child: const Text('Margins'),
-                            ),
-                          ],
+                          onPressed: _showViewOptionsSheet,
                         ),
                         IconButton(
                           tooltip: 'Download',
@@ -3004,6 +3124,128 @@ class _CanvasScreenState extends State<CanvasScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _OptionsCard extends StatelessWidget {
+  const _OptionsCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FB),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFEAECEF)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+    );
+  }
+}
+
+class _OptionActionRow extends StatelessWidget {
+  const _OptionActionRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: const Color(0xFF111214)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF111214),
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      subtitle!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const Icon(
+              PhosphorIconsRegular.caretRight,
+              size: 16,
+              color: Color(0xFF94A3B8),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OptionSwitchRow extends StatelessWidget {
+  const _OptionSwitchRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: const Color(0xFF111214)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF111214),
+              ),
+            ),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeTrackColor: Colors.black,
+            activeThumbColor: Colors.white,
+          ),
+        ],
       ),
     );
   }

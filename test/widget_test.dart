@@ -1539,4 +1539,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Download complete'), findsNothing);
   });
+
+  testWidgets('editor View options sheet toggles guides and lists actions', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'view_opts_test',
+      title: 'My Poster',
+      width: 1080,
+      height: 1350,
+      createdAt: DateTime(2026, 12, 24),
+      updatedAt: DateTime(2026, 12, 24),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('View options'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Poster'), findsOneWidget);
+    expect(find.text('1080 × 1350'), findsOneWidget);
+    expect(find.text('Version history'), findsOneWidget);
+    expect(find.text('Guides'), findsOneWidget);
+    expect(find.text('Rulers'), findsOneWidget);
+    expect(find.text('Grid'), findsOneWidget);
+    expect(find.text('Margins'), findsOneWidget);
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 }
