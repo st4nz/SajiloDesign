@@ -9,6 +9,7 @@ import '../../icons/phosphor_icons.dart';
 import '../../widgets/element_image.dart';
 import '../../widgets/element_style_helpers.dart';
 import '../../widgets/grid_placeholder_painter.dart';
+import '../../widgets/image_tools/bg_removal_overlay.dart';
 import '../../widgets/shape_painter.dart';
 import '../../widgets/snap_helper.dart';
 
@@ -35,6 +36,7 @@ class ElementView extends StatefulWidget {
     required this.onGuides,
     this.origin = Offset.zero,
     this.getZoomScale = _defaultZoomScale,
+    this.removingBg = false,
   });
 
   static double _defaultZoomScale() => 1.0;
@@ -67,6 +69,9 @@ class ElementView extends StatefulWidget {
   /// Reads the live InteractiveViewer zoom scale so drags and resizes track
   /// the pointer 1:1 at every zoom level.
   final double Function() getZoomScale;
+
+  /// Shows the animated scanning overlay while background removal runs.
+  final bool removingBg;
 
   @override
   State<ElementView> createState() => ElementViewState();
@@ -420,7 +425,17 @@ class ElementViewState extends State<ElementView> {
                         ),
                       ),
                     ),
-                    if (widget.showHandles) ...[
+                    if (widget.removingBg && e.type == ElementType.image)
+                      Positioned(
+                        left: _pad,
+                        top: _pad,
+                        width: w,
+                        height: h,
+                        child: const BgRemovalOverlay(),
+                      ),
+                    if (widget.cropping && e.type == ElementType.image)
+                      ..._cropOverlay(e, w, h),
+                    if (widget.showHandles && !widget.cropping) ...[
                       _handle(Alignment.topLeft, s, 'topLeft', w, h),
                       _handle(Alignment.topRight, s, 'topRight', w, h),
                       _handle(Alignment.bottomLeft, s, 'bottomLeft', w, h),
@@ -441,6 +456,160 @@ class ElementViewState extends State<ElementView> {
         ),
       ),
     );
+  }
+
+  /// Highlights cropped-out margins with a dark veil and adds 4 draggable
+  /// side handles so users can crop an image cleanly from any edge.
+  List<Widget> _cropOverlay(EditorElement e, double w, double h) {
+    final l = w * e.cropLeft.clamp(0.0, 0.45);
+    final t = h * e.cropTop.clamp(0.0, 0.45);
+    final r = w * e.cropRight.clamp(0.0, 0.45);
+    final b = h * e.cropBottom.clamp(0.0, 0.45);
+    const veil = Color(0x8C000000);
+    const hit = 32.0;
+
+    Widget edgeHandle({
+      required String name,
+      required double left,
+      required double top,
+      required bool horizontal,
+      required void Function(DragUpdateDetails) onDrag,
+    }) {
+      return Positioned(
+        left: left - hit / 2,
+        top: top - hit / 2,
+        width: hit,
+        height: hit,
+        child: GestureDetector(
+          key: ValueKey('crop-handle-$name'),
+          behavior: HitTestBehavior.opaque,
+          onPanStart: (_) => widget.onGestureStart(),
+          onPanUpdate: onDrag,
+          onPanEnd: (_) => widget.onGestureEnd(),
+          child: Center(
+            child: Container(
+              width: horizontal ? 26 : 6,
+              height: horizontal ? 6 : 26,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(3),
+                border: Border.all(color: const Color(0xFFD62828), width: 1.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 3,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return [
+      if (t > 0.5)
+        Positioned(
+          left: _pad,
+          top: _pad,
+          width: w,
+          height: t,
+          child: const IgnorePointer(child: ColoredBox(color: veil)),
+        ),
+      if (b > 0.5)
+        Positioned(
+          left: _pad,
+          top: _pad + h - b,
+          width: w,
+          height: b,
+          child: const IgnorePointer(child: ColoredBox(color: veil)),
+        ),
+      if (l > 0.5)
+        Positioned(
+          left: _pad,
+          top: _pad + t,
+          width: l,
+          height: h - t - b,
+          child: const IgnorePointer(child: ColoredBox(color: veil)),
+        ),
+      if (r > 0.5)
+        Positioned(
+          left: _pad + w - r,
+          top: _pad + t,
+          width: r,
+          height: h - t - b,
+          child: const IgnorePointer(child: ColoredBox(color: veil)),
+        ),
+      Positioned(
+        left: _pad + l,
+        top: _pad + t,
+        width: math.max(8, w - l - r),
+        height: math.max(8, h - t - b),
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+          ),
+        ),
+      ),
+      edgeHandle(
+        name: 'top',
+        left: _pad + l + (w - l - r) / 2,
+        top: _pad + t,
+        horizontal: true,
+        onDrag: (d) {
+          final next = (e.cropTop + d.delta.dy / math.max(1, h)).clamp(
+            0.0,
+            math.min(0.45, 0.9 - e.cropBottom),
+          ).toDouble();
+          e.cropTop = next;
+          widget.onChanged(e);
+        },
+      ),
+      edgeHandle(
+        name: 'bottom',
+        left: _pad + l + (w - l - r) / 2,
+        top: _pad + h - b,
+        horizontal: true,
+        onDrag: (d) {
+          final next = (e.cropBottom - d.delta.dy / math.max(1, h)).clamp(
+            0.0,
+            math.min(0.45, 0.9 - e.cropTop),
+          ).toDouble();
+          e.cropBottom = next;
+          widget.onChanged(e);
+        },
+      ),
+      edgeHandle(
+        name: 'left',
+        left: _pad + l,
+        top: _pad + t + (h - t - b) / 2,
+        horizontal: false,
+        onDrag: (d) {
+          final next = (e.cropLeft + d.delta.dx / math.max(1, w)).clamp(
+            0.0,
+            math.min(0.45, 0.9 - e.cropRight),
+          ).toDouble();
+          e.cropLeft = next;
+          widget.onChanged(e);
+        },
+      ),
+      edgeHandle(
+        name: 'right',
+        left: _pad + w - r,
+        top: _pad + t + (h - t - b) / 2,
+        horizontal: false,
+        onDrag: (d) {
+          final next = (e.cropRight - d.delta.dx / math.max(1, w)).clamp(
+            0.0,
+            math.min(0.45, 0.9 - e.cropLeft),
+          ).toDouble();
+          e.cropRight = next;
+          widget.onChanged(e);
+        },
+      ),
+    ];
   }
 
   Widget _sizeBadge(EditorElement e) {
@@ -808,6 +977,7 @@ class ElementViewState extends State<ElementView> {
           e,
           widget.scale,
           isCircle: isCircle,
+          applyCrop: !widget.cropping,
         );
         if (scaledStroke <= 0 ||
             e.strokeColor == null ||

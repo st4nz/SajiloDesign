@@ -25,6 +25,11 @@ import '../widgets/color_picker_sheet.dart';
 import '../widgets/download_complete_sheet.dart';
 import '../widgets/editor_slider.dart';
 import '../widgets/elements_sheet.dart';
+import '../widgets/image_tools/image_adjust_sheet.dart';
+import '../widgets/image_tools/image_filters_sheet.dart';
+import '../widgets/image_tools/image_flip_sheet.dart';
+import '../widgets/image_tools/image_shadow_sheet.dart';
+import '../widgets/image_tools/pixel_eraser_screen.dart';
 import '../widgets/pages_overview_sheet.dart';
 import '../widgets/share_sheet.dart';
 import '../widgets/template_preview.dart';
@@ -66,11 +71,16 @@ enum _SelKind {
   textAlign,
   textStyle,
   replace,
+  adjust,
   crop,
   imageFit,
   removeBg,
+  pixelEraser,
+  filters,
+  flip,
   shapeStyle,
   corners,
+  shadow,
   gridSpacing,
   selectGrid,
   effects,
@@ -132,6 +142,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   bool _quickDownloading = false;
   bool _exportTransparent = false;
   bool _removingBg = false;
+  String? _removingBgId;
   bool _colorStripVisible = false;
   bool _strokeColorStripVisible = false;
   DraggableScrollableController? _elementsSheetController;
@@ -894,7 +905,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<void> _removeBackground(EditorElement el) async {
     final path = el.imagePath;
     if (path == null || path.isEmpty || _removingBg) return;
-    setState(() => _removingBg = true);
+    setState(() {
+      _removingBg = true;
+      _removingBgId = el.id;
+    });
     try {
       final resultPath = await BgRemovalService.removeBackground(path);
       if (!mounted) return;
@@ -917,7 +931,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
         ],
       );
     } finally {
-      if (mounted) setState(() => _removingBg = false);
+      if (mounted) {
+        setState(() {
+          _removingBg = false;
+          _removingBgId = null;
+        });
+      }
     }
   }
 
@@ -1027,21 +1046,48 @@ class _CanvasScreenState extends State<CanvasScreen> {
     final isImage = el.type == ElementType.image;
     final isGridSlot = el.gridId != null;
     if (isGridSlot) {
-      // Single grid slots cannot be deleted or resized individually; users can
-      // replace/crop/adjust corner radius/effects per photo, tweak spacing, or
-      // tap Grid to select, resize, move, duplicate, or delete the whole grid.
+      // Single grid slots keep the full image toolkit while staying locked to
+      // their grid cell (no individual delete/duplicate/position/nudge).
+      final hasImage = el.imagePath != null && el.imagePath!.isNotEmpty;
       return [
         _SelKind.replace,
-        if (el.imagePath != null && el.imagePath!.isNotEmpty) ...[
-          _SelKind.crop,
-          _SelKind.removeBg,
-        ],
+        _SelKind.adjust,
+        if (hasImage) ...[_SelKind.removeBg, _SelKind.pixelEraser],
+        _SelKind.filters,
+        _SelKind.crop,
+        _SelKind.flip,
+        _SelKind.shapeStyle,
         _SelKind.corners,
+        _SelKind.shadow,
         _SelKind.gridSpacing,
         _SelKind.selectGrid,
-        _SelKind.effects,
         _SelKind.transparency,
         _SelKind.layers,
+        _SelKind.done,
+      ];
+    }
+    if (isImage) {
+      final hasImage = el.imagePath != null && el.imagePath!.isNotEmpty;
+      return [
+        _SelKind.replace,
+        _SelKind.adjust,
+        if (hasImage) ...[_SelKind.removeBg, _SelKind.pixelEraser],
+        _SelKind.filters,
+        _SelKind.crop,
+        _SelKind.flip,
+        _SelKind.shapeStyle,
+        _SelKind.corners,
+        _SelKind.shadow,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.position,
+        _SelKind.nudge,
+        if (hasImage) _SelKind.imageFit,
+        _SelKind.lockSize,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
         _SelKind.done,
       ];
     }
@@ -1053,14 +1099,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
         _SelKind.textAlign,
         _SelKind.textStyle,
       ],
-      if (isImage) ...[_SelKind.replace, _SelKind.crop, _SelKind.imageFit],
-      if (isImage && el.imagePath != null && el.imagePath!.isNotEmpty)
-        _SelKind.removeBg,
       if (el.type == ElementType.shape) ...[
         _SelKind.shapeStyle,
         _SelKind.corners,
       ],
-      if (isImage) _SelKind.effects,
       _SelKind.transparency,
       _SelKind.position,
       _SelKind.nudge,
@@ -1081,10 +1123,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _SelKind.font,
     _SelKind.textStyle,
     _SelKind.replace,
+    _SelKind.adjust,
     _SelKind.crop,
     _SelKind.removeBg,
+    _SelKind.pixelEraser,
+    _SelKind.filters,
+    _SelKind.flip,
     _SelKind.shapeStyle,
     _SelKind.corners,
+    _SelKind.shadow,
     _SelKind.gridSpacing,
     _SelKind.selectGrid,
     _SelKind.effects,
@@ -1104,11 +1151,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _SelKind.textAlign,
     _SelKind.textStyle,
     _SelKind.replace,
+    _SelKind.adjust,
     _SelKind.crop,
     _SelKind.imageFit,
     _SelKind.removeBg,
+    _SelKind.pixelEraser,
+    _SelKind.filters,
+    _SelKind.flip,
     _SelKind.shapeStyle,
     _SelKind.corners,
+    _SelKind.shadow,
     _SelKind.gridSpacing,
     _SelKind.nudge,
     _SelKind.effects,
@@ -1217,6 +1269,31 @@ class _CanvasScreenState extends State<CanvasScreen> {
             icon: PhosphorIconsRegular.image,
             label: 'Replace',
             onTap: () => _replaceImage(el!),
+          ),
+          _SelKind.adjust => EditorBarAction(
+            icon: Icons.tune_rounded,
+            label: 'Adjust',
+            onTap: () => _openImageAdjustSheet(el!),
+          ),
+          _SelKind.pixelEraser => EditorBarAction(
+            icon: Icons.cleaning_services_outlined,
+            label: 'Eraser',
+            onTap: () => _openPixelEraser(el!),
+          ),
+          _SelKind.filters => EditorBarAction(
+            icon: Icons.filter_vintage_outlined,
+            label: 'Filters',
+            onTap: () => _openImageFiltersSheet(el!),
+          ),
+          _SelKind.flip => EditorBarAction(
+            icon: Icons.flip_rounded,
+            label: 'Flip',
+            onTap: () => _openImageFlipSheet(el!),
+          ),
+          _SelKind.shadow => EditorBarAction(
+            icon: Icons.layers_outlined,
+            label: 'Shadow',
+            onTap: () => _openImageShadowSheet(el!),
           ),
           _SelKind.crop => EditorBarAction(
             icon: Icons.crop,
@@ -1379,6 +1456,46 @@ class _CanvasScreenState extends State<CanvasScreen> {
               onTap: () {
                 close();
                 _replaceImage(el!);
+              },
+            ),
+            _SelKind.adjust => MoreAction(
+              icon: Icons.tune_rounded,
+              label: 'Adjust',
+              onTap: () {
+                close();
+                _openImageAdjustSheet(el!);
+              },
+            ),
+            _SelKind.pixelEraser => MoreAction(
+              icon: Icons.cleaning_services_outlined,
+              label: 'Eraser',
+              onTap: () {
+                close();
+                _openPixelEraser(el!);
+              },
+            ),
+            _SelKind.filters => MoreAction(
+              icon: Icons.filter_vintage_outlined,
+              label: 'Filters',
+              onTap: () {
+                close();
+                _openImageFiltersSheet(el!);
+              },
+            ),
+            _SelKind.flip => MoreAction(
+              icon: Icons.flip_rounded,
+              label: 'Flip',
+              onTap: () {
+                close();
+                _openImageFlipSheet(el!);
+              },
+            ),
+            _SelKind.shadow => MoreAction(
+              icon: Icons.layers_outlined,
+              label: 'Shadow',
+              onTap: () {
+                close();
+                _openImageShadowSheet(el!);
               },
             ),
             _SelKind.crop => MoreAction(
@@ -1652,6 +1769,55 @@ class _CanvasScreenState extends State<CanvasScreen> {
       onGestureStart: _startGesture,
       onGestureEnd: _endGesture,
     );
+  }
+
+  void _openImageAdjustSheet(EditorElement el) {
+    ImageAdjustSheet.show(
+      context,
+      element: el,
+      onLiveUpdate: () => _updateElementLive(el),
+      onGestureStart: _startGesture,
+      onGestureEnd: _endGesture,
+      onToggle: (fn) => _mutate(fn),
+    );
+  }
+
+  void _openImageFiltersSheet(EditorElement el) {
+    ImageFiltersSheet.show(
+      context,
+      element: el,
+      onToggle: (fn) => _mutate(fn),
+    );
+  }
+
+  void _openImageFlipSheet(EditorElement el) {
+    ImageFlipSheet.show(
+      context,
+      element: el,
+      onToggle: (fn) => _mutate(fn),
+    );
+  }
+
+  void _openImageShadowSheet(EditorElement el) {
+    ImageShadowSheet.show(
+      context,
+      element: el,
+      onLiveUpdate: () => _updateElementLive(el),
+      onGestureStart: _startGesture,
+      onGestureEnd: _endGesture,
+      onToggle: (fn) => _mutate(fn),
+    );
+  }
+
+  Future<void> _openPixelEraser(EditorElement el) async {
+    final path = el.imagePath;
+    if (path == null || path.isEmpty) return;
+    final erasedPath = await PixelEraserScreen.open(context, path: path);
+    if (erasedPath == null || !mounted) return;
+    _mutate(() {
+      el.imagePath = erasedPath;
+    });
+    await _loadUploads();
   }
 
   void _openNudgeSheet(EditorElement el) {
@@ -2815,6 +2981,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                           _cropId == null &&
                                                           e.gridId == null,
                                                       cropping: _cropId == e.id,
+                                                      removingBg:
+                                                          _removingBg &&
+                                                          _removingBgId == e.id,
                                                       selectionCount:
                                                           _selectedIds.length,
                                                       canvasSize: Size(

@@ -89,6 +89,13 @@ class EditorElement {
     this.temperature = 0.0,
     this.tint = 0.0,
     this.vignette = 0.0,
+    this.highlights = 0.0,
+    this.shadows = 0.0,
+    this.whites = 0.0,
+    this.blacks = 0.0,
+    this.vibrance = 0.0,
+    this.sharpness = 0.0,
+    this.clarity = 0.0,
     this.duotoneColor,
     this.shape = ShapeType.rectangle,
     this.sides = 4,
@@ -97,6 +104,10 @@ class EditorElement {
     this.imageZoom = 1.0,
     this.imageOffsetX = 0.0,
     this.imageOffsetY = 0.0,
+    this.cropLeft = 0.0,
+    this.cropTop = 0.0,
+    this.cropRight = 0.0,
+    this.cropBottom = 0.0,
     this.lockAspect = false,
   });
 
@@ -155,6 +166,13 @@ class EditorElement {
   double temperature;
   double tint;
   double vignette;
+  double highlights;
+  double shadows;
+  double whites;
+  double blacks;
+  double vibrance;
+  double sharpness;
+  double clarity;
   Color? duotoneColor;
   ShapeType? shape;
 
@@ -165,6 +183,10 @@ class EditorElement {
   double imageZoom;
   double imageOffsetX;
   double imageOffsetY;
+  double cropLeft;
+  double cropTop;
+  double cropRight;
+  double cropBottom;
   bool lockAspect;
 
   /// Deep copy through the JSON form, so a new field can never be forgotten
@@ -234,6 +256,13 @@ class EditorElement {
     'temperature': temperature,
     'tint': tint,
     'vignette': vignette,
+    if (highlights != 0.0) 'highlights': highlights,
+    if (shadows != 0.0) 'shadows': shadows,
+    if (whites != 0.0) 'whites': whites,
+    if (blacks != 0.0) 'blacks': blacks,
+    if (vibrance != 0.0) 'vibrance': vibrance,
+    if (sharpness != 0.0) 'sharpness': sharpness,
+    if (clarity != 0.0) 'clarity': clarity,
     'duotoneColor': duotoneColor?.toARGB32(),
     'shape': shape?.name,
     'sides': sides,
@@ -242,6 +271,10 @@ class EditorElement {
     'imageZoom': imageZoom,
     'imageOffsetX': imageOffsetX,
     'imageOffsetY': imageOffsetY,
+    if (cropLeft != 0.0) 'cropLeft': cropLeft,
+    if (cropTop != 0.0) 'cropTop': cropTop,
+    if (cropRight != 0.0) 'cropRight': cropRight,
+    if (cropBottom != 0.0) 'cropBottom': cropBottom,
     'lockAspect': lockAspect,
   };
 
@@ -328,6 +361,13 @@ class EditorElement {
       temperature: (json['temperature'] as num?)?.toDouble() ?? 0.0,
       tint: (json['tint'] as num?)?.toDouble() ?? 0.0,
       vignette: (json['vignette'] as num?)?.toDouble() ?? 0.0,
+      highlights: (json['highlights'] as num?)?.toDouble() ?? 0.0,
+      shadows: (json['shadows'] as num?)?.toDouble() ?? 0.0,
+      whites: (json['whites'] as num?)?.toDouble() ?? 0.0,
+      blacks: (json['blacks'] as num?)?.toDouble() ?? 0.0,
+      vibrance: (json['vibrance'] as num?)?.toDouble() ?? 0.0,
+      sharpness: (json['sharpness'] as num?)?.toDouble() ?? 0.0,
+      clarity: (json['clarity'] as num?)?.toDouble() ?? 0.0,
       duotoneColor: json['duotoneColor'] == null
           ? null
           : Color(json['duotoneColor'] as int),
@@ -343,6 +383,19 @@ class EditorElement {
       imageZoom: (json['imageZoom'] as num?)?.toDouble() ?? 1.0,
       imageOffsetX: (json['imageOffsetX'] as num?)?.toDouble() ?? 0.0,
       imageOffsetY: (json['imageOffsetY'] as num?)?.toDouble() ?? 0.0,
+      cropLeft: ((json['cropLeft'] as num?)?.toDouble() ?? 0.0).clamp(
+        0.0,
+        0.45,
+      ),
+      cropTop: ((json['cropTop'] as num?)?.toDouble() ?? 0.0).clamp(0.0, 0.45),
+      cropRight: ((json['cropRight'] as num?)?.toDouble() ?? 0.0).clamp(
+        0.0,
+        0.45,
+      ),
+      cropBottom: ((json['cropBottom'] as num?)?.toDouble() ?? 0.0).clamp(
+        0.0,
+        0.45,
+      ),
       lockAspect: json['lockAspect'] as bool? ?? false,
     );
   }

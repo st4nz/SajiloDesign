@@ -225,15 +225,35 @@ List<double> _duotoneMatrix(Color light) {
 List<double>? _imageMatrix(EditorElement e) {
   var matrix = _identityMatrix();
   var changed = false;
-  if (e.brightness.abs() > 0.005 || (e.contrast - 1.0).abs() > 0.005) {
+  if (e.brightness.abs() > 0.005 ||
+      (e.contrast - 1.0).abs() > 0.005 ||
+      e.highlights.abs() > 0.005 ||
+      e.shadows.abs() > 0.005 ||
+      e.whites.abs() > 0.005 ||
+      e.blacks.abs() > 0.005 ||
+      e.clarity.abs() > 0.005 ||
+      e.sharpness > 0.005) {
+    final effectiveContrast =
+        e.contrast +
+        e.clarity * 0.25 +
+        e.sharpness * 0.14 +
+        (e.whites - e.blacks) * 0.12;
+    final effectiveBrightness =
+        e.brightness +
+        e.highlights * 0.10 +
+        e.shadows * 0.14 +
+        (e.whites + e.blacks) * 0.08;
     matrix = _multiplyMatrix(
-      _contrastBrightness(e.contrast, e.brightness),
+      _contrastBrightness(effectiveContrast, effectiveBrightness),
       matrix,
     );
     changed = true;
   }
-  if ((e.saturation - 1.0).abs() > 0.005) {
-    matrix = _multiplyMatrix(_saturationMatrix(e.saturation), matrix);
+  if ((e.saturation - 1.0).abs() > 0.005 ||
+      e.vibrance.abs() > 0.005 ||
+      e.clarity.abs() > 0.005) {
+    final effectiveSat = e.saturation + e.vibrance * 0.45 + e.clarity * 0.08;
+    matrix = _multiplyMatrix(_saturationMatrix(effectiveSat), matrix);
     changed = true;
   }
   if (e.temperature.abs() > 0.005 || e.tint.abs() > 0.005) {
@@ -277,13 +297,22 @@ Widget applyElementShadow(Widget child, EditorElement e, double scale) {
   );
 }
 
-/// Applies color adjusts, blur, flip H/V, rounded corners and vignette to an
-/// image widget consistently across the editor and previews.
+/// Returns the color matrix for [preset] so filter thumbnails render the real
+/// image with the exact same math as the canvas.
+List<double>? presetColorMatrix(ImageFilterPreset preset) {
+  final probe = EditorElement(id: '_probe', type: ElementType.image);
+  preset.applyTo(probe);
+  return _imageMatrix(probe);
+}
+
+/// Applies color adjusts, blur, flip H/V, rounded corners, crop inset and
+/// vignette to an image widget consistently across the editor and previews.
 Widget applyElementImageEffects(
   Widget child,
   EditorElement e,
   double scale, {
   required bool isCircle,
+  bool applyCrop = true,
 }) {
   Widget out = child;
   final matrix = _imageMatrix(e);
@@ -301,6 +330,21 @@ Widget applyElementImageEffects(
     out = Transform.scale(
       scaleX: e.flipX ? -1.0 : 1.0,
       scaleY: e.flipY ? -1.0 : 1.0,
+      child: out,
+    );
+  }
+  if (applyCrop &&
+      (e.cropLeft > 0.001 ||
+          e.cropTop > 0.001 ||
+          e.cropRight > 0.001 ||
+          e.cropBottom > 0.001)) {
+    out = ClipRect(
+      clipper: _InsetCropClipper(
+        left: e.cropLeft,
+        top: e.cropTop,
+        right: e.cropRight,
+        bottom: e.cropBottom,
+      ),
       child: out,
     );
   }
@@ -337,4 +381,33 @@ Widget applyElementImageEffects(
     );
   }
   return out;
+}
+
+class _InsetCropClipper extends CustomClipper<Rect> {
+  const _InsetCropClipper({
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+  });
+
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+    size.width * left.clamp(0.0, 0.45),
+    size.height * top.clamp(0.0, 0.45),
+    size.width * (1.0 - right.clamp(0.0, 0.45)),
+    size.height * (1.0 - bottom.clamp(0.0, 0.45)),
+  );
+
+  @override
+  bool shouldReclip(covariant _InsetCropClipper oldClipper) =>
+      oldClipper.left != left ||
+      oldClipper.top != top ||
+      oldClipper.right != right ||
+      oldClipper.bottom != bottom;
 }

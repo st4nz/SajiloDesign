@@ -141,23 +141,25 @@ class _CornersSheetState extends State<CornersSheet> {
                   widget.onLiveUpdate();
                 },
               ),
-              const SizedBox(height: 14),
-              EditorSlider(
-                label: 'Sides',
-                caption: CornersSheet.sidesName(sides),
-                valueText: '$sides',
-                sliderKey: const ValueKey('sides-slider'),
-                value: sides.toDouble(),
-                min: CornersSheet.minSides.toDouble(),
-                max: CornersSheet.maxSides.toDouble(),
-                divisions: CornersSheet.maxSides - CornersSheet.minSides,
-                onChangeStart: (_) => widget.onGestureStart(),
-                onChangeEnd: (_) => widget.onGestureEnd(),
-                onChanged: (v) {
-                  setState(() => _setSides(v.round()));
-                  widget.onLiveUpdate();
-                },
-              ),
+              if (e.type != ElementType.image) ...[
+                const SizedBox(height: 14),
+                EditorSlider(
+                  label: 'Sides',
+                  caption: CornersSheet.sidesName(sides),
+                  valueText: '$sides',
+                  sliderKey: const ValueKey('sides-slider'),
+                  value: sides.toDouble(),
+                  min: CornersSheet.minSides.toDouble(),
+                  max: CornersSheet.maxSides.toDouble(),
+                  divisions: CornersSheet.maxSides - CornersSheet.minSides,
+                  onChangeStart: (_) => widget.onGestureStart(),
+                  onChangeEnd: (_) => widget.onGestureEnd(),
+                  onChanged: (v) {
+                    setState(() => _setSides(v.round()));
+                    widget.onLiveUpdate();
+                  },
+                ),
+              ],
             ],
           ),
         ),
