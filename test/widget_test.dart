@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:design_maker/data/catalog.dart';
 import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/main.dart';
@@ -7,7 +9,9 @@ import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/screens/editor/element_action_pill.dart';
 import 'package:design_maker/screens/editor/bar_action_icons.dart';
 import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
+import 'package:design_maker/services/canvas_exporter.dart';
 import 'package:design_maker/services/draft_store.dart';
+import 'package:design_maker/widgets/download_complete_sheet.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
 import 'package:design_maker/widgets/template_preview.dart';
 import 'package:flutter/gestures.dart';
@@ -136,6 +140,7 @@ void main() {
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
     // Canvas editor header for the new draft: Undo/Redo stay hidden until edited.
+    expect(find.byTooltip('Download'), findsOneWidget);
     expect(find.byTooltip('Export'), findsOneWidget);
     expect(find.byTooltip('View options'), findsOneWidget);
     expect(find.byTooltip('Undo'), findsNothing);
@@ -1451,4 +1456,50 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Download complete sheet shows preview, Share, and Done', (
+    tester,
+  ) async {
+    var shared = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => showDownloadCompleteSheet(
+                  context,
+                  title: 'News Post',
+                  bytes: Uint8List(0),
+                  options: const ExportOptions(format: ExportFormat.png),
+                  previewFallback: const Text('PREVIEW'),
+                  onShare: () async {
+                    shared = true;
+                  },
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Download complete'), findsOneWidget);
+    expect(find.text('News Post'), findsOneWidget);
+    expect(find.text('Saved to your gallery'), findsOneWidget);
+    expect(find.text('PREVIEW'), findsOneWidget);
+    expect(find.text('Share'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+    expect(shared, isTrue);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Download complete'), findsNothing);
+  });
 }

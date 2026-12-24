@@ -85,6 +85,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Whole-canvas selection and backwards-compatible multi-page drafts (`extraPages`).**
   Because page 0 continues mirroring `Draft`'s top-level `elements` and `background*` fields while pages 1..n persist in `extraPages`, every existing preview, test, and saved JSON keeps working unchanged. Tapping the empty artboard selects the whole page (blue outline + Color/Photo/Add page/Duplicate/Delete/Select all/Done bar); swiping horizontally on the stage slides side-by-side (and past the last page adds a new blank canvas); the centered page dots + `X/Y` count pill below the canvas or a 2-finger pinch-down (`scale < 0.80`) opens the numbered `PagesOverviewScreen` grid.
 
+- **2026-12-24 — Editor header puts Undo/Redo on the left and quick Download on the right with a `Download complete` sheet.**
+  Matches Canva's editor toolbar (`<`, Undo/Redo when history exists | `•••`, quick Download, Export). Both quick Download (1-tap PNG) and Export→Save reuse `showDownloadCompleteSheet` showing a green checkmark, preview card, title, `Saved to your gallery`, outlined `Share`, and brand-red `Done` button (no external Photos launcher dependency).
+
 ## Format for new entries
 
 ```

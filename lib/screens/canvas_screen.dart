@@ -23,6 +23,7 @@ import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
 import '../widgets/color_picker_sheet.dart';
+import '../widgets/download_complete_sheet.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/pages_overview_sheet.dart';
 import '../widgets/template_preview.dart';
@@ -125,6 +126,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   final ValueNotifier<int> _canvasTick = ValueNotifier<int>(0);
   List<Rect> _cachedSnapTargets = const [];
   bool _exporting = false;
+  bool _quickDownloading = false;
   bool _exportTransparent = false;
   bool _removingBg = false;
   bool _colorStripVisible = false;
@@ -1878,6 +1880,49 @@ class _CanvasScreenState extends State<CanvasScreen> {
     }
   }
 
+  Future<void> _quickDownload() async {
+    if (_quickDownloading) return;
+    setState(() => _quickDownloading = true);
+    const options = ExportOptions(format: ExportFormat.png);
+    try {
+      final bytes = await _renderExport(options);
+      await CanvasExporter.saveToGallery(
+        title: _draft.title,
+        bytes: bytes,
+        options: options,
+      );
+      if (!mounted) return;
+      await showDownloadCompleteSheet(
+        context,
+        title: _draft.title,
+        bytes: bytes,
+        options: options,
+        previewFallback: DraftPreview(draft: _draft),
+        onShare: () => CanvasExporter.shareBytes(
+          title: _draft.title,
+          bytes: bytes,
+          options: options,
+        ),
+      );
+    } catch (err) {
+      if (!mounted) return;
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Download failed',
+        message: '$err',
+        actions: [
+          GlassDialogAction(
+            label: 'OK',
+            isPrimary: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    } finally {
+      if (mounted) setState(() => _quickDownloading = false);
+    }
+  }
+
   Future<void> _showExportSheet() async {
     await GlassModalSheet.show<void>(
       barrierColor: Colors.transparent,
@@ -1896,19 +1941,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
               options: options,
             );
             if (!mounted) return;
-            await GlassDialog.show<void>(
-              context: this.context,
-              title: 'Saved to Gallery',
-              message:
-                  '${options.format.name.toUpperCase()} · '
-                  '${options.sizeLabel(_draft.width, _draft.height)}',
-              actions: [
-                GlassDialogAction(
-                  label: 'Done',
-                  isPrimary: true,
-                  onPressed: () => Navigator.of(this.context).pop(),
-                ),
-              ],
+            await showDownloadCompleteSheet(
+              this.context,
+              title: _draft.title,
+              bytes: bytes,
+              options: options,
+              previewFallback: DraftPreview(draft: _draft),
+              onShare: () => CanvasExporter.shareBytes(
+                title: _draft.title,
+                bytes: bytes,
+                options: options,
+              ),
             );
           },
           onShare: (options) async {
@@ -2008,6 +2051,30 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           ),
                           onPressed: () => Navigator.of(context).maybePop(),
                         ),
+                        if (_undo.isNotEmpty || _redo.isNotEmpty) ...[
+                          IconButton(
+                            tooltip: 'Undo',
+                            icon: Icon(
+                              PhosphorIconsRegular.arrowCounterClockwise,
+                              size: 22,
+                              color: _undo.isEmpty
+                                  ? Colors.white.withValues(alpha: 0.45)
+                                  : Colors.white,
+                            ),
+                            onPressed: _undo.isEmpty ? null : _undoAction,
+                          ),
+                          IconButton(
+                            tooltip: 'Redo',
+                            icon: Icon(
+                              PhosphorIconsRegular.arrowClockwise,
+                              size: 22,
+                              color: _redo.isEmpty
+                                  ? Colors.white.withValues(alpha: 0.45)
+                                  : Colors.white,
+                            ),
+                            onPressed: _redo.isEmpty ? null : _redoAction,
+                          ),
+                        ],
                         const Spacer(),
                         PopupMenuButton<String>(
                           icon: const Icon(
@@ -2070,30 +2137,24 @@ class _CanvasScreenState extends State<CanvasScreen> {
                             ),
                           ],
                         ),
-                        if (_undo.isNotEmpty || _redo.isNotEmpty) ...[
-                          IconButton(
-                            tooltip: 'Undo',
-                            icon: Icon(
-                              PhosphorIconsRegular.arrowCounterClockwise,
-                              size: 22,
-                              color: _undo.isEmpty
-                                  ? Colors.white.withValues(alpha: 0.45)
-                                  : Colors.white,
-                            ),
-                            onPressed: _undo.isEmpty ? null : _undoAction,
-                          ),
-                          IconButton(
-                            tooltip: 'Redo',
-                            icon: Icon(
-                              PhosphorIconsRegular.arrowClockwise,
-                              size: 22,
-                              color: _redo.isEmpty
-                                  ? Colors.white.withValues(alpha: 0.45)
-                                  : Colors.white,
-                            ),
-                            onPressed: _redo.isEmpty ? null : _redoAction,
-                          ),
-                        ],
+                        IconButton(
+                          tooltip: 'Download',
+                          icon: _quickDownloading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(
+                                  PhosphorIconsRegular.downloadSimple,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
+                          onPressed: _quickDownloading ? null : _quickDownload,
+                        ),
                         IconButton(
                           tooltip: 'Export',
                           icon: const Icon(
