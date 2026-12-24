@@ -320,12 +320,52 @@ class _ElementsSheetState extends State<ElementsSheet> {
                   else
                     const SizedBox(width: 4),
                   Expanded(
-                    child: GlassSearchBar(
+                    child: TextField(
                       controller: _searchController,
-                      placeholder: placeholder,
-                      surfaceStyle: GlassSurfaceStyle.solid,
+                      textInputAction: TextInputAction.search,
                       onChanged: _onQueryChanged,
                       onSubmitted: _onQuerySubmitted,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: Color(0xFF111214),
+                      ),
+                      decoration: InputDecoration(
+                        hintText: placeholder,
+                        hintStyle: const TextStyle(
+                          fontSize: 15,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                        prefixIcon: const Icon(
+                          PhosphorIconsRegular.magnifyingGlass,
+                          size: 20,
+                          color: Color(0xFF6B7280),
+                        ),
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Clear',
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: Color(0xFF6B7280),
+                                ),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  _onQueryChanged('');
+                                },
+                              ),
+                        filled: true,
+                        fillColor: const Color(0xFFF3F4F6),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
                     ),
                   ),
                 ],
