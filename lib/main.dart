@@ -475,7 +475,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await TrashStore.remove(draft.id);
   }
 
-  Future<void> _emptyTrash() async {
+  Future<bool> _emptyTrash() async {
     final confirmed = await GlassDialog.show<bool>(
       context: context,
       title: 'Empty trash?',
@@ -492,9 +492,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         ),
       ],
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted) return false;
     setState(() => _trash = const []);
     await TrashStore.clear();
+    return true;
   }
 
   Future<void> _downloadDraft(Draft draft) async {
@@ -632,7 +633,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               trash: _trash,
               onRestoreDraft: (draft) => unawaited(_restoreDraft(draft)),
               onDeleteForever: (draft) => unawaited(_deleteForever(draft)),
-              onEmptyTrash: () => unawaited(_emptyTrash()),
+              onEmptyTrash: _emptyTrash,
             ),
           ],
         ),

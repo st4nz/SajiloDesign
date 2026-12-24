@@ -10,9 +10,20 @@ import '../services/update_service.dart';
 class UpdatePrompt {
   UpdatePrompt._();
 
-  static Future<void> checkAndShow(BuildContext context) async {
-    final update = await UpdateService.check();
-    if (update == null || !context.mounted) return;
+  static Future<void> checkAndShow(
+    BuildContext context, {
+    bool manual = false,
+  }) async {
+    final update = await UpdateService.check(force: manual);
+    if (!context.mounted) return;
+    if (update == null) {
+      if (manual) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('You\'re on the latest version.')),
+        );
+      }
+      return;
+    }
 
     final accepted = await GlassDialog.show<bool>(
       context: context,
@@ -61,10 +72,7 @@ class UpdatePrompt {
         barrierDismissible: false,
         builder: (_) => PopScope(
           canPop: false,
-          child: _DownloadDialog(
-            progress: progress,
-            version: update.version,
-          ),
+          child: _DownloadDialog(progress: progress, version: update.version),
         ),
       ),
     );
