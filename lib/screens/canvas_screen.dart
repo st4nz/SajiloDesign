@@ -401,6 +401,18 @@ class _CanvasScreenState extends State<CanvasScreen> {
   }
 
   void _selectElement(EditorElement e, {bool toggle = false}) {
+    final gid = e.gridId;
+    if (!toggle && gid != null) {
+      if (_activeWholeGridId == gid || _selected?.gridId == gid) {
+        // Second tap on an active whole grid drills into that single slot;
+        // tapping another slot while one slot is active switches directly.
+        setState(() => _selectOnly(e.id));
+        _canvasTick.value++;
+        return;
+      }
+      _selectWholeGrid(gid);
+      return;
+    }
     final ids = _groupMembers(e);
     setState(() {
       _canvasSelected = false;
@@ -418,6 +430,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       }
       if (_cropId != null && !ids.contains(_cropId)) _cropId = null;
     });
+    _canvasTick.value++;
   }
 
   void _selectOnly(String? id) {
@@ -653,8 +666,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
         cell.zIndex = nextZ++;
       }
       _draft = _draft.copyWith(elements: [..._elements, ...cells]);
-      _selectOnly(cells.isEmpty ? null : cells.first.id);
+      _activeTool = null;
+      _canvasSelected = false;
+      _cropId = null;
+      _colorStripVisible = false;
+      _strokeColorStripVisible = false;
+      _wholeGridId = cells.isEmpty ? null : gridId;
+      _selectedIds
+        ..clear()
+        ..addAll(cells.map((c) => c.id));
     });
+    _canvasTick.value++;
   }
 
   List<EditorElement> _gridMembers(String gridId) => _elements

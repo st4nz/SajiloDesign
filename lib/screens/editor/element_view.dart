@@ -197,7 +197,9 @@ class ElementViewState extends State<ElementView> {
 
   void _scaleStart(ScaleStartDetails details) {
     final e = widget.element;
-    widget.onSelect();
+    // Only auto-select on drag start when unselected so dragging inside a
+    // whole-grid or multi-element selection never collapses it.
+    if (!widget.selected) widget.onSelect();
     widget.onGestureStart();
     _lastScale = 1;
     _lastRotation = 0;

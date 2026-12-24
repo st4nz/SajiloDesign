@@ -7,6 +7,7 @@ import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/screens/editor/element_action_pill.dart';
+import 'package:design_maker/screens/editor/element_view.dart';
 import 'package:design_maker/screens/editor/bar_action_icons.dart';
 import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/canvas_exporter.dart';
@@ -1617,7 +1618,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Add grid'), findsNothing);
 
-      // Selected grid slot exposes Corners & Spacing, no Delete pill or handles.
+      // Insert selects the whole grid immediately with resize handles & pill.
+      expect(find.byType(ElementActionPill), findsOneWidget);
+      final brHandle = find.byKey(const ValueKey('grid-resize-bottomRight'));
+      expect(brHandle, findsOneWidget);
+      final beforeBounds = tester.getRect(brHandle);
+      await tester.drag(brHandle, const Offset(-80, -80));
+      await tester.pumpAndSettle();
+      final afterBounds = tester.getRect(brHandle);
+      expect(afterBounds.center.dx, lessThan(beforeBounds.center.dx - 40));
+      expect(afterBounds.center.dy, lessThan(beforeBounds.center.dy - 40));
+
+      // Second tap on a cell drills down into that locked single photo slot.
+      await tester.tap(find.byType(ElementView).first);
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
       expect(find.byTooltip('Corners'), findsOneWidget);
       expect(find.byTooltip('Spacing'), findsOneWidget);
       expect(find.byType(ElementActionPill), findsNothing);
@@ -1635,24 +1650,10 @@ void main() {
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
-      // Selecting the whole grid exposes outer resize handles & Delete pill.
+      // Tapping Grid selects the whole grid again so Delete removes every slot.
       await tester.tap(find.byTooltip('Grid'));
       await tester.pumpAndSettle();
       expect(find.byType(ElementActionPill), findsOneWidget);
-      final brHandle = find.byKey(const ValueKey('grid-resize-bottomRight'));
-      expect(brHandle, findsOneWidget);
-      final beforeBounds = tester.getRect(
-        find.byKey(const ValueKey('grid-resize-bottomRight')),
-      );
-      await tester.drag(brHandle, const Offset(-80, -80));
-      await tester.pumpAndSettle();
-      final afterBounds = tester.getRect(
-        find.byKey(const ValueKey('grid-resize-bottomRight')),
-      );
-      expect(afterBounds.center.dx, lessThan(beforeBounds.center.dx - 40));
-      expect(afterBounds.center.dy, lessThan(beforeBounds.center.dy - 40));
-
-      // Deleting the whole grid removes every slot.
       await tester.tap(find.byTooltip('Delete'));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Spacing'), findsNothing);
