@@ -100,6 +100,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Grids insert directly with Canva sky/cloud/hills placeholders, locked single slots, and whole-grid resize.**
   Tapping a grid in the 3-column Elements → Grids view closes Elements and inserts it immediately with the whole grid selected (flush outer edges, `gapRatio: 0.014` = `10` on a `0–100` Spacing scale, `borderRadius: 0`, blue outline + 8 resize handles + floating Duplicate/Delete pill). First tap on an unselected grid selects the whole grid; second tap drills into a single locked photo slot (Replace, Crop, Remove BG, Corners, **Spacing** `0–100` slider with no Delete button, **Grid**, Effects, Transparency, Layers). Whole-grid resize handles shrink/stretch all cells together; dragging inside a whole-grid selection moves all cells smoothly (dragging does not collapse selection); duplicating assigns a fresh `gridId`.
 
+- **2026-12-24 — Gradle resolves via Google's GCS Maven Central mirror first, and CI caches `~/.gradle`.**
+  Because `repo.maven.apache.org` rate-limits shared GitHub runner IPs (HTTP 429 on `kotlin-gradle-plugins-bom`), which failed `build-apk` before compilation. Alternative considered: per-build retry flags or a third-party retry plugin (rejected: extra dependency, and the mirror removes the trigger).
+
 ## Format for new entries
 
 ```

@@ -1,5 +1,7 @@
 allprojects {
     repositories {
+        // Google's GCS mirror of Maven Central first, to avoid CI 429s.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         google()
         mavenCentral()
     }

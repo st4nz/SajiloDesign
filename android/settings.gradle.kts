@@ -11,6 +11,9 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
+        // Google's GCS mirror of Maven Central is tried first: the canonical
+        // repo.maven.apache.org endpoint rate-limits shared CI IPs (HTTP 429).
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         google()
         mavenCentral()
         gradlePluginPortal()
