@@ -10,9 +10,9 @@ import 'icons/phosphor_icons.dart';
 import 'data/catalog.dart';
 import 'models/draft.dart';
 import 'screens/canvas_screen.dart';
-import 'screens/drafts_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
+import 'screens/more_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/canvas_exporter.dart';
@@ -263,7 +263,7 @@ class DesignMakerApp extends StatelessWidget {
   }
 }
 
-/// Bottom-bar navigation: Home · Search · Create (+) · Library · Drafts.
+/// Bottom-bar navigation: Home · Templates · Create (+) · Library · More.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -272,7 +272,7 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
-  int _tab = 0; // 0=Home, 1=Search, 2=Library, 3=Drafts
+  int _tab = 0; // 0=Home, 1=Templates, 2=Library, 3=More
   String _templatesCategory = 'All';
   List<Draft> _drafts = const [];
 
@@ -343,7 +343,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     ).push(MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: draft)));
     await _loadDrafts();
     if (!mounted) return;
-    setState(() => _tab = 3); // land on Drafts after leaving the canvas
+    setState(() => _tab = 2); // land on Library after leaving the canvas
   }
 
   void _showCreateSheet() {
@@ -554,7 +554,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onDownloadDraft: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicateDraft: (draft) => unawaited(_duplicateDraft(draft)),
               onDeleteDraft: (draft) => unawaited(_deleteDraft(draft)),
-              onOpenDrafts: () => setState(() => _tab = 3),
+              onOpenDrafts: () => setState(() => _tab = 2),
               onCreate: _showCreateSheet,
               onCreatePreset: (preset) => unawaited(
                 _createDesign(
@@ -586,17 +586,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               ),
             ),
             LibraryScreen(
-              onShowTemplates: () => setState(() => _tab = 1),
-              onUseTemplate: (template) => unawaited(
-                _createDesign(
-                  title: template.name,
-                  width: template.width,
-                  height: template.height,
-                  template: template,
-                ),
-              ),
-            ),
-            DraftsScreen(
               drafts: _drafts,
               onCreate: _showCreateSheet,
               onOpen: (draft) => unawaited(_openDraft(draft)),
@@ -604,6 +593,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onRename: (draft) => unawaited(_renameDraft(draft)),
               onDuplicate: (draft) => unawaited(_duplicateDraft(draft)),
             ),
+            const MoreScreen(),
           ],
         ),
         bottomBar: GlassTabBar.bottom(
@@ -626,9 +616,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               label: 'Library',
             ),
             GlassTab(
-              icon: Icon(PhosphorIconsRegular.folder),
-              activeIcon: Icon(PhosphorIconsBold.folder),
-              label: 'Drafts',
+              icon: Icon(Icons.more_horiz_rounded),
+              activeIcon: Icon(Icons.more_horiz_rounded),
+              label: 'More',
             ),
           ],
           selectedIconColor: Theme.of(context).colorScheme.onSurface,

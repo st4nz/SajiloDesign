@@ -46,7 +46,7 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    for (final label in ['Home', 'Templates', 'Library', 'Drafts']) {
+    for (final label in ['Home', 'Templates', 'Library', 'More']) {
       expect(
         find.descendant(
           of: find.byType(GlassTabBar),
@@ -69,9 +69,24 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Drafts'));
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(GlassTabBar),
+            matching: find.text('Library'),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('No drafts yet'), findsOneWidget);
+
+    await tester.tap(
+      find
+          .descendant(of: find.byType(GlassTabBar), matching: find.text('More'))
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
@@ -100,7 +115,7 @@ void main() {
 
     await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
     await tester.pumpAndSettle();
-    // Back lands on Drafts, where the saved draft is listed.
+    // Back lands on Library, where the saved draft is listed.
     expect(find.text('Instagram post'), findsOneWidget);
     expect(find.textContaining('1080 × 1080'), findsOneWidget);
   });
