@@ -1929,15 +1929,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
     final media = MediaQuery.of(context);
     final box = _moreButtonKey.currentContext?.findRenderObject() as RenderBox?;
     final topOffset = box != null
-        ? box.localToGlobal(Offset(0, box.size.height)).dy + 6
-        : media.padding.top + 58;
-    final rightOffset = box != null
-        ? (media.size.width -
-                  box.localToGlobal(Offset(box.size.width, 0)).dx -
-                  8)
-              .clamp(12.0, media.size.width - 260.0)
-              .toDouble()
-        : 12.0;
+        ? box.localToGlobal(Offset(0, box.size.height)).dy + 10
+        : media.padding.top + 62;
+    const rightOffset = 12.0;
 
     await showGeneralDialog<void>(
       context: context,
@@ -1972,13 +1966,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
                 return Material(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  elevation: 10,
-                  shadowColor: Colors.black.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
+                  elevation: 12,
+                  shadowColor: Colors.black.withValues(alpha: 0.14),
                   clipBehavior: Clip.antiAlias,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: const Color(0xFFE5E7EB)),
                     ),
                     child: Column(
@@ -1996,7 +1990,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w500,
                                     color: Color(0xFF111214),
                                   ),
                                 ),
@@ -2006,14 +2000,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                 _draft.sizeLabel,
                                 style: const TextStyle(
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w400,
                                   color: Color(0xFF64748B),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const Divider(height: 1, color: Color(0xFFEAECEF)),
+                        const Divider(height: 1, color: Color(0xFFF0F1F4)),
                         _OptionActionRow(
                           icon: Icons.history_rounded,
                           label: 'Version history',
@@ -2023,7 +2017,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           },
                         ),
                         if (_elements.isNotEmpty) ...[
-                          const Divider(height: 1, color: Color(0xFFEAECEF)),
+                          const Divider(height: 1, color: Color(0xFFF0F1F4)),
                           _OptionActionRow(
                             icon: Icons.select_all_rounded,
                             label: 'Select all',
@@ -2040,7 +2034,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           ),
                         ],
                         if (_selectedIds.isNotEmpty) ...[
-                          const Divider(height: 1, color: Color(0xFFEAECEF)),
+                          const Divider(height: 1, color: Color(0xFFF0F1F4)),
                           _OptionActionRow(
                             icon: Icons.deselect_rounded,
                             label: 'Deselect',
@@ -2050,15 +2044,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
                             },
                           ),
                         ],
-                        const Divider(height: 1, color: Color(0xFFEAECEF)),
+                        const Divider(height: 1, color: Color(0xFFF0F1F4)),
                         const Padding(
-                          padding: EdgeInsets.fromLTRB(14, 9, 14, 2),
+                          padding: EdgeInsets.fromLTRB(14, 10, 14, 4),
                           child: Text(
                             'Guides',
                             style: TextStyle(
                               fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
+                              fontWeight: FontWeight.w400,
+                              letterSpacing: 0.2,
                               color: Color(0xFF64748B),
                             ),
                           ),
@@ -3147,14 +3141,14 @@ class _OptionActionRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: [
-            Icon(icon, size: 19, color: const Color(0xFF111214)),
+            Icon(icon, size: 18, color: const Color(0xFF111214)),
             const SizedBox(width: 11),
             Expanded(
               child: Text(
                 label,
                 style: const TextStyle(
                   fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w400,
                   color: Color(0xFF111214),
                 ),
               ),
@@ -3186,33 +3180,57 @@ class _OptionSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 1, 8, 1),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: const Color(0xFF111214)),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF111214),
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: const Color(0xFF111214)),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xFF111214),
+                ),
               ),
             ),
-          ),
-          Transform.scale(
-            scale: 0.82,
-            alignment: Alignment.centerRight,
-            child: Switch(
-              value: value,
-              onChanged: onChanged,
-              activeTrackColor: Colors.black,
-              activeThumbColor: Colors.white,
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              width: 38,
+              height: 22,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: value ? Colors.black : const Color(0xFFE5E7EB),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOut,
+                alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+                child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.14),
+                        blurRadius: 3,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

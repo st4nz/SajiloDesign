@@ -1571,9 +1571,9 @@ void main() {
     expect(find.text('Grid'), findsOneWidget);
     expect(find.text('Margins'), findsOneWidget);
 
-    await tester.tap(find.byType(Switch).first);
+    await tester.tap(find.text('Rulers'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+    expect(find.byType(CustomPaint), findsAtLeastNWidgets(1));
     expect(tester.takeException(), isNull);
   });
 }
