@@ -1,8 +1,11 @@
+import 'dart:ui' as ui;
+
 import 'package:design_maker/data/element_catalog.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/services/photo_search_service.dart';
 import 'package:design_maker/services/recent_elements_store.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
+import 'package:design_maker/widgets/grid_placeholder_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -226,6 +229,21 @@ void main() {
       expect(restored.gridCell, grid.cells[j]);
       expect(restored.gridSpacingRatio, 0.02);
       expect(restored.text, isEmpty);
+    }
+  });
+
+  test('paintCanvaPlaceholder handles narrow and tiny rects without throwing', () {
+    const rects = [
+      Rect.fromLTWH(0, 0, 12.33, 46),
+      Rect.fromLTWH(0, 0, 46, 12.33),
+      Rect.fromLTWH(0, 0, 1, 1),
+      Rect.fromLTWH(0, 0, 0, 10),
+    ];
+    for (final rect in rects) {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      expect(() => paintCanvaPlaceholder(canvas, rect), returnsNormally);
+      recorder.endRecording().dispose();
     }
   });
 }

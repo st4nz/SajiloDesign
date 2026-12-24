@@ -25,7 +25,9 @@ void paintCanvaPlaceholder(Canvas canvas, Rect rect) {
   canvas.drawRect(rect, skyPaint);
 
   // Fluffy cloud scaled proportionally to the shorter dimension.
-  final cloudW = math.min(w * 0.52, h * 0.92).clamp(10.0, w * 0.72);
+  final maxCloudW = w * 0.72;
+  final minCloudW = math.min(10.0, maxCloudW);
+  final cloudW = math.min(w * 0.52, h * 0.92).clamp(minCloudW, maxCloudW);
   final cloudH = cloudW * 0.44;
   final cx = ox + w * 0.40;
   final cy = oy + math.min(h * 0.28, h * 0.50);
