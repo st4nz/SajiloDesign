@@ -1643,7 +1643,10 @@ void main() {
       );
 
       // Spacing sheet uses 0-100 scale and has no Delete grid button inside.
-      await tester.tap(find.byTooltip('Spacing'));
+      final spacingBtn = find.byTooltip('Spacing');
+      await tester.ensureVisible(spacingBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(spacingBtn);
       await tester.pumpAndSettle();
       expect(find.text('Grid spacing'), findsOneWidget);
       expect(find.text('10'), findsOneWidget);
@@ -1652,7 +1655,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tapping Grid selects the whole grid again so Delete removes every slot.
-      await tester.tap(find.byTooltip('Grid'));
+      final gridBtn = find.byTooltip('Grid');
+      await tester.ensureVisible(gridBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(gridBtn);
       await tester.pumpAndSettle();
       expect(find.byType(ElementActionPill), findsOneWidget);
       await tester.tap(find.byTooltip('Delete'));

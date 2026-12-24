@@ -114,7 +114,7 @@ void main() {
 
     final cornersAction = find.byTooltip('Corners');
     expect(cornersAction, findsOneWidget);
-    expect(find.byIcon(Icons.rounded_corner), findsOneWidget);
+    expect(find.byIcon(Icons.rounded_corner_rounded), findsOneWidget);
     await tester.ensureVisible(cornersAction);
     await tester.tap(cornersAction);
     await tester.pumpAndSettle();

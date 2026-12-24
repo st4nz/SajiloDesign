@@ -209,7 +209,7 @@ void main() {
 
     final styleAction = find.byTooltip('Style');
     expect(styleAction, findsOneWidget);
-    expect(find.byIcon(Icons.line_style), findsOneWidget);
+    expect(find.byIcon(Icons.border_style_rounded), findsOneWidget);
     expect(find.byTooltip('Effects'), findsNothing);
 
     // Canvas geometry before any panel opens.

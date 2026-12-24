@@ -1266,7 +1266,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
             onTap: () => _openTextStyleSheet(el!),
           ),
           _SelKind.replace => EditorBarAction(
-            icon: PhosphorIconsRegular.image,
+            icon: Icons.photo_library_outlined,
             label: 'Replace',
             onTap: () => _replaceImage(el!),
           ),
@@ -1276,12 +1276,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
             onTap: () => _openImageAdjustSheet(el!),
           ),
           _SelKind.pixelEraser => EditorBarAction(
-            icon: Icons.cleaning_services_outlined,
+            icon: Icons.auto_fix_off_outlined,
             label: 'Eraser',
+            glyph: const EraserGlyph(),
             onTap: () => _openPixelEraser(el!),
           ),
           _SelKind.filters => EditorBarAction(
-            icon: Icons.filter_vintage_outlined,
+            icon: Icons.photo_filter_rounded,
             label: 'Filters',
             onTap: () => _openImageFiltersSheet(el!),
           ),
@@ -1291,29 +1292,30 @@ class _CanvasScreenState extends State<CanvasScreen> {
             onTap: () => _openImageFlipSheet(el!),
           ),
           _SelKind.shadow => EditorBarAction(
-            icon: Icons.layers_outlined,
+            icon: Icons.blur_on_rounded,
             label: 'Shadow',
+            glyph: const ShadowGlyph(),
             onTap: () => _openImageShadowSheet(el!),
           ),
           _SelKind.crop => EditorBarAction(
-            icon: Icons.crop,
+            icon: Icons.crop_rounded,
             label: 'Crop',
             onTap: () => setState(() {
               _cropId = _cropId == el!.id ? null : el.id;
             }),
           ),
           _SelKind.removeBg => EditorBarAction(
-            icon: PhosphorIconsRegular.sparkle,
-            label: 'Remove BG',
+            icon: Icons.auto_fix_high_rounded,
+            label: 'BG remover',
             onTap: _removingBg ? () {} : () => _removeBackground(el!),
           ),
           _SelKind.shapeStyle => EditorBarAction(
-            icon: Icons.line_style,
+            icon: Icons.border_style_rounded,
             label: 'Style',
             onTap: () => _openEffectsSheet(el!),
           ),
           _SelKind.corners => EditorBarAction(
-            icon: Icons.rounded_corner,
+            icon: Icons.rounded_corner_rounded,
             label: 'Corners',
             onTap: () => _openCornersSheet(el!),
           ),
@@ -1451,7 +1453,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
               },
             ),
             _SelKind.replace => MoreAction(
-              icon: PhosphorIconsRegular.image,
+              icon: Icons.photo_library_outlined,
               label: 'Replace',
               onTap: () {
                 close();
@@ -1467,7 +1469,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
               },
             ),
             _SelKind.pixelEraser => MoreAction(
-              icon: Icons.cleaning_services_outlined,
+              icon: Icons.auto_fix_off_outlined,
               label: 'Eraser',
               onTap: () {
                 close();
@@ -1475,7 +1477,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
               },
             ),
             _SelKind.filters => MoreAction(
-              icon: Icons.filter_vintage_outlined,
+              icon: Icons.photo_filter_rounded,
               label: 'Filters',
               onTap: () {
                 close();
@@ -1491,7 +1493,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
               },
             ),
             _SelKind.shadow => MoreAction(
-              icon: Icons.layers_outlined,
+              icon: Icons.blur_on_rounded,
               label: 'Shadow',
               onTap: () {
                 close();
@@ -1516,12 +1518,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
               }),
             ),
             _SelKind.removeBg => MoreAction(
-              icon: PhosphorIconsRegular.sparkle,
-              label: 'Remove BG',
+              icon: Icons.auto_fix_high_rounded,
+              label: 'BG remover',
               onTap: _removingBg ? () {} : () => _removeBackground(el!),
             ),
             _SelKind.shapeStyle => MoreAction(
-              icon: Icons.line_style,
+              icon: Icons.border_style_rounded,
               label: 'Style',
               onTap: () {
                 close();

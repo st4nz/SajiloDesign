@@ -141,19 +141,21 @@ class _SelectionBar extends StatelessWidget {
               top: false,
               child: Padding(
                 // Reserve the right end for the Done circle.
-                padding: const EdgeInsets.fromLTRB(4, 6, 66, 6),
+                padding: const EdgeInsets.fromLTRB(10, 6, 70, 6),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      for (final action in inlineActions)
+                      for (var i = 0; i < inlineActions.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 6),
                         _SelectionAction(
-                          icon: action.icon,
-                          label: action.label,
-                          swatchColor: action.swatchColor,
-                          glyph: action.glyph,
-                          onTap: action.onTap,
+                          icon: inlineActions[i].icon,
+                          label: inlineActions[i].label,
+                          swatchColor: inlineActions[i].swatchColor,
+                          glyph: inlineActions[i].glyph,
+                          onTap: inlineActions[i].onTap,
                         ),
+                      ],
                     ],
                   ),
                 ),
@@ -217,42 +219,45 @@ class _SelectionAction extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                height: 26,
-                child: Center(
-                  child: swatchColor != null
-                      ? Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            color: swatchColor,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.black.withValues(alpha: .15),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: 26,
+                  child: Center(
+                    child: swatchColor != null
+                        ? Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: swatchColor,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.black.withValues(alpha: .15),
+                              ),
                             ),
-                          ),
-                        )
-                      : glyph ?? Icon(icon, size: 24, color: Colors.black),
+                          )
+                        : glyph ?? Icon(icon, size: 24, color: Colors.black),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
+                const SizedBox(height: 5),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

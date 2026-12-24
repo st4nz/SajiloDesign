@@ -45,6 +45,42 @@ class StrokeColorGlyph extends StatelessWidget {
   }
 }
 
+/// Custom contextual-bar icon for Eraser: an angled eraser block with a wipe
+/// baseline underneath.
+class EraserGlyph extends StatelessWidget {
+  const EraserGlyph({super.key, this.color = Colors.black, this.size = 22});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _EraserGlyphPainter(color)),
+    );
+  }
+}
+
+/// Custom contextual-bar icon for Shadow: a rounded square with a clear offset
+/// drop shadow behind it (distinct from Layers and Blur).
+class ShadowGlyph extends StatelessWidget {
+  const ShadowGlyph({super.key, this.color = Colors.black, this.size = 22});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _ShadowGlyphPainter(color)),
+    );
+  }
+}
+
 class _CheckerGlyphPainter extends CustomPainter {
   const _CheckerGlyphPainter();
 
@@ -119,4 +155,84 @@ class _StrokeGlyphPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _StrokeGlyphPainter oldDelegate) =>
       oldDelegate.color != color || oldDelegate.visible != visible;
+}
+
+class _EraserGlyphPainter extends CustomPainter {
+  const _EraserGlyphPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.65
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // Angled eraser body.
+    canvas.save();
+    canvas.translate(s * 0.5, s * 0.46);
+    canvas.rotate(-0.78);
+    final body = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset.zero, width: s * 0.62, height: s * 0.36),
+      Radius.circular(s * 0.08),
+    );
+    canvas.drawRRect(body, stroke);
+    // Sleeve divider line.
+    canvas.drawLine(
+      Offset(-s * 0.06, -s * 0.18),
+      Offset(-s * 0.06, s * 0.18),
+      stroke,
+    );
+    canvas.restore();
+
+    // Baseline wipe mark.
+    canvas.drawLine(
+      Offset(s * 0.36, s * 0.84),
+      Offset(s * 0.86, s * 0.84),
+      stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _EraserGlyphPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _ShadowGlyphPainter extends CustomPainter {
+  const _ShadowGlyphPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    // Offset soft shadow silhouette behind the square.
+    final back = RRect.fromRectAndRadius(
+      Rect.fromLTWH(s * 0.28, s * 0.28, s * 0.60, s * 0.60),
+      Radius.circular(s * 0.14),
+    );
+    canvas.drawRRect(back, Paint()..color = color.withValues(alpha: 0.28));
+
+    // Crisp foreground card.
+    final front = RRect.fromRectAndRadius(
+      Rect.fromLTWH(s * 0.12, s * 0.12, s * 0.60, s * 0.60),
+      Radius.circular(s * 0.14),
+    );
+    canvas.drawRRect(front, Paint()..color = Colors.white);
+    canvas.drawRRect(
+      front,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.65,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShadowGlyphPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
