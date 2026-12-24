@@ -213,7 +213,8 @@ void main() {
 
     // Canvas geometry before any panel opens.
     final viewerFinder = find.byType(InteractiveViewer);
-    final canvasRectBefore = tester.getRect(viewerFinder);
+    final artboardFinder = find.byKey(const ValueKey('artboard-frame'));
+    final canvasRectBefore = tester.getRect(artboardFinder);
 
     await tester.ensureVisible(styleAction);
     await tester.tap(styleAction);
@@ -223,7 +224,7 @@ void main() {
     // full square at the same place, with no viewer translation.
     final viewer = tester.widget<InteractiveViewer>(viewerFinder);
     expect(viewer.transformationController?.value.isIdentity(), isTrue);
-    final canvasRectAfter = tester.getRect(viewerFinder);
+    final canvasRectAfter = tester.getRect(artboardFinder);
     expect(canvasRectAfter, canvasRectBefore);
     expect(canvasRectAfter.width, canvasRectAfter.height);
 

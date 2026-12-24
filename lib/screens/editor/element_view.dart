@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -31,7 +32,11 @@ class ElementView extends StatefulWidget {
     required this.snapTargets,
     required this.snapExclude,
     required this.onGuides,
+    this.origin = Offset.zero,
+    this.getZoomScale = _defaultZoomScale,
   });
+
+  static double _defaultZoomScale() => 1.0;
 
   final EditorElement element;
   final double scale;
@@ -54,6 +59,14 @@ class ElementView extends StatefulWidget {
   final Rect snapExclude;
   final ValueChanged<List<({bool vertical, double position})>> onGuides;
 
+  /// Artboard top-left offset inside the full-stage Stack so elements can move
+  /// freely outside the frame while keeping full hit-testing.
+  final Offset origin;
+
+  /// Reads the live InteractiveViewer zoom scale so drags and resizes track
+  /// the pointer 1:1 at every zoom level.
+  final double Function() getZoomScale;
+
   @override
   State<ElementView> createState() => ElementViewState();
 }
@@ -65,6 +78,8 @@ class ElementViewState extends State<ElementView> {
   double _startHeight = 0;
   double _lastScale = 1;
   double _lastRotation = 0;
+  double _dragRawX = 0;
+  double _dragRawY = 0;
   bool _rotationSnapped = false;
   bool _sizing = false;
   bool _editing = false;
@@ -180,10 +195,13 @@ class ElementViewState extends State<ElementView> {
   }
 
   void _scaleStart(ScaleStartDetails details) {
+    final e = widget.element;
     widget.onSelect();
     widget.onGestureStart();
     _lastScale = 1;
     _lastRotation = 0;
+    _dragRawX = e.x;
+    _dragRawY = e.y;
     _snappedX = false;
     _snappedY = false;
   }
@@ -195,18 +213,25 @@ class ElementViewState extends State<ElementView> {
   void _scaleUpdate(ScaleUpdateDetails details) {
     final e = widget.element;
     if (e.locked) return;
-    final s = widget.scale;
+    final zoom = widget.getZoomScale();
+    final effScale = widget.scale * (zoom <= 0 ? 1.0 : zoom);
     if (widget.cropping) {
       _sizing = false;
       if (details.pointerCount < 2) {
-        final dx = details.focalPointDelta.dx / s;
-        final dy = details.focalPointDelta.dy / s;
-        final zoom = e.imageZoom.clamp(1.0, 4.0);
-        if (zoom > 1.01) {
-          e.imageOffsetX = (e.imageOffsetX - 2 * dx / (e.width * (zoom - 1)))
-              .clamp(-1.0, 1.0);
-          e.imageOffsetY = (e.imageOffsetY - 2 * dy / (e.height * (zoom - 1)))
-              .clamp(-1.0, 1.0);
+        final dx = details.focalPointDelta.dx / effScale;
+        final dy = details.focalPointDelta.dy / effScale;
+        final imageZoom = e.imageZoom.clamp(1.0, 4.0);
+        if (imageZoom > 1.01) {
+          e.imageOffsetX =
+              (e.imageOffsetX - 2 * dx / (e.width * (imageZoom - 1))).clamp(
+                -1.0,
+                1.0,
+              );
+          e.imageOffsetY =
+              (e.imageOffsetY - 2 * dy / (e.height * (imageZoom - 1))).clamp(
+                -1.0,
+                1.0,
+              );
           widget.onChanged(e);
         }
         return;
@@ -222,15 +247,17 @@ class ElementViewState extends State<ElementView> {
       if (widget.selectionCount > 1) {
         widget.onMoveSelection(
           Offset(
-            details.focalPointDelta.dx / s,
-            details.focalPointDelta.dy / s,
+            details.focalPointDelta.dx / effScale,
+            details.focalPointDelta.dy / effScale,
           ),
         );
         return;
       }
-      e.x += details.focalPointDelta.dx / s;
-      e.y += details.focalPointDelta.dy / s;
-      _snap(e, s);
+      // Track the unsnapped pointer position so engaging a guide never glues
+      // the element in place on subsequent small drag deltas.
+      _dragRawX += details.focalPointDelta.dx / effScale;
+      _dragRawY += details.focalPointDelta.dy / effScale;
+      _snapFromRaw(e, _dragRawX, _dragRawY, effScale);
       widget.onChanged(e);
       return;
     }
@@ -245,6 +272,8 @@ class ElementViewState extends State<ElementView> {
     e.height = h;
     e.x = center.dx - w / 2;
     e.y = center.dy - h / 2;
+    _dragRawX = e.x;
+    _dragRawY = e.y;
     e.rotation += details.rotation - _lastRotation;
     _lastRotation = details.rotation;
     if (e.type == ElementType.text) {
@@ -262,18 +291,23 @@ class ElementViewState extends State<ElementView> {
   bool _snappedX = false;
   bool _snappedY = false;
 
-  /// Soft-snaps to canvas edges/centre and sibling elements while dragging,
-  /// with a light haptic tick when engaging a snap guide.
-  void _snap(EditorElement e, double s) {
+  /// Soft-snaps from the unsnapped pointer anchor to canvas edges/centre and
+  /// sibling elements, with a light haptic tick when engaging a snap guide.
+  void _snapFromRaw(
+    EditorElement e,
+    double rawX,
+    double rawY,
+    double effScale,
+  ) {
     final result = computeSnap(
-      Rect.fromLTWH(e.x, e.y, e.width, e.height),
+      Rect.fromLTWH(rawX, rawY, e.width, e.height),
       targets: widget.snapTargets,
       exclude: widget.snapExclude,
       canvas: widget.designSize,
-      threshold: 8 / s,
+      threshold: 6 / effScale,
     );
-    e.x += result.dx;
-    e.y += result.dy;
+    e.x = rawX + result.dx;
+    e.y = rawY + result.dy;
 
     final hitX = result.guideX != null;
     final hitY = result.guideY != null;
@@ -308,8 +342,8 @@ class ElementViewState extends State<ElementView> {
     // keep their hit boxes inside this Stack (a Stack only hit-tests its
     // own bounds, even with clipBehavior none).
     return Positioned(
-      left: left - _pad,
-      top: top - _pad,
+      left: widget.origin.dx + left - _pad,
+      top: widget.origin.dy + top - _pad,
       child: IgnorePointer(
         ignoring: passThrough,
         child: RepaintBoundary(
@@ -327,26 +361,38 @@ class ElementViewState extends State<ElementView> {
                     top: _pad,
                     width: w,
                     height: h,
-                    child: GestureDetector(
-                      onTap: widget.onSelect,
-                      onLongPress: _editing ? null : widget.onLongPress,
-                      onDoubleTap: _editing
-                          ? null
-                          : () {
-                              if (e.type == ElementType.text) {
-                                _beginEdit();
-                              } else if (e.type == ElementType.image) {
-                                widget.onEdit();
-                              }
-                            },
-                      onScaleStart: _editing ? null : _scaleStart,
-                      onScaleUpdate: _editing ? null : _scaleUpdate,
-                      onScaleEnd: _editing ? null : _scaleEnd,
-                      child: Opacity(
-                        opacity: e.opacity,
-                        child: _editing
-                            ? _buildTextEditor(e, w, h)
-                            : _render(e, w, h),
+                    child: MediaQuery(
+                      // Lower slop on elements so drags feel immediate and win
+                      // the gesture arena over the outer InteractiveViewer
+                      // (default ScaleGestureRecognizer pan slop is 36px).
+                      data: MediaQuery.of(context).copyWith(
+                        gestureSettings: const DeviceGestureSettings(
+                          touchSlop: 4,
+                        ),
+                      ),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        dragStartBehavior: DragStartBehavior.down,
+                        onTap: widget.onSelect,
+                        onLongPress: _editing ? null : widget.onLongPress,
+                        onDoubleTap: _editing
+                            ? null
+                            : () {
+                                if (e.type == ElementType.text) {
+                                  _beginEdit();
+                                } else if (e.type == ElementType.image) {
+                                  widget.onEdit();
+                                }
+                              },
+                        onScaleStart: _editing ? null : _scaleStart,
+                        onScaleUpdate: _editing ? null : _scaleUpdate,
+                        onScaleEnd: _editing ? null : _scaleEnd,
+                        child: Opacity(
+                          opacity: e.opacity,
+                          child: _editing
+                              ? _buildTextEditor(e, w, h)
+                              : _render(e, w, h),
+                        ),
                       ),
                     ),
                   ),
@@ -441,6 +487,7 @@ class ElementViewState extends State<ElementView> {
       child: GestureDetector(
         key: ValueKey('element-resize-$id'),
         behavior: HitTestBehavior.opaque,
+        dragStartBehavior: DragStartBehavior.down,
         onPanStart: (_) {
           _startWidth = widget.element.width;
           _startHeight = widget.element.height;
@@ -450,8 +497,10 @@ class ElementViewState extends State<ElementView> {
         onPanUpdate: (d) {
           final e = widget.element;
           if (e.locked) return;
-          final dx = d.delta.dx / s;
-          final dy = d.delta.dy / s;
+          final zoom = widget.getZoomScale();
+          final effScale = s * (zoom <= 0 ? 1.0 : zoom);
+          final dx = d.delta.dx / effScale;
+          final dy = d.delta.dy / effScale;
           if (align == Alignment.topLeft) {
             e.width = (e.width - dx).clamp(20.0, 10000.0);
             e.height = (e.height - dy).clamp(20.0, 10000.0);
@@ -523,6 +572,7 @@ class ElementViewState extends State<ElementView> {
       top: 0,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        dragStartBehavior: DragStartBehavior.down,
         onPanStart: _rotateStart,
         onPanUpdate: _rotateUpdate,
         onPanEnd: (_) => widget.onGestureEnd(),

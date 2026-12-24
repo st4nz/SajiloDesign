@@ -52,6 +52,7 @@ class ElementImage extends StatelessWidget {
         height: height,
         fit: fit,
         cacheWidth: cacheWidth,
+        gaplessPlayback: true,
         errorBuilder: (_, _, _) => _fallback(),
       );
     }
@@ -62,6 +63,7 @@ class ElementImage extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        gaplessPlayback: true,
         errorBuilder: (_, _, _) => _fallback(),
       );
     }
@@ -74,6 +76,7 @@ class ElementImage extends StatelessWidget {
       height: height,
       fit: fit,
       cacheWidth: cacheWidth,
+      gaplessPlayback: true,
       errorBuilder: (_, _, _) => _fallback(),
     );
   }

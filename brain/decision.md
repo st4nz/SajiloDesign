@@ -79,6 +79,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Editor (`CanvasScreen`) uses a full-bleed red gradient top bar and sharp-cornered blank stage.**
   Because the user wants the Canva-style editor chrome (`#8F1D1D → #D62828 → #EF4444` header with borderless white `<`, `•••`, Export icons, Undo/Redo hidden until history exists so the bar stays uncluttered and doesn't shift under taps once active, no title/size clutter, flat `#F1F2F4` stage, sharp square artboard with no empty-state text). The docked editor bottom toolbar stays shader-free and now uses the matching `#F1F2F4` surface (no top border) with extra bottom padding (`18px`) so the icons sit higher.
 
+- **2026-12-24 — Unsnapped drag anchor, scoped `_canvasTick` rebuilds, and free pasteboard with export-only crop.**
+  Because mutating `e.x`/`e.y` in place with snap deltas trapped elements on guide lines, Flutter's default `ScaleGestureRecognizer` pan slop (`36px`) made drags feel stuck, full-screen `setState` ran on every drag frame, and `ClipRRect` blocked elements from leaving the artboard. Drags now lower element `touchSlop` to `4px` (winning cleanly over `InteractiveViewer`), track unsnapped pointer coordinates (`_dragRawX`/`_dragRawY`), divide deltas by live zoom scale, use `HitTestBehavior.opaque` + `DragStartBehavior.down`, notify only the canvas layer via `_canvasTick`, allow elements anywhere on the stage behind a subtle `#F1F2F4` crop veil, and render an export-only clipped `RepaintBoundary` strictly to the artboard frame.
+
 ## Format for new entries
 
 ```

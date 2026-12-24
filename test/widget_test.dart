@@ -1308,4 +1308,70 @@ void main() {
     expect(find.text('Camera'), findsOneWidget);
     expect(find.text('No uploads yet'), findsOneWidget);
   });
+
+  testWidgets(
+    'element drags smoothly past guides and outside the artboard frame',
+    (tester) async {
+      final el = EditorElement(
+        id: 'el_bleed',
+        type: ElementType.shape,
+        x: 0,
+        y: 400,
+        width: 240,
+        height: 240,
+        color: const Color(0xFFD62828),
+      );
+      final draft = Draft(
+        id: 'bleed_draft',
+        title: 'Bleed draft',
+        width: 1080,
+        height: 1080,
+        elements: [el],
+        createdAt: DateTime(2026, 12, 24),
+        updatedAt: DateTime(2026, 12, 24),
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(home: CanvasScreen(draft: draft)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final artboardRect = tester.getRect(
+        find.byKey(const ValueKey('artboard-frame')),
+      );
+      final elFinder = find.byKey(const ValueKey('element-el_bleed'));
+      final startCenter = tester.getCenter(elFinder);
+
+      // Move left in small 3px steps: must NOT stay glued at x = 0 edge guide.
+      final gesture = await tester.startGesture(startCenter);
+      for (var i = 0; i < 12; i++) {
+        await gesture.moveBy(const Offset(-3, 0));
+        await tester.pump();
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(
+        el.x,
+        lessThan(-20),
+        reason: 'small drags must break away from snap guides and cross frame',
+      );
+      expect(
+        tester.getRect(elFinder).left,
+        lessThan(artboardRect.left),
+        reason: 'element must visually sit outside the artboard frame',
+      );
+
+      // Element remains grabbable and movable after leaving the frame.
+      final movedCenter = tester.getCenter(elFinder);
+      expect(el.x, isNegative);
+      await tester.dragFrom(movedCenter, const Offset(-30, 0));
+      await tester.pumpAndSettle();
+      expect(el.x, lessThan(-50));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
