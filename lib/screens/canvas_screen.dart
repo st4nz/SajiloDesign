@@ -2065,65 +2065,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
-  Future<void> _pickBackground() async {
-    await showModalBottomSheet(
-      barrierColor: Colors.transparent,
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(PhosphorIconsRegular.palette),
-              title: const Text('Color & gradient'),
-              trailing: Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: _backgroundGradientEnd == null ? _background : null,
-                  gradient: _backgroundGradientEnd == null
-                      ? null
-                      : LinearGradient(
-                          colors: [_background, _backgroundGradientEnd!],
-                        ),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.black26),
-                ),
-              ),
-              onTap: () {
-                Navigator.pop(context);
-                _pickBackgroundColor();
-              },
-            ),
-            ListTile(
-              leading: const Icon(PhosphorIconsRegular.image),
-              title: Text(
-                _backgroundImagePath == null
-                    ? 'Background photo'
-                    : 'Replace background photo',
-              ),
-              onTap: () async {
-                Navigator.pop(context);
-                final path = await _pickPhoto();
-                if (path == null || !mounted) return;
-                _mutate(() => _backgroundImagePath = path);
-              },
-            ),
-            if (_backgroundImagePath != null)
-              ListTile(
-                leading: const Icon(PhosphorIconsRegular.trash),
-                title: const Text('Remove background photo'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _mutate(() => _backgroundImagePath = null);
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _pickBackgroundColor() async {
     final picked = await ColorPickerSheet.show(
       context,
@@ -2275,9 +2216,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
         break;
       case EditorTool.uploads:
         await _showUploadsSheet();
-        break;
-      case EditorTool.background:
-        await _pickBackground();
         break;
       case EditorTool.layers:
         _showLayersSheet();

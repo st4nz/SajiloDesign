@@ -8,7 +8,6 @@ enum EditorTool {
   text,
   cameraRoll,
   uploads,
-  background,
   layers,
 }
 
@@ -63,7 +62,6 @@ class EditorBottomBar extends StatelessWidget {
       (EditorTool.text, PhosphorIconsRegular.textT, 'Text'),
       (EditorTool.cameraRoll, PhosphorIconsRegular.camera, 'Camera roll'),
       (EditorTool.uploads, PhosphorIconsRegular.cloudArrowUp, 'Uploads'),
-      (EditorTool.background, PhosphorIconsRegular.palette, 'BG color'),
       (EditorTool.layers, PhosphorIconsRegular.stack, 'Layers'),
     ];
     final theme = Theme.of(context);

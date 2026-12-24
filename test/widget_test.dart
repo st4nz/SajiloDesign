@@ -1104,9 +1104,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('BG color'));
+    final artboardRect = tester.getRect(
+      find.byKey(const ValueKey('artboard-frame')),
+    );
+    await tester.tapAt(artboardRect.center);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Color & gradient'));
+    await tester.tap(find.text('Color'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '#112233');
     await tester.pump();
@@ -1116,7 +1119,9 @@ void main() {
     await tester.pump();
     await tester.enterText(find.byType(TextField), '#445566');
     await tester.pump();
-    await tester.tap(find.byTooltip('Done'));
+    // The selection bar's Done circle sits behind the sheet, so target the
+    // sheet's own Done button (the last match).
+    await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
     final saved = (await DraftStore.load()).firstWhere((d) => d.id == draftId);
