@@ -131,38 +131,12 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 30),
 
-          // Top dynamic section: Recently opened strip or Start creating hero.
+          // 1. Recently opened strip or Start creating hero.
           if (recentDrafts.isNotEmpty) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Recently opened',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: onOpenDrafts,
-                  style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.onSurfaceVariant,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 4,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    'See all',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
+            _SectionHeader(
+              title: 'Recently opened',
+              action: 'See all',
+              onAction: onOpenDrafts,
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -197,7 +171,30 @@ class HomeScreen extends StatelessWidget {
             ),
           const SizedBox(height: 26),
 
-          // Dynamic personalized suggestions rail.
+          // 2. Start designing quick-create canvas size cards.
+          Text(
+            'Start designing',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 136,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: canvasPresets.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => _QuickSizeChip(
+                preset: canvasPresets[i],
+                index: i,
+                onTap: () => onCreatePreset(canvasPresets[i]),
+              ),
+            ),
+          ),
+          const SizedBox(height: 26),
+
+          // 3. Dynamic personalized suggestions rail.
           _SectionHeader(
             title: 'Templates you might like',
             action: 'See all',
@@ -236,9 +233,9 @@ class HomeScreen extends StatelessWidget {
             ),
           const SizedBox(height: 26),
 
-          // Browse categories strip: rounded square preview image above label.
+          // 4. Browse template categories strip: preview image above label.
           _SectionHeader(
-            title: 'Browse categories',
+            title: 'Browse template categories',
             action: '${templateCategories.length}',
           ),
           const SizedBox(height: 12),
@@ -258,24 +255,6 @@ class HomeScreen extends StatelessWidget {
                   onTap: () => onOpenCategory(category),
                 );
               },
-            ),
-          ),
-          const SizedBox(height: 26),
-
-          // Visual quick-create canvas size cards (one tap opens canvas).
-          Text('Quick sizes', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 136,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: canvasPresets.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => _QuickSizeChip(
-                preset: canvasPresets[i],
-                index: i,
-                onTap: () => onCreatePreset(canvasPresets[i]),
-              ),
             ),
           ),
         ],
@@ -298,32 +277,49 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final badge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: onAction != null
-            ? theme.colorScheme.primary.withValues(alpha: .08)
-            : theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        action,
-        style: theme.textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: onAction != null
-              ? theme.colorScheme.primary
-              : theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
     return Row(
       children: [
-        Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+        Expanded(
+          child: Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
         const SizedBox(width: 8),
         if (onAction != null)
-          GestureDetector(onTap: onAction, child: badge)
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.onSurface,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              action,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          )
         else
-          badge,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              action,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
       ],
     );
   }

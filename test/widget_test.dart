@@ -111,13 +111,19 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Templates you might like'), findsOneWidget);
+    expect(find.text('Start designing'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Browse categories'),
+      find.text('Templates you might like'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Browse categories'), findsOneWidget);
+    expect(find.text('Templates you might like'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Browse template categories'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Browse template categories'), findsOneWidget);
     expect(find.text('News'), findsOneWidget);
     expect(find.text('Sports'), findsOneWidget);
     expect(find.text('Marriage Invitation'), findsOneWidget);
@@ -565,15 +571,21 @@ void main() {
     expect(find.text('Delete'), findsOneWidget);
     Navigator.of(tester.element(find.text('Download'))).pop();
     await tester.pumpAndSettle();
-    expect(find.text('Matched to your 1080 × 1080 canvas'), findsOneWidget);
-
-    // Tapping Sports under Browse categories opens Templates pre-filtered.
     expect(
       find.textContaining('What are you designing today?', findRichText: true),
       findsOneWidget,
     );
+    expect(find.text('Start designing'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Quick sizes'),
+      find.text('Matched to your 1080 × 1080 canvas'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Matched to your 1080 × 1080 canvas'), findsOneWidget);
+
+    // Tapping Sports under Browse template categories opens Templates pre-filtered.
+    await tester.scrollUntilVisible(
+      find.text('Sports'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
