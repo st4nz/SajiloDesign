@@ -49,6 +49,75 @@ class CameraRollSheet extends StatefulWidget {
     );
   }
 
+  /// Captures a photo directly with the camera and stores a local copy using
+  /// the same uploads helper as [show].
+  static Future<CameraRollSelection?> pickFromCamera(
+    BuildContext context,
+  ) async {
+    try {
+      final picked = await ImagePicker().pickImage(source: ImageSource.camera);
+      if (picked == null) return null;
+      if (kIsWeb) {
+        return CameraRollSelection(
+          path: picked.path,
+          title: _cleanTitle(picked.name),
+        );
+      }
+      final bytes = await picked.readAsBytes();
+      final name = picked.name.isNotEmpty ? picked.name : picked.path;
+      final localPath = await _saveLocalCopy(bytes, name);
+      return CameraRollSelection(path: localPath, title: _cleanTitle(name));
+    } catch (e) {
+      if (context.mounted) {
+        await GlassDialog.show<void>(
+          context: context,
+          title: 'Could not open camera',
+          message: '$e',
+          actions: [
+            GlassDialogAction(
+              label: 'OK',
+              isPrimary: true,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        );
+      }
+      return null;
+    }
+  }
+
+  static Future<String> _saveLocalCopy(
+    Uint8List bytes,
+    String originalName,
+  ) async {
+    final base = await getApplicationDocumentsDirectory();
+    final dir = Directory('${base.path}/uploads');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    final dot = originalName.lastIndexOf('.');
+    final rawExt = dot >= 0
+        ? originalName.substring(dot + 1).toLowerCase()
+        : '';
+    final ext = const {'jpg', 'jpeg', 'png', 'webp', 'gif'}.contains(rawExt)
+        ? rawExt
+        : 'jpg';
+    final stem = (dot >= 0 ? originalName.substring(0, dot) : originalName)
+        .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final suffix = stem.isEmpty
+        ? 'photo'
+        : stem.substring(0, math.min(stem.length, 40));
+    final id = DateTime.now().microsecondsSinceEpoch;
+    final dest = File('${dir.path}/${id}_$suffix.$ext');
+    await dest.writeAsBytes(bytes, flush: true);
+    return dest.path;
+  }
+
+  static String _cleanTitle(String raw) {
+    final dot = raw.lastIndexOf('.');
+    final stem = (dot >= 0 ? raw.substring(0, dot) : raw).trim();
+    return stem.isEmpty ? 'Photo design' : stem;
+  }
+
   @override
   State<CameraRollSheet> createState() => _CameraRollSheetState();
 }
@@ -177,29 +246,6 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
     }
   }
 
-  Future<String> _saveLocalCopy(Uint8List bytes, String originalName) async {
-    final base = await getApplicationDocumentsDirectory();
-    final dir = Directory('${base.path}/uploads');
-    if (!await dir.exists()) await dir.create(recursive: true);
-    final dot = originalName.lastIndexOf('.');
-    final rawExt = dot >= 0
-        ? originalName.substring(dot + 1).toLowerCase()
-        : '';
-    final ext = const {'jpg', 'jpeg', 'png', 'webp', 'gif'}.contains(rawExt)
-        ? rawExt
-        : 'jpg';
-    final stem = (dot >= 0 ? originalName.substring(0, dot) : originalName)
-        .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
-        .replaceAll(RegExp(r'^_+|_+$'), '');
-    final suffix = stem.isEmpty
-        ? 'photo'
-        : stem.substring(0, math.min(stem.length, 40));
-    final id = DateTime.now().microsecondsSinceEpoch;
-    final dest = File('${dir.path}/${id}_$suffix.$ext');
-    await dest.writeAsBytes(bytes, flush: true);
-    return dest.path;
-  }
-
   Future<void> _pickAsset(AssetEntity asset) async {
     if (_busySelecting) return;
     setState(() => _busySelecting = true);
@@ -208,7 +254,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
       if (file == null) return;
       final bytes = await file.readAsBytes();
       final name = asset.title ?? file.uri.pathSegments.last;
-      final localPath = await _saveLocalCopy(bytes, name);
+      final localPath = await CameraRollSheet._saveLocalCopy(bytes, name);
       if (!mounted) return;
       final w = asset.width > 0 ? asset.width : 1080;
       final h = asset.height > 0 ? asset.height : 1080;
@@ -217,7 +263,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
           path: localPath,
           width: w,
           height: h,
-          title: _cleanTitle(name),
+          title: CameraRollSheet._cleanTitle(name),
         ),
       );
     } catch (e) {
@@ -249,17 +295,21 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
         Navigator.of(context).pop(
           CameraRollSelection(
             path: picked.path,
-            title: _cleanTitle(picked.name),
+            title: CameraRollSheet._cleanTitle(picked.name),
           ),
         );
         return;
       }
       final bytes = await picked.readAsBytes();
       final name = picked.name.isNotEmpty ? picked.name : picked.path;
-      final localPath = await _saveLocalCopy(bytes, name);
+      final localPath = await CameraRollSheet._saveLocalCopy(bytes, name);
       if (!mounted) return;
-      Navigator.of(context)
-          .pop(CameraRollSelection(path: localPath, title: _cleanTitle(name)));
+      Navigator.of(context).pop(
+        CameraRollSelection(
+          path: localPath,
+          title: CameraRollSheet._cleanTitle(name),
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       await GlassDialog.show<void>(
@@ -277,12 +327,6 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
     } finally {
       if (mounted) setState(() => _busySelecting = false);
     }
-  }
-
-  String _cleanTitle(String raw) {
-    final dot = raw.lastIndexOf('.');
-    final stem = (dot >= 0 ? raw.substring(0, dot) : raw).trim();
-    return stem.isEmpty ? 'Photo design' : stem;
   }
 
   Future<void> _showAlbumPicker() async {

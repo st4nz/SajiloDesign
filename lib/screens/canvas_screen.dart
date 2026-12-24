@@ -2,13 +2,11 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -122,7 +120,6 @@ class _CanvasScreenState extends State<CanvasScreen> {
   bool _showGrid = false;
   bool _showMargins = false;
   bool _showRulers = false;
-  final ImagePicker _picker = ImagePicker();
   EditorTool? _activeTool;
   List<File> _uploads = const [];
   int _idCounter = 0;
@@ -870,72 +867,23 @@ class _CanvasScreenState extends State<CanvasScreen> {
     }
   }
 
-  Future<String?> _pickAndStoreImage(ImageSource source) async {
-    final picked = await _picker.pickImage(source: source);
+  /// Opens the shared [CameraRollSheet] and refreshes the local uploads cache.
+  Future<String?> _pickPhoto() async {
+    final picked = await CameraRollSheet.show(context);
     if (picked == null) return null;
-    if (kIsWeb) {
-      if (mounted) {
-        await GlassDialog.show<void>(
-          context: context,
-          title: 'Android only',
-          message: 'Adding device photos is supported on the Android app.',
-          actions: [
-            GlassDialogAction(
-              label: 'OK',
-              isPrimary: true,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        );
-      }
-      return null;
-    }
-    final bytes = await picked.readAsBytes();
-    final folder = await _uploadsDir();
-    final name = picked.name.isNotEmpty ? picked.name : picked.path;
-    final dot = name.lastIndexOf('.');
-    final rawExt = dot >= 0 ? name.substring(dot + 1).toLowerCase() : '';
-    final ext = const {'jpg', 'jpeg', 'png', 'webp', 'gif'}.contains(rawExt)
-        ? rawExt
-        : 'png';
-    // Keep the original file name (after the unique id) so Uploads search
-    // can find a photo by what the user knows it as.
-    final base = (dot >= 0 ? name.substring(0, dot) : name)
-        .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
-        .replaceAll(RegExp(r'^_+|_+$'), '');
-    final suffix = base.isEmpty
-        ? 'photo'
-        : base.substring(0, math.min(base.length, 40));
-    final dest = File('${folder.path}/${_newId()}_$suffix.$ext');
-    await dest.writeAsBytes(bytes, flush: true);
     await _loadUploads();
-    return dest.path;
+    return picked.path;
+  }
+
+  Future<String?> _capturePhoto() async {
+    final picked = await CameraRollSheet.pickFromCamera(context);
+    if (picked == null) return null;
+    await _loadUploads();
+    return picked.path;
   }
 
   Future<void> _replaceImage(EditorElement el) async {
-    final source = await showModalBottomSheet<ImageSource>(
-      barrierColor: Colors.transparent,
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(PhosphorIconsRegular.camera),
-              title: const Text('Take photo'),
-              onTap: () => Navigator.pop(context, ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(PhosphorIconsRegular.images),
-              title: const Text('Choose from gallery'),
-              onTap: () => Navigator.pop(context, ImageSource.gallery),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (source == null) return;
-    final path = await _pickAndStoreImage(source);
+    final path = await _pickPhoto();
     if (path == null || !mounted) return;
     _mutate(() {
       el.imagePath = path;
@@ -1187,7 +1135,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
           icon: PhosphorIconsRegular.image,
           label: _backgroundImagePath == null ? 'Photo' : 'Replace',
           onTap: () async {
-            final path = await _pickAndStoreImage(ImageSource.gallery);
+            final path = await _pickPhoto();
             if (path == null || !mounted) return;
             _mutate(() => _backgroundImagePath = path);
           },
@@ -1891,7 +1839,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
               ),
               onTap: () async {
                 Navigator.pop(context);
-                final path = await _pickAndStoreImage(ImageSource.gallery);
+                final path = await _pickPhoto();
                 if (path == null || !mounted) return;
                 _mutate(() => _backgroundImagePath = path);
               },
@@ -2057,11 +2005,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
         _addText();
         break;
       case EditorTool.cameraRoll:
-        final picked = await CameraRollSheet.show(context);
-        if (picked != null && mounted) {
-          _addImagePath(picked.path);
-          await _loadUploads();
-        }
+        final path = await _pickPhoto();
+        if (path != null && mounted) _addImagePath(path);
         break;
       case EditorTool.uploads:
         await _showUploadsSheet();
@@ -2105,7 +2050,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         _loadUploads();
       },
       onPickGallery: () async {
-        final path = await _pickAndStoreImage(ImageSource.gallery);
+        final path = await _pickPhoto();
         if (path == null) return;
         _addImagePath(path);
         RecentElementsStore.record(
@@ -2440,8 +2385,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
       builder: (context) => UploadsSheet(
         uploads: _uploads,
         onAdd: _addImagePath,
-        onPickFile: () => _pickAndStoreImage(ImageSource.gallery),
-        onTakePhoto: () => _pickAndStoreImage(ImageSource.camera),
+        onPickFile: _pickPhoto,
+        onTakePhoto: _capturePhoto,
       ),
     );
   }
