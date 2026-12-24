@@ -27,28 +27,14 @@ class _SearchScreenState extends State<SearchScreen> {
   final _scrollCtrl = ScrollController();
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
-  bool _showCompactHeader = false;
   String _query = '';
   String _category = 'All';
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollCtrl.addListener(_onScroll);
-  }
-
-  void _onScroll() {
-    final next = _scrollCtrl.hasClients && _scrollCtrl.offset > 64;
-    if (next != _showCompactHeader) {
-      setState(() => _showCompactHeader = next);
-    }
-  }
 
   Future<void> _jumpToSearch() async {
     if (_scrollCtrl.hasClients) {
       await _scrollCtrl.animateTo(
         0,
-        duration: const Duration(milliseconds: 240),
+        duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
       );
     }
@@ -57,7 +43,6 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
-    _scrollCtrl.removeListener(_onScroll);
     _scrollCtrl.dispose();
     _searchCtrl.dispose();
     _searchFocus.dispose();
@@ -285,42 +270,54 @@ class _SearchScreenState extends State<SearchScreen> {
             top: 0,
             left: 0,
             right: 0,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 160),
-              child: _showCompactHeader
-                  ? Container(
-                      key: const ValueKey('compact_templates_header'),
-                      height: 52,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .96),
-                        border: Border(
-                          bottom: BorderSide(
-                            color: theme.colorScheme.outlineVariant,
+            child: AnimatedBuilder(
+              animation: _scrollCtrl,
+              builder: (context, child) {
+                final offset = _scrollCtrl.hasClients ? _scrollCtrl.offset : 0;
+                final raw = ((offset - 28) / 52).clamp(0.0, 1.0);
+                if (raw <= 0.0) return const SizedBox.shrink();
+                final t = Curves.easeOutCubic.transform(raw);
+                return IgnorePointer(
+                  ignoring: t < 0.5,
+                  child: Opacity(
+                    opacity: t,
+                    child: Transform.translate(
+                      offset: Offset(0, -14 * (1 - t)),
+                      child: Container(
+                        key: const ValueKey('compact_templates_header'),
+                        height: 52,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: .96),
+                          border: Border(
+                            bottom: BorderSide(
+                              color: theme.colorScheme.outlineVariant
+                                  .withValues(alpha: t),
+                            ),
                           ),
                         ),
+                        child: child,
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Templates',
-                              style: theme.textTheme.titleLarge,
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Search templates',
-                            onPressed: _jumpToSearch,
-                            icon: Icon(
-                              PhosphorIconsRegular.magnifyingGlass,
-                              size: 20,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+                    ),
+                  ),
+                );
+              },
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text('Templates', style: theme.textTheme.titleLarge),
+                  ),
+                  IconButton(
+                    tooltip: 'Search templates',
+                    onPressed: _jumpToSearch,
+                    icon: Icon(
+                      PhosphorIconsRegular.magnifyingGlass,
+                      size: 20,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
