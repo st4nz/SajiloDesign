@@ -340,8 +340,7 @@ void main() {
 
     await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Instagram post'));
-    await tester.tap(find.text('Instagram post'));
+    await tester.tap(find.byType(DraftPreview).first);
     await tester.pumpAndSettle();
     expect(find.text('Double-tap to edit'), findsNWidgets(2));
   });
@@ -547,7 +546,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Instagram post'), findsOneWidget);
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.trash));
+    await tester.tap(find.byTooltip('Draft options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Delete draft?'), findsOneWidget);
 
@@ -555,7 +556,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Instagram post'), findsOneWidget);
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.trash));
+    await tester.tap(find.byTooltip('Draft options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();

@@ -409,18 +409,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await _createDesign(title: result.$1, width: result.$2, height: result.$3);
   }
 
-  Future<void> _renameDraft(Draft draft) async {
-    final newTitle = await showDialog<String>(
-      context: context,
-      builder: (context) => _RenameDraftDialog(initial: draft.title),
-    );
-    if (newTitle == null || newTitle.isEmpty) return;
-    await DraftStore.upsert(
-      draft.copyWith(title: newTitle, updatedAt: DateTime.now()),
-    );
-    await _loadDrafts();
-  }
-
   Future<void> _duplicateDraft(Draft draft) async {
     final now = DateTime.now();
     final copy = Draft(
@@ -589,9 +577,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               drafts: _drafts,
               onCreate: _showCreateSheet,
               onOpen: (draft) => unawaited(_openDraft(draft)),
-              onDelete: (draft) => unawaited(_deleteDraft(draft)),
-              onRename: (draft) => unawaited(_renameDraft(draft)),
+              onDownload: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicate: (draft) => unawaited(_duplicateDraft(draft)),
+              onDelete: (draft) => unawaited(_deleteDraft(draft)),
             ),
             const MoreScreen(),
           ],
@@ -712,47 +700,6 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
             Navigator.of(context).pop((title, w, h));
           },
           child: const Text('Create'),
-        ),
-      ],
-    );
-  }
-}
-
-class _RenameDraftDialog extends StatefulWidget {
-  const _RenameDraftDialog({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_RenameDraftDialog> createState() => _RenameDraftDialogState();
-}
-
-class _RenameDraftDialogState extends State<_RenameDraftDialog> {
-  late final _controller = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Rename draft'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: const InputDecoration(labelText: 'Design name'),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: const Text('Save'),
         ),
       ],
     );
