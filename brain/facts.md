@@ -23,6 +23,7 @@ Durable facts about me and the project. Update when something becomes true.
 - Android `applicationId`: `com.sajilodesign.app`.
 - Tests: `flutter test` (navigation, draft storage, and editor persistence).
 - Fonts: Phosphor icon fonts in `assets/fonts/`.
+- Social brand SVGs: 20 Simple Icons SVGs (~18 KB total) in `assets/social/`, rendered via `flutter_svg: ^2.6.0` in `ShareSheet` (`discord`, `facebook`, `gmail`, `googledrive`, `googlemaps`, `instagram`, `messenger`, `pinterest`, `reddit`, `snapchat`, `spotify`, `telegram`, `threads`, `tiktok`, `viber`, `whatsapp`, `x`, `youtube`, `youtubemusic`, `youtubeshorts`).
 - Distribution: sideloaded APK from GitHub Releases (no Play Store).
 - In-app updater: checks GitHub Releases at startup and when resumed
   (throttled to once an hour; "Later" snoozes reminders for 24 hours),
