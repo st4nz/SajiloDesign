@@ -94,8 +94,8 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Editor `•••` menu uses an anchored top-right white popover below the header.**
   Replaces the pink-tinted M3 `PopupMenuButton` and avoids covering the canvas from the bottom. Anchors directly under `•••` via `_moreButtonKey` with a transparent dismiss barrier, crisp white card, draft title + size readout, `Version history` (plus conditional `Select all`/`Deselect`), and live compact black `Switch` toggles for `Rulers`, `Grid`, and `Margins`.
 
-- **2026-12-24 — Grids insert directly with Canva sky/cloud/hills placeholders and locked single slots.**
-  Tapping a grid in the 3-column Elements → Grids view inserts it immediately (`gapRatio: 0.014`, `borderRadius: 0`) with no pre-insert popup. Each cell stores `gridId`, `gridCell`, and `gridSpacingRatio` and renders `CanvaPlaceholderPainter` when empty. Individual slots allow per-photo Replace, Crop, Remove BG, Corners (radius), Effects, and Transparency, cannot be resized or deleted singly, and expose a contextual **Spacing** sheet (live gap slider + whole-grid **Delete grid**).
+- **2026-12-24 — Grids insert directly with Canva sky/cloud/hills placeholders, locked single slots, and whole-grid resize.**
+  Tapping a grid in the 3-column Elements → Grids view inserts it immediately (flush outer edges, `gapRatio: 0.014` = `10` on a `0–100` Spacing scale, `borderRadius: 0`) with no pre-insert popup. Each cell stores `gridId`, `gridCell`, and `gridSpacingRatio` and renders `CanvaPlaceholderPainter` when empty. Individual slots allow per-photo Replace, Crop, Remove BG, Corners (radius), Effects, and Transparency, cannot be resized or deleted singly, and expose **Spacing** (`0–100` slider only, no Delete button) and **Grid** (selects the whole grid with an outer blue bounding box, 8 resize handles to shrink/stretch all cells together, drag-to-move, floating Duplicate/Delete pill, and clean whole-grid Deletion). Duplicating a grid assigns a fresh `gridId`.
 
 ## Format for new entries
 

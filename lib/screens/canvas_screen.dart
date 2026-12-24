@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -73,6 +74,7 @@ enum _SelKind {
   shapeStyle,
   corners,
   gridSpacing,
+  selectGrid,
   effects,
   transparency,
   position,
@@ -107,6 +109,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   bool _isZoomedIn = false;
   final ValueNotifier<double> _pageSwipeDx = ValueNotifier<double>(0);
   final Set<String> _selectedIds = {};
+  String? _wholeGridId;
   String? _cropId;
   final List<_EditorSnapshot> _undo = [];
   final List<_EditorSnapshot> _redo = [];
@@ -180,6 +183,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   void _clearSelection() {
     setState(() {
       _selectedIds.clear();
+      _wholeGridId = null;
       _cropId = null;
       _canvasSelected = false;
       _colorStripVisible = false;
@@ -194,6 +198,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _closeElementsPanel();
     setState(() {
       _selectedIds.clear();
+      _wholeGridId = null;
       _cropId = null;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
@@ -209,6 +214,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (_selectedIds.isEmpty && _cropId == null && !_canvasSelected) return;
     setState(() {
       _selectedIds.clear();
+      _wholeGridId = null;
       _cropId = null;
       _canvasSelected = false;
       _colorStripVisible = false;
@@ -398,6 +404,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     final ids = _groupMembers(e);
     setState(() {
       _canvasSelected = false;
+      _wholeGridId = null;
       if (toggle) {
         if (_selectedIds.containsAll(ids)) {
           _selectedIds.removeAll(ids);
@@ -415,6 +422,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
 
   void _selectOnly(String? id) {
     _selectedIds.clear();
+    _wholeGridId = null;
     if (id != null) {
       _selectedIds.add(id);
       _canvasSelected = false;
@@ -621,6 +629,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
+  static const double _defaultGridSpacingRatio = 0.014;
+  static const double _maxGridSpacingRatio = 0.14;
+
   /// Adds [grid] directly with default spacing and Canva-style photo slots
   /// (no pre-insert spacing/radius popup).
   void _addGrid(GridDefinition grid) {
@@ -631,7 +642,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       w,
       h,
       _newId,
-      gapRatio: 0.014,
+      gapRatio: _defaultGridSpacingRatio,
       gridId: gridId,
     );
     _mutate(() {
@@ -646,48 +657,111 @@ class _CanvasScreenState extends State<CanvasScreen> {
     });
   }
 
-  void _applyGridSpacing(String gridId, double gapRatio) {
-    final members = _elements
-        .where((e) => e.gridId == gridId && e.gridCell != null)
-        .toList();
+  List<EditorElement> _gridMembers(String gridId) => _elements
+      .where((e) => e.gridId == gridId && e.gridCell != null)
+      .toList();
+
+  /// Returns the active gridId when the whole grid (not a single photo slot)
+  /// is selected, supporting both multi-cell and single-cell grids.
+  String? get _activeWholeGridId {
+    if (_selectedIds.isEmpty || _cropId != null) return null;
+    if (_wholeGridId != null) {
+      final members = _gridMembers(_wholeGridId!);
+      if (members.isNotEmpty &&
+          _selectedIds.length == members.length &&
+          members.every((e) => _selectedIds.contains(e.id))) {
+        return _wholeGridId;
+      }
+    }
+    if (_selectedIds.length > 1) {
+      final sel = _selectionList;
+      final gid = sel.first.gridId;
+      if (gid != null && sel.every((e) => e.gridId == gid)) {
+        final members = _gridMembers(gid);
+        if (members.length == sel.length) return gid;
+      }
+    }
+    return null;
+  }
+
+  Rect? _gridFrameRect(String gridId) {
+    final members = _gridMembers(gridId);
+    if (members.isEmpty) return null;
+    var left = members.first.x;
+    var top = members.first.y;
+    var right = members.first.x + members.first.width;
+    var bottom = members.first.y + members.first.height;
+    for (final m in members.skip(1)) {
+      if (m.x < left) left = m.x;
+      if (m.y < top) top = m.y;
+      if (m.x + m.width > right) right = m.x + m.width;
+      if (m.y + m.height > bottom) bottom = m.y + m.height;
+    }
+    return Rect.fromLTRB(left, top, right, bottom);
+  }
+
+  void _selectWholeGrid(String gridId) {
+    final members = _gridMembers(gridId);
     if (members.isEmpty) return;
-    final w = _draft.width.toDouble();
-    final h = _draft.height.toDouble();
-    final gap = math.min(w, h) * gapRatio;
-    final outer = gap;
-    final innerW = w - outer * 2;
-    final innerH = h - outer * 2;
+    _closeElementsPanel();
+    setState(() {
+      _canvasSelected = false;
+      _cropId = null;
+      _colorStripVisible = false;
+      _strokeColorStripVisible = false;
+      _wholeGridId = gridId;
+      _selectedIds
+        ..clear()
+        ..addAll(members.map((e) => e.id));
+    });
+    _canvasTick.value++;
+  }
+
+  void _layoutGridInBounds(String gridId, Rect bounds, double gapRatio) {
+    final members = _gridMembers(gridId);
+    if (members.isEmpty) return;
+    final clampedW = math.max(60.0, bounds.width);
+    final clampedH = math.max(60.0, bounds.height);
+    final gap = math.min(clampedW, clampedH) * gapRatio;
     for (final cell in members) {
       final c = cell.gridCell!;
-      final left = outer + c.left * innerW + (c.left > 0.001 ? gap / 2 : 0);
-      final top = outer + c.top * innerH + (c.top > 0.001 ? gap / 2 : 0);
-      final right = outer + c.right * innerW - (c.right < 0.999 ? gap / 2 : 0);
+      final left =
+          bounds.left + c.left * clampedW + (c.left > 0.001 ? gap / 2 : 0);
+      final top = bounds.top + c.top * clampedH + (c.top > 0.001 ? gap / 2 : 0);
+      final right =
+          bounds.left + c.right * clampedW - (c.right < 0.999 ? gap / 2 : 0);
       final bottom =
-          outer + c.bottom * innerH - (c.bottom < 0.999 ? gap / 2 : 0);
+          bounds.top + c.bottom * clampedH - (c.bottom < 0.999 ? gap / 2 : 0);
       cell.x = left;
       cell.y = top;
-      cell.width = (right - left).clamp(24.0, w);
-      cell.height = (bottom - top).clamp(24.0, h);
+      cell.width = (right - left).clamp(16.0, clampedW);
+      cell.height = (bottom - top).clamp(16.0, clampedH);
       cell.gridSpacingRatio = gapRatio;
     }
   }
 
-  void _deleteGrid(String gridId) {
-    _mutate(() {
-      _draft = _draft.copyWith(
-        elements: _elements.where((e) => e.gridId != gridId).toList(),
-      );
-      _selectedIds.clear();
-      _cropId = null;
-      _colorStripVisible = false;
-      _strokeColorStripVisible = false;
-    });
+  void _applyGridSpacing(String gridId, double gapRatio) {
+    final bounds = _gridFrameRect(gridId);
+    if (bounds == null) return;
+    _layoutGridInBounds(gridId, bounds, gapRatio);
   }
 
-  Future<void> _openGridSpacingSheet(EditorElement slot) async {
-    final gridId = slot.gridId;
-    if (gridId == null) return;
-    var gapRatio = (slot.gridSpacingRatio ?? 0.014).clamp(0.0, 0.06);
+  void _resizeGrid(String gridId, Rect newBounds) {
+    final members = _gridMembers(gridId);
+    if (members.isEmpty) return;
+    final gapRatio = members.first.gridSpacingRatio ?? _defaultGridSpacingRatio;
+    _updateGesture(() => _layoutGridInBounds(gridId, newBounds, gapRatio));
+  }
+
+  Future<void> _openGridSpacingSheet(String gridId) async {
+    final members = _gridMembers(gridId);
+    if (members.isEmpty) return;
+    final currentRatio =
+        (members.first.gridSpacingRatio ?? _defaultGridSpacingRatio).clamp(
+          0.0,
+          _maxGridSpacingRatio,
+        );
+    var spacing = (currentRatio / _maxGridSpacingRatio) * 100.0;
     _startGesture();
     await showModalBottomSheet<void>(
       context: context,
@@ -702,7 +776,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -729,31 +803,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
                   const SizedBox(height: 8),
                   EditorSlider(
                     label: 'Spacing',
-                    valueText: '${(gapRatio * 100).round()}%',
-                    value: gapRatio,
+                    valueText: '${spacing.round()}',
+                    value: spacing,
                     min: 0,
-                    max: 0.06,
+                    max: 100,
                     onChanged: (v) {
-                      setSheetState(() => gapRatio = v);
-                      _updateGesture(() => _applyGridSpacing(gridId, v));
+                      setSheetState(() => spacing = v);
+                      final ratio = (v / 100.0) * _maxGridSpacingRatio;
+                      _updateGesture(() => _applyGridSpacing(gridId, ratio));
                     },
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.of(sheetContext).pop();
-                      _endGesture();
-                      _deleteGrid(gridId);
-                    },
-                    icon: const Icon(PhosphorIconsRegular.trash, size: 18),
-                    label: const Text('Delete grid'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFD62828),
-                      side: const BorderSide(color: Color(0xFFFCA5A5)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -958,6 +1016,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         elements: _elements.where((e) => !_selectedIds.contains(e.id)).toList(),
       );
       _selectedIds.clear();
+      _wholeGridId = null;
       _cropId = null;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
@@ -968,6 +1027,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// the 'More' sheet both render from this list (filtered by [_barKinds] and
   /// [_sheetKinds]), so the two can never disagree about what applies.
   List<_SelKind> _selectionKinds() {
+    if (_activeWholeGridId != null) {
+      return const [
+        _SelKind.gridSpacing,
+        _SelKind.layers,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
     if (_selectedIds.length > 1) {
       return const [
         _SelKind.group,
@@ -987,8 +1057,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
     final isGridSlot = el.gridId != null;
     if (isGridSlot) {
       // Single grid slots cannot be deleted or resized individually; users can
-      // replace/crop/adjust corner radius/effects per photo and adjust spacing
-      // for the entire grid from the contextual bar.
+      // replace/crop/adjust corner radius/effects per photo, tweak spacing, or
+      // tap Grid to select, resize, move, duplicate, or delete the whole grid.
       return [
         _SelKind.replace,
         if (el.imagePath != null && el.imagePath!.isNotEmpty) ...[
@@ -997,6 +1067,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         ],
         _SelKind.corners,
         _SelKind.gridSpacing,
+        _SelKind.selectGrid,
         _SelKind.effects,
         _SelKind.transparency,
         _SelKind.layers,
@@ -1044,6 +1115,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _SelKind.shapeStyle,
     _SelKind.corners,
     _SelKind.gridSpacing,
+    _SelKind.selectGrid,
     _SelKind.effects,
     _SelKind.transparency,
     _SelKind.position,
@@ -1200,7 +1272,18 @@ class _CanvasScreenState extends State<CanvasScreen> {
           _SelKind.gridSpacing => EditorBarAction(
             icon: PhosphorIconsRegular.squaresFour,
             label: 'Spacing',
-            onTap: () => _openGridSpacingSheet(el!),
+            onTap: () {
+              final gid = _activeWholeGridId ?? el?.gridId;
+              if (gid != null) _openGridSpacingSheet(gid);
+            },
+          ),
+          _SelKind.selectGrid => EditorBarAction(
+            icon: PhosphorIconsRegular.selectionForeground,
+            label: 'Grid',
+            onTap: () {
+              final gid = el?.gridId;
+              if (gid != null) _selectWholeGrid(gid);
+            },
           ),
           _SelKind.effects => EditorBarAction(
             icon: Icons.tune_rounded,
@@ -1365,6 +1448,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 _openCornersSheet(el!);
               },
             ),
+            _SelKind.gridSpacing => MoreAction(
+              icon: PhosphorIconsRegular.squaresFour,
+              label: 'Spacing',
+              onTap: () {
+                close();
+                final gid = _activeWholeGridId ?? el?.gridId;
+                if (gid != null) _openGridSpacingSheet(gid);
+              },
+            ),
             _SelKind.nudge => MoreAction(
               icon: Icons.control_camera,
               label: 'Nudge',
@@ -1433,8 +1525,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
   /// the current selection, or null when nothing is selected or cropping.
   Rect? _selectionPillRect(double scale, double canvasWidth) {
     if (_selectedIds.isEmpty || _cropId != null) return null;
-    // Grid slots cannot be individually deleted or duplicated.
-    if (_selectedIds.length == 1 && _selected?.gridId != null) return null;
+    // Individual grid slots cannot be deleted or duplicated; selecting the
+    // whole grid re-enables the action pill.
+    if (_selectedIds.length == 1 &&
+        _selected?.gridId != null &&
+        _activeWholeGridId == null) {
+      return null;
+    }
     Rect? bounds;
     for (final e in _elements) {
       if (!_selectedIds.contains(e.id)) continue;
@@ -1474,6 +1571,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _mutate(() {
       var nextZ = _elements.map((e) => e.zIndex).reduce(math.max) + 1;
       final groupIds = <String, String>{};
+      final gridIds = <String, String>{};
       final copies = <EditorElement>[];
       for (final e in sel) {
         final copy = e.copy(id: _newId())
@@ -1484,12 +1582,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
         if (group != null) {
           copy.groupId = groupIds.putIfAbsent(group, _newId);
         }
+        final grid = copy.gridId;
+        if (grid != null) {
+          copy.gridId = gridIds.putIfAbsent(grid, () => 'grid_${_newId()}');
+        }
         copies.add(copy);
       }
       _draft = _draft.copyWith(elements: [..._elements, ...copies]);
       _selectedIds
         ..clear()
         ..addAll(copies.map((c) => c.id));
+      if (_wholeGridId != null) {
+        _wholeGridId = gridIds[_wholeGridId!];
+      }
     });
   }
 
@@ -2785,6 +2890,34 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                         _canvasTick.value++;
                                                       },
                                                     ),
+                                                // Whole-grid bounding box + resize handles so users can
+                                                // shrink or scale every cell of a grid together.
+                                                if (!_exporting &&
+                                                    _activeWholeGridId != null)
+                                                  () {
+                                                    final gid =
+                                                        _activeWholeGridId!;
+                                                    final bounds =
+                                                        _gridFrameRect(gid);
+                                                    if (bounds == null) {
+                                                      return const SizedBox.shrink();
+                                                    }
+                                                    return _GridResizeOverlay(
+                                                      key: ValueKey(
+                                                        'grid-overlay-$gid',
+                                                      ),
+                                                      bounds: bounds,
+                                                      scale: scale,
+                                                      origin: origin,
+                                                      getZoomScale:
+                                                          _currentZoomScale,
+                                                      onResize: (r) =>
+                                                          _resizeGrid(gid, r),
+                                                      onGestureStart:
+                                                          _startGesture,
+                                                      onGestureEnd: _endGesture,
+                                                    );
+                                                  }(),
                                                 // Subtle stage veil outside the artboard so users see
                                                 // overhanging elements clearly while knowing the exact crop.
                                                 if (!_exporting) ...[
@@ -3513,6 +3646,219 @@ class _NewPagePeekCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: Color(0xFF111214),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _GridHandle {
+  topLeft,
+  top,
+  topRight,
+  right,
+  bottomRight,
+  bottom,
+  bottomLeft,
+  left,
+}
+
+class _GridResizeOverlay extends StatefulWidget {
+  const _GridResizeOverlay({
+    super.key,
+    required this.bounds,
+    required this.scale,
+    required this.origin,
+    required this.getZoomScale,
+    required this.onResize,
+    required this.onGestureStart,
+    required this.onGestureEnd,
+  });
+
+  final Rect bounds;
+  final double scale;
+  final Offset origin;
+  final double Function() getZoomScale;
+  final ValueChanged<Rect> onResize;
+  final VoidCallback onGestureStart;
+  final VoidCallback onGestureEnd;
+
+  @override
+  State<_GridResizeOverlay> createState() => _GridResizeOverlayState();
+}
+
+class _GridResizeOverlayState extends State<_GridResizeOverlay> {
+  static const double _pad = 20;
+  static const double _hit = 36;
+  static const double _minSize = 60;
+  static const Color _accent = Color(0xFF2563EB);
+
+  Rect _dragBounds = Rect.zero;
+  double _startAspect = 1;
+
+  double get _effScale => widget.scale * widget.getZoomScale();
+
+  void _startResize() {
+    _dragBounds = widget.bounds;
+    _startAspect = widget.bounds.height <= 0
+        ? 1.0
+        : widget.bounds.width / widget.bounds.height;
+    widget.onGestureStart();
+  }
+
+  void _dragHandle(_GridHandle h, DragUpdateDetails details) {
+    final dx = details.delta.dx / _effScale;
+    final dy = details.delta.dy / _effScale;
+    final b = _dragBounds;
+    Rect next;
+    switch (h) {
+      case _GridHandle.topLeft:
+        final w = (b.right - (b.left + dx)).clamp(_minSize, 10000.0);
+        final ht = (w / _startAspect).clamp(_minSize, 10000.0);
+        final rw = ht * _startAspect;
+        next = Rect.fromLTRB(b.right - rw, b.bottom - ht, b.right, b.bottom);
+      case _GridHandle.topRight:
+        final w = ((b.right + dx) - b.left).clamp(_minSize, 10000.0);
+        final ht = (w / _startAspect).clamp(_minSize, 10000.0);
+        final rw = ht * _startAspect;
+        next = Rect.fromLTRB(b.left, b.bottom - ht, b.left + rw, b.bottom);
+      case _GridHandle.bottomLeft:
+        final w = (b.right - (b.left + dx)).clamp(_minSize, 10000.0);
+        final ht = (w / _startAspect).clamp(_minSize, 10000.0);
+        final rw = ht * _startAspect;
+        next = Rect.fromLTRB(b.right - rw, b.top, b.right, b.top + ht);
+      case _GridHandle.bottomRight:
+        final w = ((b.right + dx) - b.left).clamp(_minSize, 10000.0);
+        final ht = (w / _startAspect).clamp(_minSize, 10000.0);
+        final rw = ht * _startAspect;
+        next = Rect.fromLTRB(b.left, b.top, b.left + rw, b.top + ht);
+      case _GridHandle.top:
+        final top = math.min(b.top + dy, b.bottom - _minSize);
+        next = Rect.fromLTRB(b.left, top, b.right, b.bottom);
+      case _GridHandle.bottom:
+        final bottom = math.max(b.bottom + dy, b.top + _minSize);
+        next = Rect.fromLTRB(b.left, b.top, b.right, bottom);
+      case _GridHandle.left:
+        final left = math.min(b.left + dx, b.right - _minSize);
+        next = Rect.fromLTRB(left, b.top, b.right, b.bottom);
+      case _GridHandle.right:
+        final right = math.max(b.right + dx, b.left + _minSize);
+        next = Rect.fromLTRB(b.left, b.top, right, b.bottom);
+    }
+    _dragBounds = next;
+    widget.onResize(next);
+  }
+
+  Widget _handle(
+    _GridHandle h,
+    double left,
+    double top, {
+    bool pill = false,
+    bool vertical = false,
+  }) {
+    final Widget visual = pill
+        ? Container(
+            width: vertical ? 7 : 22,
+            height: vertical ? 22 : 7,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: _accent, width: 1.8),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.16),
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+          )
+        : Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: _accent, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+          );
+
+    return Positioned(
+      left: left - _hit / 2,
+      top: top - _hit / 2,
+      width: _hit,
+      height: _hit,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          gestureSettings: const DeviceGestureSettings(touchSlop: 4),
+        ),
+        child: GestureDetector(
+          key: ValueKey('grid-resize-${h.name}'),
+          behavior: HitTestBehavior.opaque,
+          dragStartBehavior: DragStartBehavior.down,
+          onPanStart: (_) => _startResize(),
+          onPanUpdate: (d) => _dragHandle(h, d),
+          onPanEnd: (_) => widget.onGestureEnd(),
+          child: Center(child: visual),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget.bounds.width * widget.scale;
+    final h = widget.bounds.height * widget.scale;
+    final left = widget.origin.dx + widget.bounds.left * widget.scale - _pad;
+    final top = widget.origin.dy + widget.bounds.top * widget.scale - _pad;
+    return Positioned(
+      left: left,
+      top: top,
+      width: w + _pad * 2,
+      height: h + _pad * 2,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: _pad,
+            top: _pad,
+            width: w,
+            height: h,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: _accent, width: 2),
+                ),
+              ),
+            ),
+          ),
+          _handle(_GridHandle.topLeft, _pad, _pad),
+          _handle(_GridHandle.topRight, _pad + w, _pad),
+          _handle(_GridHandle.bottomLeft, _pad, _pad + h),
+          _handle(_GridHandle.bottomRight, _pad + w, _pad + h),
+          _handle(_GridHandle.top, _pad + w / 2, _pad, pill: true),
+          _handle(_GridHandle.bottom, _pad + w / 2, _pad + h, pill: true),
+          _handle(
+            _GridHandle.left,
+            _pad,
+            _pad + h / 2,
+            pill: true,
+            vertical: true,
+          ),
+          _handle(
+            _GridHandle.right,
+            _pad + w,
+            _pad + h / 2,
+            pill: true,
+            vertical: true,
           ),
         ],
       ),

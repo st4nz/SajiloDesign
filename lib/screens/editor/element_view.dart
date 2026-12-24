@@ -245,8 +245,6 @@ class ElementViewState extends State<ElementView> {
     }
     if (details.pointerCount < 2) {
       _sizing = false;
-      // Individual photo slots stay locked to their grid cell.
-      if (e.gridId != null) return;
       if (widget.selectionCount > 1) {
         widget.onMoveSelection(
           Offset(
@@ -256,6 +254,8 @@ class ElementViewState extends State<ElementView> {
         );
         return;
       }
+      // Individual photo slots stay locked to their grid cell.
+      if (e.gridId != null) return;
       // Track the unsnapped pointer position so engaging a guide never glues
       // the element in place on subsequent small drag deltas.
       _dragRawX += details.focalPointDelta.dx / effScale;

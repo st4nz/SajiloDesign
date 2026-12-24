@@ -196,21 +196,18 @@ class GridDefinition {
   }) {
     final gap =
         (canvasWidth < canvasHeight ? canvasWidth : canvasHeight) * gapRatio;
-    final outer = gap;
-    final innerW = canvasWidth - outer * 2;
-    final innerH = canvasHeight - outer * 2;
     final resolvedGridId = gridId;
 
     return [
       for (var i = 0; i < cells.length; i++)
         () {
           final c = cells[i];
-          final left = outer + c.left * innerW + (c.left > 0.001 ? gap / 2 : 0);
-          final top = outer + c.top * innerH + (c.top > 0.001 ? gap / 2 : 0);
+          final left = c.left * canvasWidth + (c.left > 0.001 ? gap / 2 : 0);
+          final top = c.top * canvasHeight + (c.top > 0.001 ? gap / 2 : 0);
           final right =
-              outer + c.right * innerW - (c.right < 0.999 ? gap / 2 : 0);
+              c.right * canvasWidth - (c.right < 0.999 ? gap / 2 : 0);
           final bottom =
-              outer + c.bottom * innerH - (c.bottom < 0.999 ? gap / 2 : 0);
+              c.bottom * canvasHeight - (c.bottom < 0.999 ? gap / 2 : 0);
           return EditorElement(
             id: newId(),
             type: ElementType.image,
@@ -220,8 +217,8 @@ class GridDefinition {
             gridSpacingRatio: gapRatio,
             x: left,
             y: top,
-            width: (right - left).clamp(24.0, canvasWidth),
-            height: (bottom - top).clamp(24.0, canvasHeight),
+            width: (right - left).clamp(16.0, canvasWidth),
+            height: (bottom - top).clamp(16.0, canvasHeight),
             color: const Color(0xFFC5EBFF),
             text: '',
           );

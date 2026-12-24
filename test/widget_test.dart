@@ -1626,12 +1626,34 @@ void main() {
         findsNothing,
       );
 
-      // Spacing sheet adjusts gap and offers whole-grid Delete grid.
+      // Spacing sheet uses 0-100 scale and has no Delete grid button inside.
       await tester.tap(find.byTooltip('Spacing'));
       await tester.pumpAndSettle();
       expect(find.text('Grid spacing'), findsOneWidget);
-      expect(find.text('Delete grid'), findsOneWidget);
-      await tester.tap(find.text('Delete grid'));
+      expect(find.text('10'), findsOneWidget);
+      expect(find.text('Delete grid'), findsNothing);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      // Selecting the whole grid exposes outer resize handles & Delete pill.
+      await tester.tap(find.byTooltip('Grid'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ElementActionPill), findsOneWidget);
+      final brHandle = find.byKey(const ValueKey('grid-resize-bottomRight'));
+      expect(brHandle, findsOneWidget);
+      final beforeBounds = tester.getRect(
+        find.byKey(const ValueKey('grid-resize-bottomRight')),
+      );
+      await tester.drag(brHandle, const Offset(-80, -80));
+      await tester.pumpAndSettle();
+      final afterBounds = tester.getRect(
+        find.byKey(const ValueKey('grid-resize-bottomRight')),
+      );
+      expect(afterBounds.center.dx, lessThan(beforeBounds.center.dx - 40));
+      expect(afterBounds.center.dy, lessThan(beforeBounds.center.dy - 40));
+
+      // Deleting the whole grid removes every slot.
+      await tester.tap(find.byTooltip('Delete'));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Spacing'), findsNothing);
       expect(tester.takeException(), isNull);
