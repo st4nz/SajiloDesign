@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/editor_element.dart';
 import 'templates/marriage_templates.dart';
+import 'templates/resume_templates.dart';
 import 'templates/news_templates.dart';
 
 class CanvasPreset {
@@ -121,4 +122,8 @@ const templateCategories = <String>[
 ];
 
 /// Starter templates (populated from exact user-provided layouts).
-final templates = <TemplateItem>[...newsTemplates, ...marriageTemplates];
+final templates = <TemplateItem>[
+  ...newsTemplates,
+  ...marriageTemplates,
+  ...resumeTemplates,
+];
