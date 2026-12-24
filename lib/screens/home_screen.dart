@@ -5,6 +5,7 @@ import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../services/template_suggestions.dart';
+import '../widgets/category_tile.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
@@ -249,7 +250,7 @@ class HomeScreen extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, i) {
                 final category = templateCategories[i];
-                return _CategoryTile(
+                return CategoryTile(
                   label: category,
                   imageAsset: categoryImage(category),
                   icon: categoryIcon(category),
@@ -858,80 +859,6 @@ class _QuickSizeChip extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall?.copyWith(
                 fontSize: 10,
-                height: 1.2,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.label,
-    required this.imageAsset,
-    required this.icon,
-    required this.tint,
-    required this.onTap,
-  });
-
-  final String label;
-  final String? imageAsset;
-  final IconData icon;
-  final Color tint;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 90,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: 90,
-              height: 90,
-              decoration: BoxDecoration(
-                color: tint.withValues(alpha: .10),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: Colors.black.withValues(alpha: .06),
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: .05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(17),
-                child: imageAsset != null
-                    ? Image.asset(
-                        imageAsset!,
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.cover,
-                      )
-                    : Center(child: Icon(icon, color: tint, size: 32)),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
                 height: 1.2,
               ),
             ),

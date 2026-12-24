@@ -3,6 +3,8 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../data/catalog.dart';
 import '../icons/phosphor_icons.dart';
+import '../widgets/category_tile.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -22,8 +24,15 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
+  final _searchCtrl = TextEditingController();
   String _query = '';
   String _category = 'All';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   String get _activeCategory => widget.selectedCategory ?? _category;
 
@@ -37,14 +46,13 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   List<String> get _categories => [
-    'All',
     ...{...templateCategories, for (final t in templates) t.category},
   ];
 
-  List<TemplateItem> get _results {
+  Map<String, List<TemplateItem>> get _groupedResults {
     final q = _query.trim().toLowerCase();
     final activeCategory = _activeCategory;
-    return templates.where((t) {
+    final filtered = templates.where((t) {
       final matchQuery =
           q.isEmpty ||
           t.name.toLowerCase().contains(q) ||
@@ -52,68 +60,136 @@ class _SearchScreenState extends State<SearchScreen> {
           t.sizeLabel.contains(q);
       final matchCat = activeCategory == 'All' || t.category == activeCategory;
       return matchQuery && matchCat;
-    }).toList();
+    });
+
+    final grouped = <String, List<TemplateItem>>{};
+    for (final cat in _categories) {
+      final items = filtered.where((t) => t.category == cat).toList();
+      if (items.isNotEmpty) grouped[cat] = items;
+    }
+    return grouped;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final results = _results;
+    final activeCategory = _activeCategory;
+    final grouped = _groupedResults;
+
     return SafeArea(
       bottom: false,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
         children: [
           Text('Templates', style: theme.textTheme.headlineMedium),
-          const SizedBox(height: 2),
-          Text(
-            'Ready-to-edit layouts for News & Sports.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          const SizedBox(height: 16),
+
+          // Solid-glass search bar using bundled Phosphor icon.
+          GlassSurface(
+            borderRadius: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: Row(
+              children: [
+                Icon(
+                  PhosphorIconsRegular.magnifyingGlass,
+                  size: 19,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _searchCtrl,
+                    onChanged: (v) => setState(() => _query = v),
+                    style: theme.textTheme.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: 'Search templates',
+                      filled: false,
+                      isDense: true,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+                if (_query.isNotEmpty)
+                  GestureDetector(
+                    onTap: () {
+                      _searchCtrl.clear();
+                      setState(() => _query = '');
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
-          GlassSearchBar(
-            placeholder: 'Search templates',
-            surfaceStyle: GlassSurfaceStyle.solid,
-            onChanged: (v) => setState(() => _query = v),
+          const SizedBox(height: 22),
+
+          // Browse categories matching Home.
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Browse categories',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (activeCategory != 'All')
+                TextButton(
+                  onPressed: () => _selectCategory('All'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.onSurface,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    'All',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           SizedBox(
-            height: 38,
+            height: 136,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _categories.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, i) {
-                final c = _categories[i];
-                final selected = c == _activeCategory;
-                return ChoiceChip(
-                  label: Text(c),
-                  selected: selected,
-                  onSelected: (_) => _selectCategory(c),
-                  showCheckmark: false,
-                  labelStyle: TextStyle(
-                    fontFamily: 'Poppins',
-                    color: selected
-                        ? theme.colorScheme.onPrimary
-                        : theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12.5,
-                  ),
-                  selectedColor: theme.colorScheme.primary,
-                  backgroundColor: Colors.white.withValues(alpha: .88),
-                  side: BorderSide.none,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                final category = _categories[i];
+                final isSelected = category == activeCategory;
+                return CategoryTile(
+                  label: category,
+                  imageAsset: categoryImage(category),
+                  icon: categoryIcon(category),
+                  tint: categoryTint(category),
+                  selected: isSelected,
+                  onTap: () => _selectCategory(isSelected ? 'All' : category),
                 );
               },
             ),
           ),
-          const SizedBox(height: 20),
-          if (results.isEmpty)
+          const SizedBox(height: 22),
+
+          // Category sections with horizontally scrollable template rails.
+          if (grouped.isEmpty)
             GlassContainer.card(
               surfaceStyle: GlassSurfaceStyle.solid,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 44),
@@ -128,9 +204,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   Text(
                     _query.trim().isNotEmpty
                         ? 'No templates match "${_query.trim()}".'
-                        : _activeCategory == 'All'
+                        : activeCategory == 'All'
                         ? 'No templates yet.'
-                        : 'No $_activeCategory templates yet.',
+                        : 'No $activeCategory templates yet.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
@@ -140,29 +216,36 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             )
           else
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: results.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 16,
-                childAspectRatio: .68,
+            for (final entry in grouped.entries) ...[
+              Text(
+                entry.key,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              itemBuilder: (context, i) => _TemplateGridTile(
-                template: results[i],
-                onTap: () => widget.onUseTemplate(results[i]),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 248,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: entry.value.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 14),
+                  itemBuilder: (context, i) => _TemplateCard(
+                    template: entry.value[i],
+                    onTap: () => widget.onUseTemplate(entry.value[i]),
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(height: 26),
+            ],
         ],
       ),
     );
   }
 }
 
-class _TemplateGridTile extends StatelessWidget {
-  const _TemplateGridTile({required this.template, required this.onTap});
+class _TemplateCard extends StatelessWidget {
+  const _TemplateCard({required this.template, required this.onTap});
   final TemplateItem template;
   final VoidCallback onTap;
 
@@ -171,42 +254,46 @@ class _TemplateGridTile extends StatelessWidget {
     final theme = Theme.of(context);
     return GestureDetector(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: .07),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: TemplatePreview(
-                template: template,
-                borderRadius: BorderRadius.circular(16),
+      child: SizedBox(
+        width: 156,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .07),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: TemplatePreview(
+                  template: template,
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 9),
-          Text(
-            template.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall,
-          ),
-          const SizedBox(height: 1),
-          Text(
-            '${template.category} · ${template.sizeLabel}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
+            const SizedBox(height: 9),
+            Text(
+              template.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 1),
+            Text(
+              '${template.category} · ${template.sizeLabel}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
       ),
     );
   }

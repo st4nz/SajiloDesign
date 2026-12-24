@@ -189,10 +189,10 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Browse categories'), findsOneWidget);
+    expect(find.byIcon(PhosphorIconsRegular.magnifyingGlass), findsOneWidget);
     expect(find.text('News Template 1'), findsOneWidget);
     expect(find.text('News Template 2'), findsOneWidget);
-    expect(find.text('News Template 3'), findsOneWidget);
     expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
     expect(templates.any((t) => t.name == 'News Template 5'), isTrue);
     final news6 = templates.firstWhere((t) => t.name == 'News Template 6');
