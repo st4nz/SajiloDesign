@@ -9,6 +9,86 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
+### Added
+
+- **color:** Show each extracted photo color as Color 1, Color 2... (01a43f1)
+- **color:** Extract photo colors and suggest across all color pickers (7e05aea)
+- **image:** Add reusable 14-tool image editing suite (06366c0)
+- **editor:** Dock contextual panels above bottom bar with active state (962f3c2)
+- **ui:** Replace sliders with custom Canva-inspired SajiloSlider (86b7b81)
+- **grids:** Select whole grid on insert and first tap, slot on second tap (28aefd3)
+- **grids:** Add whole-grid resize, 0-100 spacing slider, remove delete from spacing (10dcdea)
+- **grids:** Direct Canva-style grids with locked slots and spacing control (365ffad)
+- **branding:** Update launcher icons and animated crimson splash screen (4862034)
+- **elements:** Use custom 512px art tiles for Shapes, Photos, and Grids (901e2b0)
+- **editor:** Anchor View options popover below header more button (155a9e7)
+- **editor:** Redesign View options menu as modern bottom sheet (db86b2b)
+- **share:** Render 20 bundled social SVG logos with flutter_svg (300f2b5)
+- **export:** Stronger PDF compression, PDF icon, and modern download UI (f50a69c)
+- **export:** Redesign download sheet with file type picker and black CTA (d014152)
+- **editor:** Add searchable social share sheet with bottom download button (48afe39)
+- **editor:** Move undo/redo left, add quick download and complete sheet (c95b804)
+- **editor:** Add whole-canvas selection, multi-page swipe, and pages overview (23cb2a5)
+- **editor:** Make element drags buttery smooth and allow pasteboard bleed (0feebfc)
+- **editor:** Hide undo and redo until history exists (58c0cb1)
+- **editor:** Redesign canvas screen with red gradient header (116150e)
+- **gallery:** Add custom Camera roll sheet for + and editor tool (c2d390a)
+- **fonts:** Add live custom preview text in My fonts (b21b0f8)
+- **ui:** Share EmptyStateView across all empty and no-match views (8535d54)
+- **more:** Add empty-state illustrations for Trash and My uploads (9cd3a3c)
+- **more:** Match sub-pages to Templates morphing header and grid (eaf9e21)
+- **more:** Open dedicated pages and add update check in About (a8dd373)
+- **more:** Add minimalist menu with assets, trash, and support (251a968)
+- **library:** Unify draft options button/sheet and add search header (5e5bab6)
+- **nav:** Move drafts into Library and replace Drafts tab with More (414cb89)
+- **home:** Morph SajiloDesign wordmark into pinned header on scroll (af6d009)
+- **templates:** Morph large title and search into pinned header (b15191d)
+- **templates:** Show compact header with search button on scroll (fb9ed09)
+- **templates:** Redesign tab with Phosphor search, categories, and rails (79b3dbf)
+- **home:** Reorder sections and unify plain See all links (947cc90)
+- **home:** Open draft actions sheet with download, copy, and delete (5ad36a4)
+- **home:** Redesign recent drafts as a horizontal preview rail (14b74c9)
+- **home:** Redesign categories and quick sizes as image strips (820a4ed)
+
+### Changed
+
+- **editor:** Widen contextual bar spacing and use specific image icons (eb2fd8b)
+- Revert "feat(editor): dock contextual panels above bottom bar with active state" (de0f7c0)
+- **ui:** Match SajiloSlider to reference with brand red (8f02f00)
+- **ui:** Unify all sliders on liquid_glass_widgets GlassSlider (55a73f3)
+- **media:** Reuse CameraRollSheet for all photo picking (6e310ad)
+- **elements:** Switch category tiles to full-bleed Canva-style JPGs (689ec8f)
+- **editor:** Refine View options popover alignment, weights, and toggles (80df36f)
+- **share:** Make bottom download button black with white text (b138c8b)
+- **editor:** Blend bottom toolbar with stage and lift padding (c04dd3f)
+- **more:** Showcase empty-state illustrations with halo and motion (7bce165)
+- **ui:** Remove all SnackBar toasts and align More with app design (f78015a)
+- **templates:** Drive compact header transition from scroll offset (398363c)
+- **home:** Remove category count badge from section header (18a36e2)
+
+### Fixed
+
+- **elements:** Replace GlassSearchBar with TextField and Phosphor icon (fd4abe0)
+- **grids:** Clamp placeholder cloud width for narrow recent tiles (21ff117)
+- **share:** Clean 4-column grid, single handle, and Android installed-app filtering (a2d25bf)
+- **more:** Wrap About sheet body in Material for InkWell (4e87c0f)
+- **templates:** Stop search bar from overlapping title in header (65d92e2)
+
+### Performance
+
+- **templates:** Eliminate scroll jitter in compact header transition (dc07f34)
+
+### Documentation
+
+- **agents:** Require updating brain/ when new facts or decisions arise (0517b33)
+- **brain:** Record redesign decisions, navigation, and toast ban (59631b3)
+
+### Maintenance
+
+- **repo:** Ignore local agent skill and drop stray root images (91d122f)
+
 ## [0.4.0] - 2026-12-23
 
 ### Added
@@ -288,6 +368,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.5.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.5.0
 [0.4.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.4.0
 [0.3.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.3.0
 [0.2.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.2.0
