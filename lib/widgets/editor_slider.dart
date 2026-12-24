@@ -41,10 +41,10 @@ class SajiloSlider extends StatefulWidget {
 }
 
 class _SajiloSliderState extends State<SajiloSlider> {
-  static const double _trackHeight = 4.0;
-  static const double _thumbRadius = 10.0;
-  static const double _activeThumbRadius = 12.0;
-  static const double _barHeight = 40.0;
+  static const double _trackHeight = 8.0;
+  static const double _thumbRadius = 13.5;
+  static const double _activeThumbRadius = 15.0;
+  static const double _barHeight = 42.0;
 
   bool _dragging = false;
   double? _lastSnapped;
@@ -134,14 +134,14 @@ class _SajiloSliderState extends State<SajiloSlider> {
     final bipolar =
         defaultFraction != null && widget.min < 0 && widget.max > 0;
     final activeColor = enabled
-        ? const Color(0xFF111214)
+        ? const Color(0xFFD62828)
         : const Color(0xFF9CA3AF);
     final inactiveColor = enabled
-        ? const Color(0xFFE5E7EB)
+        ? const Color(0xFFE6E8EC)
         : const Color(0xFFF1F2F4);
     final thumbBorder = enabled
-        ? const Color(0xFF111214)
-        : const Color(0xFF9CA3AF);
+        ? const Color(0xFFD1D5DB)
+        : const Color(0xFFE5E7EB);
 
     final step = widget.divisions != null && widget.divisions! > 0
         ? _range / widget.divisions!
@@ -279,6 +279,15 @@ class _SajiloSliderPainter extends CustomPainter {
       canvas.drawRRect(fillRect, Paint()..color = activeColor);
     }
 
+    // Subtle end-cap dot inside the right rounded tip of the inactive track.
+    if (fraction < 0.96) {
+      canvas.drawCircle(
+        Offset(endX - trackHeight / 2, cy),
+        2.1,
+        Paint()..color = const Color(0xFF757A82),
+      );
+    }
+
     // Subtle default-value tick notch (Canva-style anchor).
     if (defaultFraction != null) {
       final tickX = startX + usable * defaultFraction!;
@@ -291,7 +300,7 @@ class _SajiloSliderPainter extends CustomPainter {
       );
     }
 
-    // Crisp thumb with soft halo while dragging.
+    // Clean white thumb with hairline gray border and soft shadow.
     final center = Offset(thumbX, cy);
     if (dragging) {
       canvas.drawCircle(
@@ -302,18 +311,18 @@ class _SajiloSliderPainter extends CustomPainter {
     }
     canvas.drawShadow(
       Path()..addOval(Rect.fromCircle(center: center, radius: thumbRadius)),
-      Colors.black.withValues(alpha: 0.22),
-      dragging ? 4 : 2.5,
+      Colors.black.withValues(alpha: 0.20),
+      dragging ? 5 : 3.5,
       true,
     );
     canvas.drawCircle(center, thumbRadius, Paint()..color = Colors.white);
     canvas.drawCircle(
       center,
-      thumbRadius - 1,
+      thumbRadius - 0.6,
       Paint()
         ..color = thumbBorderColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0,
+        ..strokeWidth = 1.2,
     );
   }
 
