@@ -18,6 +18,7 @@ import '../models/editor_element.dart';
 import '../services/bg_removal_service.dart';
 import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
+import '../services/image_palette_service.dart';
 import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
@@ -26,6 +27,7 @@ import '../widgets/download_complete_sheet.dart';
 import '../widgets/editor_slider.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/image_tools/image_adjust_sheet.dart';
+import '../widgets/image_tools/image_colors_sheet.dart';
 import '../widgets/image_tools/image_filters_sheet.dart';
 import '../widgets/image_tools/image_flip_sheet.dart';
 import '../widgets/image_tools/image_shadow_sheet.dart';
@@ -71,6 +73,7 @@ enum _SelKind {
   textAlign,
   textStyle,
   replace,
+  photoColors,
   adjust,
   crop,
   imageFit,
@@ -163,6 +166,39 @@ class _CanvasScreenState extends State<CanvasScreen> {
     // Snapshot the design as opened so its original state is restorable.
     _saveQueue = _saveQueue.then((_) => VersionStore.record(_draft));
     _loadUploads();
+    unawaited(_syncPhotoColors());
+  }
+
+  List<Color> get _canvasPhotoColors {
+    final paths = [
+      for (final e in _elements)
+        if (e.type == ElementType.image &&
+            e.imagePath != null &&
+            e.imagePath!.isNotEmpty)
+          e.imagePath!,
+    ];
+    return ImagePaletteService.combine(paths);
+  }
+
+  Future<void> _syncPhotoColors() async {
+    final paths = <String>{
+      for (final e in _elements)
+        if (e.type == ElementType.image &&
+            e.imagePath != null &&
+            e.imagePath!.isNotEmpty)
+          e.imagePath!,
+      if (_backgroundImagePath != null && _backgroundImagePath!.isNotEmpty)
+        _backgroundImagePath!,
+    };
+    var changed = false;
+    for (final p in paths) {
+      if (ImagePaletteService.cached(p) == null) {
+        await ImagePaletteService.extractFromPath(p);
+        changed = true;
+      }
+    }
+    ImagePaletteService.activeCanvasColors = ImagePaletteService.combine(paths);
+    if (changed && mounted) setState(() {});
   }
 
   @override
@@ -323,6 +359,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _guides = const [];
     _zoom.value = Matrix4.identity();
     _isZoomedIn = false;
+    unawaited(_syncPhotoColors());
   }
 
   void _switchToPage(int index) {
@@ -900,6 +937,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _mutate(() {
       el.imagePath = path;
     });
+    unawaited(_syncPhotoColors());
   }
 
   Future<void> _removeBackground(EditorElement el) async {
@@ -954,6 +992,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
         imagePath: path,
       ),
     );
+    unawaited(_syncPhotoColors());
   }
 
   void _applyTemplate(TemplateItem template, {bool keepExisting = false}) {
@@ -1011,6 +1050,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
     });
+    unawaited(_syncPhotoColors());
   }
 
   /// Everything the current selection can do, in display order. The bar and
@@ -1051,6 +1091,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       final hasImage = el.imagePath != null && el.imagePath!.isNotEmpty;
       return [
         _SelKind.replace,
+        if (hasImage) _SelKind.photoColors,
         _SelKind.adjust,
         if (hasImage) ...[_SelKind.removeBg, _SelKind.pixelEraser],
         _SelKind.filters,
@@ -1070,6 +1111,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       final hasImage = el.imagePath != null && el.imagePath!.isNotEmpty;
       return [
         _SelKind.replace,
+        if (hasImage) _SelKind.photoColors,
         _SelKind.adjust,
         if (hasImage) ...[_SelKind.removeBg, _SelKind.pixelEraser],
         _SelKind.filters,
@@ -1123,6 +1165,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _SelKind.font,
     _SelKind.textStyle,
     _SelKind.replace,
+    _SelKind.photoColors,
     _SelKind.adjust,
     _SelKind.crop,
     _SelKind.removeBg,
@@ -1151,6 +1194,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
     _SelKind.textAlign,
     _SelKind.textStyle,
     _SelKind.replace,
+    _SelKind.photoColors,
     _SelKind.adjust,
     _SelKind.crop,
     _SelKind.imageFit,
@@ -1269,6 +1313,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
             icon: Icons.photo_library_outlined,
             label: 'Replace',
             onTap: () => _replaceImage(el!),
+          ),
+          _SelKind.photoColors => EditorBarAction(
+            icon: Icons.palette_outlined,
+            label: 'Colors',
+            glyph: PhotoColorsGlyph(
+              colors: el!.imagePath == null
+                  ? const []
+                  : (ImagePaletteService.cached(el.imagePath!) ?? const []),
+            ),
+            onTap: () => _openPhotoColorsSheet(el),
           ),
           _SelKind.adjust => EditorBarAction(
             icon: Icons.tune_rounded,
@@ -1458,6 +1512,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
               onTap: () {
                 close();
                 _replaceImage(el!);
+              },
+            ),
+            _SelKind.photoColors => MoreAction(
+              icon: Icons.palette_outlined,
+              label: 'Colors',
+              onTap: () {
+                close();
+                _openPhotoColorsSheet(el!);
               },
             ),
             _SelKind.adjust => MoreAction(
@@ -1811,6 +1873,25 @@ class _CanvasScreenState extends State<CanvasScreen> {
     );
   }
 
+  Future<void> _openPhotoColorsSheet(EditorElement el) async {
+    final path = el.imagePath;
+    if (path == null || path.isEmpty) return;
+    final colors = await ImagePaletteService.extractFromPath(path);
+    if (!mounted) return;
+    await _syncPhotoColors();
+    if (!mounted) return;
+    await ImageColorsSheet.show(
+      context,
+      colors: colors,
+      onSetBackground: (c) => _mutate(() {
+        _background = c;
+        _backgroundGradientEnd = null;
+        _backgroundImagePath = null;
+      }),
+      onSetBorder: (c) => _mutate(() => _applyStrokeColor(el, c)),
+    );
+  }
+
   Future<void> _openPixelEraser(EditorElement el) async {
     final path = el.imagePath;
     if (path == null || path.isEmpty) return;
@@ -1820,6 +1901,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       el.imagePath = erasedPath;
     });
     await _loadUploads();
+    unawaited(_syncPhotoColors());
   }
 
   void _openNudgeSheet(EditorElement el) {
@@ -3323,6 +3405,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                       bottom: 0,
                                       child: ColorSwatchStrip(
                                         current: _selected!.color,
+                                        suggestedColors: _canvasPhotoColors,
                                         onPick: (c) => _mutate(() {
                                           _selected!.color = c;
                                           _selected!.gradientEndColor = null;
@@ -3350,6 +3433,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                         current:
                                             _selected!.strokeColor ??
                                             const Color(0xFF111214),
+                                        suggestedColors: _canvasPhotoColors,
                                         onPick: (c) => _mutate(
                                           () =>
                                               _applyStrokeColor(_selected!, c),

@@ -81,6 +81,49 @@ class ShadowGlyph extends StatelessWidget {
   }
 }
 
+/// Custom contextual-bar icon for Photo colors: a tiny cluster of real
+/// extracted colors from the selected photo.
+class PhotoColorsGlyph extends StatelessWidget {
+  const PhotoColorsGlyph({super.key, required this.colors});
+
+  final List<Color> colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = colors.isEmpty
+        ? const [Color(0xFFD62828), Color(0xFF2563EB), Color(0xFFF59E0B)]
+        : colors.take(3).toList();
+    return SizedBox(
+      width: 28,
+      height: 24,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          for (var i = 0; i < shown.length; i++)
+            Positioned(
+              left: i * 6.0 + 1,
+              child: Container(
+                width: 15,
+                height: 15,
+                decoration: BoxDecoration(
+                  color: shown[i],
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.16),
+                      blurRadius: 2,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CheckerGlyphPainter extends CustomPainter {
   const _CheckerGlyphPainter();
 

@@ -52,6 +52,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-24 — Reusable 14-tool image editing suite (`lib/widgets/image_tools/`).**
   Image contextual bar order: Replace (`CameraRollSheet`), Adjust (`ImageAdjustSheet`: Reset, Auto adjust, 13 params with `SajiloSlider` above strip), BG remover (`BgRemovalOverlay` animated scan beam on image, zero toast, Undo restores), Pixel eraser (`PixelEraserScreen`: Erase/Restore, brush size slider, Undo/Redo/Reset, PNG saved to `uploads/`), Filters (`ImageFiltersSheet`: real image thumbnails), Crop (darkened margin veil + 4 side edge handles), Flip (`ImageFlipSheet`), Style (reused `EffectsSheet`), Corners (reused `CornersSheet` with polygon `Sides` hidden on images), Shadow (`ImageShadowSheet`: None + 7 presets + Blur slider), Transparency, Layers, Position, Nudge. Extended `EditorElement` with backwards-compatible JSON fields (`highlights`, `shadows`, `whites`, `blacks`, `vibrance`, `sharpness`, `clarity`, `cropLeft/Top/Right/Bottom`).
 
+- **2026-12-24 — Offline dominant-color extraction via `ImagePaletteService`.**
+  Uses the already-bundled `image: ^4.13.1` package (downsampled to `48px`, skips alpha, saturation-boosted quantization, Euclidean distance `>= 52`, cached per path). Publishes `ImagePaletteService.activeCanvasColors` so **every** `ColorPickerSheet` and `ColorSwatchStrip` suggests colors from images on the canvas automatically. Selecting an image also shows a **Colors** action (`PhotoColorsGlyph`) opening `ImageColorsSheet` (Set BG, Set border, Copy hex with inline checkmark).
+
 - **2026-12-23 — Position panel uses Arrange / Align / Advanced tabs.**
   Because the reference separates layer order, canvas alignment, and the
   numeric width/height/ratio/x/y/rotate fields instead of stacking every

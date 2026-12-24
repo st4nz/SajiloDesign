@@ -11,6 +11,7 @@ class ColorSwatchStrip extends StatelessWidget {
     required this.onPick,
     required this.onTransparent,
     required this.onExpand,
+    this.suggestedColors = const [],
     super.key,
   });
 
@@ -18,6 +19,7 @@ class ColorSwatchStrip extends StatelessWidget {
   final void Function(Color color) onPick;
   final VoidCallback onTransparent;
   final VoidCallback onExpand;
+  final List<Color> suggestedColors;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +72,12 @@ class ColorSwatchStrip extends StatelessWidget {
                   selected: true,
                   onTap: onExpand,
                 ),
+                for (final c in suggestedColors)
+                  _Swatch(
+                    tooltip: 'Photo color',
+                    color: c,
+                    onTap: () => onPick(c),
+                  ),
                 _Swatch(
                   tooltip: 'White',
                   color: Colors.white,

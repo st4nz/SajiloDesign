@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/editor_element.dart';
+import '../services/image_palette_service.dart';
 import 'checkerboard.dart';
 import 'shape_painter.dart';
 
@@ -27,6 +28,7 @@ class ColorPickerSheet extends StatefulWidget {
     this.allowGradient = true,
     this.allowGradientStyle = true,
     this.title,
+    this.suggestedColors,
     this.onColorChanged,
     this.onGestureStart,
     this.onGestureEnd,
@@ -44,6 +46,9 @@ class ColorPickerSheet extends StatefulWidget {
   /// Optional fixed title; when null the current color's name is shown.
   final String? title;
 
+  /// Optional override palette; falls back to [ImagePaletteService.activeCanvasColors].
+  final List<Color>? suggestedColors;
+
   /// Called on every change so the canvas can live-preview the color.
   final void Function(ColorSelection selection)? onColorChanged;
   final VoidCallback? onGestureStart;
@@ -57,6 +62,7 @@ class ColorPickerSheet extends StatefulWidget {
     bool allowGradient = true,
     bool allowGradientStyle = true,
     String? title,
+    List<Color>? suggestedColors,
     void Function(ColorSelection selection)? onColorChanged,
     VoidCallback? onGestureStart,
     VoidCallback? onGestureEnd,
@@ -81,6 +87,7 @@ class ColorPickerSheet extends StatefulWidget {
           allowGradient: allowGradient,
           allowGradientStyle: allowGradientStyle,
           title: title,
+          suggestedColors: suggestedColors,
           onColorChanged: onColorChanged,
           onGestureStart: onGestureStart,
           onGestureEnd: onGestureEnd,
@@ -246,6 +253,45 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
               const SizedBox(height: 12),
             ] else
               const SizedBox(height: 8),
+            if ((widget.suggestedColors ??
+                    ImagePaletteService.activeCanvasColors)
+                .isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text('Photo colors', style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final c
+                        in (widget.suggestedColors ??
+                            ImagePaletteService.activeCanvasColors))
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: GestureDetector(
+                          onTap: () {
+                            widget.onGestureStart?.call();
+                            _setActive(HSVColor.fromColor(c));
+                            widget.onGestureEnd?.call();
+                          },
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: c,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.black.withValues(alpha: 0.16),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             _modeToggle(),
             if (widget.allowGradient && _gradient) ...[
               const SizedBox(height: 16),
