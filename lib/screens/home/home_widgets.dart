@@ -300,63 +300,47 @@ class _SuggestedTemplateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 156,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Container(
-                    width: double.infinity,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: .07),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: TemplatePreview(
-                      template: template,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+    return SizedBox(
+      width: 156,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          GestureDetector(
+            onTap: onTap,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.black.withValues(alpha: .06),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .07),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
                   ),
-                  if (onToggleFavorite != null)
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: FavoriteTemplateButton(
-                        isFavorite: isFavorite,
-                        onTap: onToggleFavorite!,
-                      ),
-                    ),
                 ],
               ),
+              child: TemplatePreview(
+                template: template,
+                borderRadius: BorderRadius.circular(15),
+              ),
             ),
-            const SizedBox(height: 9),
-            Text(
-              template.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall,
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: TemplateOptionsButton(
+              onTap: () => showTemplateOptionsSheet(
+                context,
+                template: template,
+                isFavorite: isFavorite,
+                onUseTemplate: onTap,
+                onToggleFavorite: onToggleFavorite,
+              ),
             ),
-            const SizedBox(height: 1),
-            Text(
-              '${template.category} · ${template.sizeLabel}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

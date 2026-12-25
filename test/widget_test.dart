@@ -168,6 +168,8 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Templates you might like'), findsOneWidget);
+    expect(find.text('News Template 1'), findsNothing);
+    expect(find.byTooltip('Template options'), findsWidgets);
     await tester.scrollUntilVisible(
       find.text('Browse template categories'),
       250,
@@ -229,6 +231,8 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Templates you might like'), findsOneWidget);
+    expect(find.text('News Template 1'), findsNothing);
+    expect(find.byTooltip('Template options'), findsWidgets);
 
     await tester.tap(
       find

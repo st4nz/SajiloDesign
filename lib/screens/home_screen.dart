@@ -8,8 +8,8 @@ import '../models/draft.dart';
 import '../services/template_suggestions.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/draft_options_sheet.dart';
-import '../widgets/favorite_template_button.dart';
 import '../widgets/glass_surface.dart';
+import '../widgets/template_options_sheet.dart';
 import '../widgets/template_preview.dart';
 
 part 'home/home_widgets.dart';
@@ -261,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
                 else
                   SizedBox(
-                    height: 248,
+                    height: 198,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: suggested.length,
