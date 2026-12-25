@@ -9,8 +9,13 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
 ### Added
 
+- **editor:** Add layer blend modes with zero-cost normal path (3752f08)
+- **text:** Add curved arc text painter and Curve slider (4b9a67b)
+- **editor:** Show live rotation angle badge while rotating elements (3bb0ab7)
 - **pages:** Redesign overview grid and require full magnetic pull to add page (4397b69)
 - **export:** Add multi-page PDF export and page selector (11c0095)
 - **editor:** Add Copy/Paste style and one-tap Tidy up alignment (db6b079)
@@ -25,6 +30,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Changed
 
+- **pages:** Extract pure CanvasPageOps with unit tests (a1ce42e)
 - **editor:** Extract CanvasHistoryController and add unit tests (e405f82)
 - **color:** Split painters and knobs from color_picker_sheet (5d5819e)
 - **home:** Split header and cards from home_screen (1fc3a24)
@@ -38,6 +44,8 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Fixed
 
+- **editor:** Fix More actions grid, Lock icon, pill overlap, and edge handles (86153d2)
+- **pages:** Prevent bottom pill overflow and add overview goldens (2131821)
 - **nav:** Shrink bottom bar icon size and use lighter regular strokes (b505144)
 - **library:** Open gallery picker from empty state Create a design button (c64b3b4)
 
@@ -49,6 +57,7 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ### Documentation
 
+- **changelog:** Update Unreleased notes from conventional commits (cf32e5d)
 - **brain:** Sync facts and decision log with v0.5.0 and recent changes (b1b2752)
 
 ### Maintenance
@@ -415,6 +424,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.6.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.0
 [0.5.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.5.0
 [0.4.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.4.0
 [0.3.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.3.0
