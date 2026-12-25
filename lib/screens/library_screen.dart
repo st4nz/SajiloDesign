@@ -36,6 +36,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
   String _query = '';
+  late List<Draft> _sortedDrafts = _sortDrafts(widget.drafts);
+
+  static List<Draft> _sortDrafts(List<Draft> drafts) =>
+      [...drafts]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+  @override
+  void didUpdateWidget(covariant LibraryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.drafts != widget.drafts) {
+      _sortedDrafts = _sortDrafts(widget.drafts);
+    }
+  }
 
   Future<void> _jumpToSearch() async {
     if (_scrollCtrl.hasClients && _scrollCtrl.offset > 0) {
@@ -60,8 +72,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final q = _query.trim().toLowerCase();
-    final recentDrafts = [...widget.drafts]
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final recentDrafts = _sortedDrafts;
     final filtered = q.isEmpty
         ? recentDrafts
         : recentDrafts.where((d) {
