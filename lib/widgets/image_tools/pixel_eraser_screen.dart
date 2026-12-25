@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -71,17 +72,21 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
       }
       final file = File(widget.imagePath);
       if (!await file.exists()) {
-        setState(() => _loadError = 'Image file not found.');
+        if (mounted) setState(() => _loadError = 'Image file not found.');
         return;
       }
       final bytes = await file.readAsBytes();
       final codec = await ui.instantiateImageCodec(bytes);
-      final frame = await codec.getNextFrame();
-      if (!mounted) {
-        frame.image.dispose();
-        return;
+      try {
+        final frame = await codec.getNextFrame();
+        if (!mounted) {
+          frame.image.dispose();
+          return;
+        }
+        setState(() => _image = frame.image);
+      } finally {
+        codec.dispose();
       }
-      setState(() => _image = frame.image);
     } catch (e) {
       if (mounted) setState(() => _loadError = 'Could not load image: $e');
     }
@@ -153,10 +158,15 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
       final canvas = Canvas(recorder);
       _paintErased(canvas, Size(w, h), img, _strokes);
       final picture = recorder.endRecording();
-      final rendered = await picture.toImage(img.width, img.height);
-      final data = await rendered.toByteData(format: ui.ImageByteFormat.png);
-      picture.dispose();
-      rendered.dispose();
+      ui.Image? rendered;
+      ByteData? data;
+      try {
+        rendered = await picture.toImage(img.width, img.height);
+        data = await rendered.toByteData(format: ui.ImageByteFormat.png);
+      } finally {
+        picture.dispose();
+        rendered?.dispose();
+      }
       if (data == null) throw StateError('PNG encoding failed');
       final base = await getApplicationDocumentsDirectory();
       final dir = Directory('${base.path}/uploads');
