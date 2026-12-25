@@ -6,7 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../data/catalog.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/empty_state_view.dart';
-import '../widgets/favorite_template_button.dart';
+import '../widgets/template_options_sheet.dart';
 import '../widgets/template_preview.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -215,7 +215,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
-                      height: 248,
+                      height: 198,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         physics: const BouncingScrollPhysics(),
@@ -539,64 +539,48 @@ class _TemplateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return SizedBox(
       width: 156,
       child: Stack(
+        fit: StackFit.expand,
         children: [
           _PressScale(
             child: GestureDetector(
               onTap: onTap,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      height: double.infinity,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: .07),
-                            blurRadius: 14,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: TemplatePreview(
-                        template: template,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.black.withValues(alpha: .06),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .07),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
                     ),
-                  ),
-                  const SizedBox(height: 9),
-                  Text(
-                    template.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    '${template.category} · ${template.sizeLabel}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
+                  ],
+                ),
+                child: TemplatePreview(
+                  template: template,
+                  borderRadius: BorderRadius.circular(15),
+                ),
               ),
             ),
           ),
-          if (onToggleFavorite != null)
-            Positioned(
-              top: 8,
-              right: 8,
-              child: FavoriteTemplateButton(
+          Positioned(
+            top: 8,
+            right: 8,
+            child: TemplateOptionsButton(
+              onTap: () => showTemplateOptionsSheet(
+                context,
+                template: template,
                 isFavorite: isFavorite,
-                onTap: onToggleFavorite!,
+                onUseTemplate: onTap,
+                onToggleFavorite: onToggleFavorite,
               ),
             ),
+          ),
         ],
       ),
     );

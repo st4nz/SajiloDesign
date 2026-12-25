@@ -24,30 +24,48 @@ void main() {
     expect(await TemplateFavoritesStore.load(), isEmpty);
   });
 
-  testWidgets('SearchScreen heart toggles template favorite', (tester) async {
-    TemplateItem? toggled;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SearchScreen(
-            onUseTemplate: (_) {},
-            onToggleFavoriteTemplate: (t) => toggled = t,
+  testWidgets(
+    'SearchScreen hides template metadata and toggles favorite from more menu',
+    (tester) async {
+      final first = templates.first;
+      TemplateItem? toggled;
+      TemplateItem? opened;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SearchScreen(
+              onUseTemplate: (t) => opened = t,
+              onToggleFavoriteTemplate: (t) => toggled = t,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    final heart = find.byTooltip('Save to favorites').first;
-    final gesture = await tester.startGesture(tester.getCenter(heart));
-    await tester.pump(const Duration(milliseconds: 120));
-    final scales = tester.widgetList<AnimatedScale>(find.byType(AnimatedScale));
-    expect(scales.every((s) => s.scale == 1.0), isTrue);
-    await gesture.up();
-    await tester.pumpAndSettle();
+      expect(find.text(first.name), findsNothing);
+      expect(find.text('${first.category} · ${first.sizeLabel}'), findsNothing);
+      expect(find.byTooltip('Save to favorites'), findsNothing);
 
-    expect(toggled, isNotNull);
-  });
+      final more = find.byTooltip('Template options').first;
+      final gesture = await tester.startGesture(tester.getCenter(more));
+      await tester.pump(const Duration(milliseconds: 120));
+      final scales = tester.widgetList<AnimatedScale>(
+        find.byType(AnimatedScale),
+      );
+      expect(scales.every((s) => s.scale == 1.0), isTrue);
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(find.text(first.name), findsOneWidget);
+      expect(find.text('Customize this template'), findsOneWidget);
+      expect(find.text('Preview template'), findsOneWidget);
+
+      await tester.tap(find.text('Save to favorites'));
+      await tester.pumpAndSettle();
+      expect(toggled?.key, first.key);
+      expect(opened, isNull);
+    },
+  );
 
   testWidgets(
     'LibraryScreen shows Saved templates even with no drafts and toggles off',

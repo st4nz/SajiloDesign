@@ -252,8 +252,9 @@ void main() {
       find.byKey(const ValueKey('templates_search_bar')),
     );
     expect(titleRect.bottom, lessThan(searchRect.top));
-    expect(find.text('News Template 1'), findsOneWidget);
-    expect(find.text('News Template 2'), findsOneWidget);
+    expect(find.text('News Template 1'), findsNothing);
+    expect(find.text('News Template 2'), findsNothing);
+    expect(find.byTooltip('Template options'), findsWidgets);
     expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
     expect(templates.any((t) => t.name == 'News Template 5'), isTrue);
     final news6 = templates.firstWhere((t) => t.name == 'News Template 6');
@@ -314,7 +315,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).last, const Offset(0, -300));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('News Template 1').last);
+    await tester.tap(find.byTooltip('Template options').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Customize this template'));
     await tester.pumpAndSettle();
     expect(find.textContaining('तपाईंको मुख्य समाचार'), findsOneWidget);
     expect(
