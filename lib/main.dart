@@ -870,29 +870,29 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
       style: const TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        color: Color(0xFFA1A1AA),
+        color: Color(0xFF6B7280),
         letterSpacing: 0.2,
       ),
     ),
   );
 
-  InputDecoration _darkInputDecoration({String? hintText}) {
+  InputDecoration _inputDecoration({String? hintText}) {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFF27272E)),
+      borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
     );
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: Color(0xFF52525B)),
+      hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
       filled: true,
-      fillColor: const Color(0xFF16161A),
+      fillColor: const Color(0xFFF9FAFB),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: border,
       enabledBorder: border,
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Colors.white, width: 1.2),
+        borderSide: const BorderSide(color: Color(0xFF111214), width: 1.2),
       ),
     );
   }
@@ -912,12 +912,12 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
         : '$clampedW × $clampedH px · ${CanvasUnit.dpi.round()} DPI';
 
     return Dialog(
-      backgroundColor: const Color(0xFF0A0A0C),
+      backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
-        side: const BorderSide(color: Color(0xFF232329)),
+        side: const BorderSide(color: Color(0xFFECEEF1)),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
@@ -932,32 +932,31 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                 style: TextStyle(
                   fontSize: 21,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: Color(0xFF111214),
                   letterSpacing: -0.3,
                 ),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Choose dimensions and unit for your design',
-                style: TextStyle(fontSize: 13, color: Color(0xFF8E8E98)),
+                style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
               ),
               const SizedBox(height: 24),
               _buildFieldLabel('Title'),
               TextField(
                 key: const Key('custom_size_title'),
                 controller: _titleCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
-                cursorColor: Colors.white,
-                decoration: _darkInputDecoration(hintText: 'Custom design'),
+                style: const TextStyle(color: Color(0xFF111214), fontSize: 15),
+                cursorColor: const Color(0xFF111214),
+                decoration: _inputDecoration(hintText: 'Custom design'),
               ),
               const SizedBox(height: 22),
               _buildFieldLabel('Unit'),
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF16161A),
+                  color: const Color(0xFFF3F4F6),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF232329)),
                 ),
                 child: Row(
                   children: [
@@ -974,6 +973,17 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                                   ? Colors.white
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(10),
+                              boxShadow: _unit == unit
+                                  ? [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.08,
+                                        ),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 1),
+                                      ),
+                                    ]
+                                  : null,
                             ),
                             child: Text(
                               unit.label,
@@ -984,8 +994,8 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                                 color: _unit == unit
-                                    ? const Color(0xFF0A0A0C)
-                                    : const Color(0xFF9CA3AF),
+                                    ? const Color(0xFF111214)
+                                    : const Color(0xFF6B7280),
                               ),
                             ),
                           ),
@@ -1011,12 +1021,12 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                             decimal: true,
                           ),
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: Color(0xFF111214),
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
-                          cursorColor: Colors.white,
-                          decoration: _darkInputDecoration(),
+                          cursorColor: const Color(0xFF111214),
+                          decoration: _inputDecoration(),
                           onChanged: (_) => setState(() {
                             _lastWPx = _parsePx(_wCtrl.text, _lastWPx);
                           }),
@@ -1038,12 +1048,12 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                             decimal: true,
                           ),
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: Color(0xFF111214),
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
-                          cursorColor: Colors.white,
-                          decoration: _darkInputDecoration(),
+                          cursorColor: const Color(0xFF111214),
+                          decoration: _inputDecoration(),
                           onChanged: (_) => setState(() {
                             _lastHPx = _parsePx(_hCtrl.text, _lastHPx);
                           }),
@@ -1060,12 +1070,14 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                   vertical: 11,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF141418),
+                  color: wasClamped
+                      ? theme.colorScheme.error.withValues(alpha: 0.06)
+                      : const Color(0xFFF9FAFB),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: wasClamped
-                        ? theme.colorScheme.error.withValues(alpha: 0.45)
-                        : const Color(0xFF232329),
+                        ? theme.colorScheme.error.withValues(alpha: 0.35)
+                        : const Color(0xFFECEEF1),
                   ),
                 ),
                 child: Row(
@@ -1074,8 +1086,8 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                       LucideIcons.ruler,
                       size: 14,
                       color: wasClamped
-                          ? const Color(0xFFF87171)
-                          : const Color(0xFF8E8E98),
+                          ? theme.colorScheme.error
+                          : const Color(0xFF6B7280),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -1085,8 +1097,8 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                           color: wasClamped
-                              ? const Color(0xFFF87171)
-                              : const Color(0xFFA1A1AA),
+                              ? theme.colorScheme.error
+                              : const Color(0xFF4B5563),
                         ),
                       ),
                     ),
@@ -1102,8 +1114,8 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
                         style: TextButton.styleFrom(
-                          backgroundColor: const Color(0xFF1C1C22),
-                          foregroundColor: Colors.white,
+                          backgroundColor: const Color(0xFFF3F4F6),
+                          foregroundColor: const Color(0xFF111214),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
