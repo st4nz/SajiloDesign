@@ -306,136 +306,175 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 66),
+
+                  // Centered greeting headline above the search bar.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(text: 'What are you '),
+                          TextSpan(
+                            text: 'designing',
+                            style: TextStyle(
+                              color: theme.colorScheme.primary,
+                              decoration: TextDecoration.underline,
+                              decorationStyle: TextDecorationStyle.wavy,
+                              decorationColor: theme.colorScheme.primary,
+                              decorationThickness: 2,
+                            ),
+                          ),
+                          const TextSpan(text: ' today?'),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontSize: 24,
+                        height: 1.22,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+
+          // Live inline search across drafts, templates, and elements.
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            sliver: SliverToBoxAdapter(
+              child: AnimatedContainer(
+                key: const ValueKey('home_search_bar'),
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                constraints: const BoxConstraints(minHeight: 54),
+                padding: const EdgeInsets.fromLTRB(18, 2, 10, 2),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: _searchFocused
+                        ? const Color(0x47111827)
+                        : const Color(0x14111827),
+                    width: _searchFocused ? 1.25 : 1.0,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(
+                        0xFF111827,
+                      ).withValues(alpha: _searchFocused ? 0.09 : 0.06),
+                      blurRadius: _searchFocused ? 28 : 22,
+                      offset: const Offset(0, 8),
+                    ),
+                    BoxShadow(
+                      color: const Color(0xFF111827).withValues(alpha: 0.03),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      LucideIcons.search,
+                      size: 20,
+                      color: _searchFocused
+                          ? const Color(0xFF111827)
+                          : const Color(0xFF6B7280),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Stack(
+                        alignment: Alignment.centerLeft,
+                        children: [
+                          Positioned.fill(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: RotatingSearchHint(
+                                controller: _searchCtrl,
+                                hints: homeSearchHints,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontSize: 15,
+                                  color: const Color(0xFF6B7280),
+                                ),
+                              ),
+                            ),
+                          ),
+                          TextField(
+                            controller: _searchCtrl,
+                            focusNode: _searchFocus,
+                            textInputAction: TextInputAction.search,
+                            onChanged: (v) => setState(() {
+                              _query = v;
+                              if (v.trim().isEmpty) {
+                                _filter = _HomeSearchFilter.all;
+                              }
+                            }),
+                            onSubmitted: (v) => unawaited(_recordSearch(v)),
+                            onTapOutside: (_) =>
+                                FocusScope.of(context).unfocus(),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 15,
+                              color: const Color(0xFF111827),
+                            ),
+                            decoration: const InputDecoration(
+                              filled: false,
+                              isDense: true,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              contentPadding: EdgeInsets.symmetric(
+                                vertical: 15,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_query.isNotEmpty)
+                      GestureDetector(
+                        onTap: () {
+                          _searchCtrl.clear();
+                          setState(() {
+                            _query = '';
+                            _filter = _HomeSearchFilter.all;
+                          });
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          margin: const EdgeInsets.only(left: 6),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFF3F4F6),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            LucideIcons.x,
+                            size: 15,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                      )
+                    else
+                      const SizedBox(width: 8),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                const SizedBox(height: 66),
-
-                // Centered greeting headline above the search bar.
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        const TextSpan(text: 'What are you '),
-                        TextSpan(
-                          text: 'designing',
-                          style: TextStyle(
-                            color: theme.colorScheme.primary,
-                            decoration: TextDecoration.underline,
-                            decorationStyle: TextDecorationStyle.wavy,
-                            decorationColor: theme.colorScheme.primary,
-                            decorationThickness: 2,
-                          ),
-                        ),
-                        const TextSpan(text: ' today?'),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontSize: 24,
-                      height: 1.22,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-
-                // Live inline search across both drafts and templates.
-                Container(
-                  key: const ValueKey('home_search_bar'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: Colors.black.withValues(alpha: 0.06),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        LucideIcons.search,
-                        size: 19,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Stack(
-                          alignment: Alignment.centerLeft,
-                          children: [
-                            Positioned.fill(
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: RotatingSearchHint(
-                                  controller: _searchCtrl,
-                                  hints: homeSearchHints,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            TextField(
-                              controller: _searchCtrl,
-                              focusNode: _searchFocus,
-                              textInputAction: TextInputAction.search,
-                              onChanged: (v) => setState(() {
-                                _query = v;
-                                if (v.trim().isEmpty) {
-                                  _filter = _HomeSearchFilter.all;
-                                }
-                              }),
-                              onSubmitted: (v) => unawaited(_recordSearch(v)),
-                              onTapOutside: (_) =>
-                                  FocusScope.of(context).unfocus(),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurface,
-                              ),
-                              decoration: const InputDecoration(
-                                filled: false,
-                                isDense: true,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (_query.isNotEmpty)
-                        GestureDetector(
-                          onTap: () {
-                            _searchCtrl.clear();
-                            setState(() {
-                              _query = '';
-                              _filter = _HomeSearchFilter.all;
-                            });
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Icon(
-                              LucideIcons.x,
-                              size: 18,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
                 if (!isSearching &&
                     _searchFocused &&
                     _recentSearches.isNotEmpty) ...[
