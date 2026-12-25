@@ -300,7 +300,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
                       children: [
                         _ModePill(
                           key: const ValueKey('eraser-mode-erase'),
-                          icon: LucideIcons.ban,
+                          icon: LucideIcons.eraser,
                           label: 'Erase',
                           selected: _eraseMode,
                           onTap: () => setState(() => _eraseMode = true),

@@ -310,13 +310,12 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             onTap: () => _openImageAdjustSheet(el!),
           ),
           _SelKind.pixelEraser => EditorBarAction(
-            icon: LucideIcons.ban,
+            icon: LucideIcons.eraser,
             label: 'Eraser',
-            glyph: const EraserGlyph(),
             onTap: () => _openPixelEraser(el!),
           ),
           _SelKind.filters => EditorBarAction(
-            icon: LucideIcons.wandSparkles,
+            icon: LucideIcons.aperture,
             label: 'Filters',
             onTap: () => _openImageFiltersSheet(el!),
           ),
@@ -381,7 +380,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             onTap: () => _showTransparencySheet(el!),
           ),
           _SelKind.position => EditorBarAction(
-            icon: LucideIcons.move,
+            icon: LucideIcons.layoutPanelTop,
             label: 'Position',
             onTap: () => _showAlignSheet(el!),
           ),
@@ -512,7 +511,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.pixelEraser => MoreAction(
-              icon: LucideIcons.ban,
+              icon: LucideIcons.eraser,
               label: 'Eraser',
               onTap: () {
                 close();
@@ -520,7 +519,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.filters => MoreAction(
-              icon: LucideIcons.wandSparkles,
+              icon: LucideIcons.aperture,
               label: 'Filters',
               onTap: () {
                 close();
