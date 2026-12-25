@@ -36,10 +36,12 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
         final pdfPages =
             <({Uint8List jpegBytes, int widthPx, int heightPx})>[];
         for (final pageIdx in targetPages) {
+          if (!mounted) throw StateError('Editor closed during export.');
           if (_pageIndex != pageIdx) {
             _applyState(() => _loadPageIntoActive(pageIdx));
           }
           await WidgetsBinding.instance.endOfFrame;
+          if (!mounted) throw StateError('Editor closed during export.');
           final boundary =
               _canvasKey.currentContext?.findRenderObject()
                   as RenderRepaintBoundary?;
@@ -57,11 +59,13 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
         return CanvasExporter.buildMultiPagePdf(pdfPages);
       }
 
+      if (!mounted) throw StateError('Editor closed during export.');
       final onlyPage = targetPages.first;
       if (_pageIndex != onlyPage) {
         _applyState(() => _loadPageIntoActive(onlyPage));
       }
       await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) throw StateError('Editor closed during export.');
       final boundary =
           _canvasKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
