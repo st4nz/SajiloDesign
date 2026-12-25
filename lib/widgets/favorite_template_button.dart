@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Floating rounded-square favorite toggle matching [DraftOptionsButton].
+/// Compact translucent circular favorite toggle for template previews.
 class FavoriteTemplateButton extends StatelessWidget {
   const FavoriteTemplateButton({
     super.key,
@@ -17,33 +17,22 @@ class FavoriteTemplateButton extends StatelessWidget {
     final theme = Theme.of(context);
     return Tooltip(
       message: isFavorite ? 'Remove from favorites' : 'Save to favorites',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(11),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .09),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Material(
-          color: isFavorite ? const Color(0xFFFEE2E2) : Colors.white,
-          borderRadius: BorderRadius.circular(11),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(11),
-            child: SizedBox(
-              width: 34,
-              height: 34,
-              child: Icon(
-                LucideIcons.heart,
-                size: 18,
-                color: isFavorite
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurface,
-              ),
+      child: Material(
+        color: isFavorite
+            ? Colors.white.withValues(alpha: .94)
+            : Colors.black.withValues(alpha: .36),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 28,
+            height: 28,
+            child: Icon(
+              LucideIcons.heart,
+              size: 15,
+              color: isFavorite ? theme.colorScheme.primary : Colors.white,
             ),
           ),
         ),
