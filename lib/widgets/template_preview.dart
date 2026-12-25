@@ -99,53 +99,57 @@ class DesignPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sorted = [...elements]..sort((a, b) => a.zIndex.compareTo(b.zIndex));
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: Container(
-        color: backgroundColor,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final scaleX = constraints.maxWidth / width;
-            final scaleY = constraints.maxHeight / height;
-            final scale = scaleX < scaleY ? scaleX : scaleY;
-            final offsetX = (constraints.maxWidth - width * scale) / 2;
-            final offsetY = (constraints.maxHeight - height * scale) / 2;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned(
-                  left: offsetX,
-                  top: offsetY,
-                  width: width * scale,
-                  height: height * scale,
-                  child: ClipRect(
-                    child: Stack(
-                      children: [
-                        for (final e in sorted)
-                          if (e.visible)
-                            Positioned(
-                              left: e.x * scale,
-                              top: e.y * scale,
-                              width: e.width * scale,
-                              height: e.height * scale,
-                              child: Transform.rotate(
-                                angle: e.rotation,
-                                child: Opacity(
-                                  opacity: e.opacity.clamp(0.0, 1.0),
-                                  child: _PreviewLayer(
-                                    element: e,
-                                    scale: scale,
-                                  ),
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: Container(
+          color: backgroundColor,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final scaleX = constraints.maxWidth / width;
+              final scaleY = constraints.maxHeight / height;
+              final scale = scaleX < scaleY ? scaleX : scaleY;
+              final offsetX = (constraints.maxWidth - width * scale) / 2;
+              final offsetY = (constraints.maxHeight - height * scale) / 2;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned(
+                    left: offsetX,
+                    top: offsetY,
+                    width: width * scale,
+                    height: height * scale,
+                    child: ClipRect(
+                      child: Stack(
+                        children: [
+                          for (final e in sorted)
+                            if (e.visible)
+                              Positioned(
+                                left: e.x * scale,
+                                top: e.y * scale,
+                                width: e.width * scale,
+                                height: e.height * scale,
+                                child: Transform.rotate(
+                                  angle: e.rotation,
+                                  child: e.opacity >= 0.999
+                                      ? _PreviewLayer(element: e, scale: scale)
+                                      : Opacity(
+                                          opacity: e.opacity.clamp(0.0, 1.0),
+                                          child: _PreviewLayer(
+                                            element: e,
+                                            scale: scale,
+                                          ),
+                                        ),
                                 ),
                               ),
-                            ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
