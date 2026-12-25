@@ -9,6 +9,20 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-25
+
+### Fixed
+
+- **text:** Prevent stale blur callback from closing reopened inline edit (09c609f)
+- **grids:** Assign fresh gridId when duplicating a single grid element (675d4bd)
+- **android:** Catch missing install-unknown-apps Settings activity (c26756c)
+- **history:** Detect extraPages changes and guard corrupt snapshots (d5e17b9)
+- **gallery:** Avoid clearing pagination flag for a newly selected album (1e80d29)
+- **updater:** Clean partial APKs and handle install permission prompt (5197d34)
+- **eraser:** Dispose codec/images reliably and check mounted after IO (4319aa9)
+- **export:** Guard mounted state during multi-page export loop (448d98c)
+- **history:** Restore all pages when reverting from version history (4cb442d)
+
 ## [0.6.1] - 2026-12-25
 
 ### Fixed
@@ -430,6 +444,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.6.2]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.2
 [0.6.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.1
 [0.6.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.0
 [0.5.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.5.0
