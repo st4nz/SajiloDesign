@@ -78,6 +78,60 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
     return picked?.color;
   }
 
+  void _applyEffectPreset(String preset) {
+    final e = widget.element;
+    _toggle(() {
+      switch (preset) {
+        case 'none':
+          e.textShadow = false;
+          e.textStrokeWidth = 0;
+          e.textBgColor = null;
+        case 'lift':
+          e.textShadow = true;
+          e.shadowOffsetX = 0;
+          e.shadowOffsetY = 4;
+          e.shadowBlur = 16;
+          e.shadowColor = const Color(0x66000000);
+          e.textStrokeWidth = 0;
+        case 'shadow':
+          e.textShadow = true;
+          e.shadowOffsetX = 4;
+          e.shadowOffsetY = 4;
+          e.shadowBlur = 4;
+          e.shadowColor = const Color(0x80000000);
+          e.textStrokeWidth = 0;
+        case 'outline':
+          e.textShadow = false;
+          e.textStrokeWidth = 2.5;
+          e.textStrokeColor = e.color.computeLuminance() > 0.5
+              ? const Color(0xFF111214)
+              : Colors.white;
+        case 'neon':
+          e.textShadow = true;
+          e.shadowOffsetX = 0;
+          e.shadowOffsetY = 0;
+          e.shadowBlur = 18;
+          e.shadowColor = e.color.withValues(alpha: 0.9);
+          e.textStrokeWidth = 0;
+        case 'echo':
+          e.textShadow = true;
+          e.shadowOffsetX = 5;
+          e.shadowOffsetY = 5;
+          e.shadowBlur = 0;
+          e.shadowColor = e.color.withValues(alpha: 0.35);
+          e.textStrokeWidth = 0;
+        case 'splice':
+          e.textShadow = true;
+          e.shadowOffsetX = 4;
+          e.shadowOffsetY = 4;
+          e.shadowBlur = 0;
+          e.shadowColor = const Color(0x66000000);
+          e.textStrokeWidth = 1.5;
+          e.textStrokeColor = Colors.white;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final e = widget.element;
@@ -93,6 +147,45 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Text style', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 12),
+              Text('Effects', style: theme.textTheme.labelLarge),
+              const SizedBox(height: 6),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final entry in const [
+                      ('none', 'None'),
+                      ('lift', 'Lift'),
+                      ('shadow', 'Shadow'),
+                      ('outline', 'Outline'),
+                      ('neon', 'Neon'),
+                      ('echo', 'Echo'),
+                      ('splice', 'Splice'),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ActionChip(
+                          label: Text(entry.$2),
+                          onPressed: () => _applyEffectPreset(entry.$1),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text('List', style: theme.textTheme.labelLarge),
+              const SizedBox(height: 6),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'none', label: Text('None')),
+                  ButtonSegment(value: 'bullet', label: Text('• Bullet')),
+                  ButtonSegment(value: 'numbered', label: Text('1. List')),
+                ],
+                selected: {e.textListMode},
+                onSelectionChanged: (s) =>
+                    _toggle(() => e.textListMode = s.first),
+              ),
               const SizedBox(height: 12),
               _sliderRow(
                 label: 'Line height',

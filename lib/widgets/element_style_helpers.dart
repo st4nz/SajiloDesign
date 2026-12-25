@@ -5,9 +5,20 @@ import 'package:flutter/material.dart';
 import '../data/catalog.dart';
 import '../models/editor_element.dart';
 
-/// Shared display string (applies uppercase toggle when enabled).
-String displayElementText(EditorElement e) =>
-    e.uppercase ? e.text.toUpperCase() : e.text;
+/// Shared display string (applies uppercase and bullet/numbered list prefixing).
+String displayElementText(EditorElement e) {
+  final base = e.uppercase ? e.text.toUpperCase() : e.text;
+  if (e.textListMode == 'none') return base;
+  final lines = base.split('\n');
+  var index = 0;
+  return lines
+      .map((line) {
+        if (line.trim().isEmpty) return line;
+        index += 1;
+        return e.textListMode == 'numbered' ? '$index. $line' : '• $line';
+      })
+      .join('\n');
+}
 
 /// Shared [TextStyle] builder used by editor canvas, inline editing, and
 /// miniature previews so typography stays identical everywhere.
