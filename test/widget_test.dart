@@ -1472,8 +1472,16 @@ void main() {
         findsNothing,
       );
 
-      // Swiping left past the last page adds page 2 and advances to it.
-      await tester.dragFrom(artboardRect.center, const Offset(-180, 0));
+      // Short swipe left snaps back magnetically without adding a page.
+      await tester.dragFrom(artboardRect.center, const Offset(-120, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('1/1'), findsOneWidget);
+
+      // Pulling past the full threshold left adds page 2 and advances to it.
+      await tester.dragFrom(
+        artboardRect.centerRight - const Offset(10, 0),
+        Offset(-(artboardRect.width * 0.75 + 40), 0),
+      );
       await tester.pumpAndSettle();
       expect(find.text('2/2'), findsOneWidget);
 
@@ -1494,6 +1502,11 @@ void main() {
       expect(find.byKey(const ValueKey('overview-page-3')), findsOneWidget);
 
       final page1 = find.byKey(const ValueKey('overview-page-1'));
+      await tester.scrollUntilVisible(
+        page1,
+        -200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.ensureVisible(page1);
       await tester.pumpAndSettle();
       await tester.tap(page1);

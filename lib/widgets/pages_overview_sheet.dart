@@ -4,8 +4,8 @@ import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import 'template_preview.dart';
 
-/// Canva-style multi-page window switcher opened by pinching down on the
-/// canvas or tapping the page count pill below the artboard.
+/// Canva-style multi-page overview grid opened by pinching down on the canvas
+/// or tapping the page count pill below the artboard.
 class PagesOverviewScreen extends StatelessWidget {
   const PagesOverviewScreen({
     super.key,
@@ -33,89 +33,234 @@ class PagesOverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final aspect = designWidth / designHeight;
+    final safeCurrent = currentIndex.clamp(
+      0,
+      pages.isNotEmpty ? pages.length - 1 : 0,
+    );
+    final canDelete = pages.length > 1;
+    final topPad = MediaQuery.paddingOf(context).top;
+
     return Material(
       color: const Color(0xFFF1F2F4),
-      child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 12, 8),
-              child: Row(
-                children: [
-                  Text(
-                    'Pages',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF111214),
-                    ),
+      child: Stack(
+        children: [
+          Column(
+            children: [
+              // Matching SajiloDesign red gradient header bar.
+              Container(
+                padding: EdgeInsets.fromLTRB(6, topPad + 6, 12, 8),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      Color(0xFF8F1D1D),
+                      Color(0xFFD62828),
+                      Color(0xFFEF4444),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '${pages.length}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF111214),
+                ),
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Close pages',
+                      onPressed: onClose,
+                      icon: const Icon(
+                        PhosphorIconsRegular.caretLeft,
+                        color: Colors.white,
+                        size: 22,
                       ),
                     ),
-                  ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: onAdd,
-                    icon: const Icon(PhosphorIconsBold.plus, size: 16),
-                    label: const Text('Add'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF111214),
+                    const Text(
+                      'Pages',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Close pages',
-                    onPressed: onClose,
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      color: Color(0xFF111214),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${pages.length}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 112),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 18,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: aspect.clamp(0.65, 1.3) * 0.86,
                   ),
-                ],
+                  itemCount: pages.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == pages.length) {
+                      return _AddPageCard(onTap: onAdd);
+                    }
+                    final page = pages[index];
+                    final selected = index == safeCurrent;
+                    return _PageCard(
+                      number: index + 1,
+                      page: page,
+                      width: designWidth.toDouble(),
+                      height: designHeight.toDouble(),
+                      selected: selected,
+                      canDelete: canDelete,
+                      onTap: () => onSelect(index),
+                      onDuplicate: () => onDuplicate(index),
+                      onDelete: () => onDelete(index),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          // Floating Canva-style bottom action pill with raised Done circle.
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Stack(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(
+                          color: Colors.black.withValues(alpha: 0.08),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.09),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.fromLTRB(12, 8, 72, 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _BottomBarItem(
+                            icon: Icons.add_box_outlined,
+                            label: 'Add page',
+                            onTap: onAdd,
+                          ),
+                          _BottomBarItem(
+                            icon: Icons.copy_all_outlined,
+                            label: 'Duplicate',
+                            onTap: () => onDuplicate(safeCurrent),
+                          ),
+                          _BottomBarItem(
+                            icon: PhosphorIconsRegular.trash,
+                            label: 'Delete',
+                            onTap: canDelete
+                                ? () => onDelete(safeCurrent)
+                                : null,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      right: 6,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: Tooltip(
+                          message: 'Done',
+                          child: Material(
+                            color: Colors.white,
+                            shape: const CircleBorder(),
+                            elevation: 3,
+                            shadowColor: Colors.black.withValues(alpha: 0.2),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: onClose,
+                              child: const SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: Center(
+                                  child: Icon(
+                                    Icons.check_rounded,
+                                    size: 24,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 14,
-                  childAspectRatio: aspect.clamp(0.65, 1.35) * 0.88,
-                ),
-                itemCount: pages.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == pages.length) {
-                    return _AddPageCard(onTap: onAdd);
-                  }
-                  final page = pages[index];
-                  final selected = index == currentIndex;
-                  return _PageCard(
-                    number: index + 1,
-                    page: page,
-                    width: designWidth.toDouble(),
-                    height: designHeight.toDouble(),
-                    selected: selected,
-                    canDelete: pages.length > 1,
-                    onTap: () => onSelect(index),
-                    onDuplicate: () => onDuplicate(index),
-                    onDelete: () => onDelete(index),
-                  );
-                },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomBarItem extends StatelessWidget {
+  const _BottomBarItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    final color = enabled
+        ? const Color(0xFF111214)
+        : const Color(0xFF111214).withValues(alpha: 0.32);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 22, color: color),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+                color: color,
               ),
             ),
           ],
@@ -157,108 +302,105 @@ class _PageCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: DecoratedBox(
+            child: Container(
+              padding: selected ? const EdgeInsets.all(2.5) : EdgeInsets.zero,
               decoration: BoxDecoration(
-                color: page.backgroundColor,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(
-                  color: selected
-                      ? const Color(0xFF2563EB)
-                      : Colors.black.withValues(alpha: 0.08),
-                  width: selected ? 2.5 : 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.07),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(14),
+                border: selected
+                    ? Border.all(color: const Color(0xFF2563EB), width: 2.2)
+                    : null,
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    DesignPreview(
-                      width: width,
-                      height: height,
-                      backgroundColor: page.backgroundColor,
-                      elements: page.elements,
-                    ),
-                    Positioned(
-                      right: 4,
-                      top: 4,
-                      child: Material(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(8),
-                        child: PopupMenuButton<String>(
-                          tooltip: 'Page $number options',
-                          padding: EdgeInsets.zero,
-                          iconSize: 18,
-                          constraints: const BoxConstraints(
-                            minWidth: 28,
-                            minHeight: 28,
-                          ),
-                          icon: const Icon(
-                            Icons.more_horiz_rounded,
-                            size: 18,
-                            color: Color(0xFF111214),
-                          ),
-                          onSelected: (value) {
-                            if (value == 'duplicate') onDuplicate();
-                            if (value == 'delete') onDelete();
-                          },
-                          itemBuilder: (context) => [
-                            const PopupMenuItem(
-                              value: 'duplicate',
-                              child: Text('Duplicate page'),
-                            ),
-                            if (canDelete)
-                              const PopupMenuItem(
-                                value: 'delete',
-                                child: Text('Delete page'),
-                              ),
-                          ],
-                        ),
-                      ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: page.backgroundColor,
+                  borderRadius: BorderRadius.circular(selected ? 10 : 12),
+                  border: Border.all(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.07),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
                   ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(selected ? 9 : 11),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      DesignPreview(
+                        width: width,
+                        height: height,
+                        backgroundColor: page.backgroundColor,
+                        elements: page.elements,
+                      ),
+                      Positioned(
+                        right: 6,
+                        top: 6,
+                        child: Material(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(8),
+                          child: PopupMenuButton<String>(
+                            tooltip: 'Page $number options',
+                            padding: EdgeInsets.zero,
+                            iconSize: 18,
+                            constraints: const BoxConstraints(
+                              minWidth: 28,
+                              minHeight: 28,
+                            ),
+                            icon: const Icon(
+                              Icons.more_horiz,
+                              size: 18,
+                              color: Color(0xFF111214),
+                            ),
+                            onSelected: (value) {
+                              if (value == 'duplicate') onDuplicate();
+                              if (value == 'delete') onDelete();
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(
+                                value: 'duplicate',
+                                child: Text('Duplicate page'),
+                              ),
+                              if (canDelete)
+                                const PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text('Delete page'),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
+              Icon(
+                Icons.crop_portrait_rounded,
+                size: 15,
+                color: selected
+                    ? const Color(0xFF2563EB)
+                    : const Color(0xFF374151),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                '$number',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected
                       ? const Color(0xFF2563EB)
-                      : Colors.black.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  '$number',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: selected ? Colors.white : const Color(0xFF111214),
-                  ),
+                      : const Color(0xFF111214),
                 ),
               ),
-              if (selected) ...[
-                const SizedBox(width: 6),
-                const Text(
-                  'Current',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF2563EB),
-                  ),
-                ),
-              ],
             ],
           ),
         ],
@@ -283,35 +425,19 @@ class _AddPageCard extends StatelessWidget {
           Expanded(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(
-                  color: Colors.black.withValues(alpha: 0.16),
-                  width: 1.5,
-                ),
+                color: const Color(0xFFE5E7EB),
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    PhosphorIconsRegular.plus,
-                    size: 28,
-                    color: Color(0xFF111214),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Add page',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF111214),
-                    ),
-                  ),
-                ],
+              child: const Center(
+                child: Icon(
+                  PhosphorIconsRegular.plus,
+                  size: 32,
+                  color: Color(0xFF111214),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 26),
         ],
       ),
     );

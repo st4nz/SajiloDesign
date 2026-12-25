@@ -112,13 +112,20 @@ class CanvasScreen extends StatefulWidget {
   State<CanvasScreen> createState() => _CanvasScreenState();
 }
 
-class _CanvasScreenState extends State<CanvasScreen> {
+class _CanvasScreenState extends State<CanvasScreen>
+    with SingleTickerProviderStateMixin {
   late Draft _draft;
   late List<CanvasPage> _pages;
   int _pageIndex = 0;
   bool _canvasSelected = false;
   bool _pagesOverviewOpen = false;
   bool _isZoomedIn = false;
+  bool _pinchOpenedOverview = false;
+  bool _addPageThresholdCrossed = false;
+  late final AnimationController _pageSwipeAnim;
+  double _pageSwipeFrom = 0;
+  double _pageSwipeTo = 0;
+  VoidCallback? _pageSwipeOnComplete;
   final ValueNotifier<double> _pageSwipeDx = ValueNotifier<double>(0);
   final Set<String> _selectedIds = {};
   String? _wholeGridId;
@@ -159,6 +166,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
   @override
   void initState() {
     super.initState();
+    _pageSwipeAnim =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 260),
+        )..addListener(() {
+          final t = _pageSwipeAnim.value;
+          _pageSwipeDx.value = ui.lerpDouble(_pageSwipeFrom, _pageSwipeTo, t)!;
+        })..addStatusListener((status) {
+          if (status == AnimationStatus.completed) {
+            final cb = _pageSwipeOnComplete;
+            _pageSwipeOnComplete = null;
+            cb?.call();
+          }
+        });
     _draft = widget.draft;
     _pages = _draft.pages.map((p) => p.copy()).toList();
     _pageIndex = 0;
@@ -392,10 +413,26 @@ class _CanvasScreenState extends State<CanvasScreen> {
     if (changed && mounted) setState(() {});
   }
 
+  void _animatePageSwipeTo(
+    double target, {
+    required Duration duration,
+    required Curve curve,
+    VoidCallback? onComplete,
+  }) {
+    _pageSwipeOnComplete = onComplete;
+    _pageSwipeFrom = _pageSwipeDx.value;
+    _pageSwipeTo = target;
+    _pageSwipeAnim
+      ..duration = duration
+      ..reset()
+      ..animateTo(1.0, curve: curve);
+  }
+
   @override
   void dispose() {
     // Safety net: persist a gesture that was interrupted by leaving.
     if (_gestureOpen && _gestureDirty) _save();
+    _pageSwipeAnim.dispose();
     _zoom.dispose();
     _canvasTick.dispose();
     _pageSwipeDx.dispose();
@@ -3076,12 +3113,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                     panEnabled: _isZoomedIn,
                                     onInteractionUpdate: (details) {
                                       if (!_pagesOverviewOpen &&
+                                          !_pinchOpenedOverview &&
                                           details.pointerCount >= 2 &&
-                                          _currentZoomScale() < 0.80) {
+                                          (_currentZoomScale() < 0.88 ||
+                                              details.scale < 0.86)) {
+                                        _pinchOpenedOverview = true;
                                         unawaited(_openPagesOverview());
                                       }
                                     },
                                     onInteractionEnd: (_) {
+                                      _pinchOpenedOverview = false;
                                       final zoomed = _currentZoomScale() > 1.05;
                                       if (zoomed != _isZoomedIn && mounted) {
                                         setState(() => _isZoomedIn = zoomed);
@@ -3123,7 +3164,19 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                                 .height
                                                                 .toDouble(),
                                                           )
-                                                        : const _NewPagePeekCard(),
+                                                        : _NewPagePeekCard(
+                                                            progress:
+                                                                ((-swipeDx) /
+                                                                        math.max(
+                                                                          180.0,
+                                                                          canvasWidth *
+                                                                              0.55,
+                                                                        ))
+                                                                    .clamp(
+                                                                      0.0,
+                                                                      1.0,
+                                                                    ),
+                                                          ),
                                                   ),
                                                 ),
                                               if (swipeDx > 2 &&
@@ -3191,22 +3244,71 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                         _onCanvasBackgroundTap();
                                                       }
                                                     },
+                                                    onHorizontalDragStart:
+                                                        _isZoomedIn
+                                                        ? null
+                                                        : (_) {
+                                                            _pageSwipeAnim
+                                                                .stop();
+                                                            _pageSwipeOnComplete =
+                                                                null;
+                                                            _addPageThresholdCrossed =
+                                                                false;
+                                                          },
                                                     onHorizontalDragUpdate:
                                                         _isZoomedIn
                                                         ? null
                                                         : (details) {
-                                                            final next =
+                                                            final threshold =
+                                                                math.max(
+                                                                  180.0,
+                                                                  canvasWidth *
+                                                                      0.55,
+                                                                );
+                                                            final isLastPage =
+                                                                _pageIndex ==
+                                                                _pages.length -
+                                                                    1;
+                                                            final rawNext =
                                                                 _pageSwipeDx
                                                                     .value +
                                                                 details
                                                                     .delta
                                                                     .dx;
+                                                            if (_pageIndex ==
+                                                                    0 &&
+                                                                rawNext > 0) {
+                                                              _pageSwipeDx
+                                                                  .value =
+                                                                  rawNext *
+                                                                  0.28;
+                                                              return;
+                                                            }
+                                                            if (isLastPage &&
+                                                                rawNext < 0) {
+                                                              final crossed =
+                                                                  rawNext <=
+                                                                  -threshold;
+                                                              if (crossed !=
+                                                                  _addPageThresholdCrossed) {
+                                                                _addPageThresholdCrossed =
+                                                                    crossed;
+                                                                unawaited(
+                                                                  HapticFeedback.selectionClick(),
+                                                                );
+                                                              }
+                                                              // Gentle magnetic resistance past threshold.
+                                                              _pageSwipeDx
+                                                                  .value = crossed
+                                                                  ? -threshold +
+                                                                        (rawNext +
+                                                                                threshold) *
+                                                                            0.38
+                                                                  : rawNext;
+                                                              return;
+                                                            }
                                                             _pageSwipeDx.value =
-                                                                (_pageIndex ==
-                                                                        0 &&
-                                                                    next > 0)
-                                                                ? next * 0.28
-                                                                : next;
+                                                                rawNext;
                                                           },
                                                     onHorizontalDragEnd:
                                                         _isZoomedIn
@@ -3219,32 +3321,133 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                                 details
                                                                     .primaryVelocity ??
                                                                 0;
-                                                            _pageSwipeDx.value =
-                                                                0;
-                                                            if (dx < -72 ||
-                                                                vx < -450) {
-                                                              if (_pageIndex <
-                                                                  _pages.length -
-                                                                      1) {
-                                                                _switchToPage(
-                                                                  _pageIndex +
-                                                                      1,
+                                                            final isLastPage =
+                                                                _pageIndex ==
+                                                                _pages.length -
+                                                                    1;
+                                                            final addThreshold =
+                                                                math.max(
+                                                                  180.0,
+                                                                  canvasWidth *
+                                                                      0.55,
+                                                                );
+                                                            final gap =
+                                                                canvasWidth +
+                                                                24;
+                                                            if (isLastPage &&
+                                                                dx < 0) {
+                                                              if (dx <=
+                                                                  -addThreshold) {
+                                                                _animatePageSwipeTo(
+                                                                  -gap,
+                                                                  duration:
+                                                                      const Duration(
+                                                                        milliseconds:
+                                                                            210,
+                                                                      ),
+                                                                  curve: Curves
+                                                                      .easeOutCubic,
+                                                                  onComplete: () {
+                                                                    if (!mounted) {
+                                                                      return;
+                                                                    }
+                                                                    _pageSwipeDx
+                                                                            .value =
+                                                                        0;
+                                                                    _addPage();
+                                                                  },
                                                                 );
                                                               } else {
-                                                                _addPage();
+                                                                // Smooth magnetic snap-back without adding a page.
+                                                                _animatePageSwipeTo(
+                                                                  0,
+                                                                  duration:
+                                                                      const Duration(
+                                                                        milliseconds:
+                                                                            320,
+                                                                      ),
+                                                                  curve: Curves
+                                                                      .easeOutBack,
+                                                                );
                                                               }
+                                                              return;
+                                                            }
+                                                            if (!isLastPage &&
+                                                                (dx < -72 ||
+                                                                    vx <
+                                                                        -450)) {
+                                                              _animatePageSwipeTo(
+                                                                -gap,
+                                                                duration:
+                                                                    const Duration(
+                                                                      milliseconds:
+                                                                          190,
+                                                                    ),
+                                                                curve: Curves
+                                                                    .easeOutCubic,
+                                                                onComplete: () {
+                                                                  if (!mounted) {
+                                                                    return;
+                                                                  }
+                                                                  _pageSwipeDx
+                                                                          .value =
+                                                                      0;
+                                                                  _switchToPage(
+                                                                    _pageIndex +
+                                                                        1,
+                                                                  );
+                                                                },
+                                                              );
                                                             } else if ((dx >
                                                                         72 ||
                                                                     vx > 450) &&
                                                                 _pageIndex >
                                                                     0) {
-                                                              _switchToPage(
-                                                                _pageIndex - 1,
+                                                              _animatePageSwipeTo(
+                                                                gap,
+                                                                duration:
+                                                                    const Duration(
+                                                                      milliseconds:
+                                                                          190,
+                                                                    ),
+                                                                curve: Curves
+                                                                    .easeOutCubic,
+                                                                onComplete: () {
+                                                                  if (!mounted) {
+                                                                    return;
+                                                                  }
+                                                                  _pageSwipeDx
+                                                                          .value =
+                                                                      0;
+                                                                  _switchToPage(
+                                                                    _pageIndex -
+                                                                        1,
+                                                                  );
+                                                                },
+                                                              );
+                                                            } else {
+                                                              _animatePageSwipeTo(
+                                                                0,
+                                                                duration:
+                                                                    const Duration(
+                                                                      milliseconds:
+                                                                          280,
+                                                                    ),
+                                                                curve: Curves
+                                                                    .easeOutBack,
                                                               );
                                                             }
                                                           },
                                                     onHorizontalDragCancel: () {
-                                                      _pageSwipeDx.value = 0;
+                                                      _animatePageSwipeTo(
+                                                        0,
+                                                        duration:
+                                                            const Duration(
+                                                              milliseconds: 280,
+                                                            ),
+                                                        curve:
+                                                            Curves.easeOutBack,
+                                                      );
                                                     },
                                                   ),
                                                 ),
@@ -4112,29 +4315,45 @@ class _PagePeekCard extends StatelessWidget {
 }
 
 class _NewPagePeekCard extends StatelessWidget {
-  const _NewPagePeekCard();
+  const _NewPagePeekCard({this.progress = 0});
+
+  final double progress;
 
   @override
   Widget build(BuildContext context) {
+    final ready = progress >= 0.999;
+    final accent = ready ? const Color(0xFF2563EB) : const Color(0xFF111214);
+    final iconScale = 0.88 + 0.22 * progress;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.72),
+        color: ready
+            ? const Color(0xFFEFF6FF).withValues(alpha: 0.95)
+            : Colors.white.withValues(alpha: 0.72),
         border: Border.all(
-          color: Colors.black.withValues(alpha: 0.16),
-          width: 1.5,
+          color: ready
+              ? const Color(0xFF2563EB)
+              : Colors.black.withValues(alpha: 0.16),
+          width: ready ? 2.2 : 1.5,
         ),
       ),
-      child: const Column(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(PhosphorIconsRegular.plus, size: 32, color: Color(0xFF111214)),
-          SizedBox(height: 8),
+          Transform.scale(
+            scale: iconScale,
+            child: Icon(
+              ready ? Icons.check_circle_outline : PhosphorIconsRegular.plus,
+              size: 32,
+              color: accent,
+            ),
+          ),
+          const SizedBox(height: 8),
           Text(
-            'New page',
+            ready ? 'Release to add' : 'Pull to add page',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF111214),
+              color: accent,
             ),
           ),
         ],
