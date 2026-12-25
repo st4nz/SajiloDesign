@@ -57,10 +57,6 @@ class TemplatesSheetState extends State<TemplatesSheet> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                Text(
-                  '${filtered.length}',
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
               ],
             ),
           ),
@@ -128,59 +124,33 @@ class TemplatesSheetState extends State<TemplatesSheet> {
                         const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 12,
-                          mainAxisSpacing: 14,
-                          childAspectRatio: 0.72,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.8,
                         ),
                     itemBuilder: (context, index) {
                       final t = filtered[index];
-                      final theme = Theme.of(context);
                       return InkWell(
                         borderRadius: BorderRadius.circular(12),
                         onTap: () {
                           Navigator.pop(context);
                           widget.onApply(t, _keepExisting);
                         },
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.06,
-                                      ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: TemplatePreview(
-                                  template: t,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
+                        child: Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              t.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall,
-                            ),
-                            const SizedBox(height: 1),
-                            Text(
-                              '${t.category} · ${t.sizeLabel}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
+                          child: TemplatePreview(
+                            template: t,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       );
                     },
