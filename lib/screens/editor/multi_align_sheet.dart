@@ -135,6 +135,50 @@ Future<void> showMultiAlignSheet(
                             });
                           },
                   ),
+                  ActionChip(
+                    label: const Text('Tidy up'),
+                    onPressed: list.length < 3
+                        ? null
+                        : () {
+                            final r = bounds();
+                            final horizontal = r.width >= r.height;
+                            mutate(() {
+                              if (horizontal) {
+                                final sorted = [...list]
+                                  ..sort((a, b) => a.x.compareTo(b.x));
+                                final totalW = sorted.fold(
+                                  0.0,
+                                  (sum, e) => sum + e.width,
+                                );
+                                final gap =
+                                    (r.width - totalW) / (sorted.length - 1);
+                                final midY = r.center.dy;
+                                var x = r.left;
+                                for (final e in sorted) {
+                                  e.x = x;
+                                  e.y = midY - e.height / 2;
+                                  x += e.width + gap;
+                                }
+                              } else {
+                                final sorted = [...list]
+                                  ..sort((a, b) => a.y.compareTo(b.y));
+                                final totalH = sorted.fold(
+                                  0.0,
+                                  (sum, e) => sum + e.height,
+                                );
+                                final gap =
+                                    (r.height - totalH) / (sorted.length - 1);
+                                final midX = r.center.dx;
+                                var y = r.top;
+                                for (final e in sorted) {
+                                  e.x = midX - e.width / 2;
+                                  e.y = y;
+                                  y += e.height + gap;
+                                }
+                              }
+                            });
+                          },
+                  ),
                 ],
               ),
             ],

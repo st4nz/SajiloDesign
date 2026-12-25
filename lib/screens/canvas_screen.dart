@@ -149,6 +149,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
   String? _removingBgId;
   bool _colorStripVisible = false;
   bool _strokeColorStripVisible = false;
+  EditorElement? _copiedStyle;
   DraggableScrollableController? _elementsSheetController;
 
   /// Sheet fraction below which the elements panel counts as dismissed;
@@ -1854,7 +1855,83 @@ class _CanvasScreenState extends State<CanvasScreen> {
             ),
             _ => throw StateError('$kind is not a sheet action'),
           },
+      if (el != null && _selectedIds.length == 1)
+        MoreAction(
+          icon: Icons.format_paint_outlined,
+          label: 'Copy style',
+          onTap: () {
+            _copiedStyle = el.copy();
+            close();
+          },
+        ),
+      if (el != null &&
+          _selectedIds.length == 1 &&
+          _copiedStyle != null &&
+          _copiedStyle!.type == el.type)
+        MoreAction(
+          icon: Icons.format_paint_rounded,
+          label: 'Paste style',
+          onTap: () {
+            final src = _copiedStyle!;
+            close();
+            _mutate(() => _applyStyle(el, src));
+          },
+        ),
     ];
+  }
+
+  void _applyStyle(EditorElement target, EditorElement src) {
+    target.opacity = src.opacity;
+    target.color = src.color;
+    target.gradientEndColor = src.gradientEndColor;
+    target.gradientStyle = src.gradientStyle;
+    target.strokeColor = src.strokeColor;
+    target.strokeWidth = src.strokeWidth;
+    target.strokeStyle = src.strokeStyle;
+    target.borderRadius = src.borderRadius;
+    target.shadowEnabled = src.shadowEnabled;
+    target.shadowColor = src.shadowColor;
+    target.shadowOffsetX = src.shadowOffsetX;
+    target.shadowOffsetY = src.shadowOffsetY;
+    target.shadowBlur = src.shadowBlur;
+    if (target.type == ElementType.text && src.type == ElementType.text) {
+      target.fontFamily = src.fontFamily;
+      target.fontSize = src.fontSize;
+      target.bold = src.bold;
+      target.italic = src.italic;
+      target.textAlign = src.textAlign;
+      target.lineHeight = src.lineHeight;
+      target.letterSpacing = src.letterSpacing;
+      target.wordSpacing = src.wordSpacing;
+      target.uppercase = src.uppercase;
+      target.textBgColor = src.textBgColor;
+      target.textShadow = src.textShadow;
+      target.textStrokeColor = src.textStrokeColor;
+      target.textStrokeWidth = src.textStrokeWidth;
+      target.textUnderline = src.textUnderline;
+      target.textStrikethrough = src.textStrikethrough;
+      target.textVerticalAlign = src.textVerticalAlign;
+      target.textListMode = src.textListMode;
+    } else if (target.type == ElementType.image &&
+        src.type == ElementType.image) {
+      target.brightness = src.brightness;
+      target.contrast = src.contrast;
+      target.blur = src.blur;
+      target.saturation = src.saturation;
+      target.temperature = src.temperature;
+      target.tint = src.tint;
+      target.vignette = src.vignette;
+      target.highlights = src.highlights;
+      target.shadows = src.shadows;
+      target.whites = src.whites;
+      target.blacks = src.blacks;
+      target.vibrance = src.vibrance;
+      target.sharpness = src.sharpness;
+      target.clarity = src.clarity;
+      target.duotoneColor = src.duotoneColor;
+      target.flipX = src.flipX;
+      target.flipY = src.flipY;
+    }
   }
 
   /// Screen-space rect (in canvas coordinates) for the floating pill above
