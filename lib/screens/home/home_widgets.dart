@@ -216,7 +216,6 @@ class _RecentDraftTile extends StatelessWidget {
     final theme = Theme.of(context);
     final hasMenu =
         onDownload != null || onDuplicate != null || onDelete != null;
-    final clampedRatio = (draft.width / draft.height).clamp(0.68, 1.5);
 
     return GestureDetector(
       onTap: onTap,
@@ -229,62 +228,32 @@ class _RecentDraftTile extends StatelessWidget {
               height: 126,
               width: 152,
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(18),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .06),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(15),
                 child: Stack(
                   children: [
-                    // Centered page preview rising from bottom edge of the tray.
                     Positioned.fill(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: AspectRatio(
-                            aspectRatio: clampedRatio,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(10),
-                                ),
-                                border: Border(
-                                  top: BorderSide(
-                                    color: Colors.black.withValues(alpha: .06),
-                                  ),
-                                  left: BorderSide(
-                                    color: Colors.black.withValues(alpha: .06),
-                                  ),
-                                  right: BorderSide(
-                                    color: Colors.black.withValues(alpha: .06),
-                                  ),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: .07),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: DraftPreview(
-                                draft: draft,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(9),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                      child: DraftPreview(
+                        draft: draft,
+                        borderRadius: BorderRadius.circular(15),
                       ),
                     ),
                     // Floating white rounded-square overflow menu button.
                     if (hasMenu)
                       Positioned(
-                        top: 10,
-                        right: 10,
+                        top: 8,
+                        right: 8,
                         child: DraftOptionsButton(
                           onTap: () => showDraftOptionsSheet(
                             context,
