@@ -504,55 +504,38 @@ class _ElementsSheetState extends State<ElementsSheet> {
         ],
         const SectionHeader(title: 'Browse categories'),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 128,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              SizedBox(
-                width: 92,
-                child: ElementCategoryCard(
-                  icon: LucideIcons.shapes,
-                  label: 'Shapes',
-                  accent: const Color(0xFF7C3AED),
-                  imageAsset: 'assets/elements/shapes.jpg',
-                  onTap: () => _openView(_ElementsView.shapes),
-                ),
+        Row(
+          children: [
+            Expanded(
+              child: ElementCategoryCard(
+                icon: LucideIcons.shapes,
+                label: 'Shapes',
+                accent: const Color(0xFF7C3AED),
+                imageAsset: 'assets/elements/shapes.jpg',
+                onTap: () => _openView(_ElementsView.shapes),
               ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 92,
-                child: ElementCategoryCard(
-                  icon: LucideIcons.image,
-                  label: 'Photos',
-                  accent: const Color(0xFF0E7490),
-                  imageAsset: 'assets/elements/photos.jpg',
-                  onTap: () => _openView(_ElementsView.photos),
-                ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ElementCategoryCard(
+                icon: LucideIcons.image,
+                label: 'Photos',
+                accent: const Color(0xFF0E7490),
+                imageAsset: 'assets/elements/photos.jpg',
+                onTap: () => _openView(_ElementsView.photos),
               ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 92,
-                child: ElementCategoryCard(
-                  icon: LucideIcons.layoutGrid,
-                  label: 'Grids',
-                  accent: const Color(0xFF4338CA),
-                  imageAsset: 'assets/elements/grids.jpg',
-                  onTap: () => _openView(_ElementsView.grids),
-                ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ElementCategoryCard(
+                icon: LucideIcons.layoutGrid,
+                label: 'Grids',
+                accent: const Color(0xFF4338CA),
+                imageAsset: 'assets/elements/grids.jpg',
+                onTap: () => _openView(_ElementsView.grids),
               ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 92,
-                child: ElementCategoryCard(
-                  icon: LucideIcons.trophy,
-                  label: 'NPL Logos',
-                  accent: const Color(0xFFB45309),
-                  onTap: () => _openView(_ElementsView.nplLogos),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 22),
         SectionHeader(
@@ -588,6 +571,25 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
         ),
         const SizedBox(height: 22),
+        if (_nplLogos.isNotEmpty) ...[
+          SectionHeader(
+            title: 'NPL Logos',
+            actionLabel: 'See all',
+            onAction: () => _openView(_ElementsView.nplLogos),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 98,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _nplLogos.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, i) =>
+                  SizedBox(width: 78, child: _nplLogoTile(_nplLogos[i])),
+            ),
+          ),
+          const SizedBox(height: 22),
+        ],
         const SectionHeader(title: 'Text & stickers'),
         const SizedBox(height: 10),
         Wrap(

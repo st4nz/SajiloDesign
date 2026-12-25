@@ -290,8 +290,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.drag(
+      find.byKey(const ValueKey('elements_home')),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('NPL Logos'), findsOneWidget);
-    await tester.tap(find.text('NPL Logos'));
+    // Tap "See all" next to NPL Logos (3rd See all after Shapes and Grids).
+    final seeAll = find.text('See all');
+    await tester.tap(seeAll.last);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('elements_npl_logos')), findsOneWidget);
