@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
+import '../services/recent_searches_store.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/recent_searches_strip.dart';
 import '../widgets/template_options_sheet.dart';
 import '../widgets/template_preview.dart';
 
@@ -35,6 +38,47 @@ class _SearchScreenState extends State<SearchScreen> {
   final _searchFocus = FocusNode();
   String _query = '';
   String _category = 'All';
+  List<String> _recentSearches = const [];
+  bool _searchFocused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocus.addListener(_onSearchFocusChanged);
+    unawaited(_loadRecentSearches());
+  }
+
+  void _onSearchFocusChanged() {
+    if (!mounted) return;
+    if (_searchFocused != _searchFocus.hasFocus) {
+      setState(() => _searchFocused = _searchFocus.hasFocus);
+    }
+  }
+
+  Future<void> _loadRecentSearches() async {
+    final loaded = await RecentSearchesStore.load();
+    if (mounted) setState(() => _recentSearches = loaded);
+  }
+
+  Future<void> _recordSearch(String query) async {
+    if (query.trim().isEmpty) return;
+    final next = await RecentSearchesStore.record(query);
+    if (mounted) setState(() => _recentSearches = next);
+  }
+
+  Future<void> _clearRecentSearches() async {
+    await RecentSearchesStore.clear();
+    if (mounted) setState(() => _recentSearches = const []);
+  }
+
+  void _applyRecentQuery(String query) {
+    _searchCtrl.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
+    );
+    setState(() => _query = query);
+    unawaited(_recordSearch(query));
+  }
 
   Future<void> _jumpToSearch() async {
     if (_scrollCtrl.hasClients && _scrollCtrl.offset > 0) {
@@ -49,6 +93,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
+    _searchFocus.removeListener(_onSearchFocusChanged);
     _scrollCtrl.dispose();
     _searchCtrl.dispose();
     _searchFocus.dispose();
@@ -107,6 +152,7 @@ class _SearchScreenState extends State<SearchScreen> {
               searchFocus: _searchFocus,
               query: _query,
               onQueryChanged: (v) => setState(() => _query = v),
+              onSubmitted: (v) => unawaited(_recordSearch(v)),
               onClear: () {
                 _searchCtrl.clear();
                 setState(() => _query = '');
@@ -118,6 +164,16 @@ class _SearchScreenState extends State<SearchScreen> {
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 112),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                if (!isSearching &&
+                    _searchFocused &&
+                    _recentSearches.isNotEmpty) ...[
+                  RecentSearchesStrip(
+                    queries: _recentSearches,
+                    onSelect: _applyRecentQuery,
+                    onClear: () => unawaited(_clearRecentSearches()),
+                  ),
+                  const SizedBox(height: 18),
+                ],
                 // Browse categories matching Home.
                 Row(
                   children: [
@@ -217,7 +273,10 @@ class _SearchScreenState extends State<SearchScreen> {
                       return _TemplateCard(
                         width: null,
                         template: template,
-                        onTap: () => widget.onUseTemplate(template),
+                        onTap: () {
+                          unawaited(_recordSearch(_query));
+                          widget.onUseTemplate(template);
+                        },
                         isFavorite: widget.favoriteTemplateKeys.contains(
                           template.key,
                         ),
@@ -279,6 +338,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.searchFocus,
     required this.query,
     required this.onQueryChanged,
+    required this.onSubmitted,
     required this.onClear,
     required this.onSearchTap,
   });
@@ -288,6 +348,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
   final FocusNode searchFocus;
   final String query;
   final ValueChanged<String> onQueryChanged;
+  final ValueChanged<String> onSubmitted;
   final VoidCallback onClear;
   final VoidCallback onSearchTap;
 
@@ -399,7 +460,9 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                               child: TextField(
                                 controller: searchController,
                                 focusNode: searchFocus,
+                                textInputAction: TextInputAction.search,
                                 onChanged: onQueryChanged,
+                                onSubmitted: onSubmitted,
                                 onTapOutside: (_) =>
                                     FocusScope.of(context).unfocus(),
                                 style: theme.textTheme.bodyMedium?.copyWith(

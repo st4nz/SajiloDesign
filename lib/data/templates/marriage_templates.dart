@@ -18,6 +18,7 @@ final marriageTemplates = <TemplateItem>[
     color: _maroon,
     backgroundColor: const Color(0xFFF1E6D2),
     colors: ['cream', 'beige', 'maroon', 'red', 'black'],
+    keywords: ['wedding', 'vivah', 'bihe', 'biha', 'invite', 'invitation', 'विवाह', 'शुभ', 'निमन्त्रणा', 'प्रीतिभोज'],
     buildElements: (w, h, id) => [
       // 4 decorative corner swirls (locked, transparent maroon PNGs).
       EditorElement(
@@ -356,6 +357,7 @@ final marriageTemplates = <TemplateItem>[
     color: const Color(0xFF7D0A0C),
     backgroundColor: const Color(0xFF7D0A0C),
     colors: ['maroon', 'red', 'gold', 'cream'],
+    keywords: ['wedding', 'vivah', 'bihe', 'biha', 'royal', 'invite', 'invitation', 'विवाह', 'गणेशाय', 'निमन्त्रणा'],
     buildElements: (w, h, id) => [
       // 4 gold decorative corner flourishes (locked).
       EditorElement(
@@ -709,6 +711,7 @@ final marriageTemplates = <TemplateItem>[
     color: const Color(0xFF7D0A0C),
     backgroundColor: const Color(0xFF7D0A0C),
     colors: ['maroon', 'red', 'gold', 'cream'],
+    keywords: ['wedding', 'vivah', 'bihe', 'biha', 'landscape', 'invite', 'invitation', 'विवाह', 'हार्दिक', 'निमन्त्रणा'],
     buildElements: (w, h, id) => [
       // 4 gold decorative corner flourishes (locked, reused from Template 2).
       EditorElement(

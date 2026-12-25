@@ -1,15 +1,22 @@
+import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
+import '../data/flag_names.dart';
 import '../models/draft.dart';
+import '../services/recent_searches_store.dart';
 import '../services/template_suggestions.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/draft_options_sheet.dart';
 import '../widgets/edited_time_text.dart';
+import '../widgets/element_image.dart';
+import '../widgets/elements_sheet.dart' show formatNplLogoLabel;
 import '../widgets/empty_state_view.dart';
+import '../widgets/recent_searches_strip.dart';
 import '../widgets/template_options_sheet.dart';
 import '../widgets/template_preview.dart';
 
@@ -20,6 +27,7 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.drafts,
     required this.onUseTemplate,
+    this.onUseElement,
     required this.onOpenDraft,
     required this.onOpenDrafts,
     required this.onCreate,
@@ -37,6 +45,7 @@ class HomeScreen extends StatefulWidget {
 
   final List<Draft> drafts;
   final ValueChanged<TemplateItem> onUseTemplate;
+  final ValueChanged<String>? onUseElement;
   final ValueChanged<Draft> onOpenDraft;
   final void Function(Draft draft, String newTitle)? onRenameDraft;
   final ValueChanged<Draft>? onDownloadDraft;
@@ -55,11 +64,114 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+enum _HomeSearchFilter { all, templates, drafts, favorites, elements }
+
+class _IndexedElement {
+  const _IndexedElement({
+    required this.assetPath,
+    required this.label,
+    required this.group,
+  });
+
+  final String assetPath;
+  final String label;
+  final String group;
+}
+
 class _HomeScreenState extends State<HomeScreen> {
   final _scrollCtrl = ScrollController();
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
   String _query = '';
+  _HomeSearchFilter _filter = _HomeSearchFilter.all;
+  List<String> _recentSearches = const [];
+  List<_IndexedElement> _elements = const [];
+  bool _searchFocused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocus.addListener(_onSearchFocusChanged);
+    unawaited(_loadRecentSearches());
+    unawaited(_loadElementIndex());
+  }
+
+  void _onSearchFocusChanged() {
+    if (!mounted) return;
+    if (_searchFocused != _searchFocus.hasFocus) {
+      setState(() => _searchFocused = _searchFocus.hasFocus);
+    }
+  }
+
+  Future<void> _loadRecentSearches() async {
+    final loaded = await RecentSearchesStore.load();
+    if (mounted) setState(() => _recentSearches = loaded);
+  }
+
+  Future<void> _recordSearch(String query) async {
+    if (query.trim().isEmpty) return;
+    final next = await RecentSearchesStore.record(query);
+    if (mounted) setState(() => _recentSearches = next);
+  }
+
+  Future<void> _clearRecentSearches() async {
+    await RecentSearchesStore.clear();
+    if (mounted) setState(() => _recentSearches = const []);
+  }
+
+  Future<void> _loadElementIndex() async {
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final all = manifest.listAssets();
+      const exts = {'.png', '.jpg', '.jpeg', '.webp', '.svg'};
+      final items = <_IndexedElement>[];
+      void collect(String prefix, String group, String Function(String) label) {
+        final paths = all
+            .where(
+              (p) =>
+                  p.startsWith(prefix) &&
+                  exts.any(p.toLowerCase().endsWith),
+            )
+            .toList()
+          ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+        for (final p in paths) {
+          items.add(_IndexedElement(assetPath: p, label: label(p), group: group));
+        }
+      }
+
+      collect('assets/npl_logos/', 'NPL Logos', formatNplLogoLabel);
+      collect('assets/premier_league/', 'Premier League', formatNplLogoLabel);
+      collect('assets/laliga/', 'LaLiga', formatNplLogoLabel);
+      final flagPaths = sortFlagAssets(
+        all.where(
+          (p) =>
+              p.startsWith('assets/flags/') &&
+              exts.any(p.toLowerCase().endsWith),
+        ),
+      );
+      for (final p in flagPaths) {
+        items.add(
+          _IndexedElement(
+            assetPath: p,
+            label: flagDisplayName(p),
+            group: 'Flags',
+          ),
+        );
+      }
+      if (mounted) setState(() => _elements = items);
+    } catch (_) {
+      // Asset manifest unavailable in minimal test harnesses.
+    }
+  }
+
+  void _applyRecentQuery(String query) {
+    _searchCtrl.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
+    );
+    setState(() => _query = query);
+    unawaited(_recordSearch(query));
+  }
 
   Future<void> _jumpToSearch() async {
     if (_scrollCtrl.hasClients && _scrollCtrl.offset > 0) {
@@ -74,6 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _searchFocus.removeListener(_onSearchFocusChanged);
     _scrollCtrl.dispose();
     _searchCtrl.dispose();
     _searchFocus.dispose();
@@ -101,16 +214,77 @@ class _HomeScreenState extends State<HomeScreen> {
     final trimmedQuery = _query.trim();
     final isSearching = trimmedQuery.isNotEmpty;
     final matchedDrafts = isSearching
-        ? recentDrafts.where((d) {
-            final q = trimmedQuery.toLowerCase();
-            return d.title.toLowerCase().contains(q) ||
-                d.sizeLabel.contains(q) ||
-                (d.category?.toLowerCase().contains(q) ?? false);
-          }).toList()
+        ? ([
+            for (final d in recentDrafts)
+              if (fuzzyTextScore(
+                    d.title,
+                    trimmedQuery,
+                    extraTerms: [
+                      d.sizeLabel,
+                      if (d.category != null) d.category!,
+                    ],
+                  ) >
+                  0)
+                (
+                  draft: d,
+                  score: fuzzyTextScore(
+                    d.title,
+                    trimmedQuery,
+                    extraTerms: [
+                      d.sizeLabel,
+                      if (d.category != null) d.category!,
+                    ],
+                  ),
+                ),
+          ]..sort((a, b) => b.score.compareTo(a.score)))
+              .map((e) => e.draft)
+              .toList()
         : const <Draft>[];
     final matchedTemplates = isSearching
         ? searchTemplates(templates, trimmedQuery)
         : const <TemplateItem>[];
+    final matchedFavorites = isSearching
+        ? matchedTemplates
+              .where((t) => widget.favoriteTemplateKeys.contains(t.key))
+              .toList()
+        : const <TemplateItem>[];
+    final matchedElements = isSearching
+        ? ([
+            for (final e in _elements)
+              if (fuzzyTextScore(
+                    e.label,
+                    trimmedQuery,
+                    extraTerms: [e.group],
+                  ) >
+                  0)
+                (
+                  item: e,
+                  score: fuzzyTextScore(
+                    e.label,
+                    trimmedQuery,
+                    extraTerms: [e.group],
+                  ),
+                ),
+          ]..sort((a, b) => b.score.compareTo(a.score)))
+              .map((e) => e.item)
+              .take(24)
+              .toList()
+        : const <_IndexedElement>[];
+    final visibleDrafts =
+        _filter == _HomeSearchFilter.all || _filter == _HomeSearchFilter.drafts
+        ? matchedDrafts
+        : const <Draft>[];
+    final visibleTemplates = _filter == _HomeSearchFilter.favorites
+        ? matchedFavorites
+        : (_filter == _HomeSearchFilter.all ||
+              _filter == _HomeSearchFilter.templates)
+        ? matchedTemplates
+        : const <TemplateItem>[];
+    final visibleElements =
+        _filter == _HomeSearchFilter.all ||
+            _filter == _HomeSearchFilter.elements
+        ? matchedElements
+        : const <_IndexedElement>[];
     final suggested = TemplateSuggestions.ranked(templates, recentDrafts);
     final suggestionReason = TemplateSuggestions.reason(recentDrafts);
 
@@ -199,7 +373,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           controller: _searchCtrl,
                           focusNode: _searchFocus,
                           textInputAction: TextInputAction.search,
-                          onChanged: (v) => setState(() => _query = v),
+                          onChanged: (v) => setState(() {
+                            _query = v;
+                            if (v.trim().isEmpty) {
+                              _filter = _HomeSearchFilter.all;
+                            }
+                          }),
+                          onSubmitted: (v) => unawaited(_recordSearch(v)),
                           onTapOutside: (_) =>
                               FocusScope.of(context).unfocus(),
                           style: theme.textTheme.bodyMedium?.copyWith(
@@ -225,7 +405,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         GestureDetector(
                           onTap: () {
                             _searchCtrl.clear();
-                            setState(() => _query = '');
+                            setState(() {
+                              _query = '';
+                              _filter = _HomeSearchFilter.all;
+                            });
                           },
                           child: Padding(
                             padding: const EdgeInsets.all(4),
@@ -239,18 +422,75 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 26),
+                if (!isSearching &&
+                    _searchFocused &&
+                    _recentSearches.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  RecentSearchesStrip(
+                    queries: _recentSearches,
+                    onSelect: _applyRecentQuery,
+                    onClear: () => unawaited(_clearRecentSearches()),
+                  ),
+                ],
+                const SizedBox(height: 20),
 
                 if (isSearching) ...[
-                  if (matchedDrafts.isEmpty && matchedTemplates.isEmpty)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: Row(
+                      children: [
+                        for (final entry in const [
+                          (_HomeSearchFilter.all, 'All'),
+                          (_HomeSearchFilter.templates, 'Templates'),
+                          (_HomeSearchFilter.drafts, 'Drafts'),
+                          (_HomeSearchFilter.favorites, 'Favorites'),
+                          (_HomeSearchFilter.elements, 'Elements'),
+                        ]) ...[
+                          if (entry.$1 != _HomeSearchFilter.all)
+                            const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () => setState(() => _filter = entry.$1),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 140),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _filter == entry.$1
+                                    ? const Color(0xFF111827)
+                                    : const Color(0xFFF3F4F6),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                entry.$2,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: _filter == entry.$1
+                                      ? Colors.white
+                                      : const Color(0xFF111827),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  if (visibleDrafts.isEmpty &&
+                      visibleTemplates.isEmpty &&
+                      visibleElements.isEmpty)
                     EmptyStateView(
                       imageAsset: 'assets/empty/search.png',
                       title: 'No results for "$trimmedQuery".',
-                      message: 'Try a color, style, size, or category.',
+                      message: 'Try a color, style, logo, flag, or Nepali term.',
                       compact: true,
                     )
                   else ...[
-                    if (matchedDrafts.isNotEmpty) ...[
+                    if (visibleDrafts.isNotEmpty) ...[
                       Text(
                         'Drafts',
                         style: theme.textTheme.titleMedium?.copyWith(
@@ -262,13 +502,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 178,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
-                          itemCount: matchedDrafts.length,
+                          itemCount: visibleDrafts.length,
                           separatorBuilder: (_, _) => const SizedBox(width: 14),
                           itemBuilder: (context, i) {
-                            final draft = matchedDrafts[i];
+                            final draft = visibleDrafts[i];
                             return _RecentDraftTile(
                               draft: draft,
-                              onTap: () => onOpenDraft(draft),
+                              onTap: () {
+                                unawaited(_recordSearch(trimmedQuery));
+                                onOpenDraft(draft);
+                              },
                               onRename: onRenameDraft != null
                                   ? (next) => onRenameDraft(draft, next)
                                   : null,
@@ -287,9 +530,78 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 24),
                     ],
-                    if (matchedTemplates.isNotEmpty) ...[
+                    if (visibleElements.isNotEmpty) ...[
                       Text(
-                        'Templates',
+                        'Elements',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 108,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: visibleElements.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
+                          itemBuilder: (context, i) {
+                            final item = visibleElements[i];
+                            return GestureDetector(
+                              onTap: widget.onUseElement == null
+                                  ? null
+                                  : () {
+                                      unawaited(_recordSearch(trimmedQuery));
+                                      widget.onUseElement!(item.assetPath);
+                                    },
+                              child: SizedBox(
+                                width: 82,
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      width: 72,
+                                      height: 72,
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF9FAFB),
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.06,
+                                          ),
+                                        ),
+                                      ),
+                                      child: ElementImage(
+                                        path: 'asset:${item.assetPath}',
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      item.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: const Color(0xFF111827),
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                    if (visibleTemplates.isNotEmpty) ...[
+                      Text(
+                        _filter == _HomeSearchFilter.favorites
+                            ? 'Favorites'
+                            : 'Templates',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -298,7 +610,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        itemCount: matchedTemplates.length,
+                        itemCount: visibleTemplates.length,
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
@@ -307,12 +619,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               childAspectRatio: 0.78,
                             ),
                         itemBuilder: (context, i) {
-                          final template = matchedTemplates[i];
+                          final template = visibleTemplates[i];
                           final onToggle = widget.onToggleFavoriteTemplate;
                           return _SuggestedTemplateCard(
                             width: null,
                             template: template,
-                            onTap: () => onUseTemplate(template),
+                            onTap: () {
+                              unawaited(_recordSearch(trimmedQuery));
+                              onUseTemplate(template);
+                            },
                             isFavorite: widget.favoriteTemplateKeys.contains(
                               template.key,
                             ),

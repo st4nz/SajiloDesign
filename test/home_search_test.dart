@@ -1,6 +1,8 @@
+import 'package:design_maker/data/catalog.dart';
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/screens/home_screen.dart';
 import 'package:design_maker/screens/search_screen.dart';
+import 'package:design_maker/services/recent_searches_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,12 +52,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(openedTemplates, isFalse);
-    expect(find.text('Drafts'), findsOneWidget);
+    expect(find.text('Drafts'), findsWidgets);
     expect(find.text('Cricket Match Poster'), findsOneWidget);
-    expect(find.text('Templates'), findsOneWidget);
+    expect(find.text('Templates'), findsWidgets);
+    expect(find.text('Favorites'), findsOneWidget);
+    expect(find.text('Elements'), findsOneWidget);
     expect(find.text('Start designing'), findsNothing);
 
-    // Non-matching query shows clean empty state.
+    // Filter pill narrows to Favorites only.
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cricket Match Poster'), findsNothing);
+
+    // Back to All, then non-matching query shows clean empty state.
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.descendant(
         of: find.byKey(const ValueKey('home_search_bar')),
@@ -65,6 +76,54 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('No results for "zzzznonexistent".'), findsOneWidget);
+  });
+
+  test('RecentSearchesStore deduplicates, caps at 5, and clears', () async {
+    for (final q in ['one', 'two', 'three', 'four', 'five', 'two', 'six']) {
+      await RecentSearchesStore.record(q);
+    }
+    final items = await RecentSearchesStore.load();
+    expect(items, ['six', 'two', 'five', 'four', 'three']);
+
+    await RecentSearchesStore.clear();
+    expect(await RecentSearchesStore.load(), isEmpty);
+  });
+
+  testWidgets('Home shows favorite results when Favorites pill is tapped', (
+    tester,
+  ) async {
+    final fav = templates.firstWhere((t) => t.key == 'News::News Template 8');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HomeScreen(
+            drafts: const [],
+            favoriteTemplateKeys: {fav.key},
+            onUseTemplate: (_) {},
+            onOpenDraft: (_) {},
+            onOpenDrafts: () {},
+            onCreate: () {},
+            onCreatePreset: (_) {},
+            onOpenTemplates: () {},
+            onOpenCategory: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('home_search_bar')),
+        matching: find.byType(TextField),
+      ),
+      'cricket',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Template options'), findsOneWidget);
   });
 
   testWidgets('SearchScreen shows ranked grid when searching', (tester) async {

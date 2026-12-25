@@ -26,6 +26,7 @@ class TemplateItem {
     required this.color,
     this.backgroundColor = const Color(0xFFFFFFFF),
     this.colors = const [],
+    this.keywords = const [],
     this.buildElements,
   });
 
@@ -40,6 +41,9 @@ class TemplateItem {
 
   /// Search-only color tags (never displayed in UI).
   final List<String> colors;
+
+  /// Search-only content & multilingual tags (never displayed in UI).
+  final List<String> keywords;
   final List<EditorElement> Function(double w, double h, String Function() id)?
   buildElements;
 
@@ -64,8 +68,41 @@ class TemplateItem {
     'cream': ['beige'],
   };
 
+  /// Multilingual (English + Romanized Nepali + Devanagari) search synonyms.
+  static const _querySynonyms = <String, List<String>>{
+    'vivah': ['marriage', 'wedding', 'invitation'],
+    'bihe': ['marriage', 'wedding', 'invitation'],
+    'biha': ['marriage', 'wedding', 'invitation'],
+    'lagan': ['marriage', 'wedding', 'invitation'],
+    'shaadi': ['marriage', 'wedding', 'invitation'],
+    'shadi': ['marriage', 'wedding', 'invitation'],
+    'nimantrana': ['invitation', 'marriage', 'wedding'],
+    'विवाह': ['marriage', 'wedding', 'invitation'],
+    'बिहे': ['marriage', 'wedding', 'invitation'],
+    'निमन्त्रणा': ['invitation', 'marriage', 'wedding'],
+    'शुभ': ['marriage', 'wedding'],
+    'samachar': ['news', 'headline'],
+    'khabar': ['news', 'headline'],
+    'समाचार': ['news', 'headline'],
+    'खबर': ['news', 'headline'],
+    'शीर्षक': ['headline', 'news'],
+    'bhanai': ['quote'],
+    'उद्धरण': ['quote'],
+    'shatak': ['century', 'cricket'],
+    'शतक': ['century', 'cricket'],
+    'khel': ['sports', 'cricket'],
+    'खेल': ['sports', 'cricket'],
+    'biodata': ['resume', 'cv'],
+    'bio': ['resume', 'cv'],
+    'job': ['resume', 'cv'],
+    'curriculum': ['cv', 'resume'],
+    'janmadin': ['birthdays'],
+    'जन्मदिन': ['birthdays'],
+  };
+
   /// Relevance score (> 0 means match). Matches every whitespace-separated
-  /// token against name, category, orientation, size, and hidden color tags.
+  /// token against name, category, keywords, orientation, size, and hidden
+  /// color tags — with Nepali/Romanized synonyms and typo tolerance.
   int searchScore(String rawQuery) {
     final normalized = rawQuery.trim().toLowerCase();
     if (normalized.isEmpty) return 1;
@@ -76,10 +113,12 @@ class TemplateItem {
     if (tokens.isEmpty) return 1;
 
     final nameLower = name.toLowerCase();
-    final nameWords = nameLower.split(RegExp(r'[^a-z0-9]+'));
+    final nameWords = _splitWords(nameLower);
     final categoryLower = category.toLowerCase();
+    final categoryWords = _splitWords(categoryLower);
     final sizeCompact = '${width}x$height';
     final colorsLower = colors.map((c) => c.toLowerCase()).toSet();
+    final keywordsLower = keywords.map((k) => k.toLowerCase()).toSet();
     final formatTerms = <String>[
       if (height > width) ...['portrait', 'vertical', 'tall'],
       if (width > height) ...['landscape', 'horizontal', 'wide', 'banner'],
@@ -90,7 +129,8 @@ class TemplateItem {
     var total = 0;
     for (final token in tokens) {
       final tokenCompact = token.replaceAll('×', 'x');
-      final aliases = _colorAliases[token] ?? const [];
+      final colorAliases = _colorAliases[token] ?? const [];
+      final synonyms = _querySynonyms[token] ?? const [];
       var score = 0;
       if (nameWords.any((w) => w == token)) {
         score = 10;
@@ -100,17 +140,35 @@ class TemplateItem {
         score = 6;
       } else if (categoryLower.contains(token)) {
         score = 5;
+      } else if (keywordsLower.any((k) => k == token || k.startsWith(token))) {
+        score = 5;
+      } else if (keywordsLower.any((k) => k.contains(token))) {
+        score = 4;
       } else if (formatTerms.any((f) => f.startsWith(token))) {
         score = 4;
       } else if (colorsLower.any((c) => c == token)) {
         score = 4;
       } else if (colorsLower.any((c) => c.startsWith(token))) {
         score = 3;
-      } else if (aliases.any((a) => colorsLower.contains(a))) {
+      } else if (synonyms.any(
+        (s) =>
+            categoryLower.contains(s) ||
+            nameLower.contains(s) ||
+            keywordsLower.contains(s),
+      )) {
+        score = 4;
+      } else if (colorAliases.any((a) => colorsLower.contains(a))) {
         score = 2;
       } else if (sizeCompact.contains(tokenCompact) ||
           sizeLabel.contains(token)) {
         score = 3;
+      } else if (_matchesAnyFuzzy(token, nameWords)) {
+        score = 4;
+      } else if (_matchesAnyFuzzy(token, categoryWords) ||
+          _matchesAnyFuzzy(token, keywordsLower) ||
+          _matchesAnyFuzzy(token, colorsLower) ||
+          _matchesAnyFuzzy(token, formatTerms)) {
+        score = 2;
       }
       if (score == 0) return 0;
       total += score;
@@ -119,8 +177,95 @@ class TemplateItem {
   }
 
   /// Matches every whitespace-separated token against name, category,
-  /// orientation, size, and hidden color keywords.
+  /// keywords, orientation, size, and hidden color keywords.
   bool matchesQuery(String rawQuery) => searchScore(rawQuery) > 0;
+}
+
+List<String> _splitWords(String text) => text
+    .toLowerCase()
+    .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
+    .where((w) => w.isNotEmpty)
+    .toList();
+
+/// Bounded Levenshtein distance (returns maxDist + 1 early if exceeded).
+int _editDistance(String a, String b, int maxDist) {
+  if ((a.length - b.length).abs() > maxDist) return maxDist + 1;
+  if (a == b) return 0;
+  final prev = List<int>.generate(b.length + 1, (i) => i);
+  final curr = List<int>.filled(b.length + 1, 0);
+  for (var i = 1; i <= a.length; i++) {
+    curr[0] = i;
+    var rowMin = curr[0];
+    final ca = a.codeUnitAt(i - 1);
+    for (var j = 1; j <= b.length; j++) {
+      final cost = ca == b.codeUnitAt(j - 1) ? 0 : 1;
+      final del = prev[j] + 1;
+      final ins = curr[j - 1] + 1;
+      final sub = prev[j - 1] + cost;
+      var best = del < ins ? del : ins;
+      if (sub < best) best = sub;
+      curr[j] = best;
+      if (best < rowMin) rowMin = best;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+    for (var j = 0; j <= b.length; j++) {
+      prev[j] = curr[j];
+    }
+  }
+  return prev[b.length];
+}
+
+bool _matchesAnyFuzzy(String token, Iterable<String> candidates) {
+  if (token.length < 4) return false;
+  final maxDist = token.length >= 7 ? 2 : 1;
+  for (final candidate in candidates) {
+    if (candidate.length < 4) continue;
+    if (_editDistance(token, candidate, maxDist) <= maxDist) return true;
+  }
+  return false;
+}
+
+/// Shared multi-token + typo-tolerant scorer for drafts and elements.
+int fuzzyTextScore(
+  String text,
+  String rawQuery, {
+  Iterable<String> extraTerms = const [],
+}) {
+  final normalized = rawQuery.trim().toLowerCase();
+  if (normalized.isEmpty) return 1;
+  final tokens = normalized
+      .split(RegExp(r'\s+'))
+      .where((t) => t.isNotEmpty)
+      .toList();
+  if (tokens.isEmpty) return 1;
+
+  final textLower = text.toLowerCase();
+  final words = _splitWords(textLower);
+  final extras = extraTerms
+      .expand(_splitWords)
+      .where((w) => w.isNotEmpty)
+      .toSet();
+
+  var total = 0;
+  for (final token in tokens) {
+    var score = 0;
+    if (words.any((w) => w == token)) {
+      score = 10;
+    } else if (words.any((w) => w.startsWith(token))) {
+      score = 8;
+    } else if (textLower.contains(token)) {
+      score = 6;
+    } else if (extras.any((w) => w == token || w.startsWith(token))) {
+      score = 4;
+    } else if (_matchesAnyFuzzy(token, words)) {
+      score = 3;
+    } else if (_matchesAnyFuzzy(token, extras)) {
+      score = 2;
+    }
+    if (score == 0) return 0;
+    total += score;
+  }
+  return total;
 }
 
 /// Filters and ranks [source] templates by relevance to [query].

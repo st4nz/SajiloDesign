@@ -16,6 +16,7 @@ final resumeTemplates = <TemplateItem>[
     color: _ink,
     backgroundColor: Colors.white,
     colors: ['black', 'white', 'grey', 'monochrome'],
+    keywords: ['resume', 'cv', 'biodata', 'job', 'minimal', 'serif'],
     buildElements: (w, h, id) => [
       // Centered serif name.
       EditorElement(
@@ -351,6 +352,7 @@ final resumeTemplates = <TemplateItem>[
     color: _ink,
     backgroundColor: Colors.white,
     colors: ['black', 'white', 'grey', 'monochrome'],
+    keywords: ['resume', 'cv', 'biodata', 'job', 'modern', 'profile'],
     buildElements: (w, h, id) =>
         _resume2Elements(w, h, id, _bar),
   ),

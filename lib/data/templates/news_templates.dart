@@ -14,6 +14,7 @@ final newsTemplates = <TemplateItem>[
     color: const Color(0xFFC40D1E),
     backgroundColor: const Color(0xFFC40D1E),
     colors: ['red', 'crimson', 'white', 'yellow', 'gold'],
+    keywords: ['breaking', 'headline', 'portrait', 'samachar', 'समाचार', 'मुख्य'],
     buildElements: (w, h, id) => [
       // Main background photo slot (full height so no seam below gradient).
       EditorElement(
@@ -127,6 +128,7 @@ final newsTemplates = <TemplateItem>[
     color: const Color(0xFF111111),
     backgroundColor: const Color(0xFF000000),
     colors: ['black', 'dark', 'red', 'white', 'grey'],
+    keywords: ['breaking', 'minimal', 'headline', 'samachar', 'समाचार'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot (no seam below gradient).
       EditorElement(
@@ -211,6 +213,7 @@ final newsTemplates = <TemplateItem>[
     color: const Color(0xFFE7B67B),
     backgroundColor: const Color(0xFFFFFFFF),
     colors: ['white', 'red', 'black', 'beige'],
+    keywords: ['date', 'clean', 'headline', 'samachar', 'समाचार', 'मिती'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot.
       EditorElement(
@@ -341,6 +344,7 @@ final newsTemplates = <TemplateItem>[
     color: const Color(0xFFF03A24),
     backgroundColor: const Color(0xFF000000),
     colors: ['black', 'dark', 'red', 'yellow', 'gold', 'white'],
+    keywords: ['quote', 'statement', 'bhanai', 'उद्धरण', 'भनाइ'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot.
       EditorElement(
@@ -469,6 +473,7 @@ final newsTemplates = <TemplateItem>[
     color: const Color(0xFFFF0D0D),
     backgroundColor: const Color(0xFF000000),
     colors: ['black', 'dark', 'red', 'white'],
+    keywords: ['fake', 'fact', 'check', 'hoax', 'rumor', 'तथ्य', 'जाँच'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot.
       EditorElement(
@@ -554,6 +559,7 @@ final newsTemplates = <TemplateItem>[
     color: const Color(0xFFD51335),
     backgroundColor: const Color(0xFFF1EEF5),
     colors: ['white', 'lavender', 'red', 'orange', 'black'],
+    keywords: ['quote', 'banner', 'speaker', 'bhanai', 'उद्धरण', 'वक्ता'],
     buildElements: (w, h, id) => [
       // Top vertical crimson ribbon behind the portrait.
       EditorElement(
@@ -708,6 +714,7 @@ final newsTemplates = <TemplateItem>[
     color: const Color(0xFFE50914),
     backgroundColor: const Color(0xFF000000),
     colors: ['black', 'dark', 'red', 'white'],
+    keywords: ['bold', 'topic', 'headline', 'breaking', 'english'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot.
       EditorElement(
@@ -806,6 +813,7 @@ final newsTemplates = <TemplateItem>[
     color: const Color(0xFF8B0000),
     backgroundColor: const Color(0xFFFFFFFF),
     colors: ['white', 'red', 'maroon', 'amber', 'gold', 'black'],
+    keywords: ['cricket', 'sports', 'odi', 'century', 'record', 'player', 'शतक', 'खेल'],
     buildElements: (w, h, id) => [
       // Full-bleed athlete photo slot.
       EditorElement(

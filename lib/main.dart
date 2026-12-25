@@ -374,6 +374,44 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     setState(() => _tab = 2); // land on Library after leaving the canvas
   }
 
+  Future<void> _createWithElement(String assetPath) async {
+    const size = 1080;
+    final elemSize = size * 0.48;
+    final offset = (size - elemSize) / 2;
+    final now = DateTime.now();
+    final id = now.microsecondsSinceEpoch.toString();
+    final draft = Draft(
+      id: id,
+      title: Draft.untitledTitle,
+      width: size,
+      height: size,
+      createdAt: now,
+      updatedAt: now,
+      backgroundColor: const Color(0xFFFFFFFF),
+      elements: [
+        EditorElement(
+          id: '${id}_0',
+          type: ElementType.image,
+          x: offset,
+          y: offset,
+          width: elemSize,
+          height: elemSize,
+          imagePath: 'asset:$assetPath',
+          imageFit: 'contain',
+        ),
+      ],
+    );
+    setState(() => _drafts = [draft, ..._drafts]);
+    await DraftStore.upsert(draft);
+    if (!mounted) return;
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: draft)));
+    await _loadDrafts();
+    if (!mounted) return;
+    setState(() => _tab = 2);
+  }
+
   Future<void> _openCameraRoll() async {
     final picked = await CameraRollSheet.show(context);
     if (picked == null || !mounted) return;
@@ -675,6 +713,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   template: template,
                 ),
               ),
+              onUseElement: (assetPath) =>
+                  unawaited(_createWithElement(assetPath)),
               onOpenDraft: (draft) => unawaited(_openDraft(draft)),
               onRenameDraft: (draft, title) =>
                   unawaited(_renameDraft(draft, title)),

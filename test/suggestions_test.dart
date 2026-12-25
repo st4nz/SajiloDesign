@@ -197,5 +197,22 @@ void main() {
     final newsRanked = searchTemplates(templates, 'news');
     // Name matches rank ahead of category-only matches.
     expect(newsRanked.first.name.toLowerCase(), contains('news'));
+
+    // Nepali & Romanized synonyms.
+    expect(searchTemplates(templates, 'vivah').length, 3);
+    expect(searchTemplates(templates, 'विवाह').length, 3);
+    expect(searchTemplates(templates, 'samachar').length, 8);
+    expect(searchTemplates(templates, 'biodata').length, 2);
+    expect(searchTemplates(templates, 'shatak').single.key, 'News::News Template 8');
+    expect(searchTemplates(templates, 'hoax').single.key, 'News::News Template 5');
+
+    // Typo tolerance.
+    expect(searchTemplates(templates, 'marrage').length, 3);
+    expect(searchTemplates(templates, 'lavendar').single.key, 'News::News Template 6');
+    expect(searchTemplates(templates, 'crcket').single.key, 'News::News Template 8');
+
+    // Shared draft / element fuzzy matcher.
+    expect(fuzzyTextScore('Janakpur Bolts', 'janakpr'), greaterThan(0));
+    expect(fuzzyTextScore('Cricket Match Poster', 'sports poster', extraTerms: ['Sports']), greaterThan(0));
   });
 }
