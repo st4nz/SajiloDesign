@@ -61,6 +61,8 @@ class Draft {
     this.extraPages = const [],
   }) : updatedAt = updatedAt ?? createdAt;
 
+  static const String untitledTitle = 'Untitled Design';
+
   final String id;
   final String title;
   final int width;

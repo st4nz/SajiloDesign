@@ -386,7 +386,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final id = now.microsecondsSinceEpoch.toString();
     final draft = Draft(
       id: id,
-      title: picked.title,
+      title: Draft.untitledTitle,
       width: width,
       height: height,
       createdAt: now,
@@ -445,7 +445,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                     Navigator.of(context).pop();
                     unawaited(
                       _createDesign(
-                        title: preset.name,
+                        title: Draft.untitledTitle,
                         width: preset.width,
                         height: preset.height,
                       ),
@@ -685,7 +685,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onCreate: _showCreateSheet,
               onCreatePreset: (preset) => unawaited(
                 _createDesign(
-                  title: preset.name,
+                  title: Draft.untitledTitle,
                   width: preset.width,
                   height: preset.height,
                 ),
@@ -839,7 +839,7 @@ class _CustomSizeDialog extends StatefulWidget {
 class _CustomSizeDialogState extends State<_CustomSizeDialog> {
   final _wCtrl = TextEditingController(text: '1080');
   final _hCtrl = TextEditingController(text: '1080');
-  final _titleCtrl = TextEditingController(text: 'Custom design');
+  final _titleCtrl = TextEditingController(text: Draft.untitledTitle);
   CanvasUnit _unit = CanvasUnit.px;
   double _lastWPx = 1080;
   double _lastHPx = 1080;
@@ -960,7 +960,7 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                 controller: _titleCtrl,
                 style: const TextStyle(color: Color(0xFF111214), fontSize: 15),
                 cursorColor: const Color(0xFF111214),
-                decoration: _inputDecoration(hintText: 'Custom design'),
+                decoration: _inputDecoration(hintText: Draft.untitledTitle),
               ),
               const SizedBox(height: 22),
               _buildFieldLabel('Unit'),
@@ -1149,7 +1149,7 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                       child: FilledButton(
                         onPressed: () {
                           final title = _titleCtrl.text.trim().isEmpty
-                              ? 'Custom design'
+                              ? Draft.untitledTitle
                               : _titleCtrl.text.trim();
                           Navigator.of(context).pop((title, clampedW, clampedH));
                         },

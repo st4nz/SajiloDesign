@@ -299,6 +299,10 @@ extension _CanvasActionsExt on _CanvasScreenState {
         e.zIndex = nextZ++;
       }
       _draft = _draft.copyWith(
+        title: (!keepExisting || _draft.title == Draft.untitledTitle)
+            ? template.name
+            : _draft.title,
+        category: template.category,
         elements: keepExisting ? [..._elements, ...built] : built,
         backgroundColor: keepExisting ? _background : template.backgroundColor,
       );

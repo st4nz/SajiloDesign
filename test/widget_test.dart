@@ -150,8 +150,8 @@ void main() {
 
     await tester.tap(find.byIcon(LucideIcons.chevronLeft));
     await tester.pumpAndSettle();
-    // Back lands on Library, where the saved draft is listed.
-    expect(find.text('Instagram post'), findsOneWidget);
+    // Back lands on Library, where the saved draft is listed as Untitled Design.
+    expect(find.text('Untitled Design'), findsOneWidget);
     expect(find.text('Edited just now'), findsOneWidget);
     expect(find.textContaining('1080 × 1080'), findsNothing);
   });
@@ -596,7 +596,7 @@ void main() {
 
     await tester.tap(find.byIcon(LucideIcons.chevronLeft));
     await tester.pumpAndSettle();
-    expect(find.text('Instagram post'), findsOneWidget);
+    expect(find.text('Untitled Design'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Draft options'));
     await tester.pumpAndSettle();
@@ -606,7 +606,7 @@ void main() {
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('Instagram post'), findsOneWidget);
+    expect(find.text('Untitled Design'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Draft options'));
     await tester.pumpAndSettle();
