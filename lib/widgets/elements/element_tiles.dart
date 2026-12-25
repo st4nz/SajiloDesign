@@ -321,6 +321,7 @@ class RecentElementTile extends StatelessWidget {
       case RecentElementKind.photo:
         final isContainAsset =
             entry.value.startsWith('asset:assets/npl_logos/') ||
+            entry.value.startsWith('asset:assets/premier_league/') ||
             entry.value.startsWith('asset:assets/flags/');
         visual = isContainAsset
             ? Padding(

@@ -277,6 +277,8 @@ void main() {
                 'assets/npl_logos/lumbini_lions.png',
                 'assets/npl_logos/pokhara_avengers.png',
               ],
+              flagAssets: const [],
+              premierLeagueAssets: const [],
               onAddShape: (_) {},
               onAddGrid: (_) {},
               onAddText: () {},
@@ -349,6 +351,7 @@ void main() {
             body: ElementsSheet(
               closeOnSelect: false,
               nplLogoAssets: const [],
+              premierLeagueAssets: const [],
               flagAssets: const [
                 'assets/flags/zw.svg',
                 'assets/flags/np.svg',
@@ -392,4 +395,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(addedFlag, 'asset:assets/flags/np.svg');
   });
+
+  testWidgets(
+    'ElementsSheet Premier League section opens vertical grid and searches',
+    (tester) async {
+      String? addedLogo;
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(
+            home: Scaffold(
+              body: ElementsSheet(
+                closeOnSelect: false,
+                nplLogoAssets: const [],
+                flagAssets: const [],
+                premierLeagueAssets: const [
+                  'assets/premier_league/arsenal.png',
+                  'assets/premier_league/chelsea.png',
+                  'assets/premier_league/liverpool.png',
+                  'assets/premier_league/manchester_united.png',
+                ],
+                onAddShape: (_) {},
+                onAddGrid: (_) {},
+                onAddText: () {},
+                onAddEmoji: (_) {},
+                onAddPhotoPath: (_) {},
+                onAddLogoPath: (p) => addedLogo = p,
+                onPickGallery: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.drag(
+        find.byKey(const ValueKey('elements_home')),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Premier League'), findsOneWidget);
+
+      await tester.tap(find.text('See all').last);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('elements_premier_league')),
+        findsOneWidget,
+      );
+      expect(find.text('Arsenal'), findsOneWidget);
+      expect(find.text('Manchester United'), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText), 'liv');
+      await tester.pumpAndSettle();
+      expect(find.text('Liverpool'), findsOneWidget);
+      expect(find.text('Arsenal'), findsNothing);
+
+      await tester.tap(find.text('Liverpool'));
+      await tester.pumpAndSettle();
+      expect(addedLogo, 'asset:assets/premier_league/liverpool.png');
+    },
+  );
 }
