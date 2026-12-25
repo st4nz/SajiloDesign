@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/catalog.dart';
+import '../../widgets/rotating_search_hint.dart';
 import '../../widgets/template_preview.dart';
 
 /// Template picker sheet body. Owns its search controller so the TextField
@@ -54,20 +55,38 @@ class TemplatesSheetState extends State<TemplatesSheet> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              controller: _query,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: 'Search templates…',
-                prefixIcon: const Icon(
-                  LucideIcons.search,
-                  size: 18,
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                TextField(
+                  controller: _query,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    prefixIcon: const Icon(
+                      LucideIcons.search,
+                      size: 18,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                Positioned.fill(
+                  left: 48,
+                  right: 12,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: RotatingSearchHint(
+                      controller: _query,
+                      hints: templateSearchHints,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
           SizedBox(

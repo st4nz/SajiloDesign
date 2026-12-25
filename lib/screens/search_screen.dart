@@ -9,6 +9,7 @@ import '../services/recent_searches_store.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/recent_searches_strip.dart';
+import '../widgets/rotating_search_hint.dart';
 import '../widgets/template_options_sheet.dart';
 import '../widgets/template_preview.dart';
 
@@ -457,37 +458,51 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: TextField(
-                                controller: searchController,
-                                focusNode: searchFocus,
-                                textInputAction: TextInputAction.search,
-                                onChanged: onQueryChanged,
-                                onSubmitted: onSubmitted,
-                                onTapOutside: (_) =>
-                                    FocusScope.of(context).unfocus(),
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurface.withValues(
-                                    alpha: searchAlpha,
-                                  ),
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'Search templates',
-                                  hintStyle: theme.textTheme.bodyMedium
-                                      ?.copyWith(
-                                        color: theme
-                                            .colorScheme
-                                            .onSurfaceVariant
-                                            .withValues(alpha: searchAlpha),
+                              child: Stack(
+                                alignment: Alignment.centerLeft,
+                                children: [
+                                  Positioned.fill(
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: RotatingSearchHint(
+                                        controller: searchController,
+                                        hints: templateSearchHints,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant
+                                                  .withValues(
+                                                    alpha: searchAlpha,
+                                                  ),
+                                            ),
                                       ),
-                                  filled: false,
-                                  isDense: true,
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    vertical: 12,
+                                    ),
                                   ),
-                                ),
+                                  TextField(
+                                    controller: searchController,
+                                    focusNode: searchFocus,
+                                    textInputAction: TextInputAction.search,
+                                    onChanged: onQueryChanged,
+                                    onSubmitted: onSubmitted,
+                                    onTapOutside: (_) =>
+                                        FocusScope.of(context).unfocus(),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: searchAlpha),
+                                    ),
+                                    decoration: const InputDecoration(
+                                      filled: false,
+                                      isDense: true,
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      contentPadding: EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             if (query.isNotEmpty)

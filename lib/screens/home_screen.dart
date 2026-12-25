@@ -17,6 +17,7 @@ import '../widgets/element_image.dart';
 import '../widgets/elements_sheet.dart' show formatNplLogoLabel;
 import '../widgets/empty_state_view.dart';
 import '../widgets/recent_searches_strip.dart';
+import '../widgets/rotating_search_hint.dart';
 import '../widgets/template_options_sheet.dart';
 import '../widgets/template_preview.dart';
 
@@ -369,36 +370,49 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: TextField(
-                          controller: _searchCtrl,
-                          focusNode: _searchFocus,
-                          textInputAction: TextInputAction.search,
-                          onChanged: (v) => setState(() {
-                            _query = v;
-                            if (v.trim().isEmpty) {
-                              _filter = _HomeSearchFilter.all;
-                            }
-                          }),
-                          onSubmitted: (v) => unawaited(_recordSearch(v)),
-                          onTapOutside: (_) =>
-                              FocusScope.of(context).unfocus(),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Search templates & drafts',
-                            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                        child: Stack(
+                          alignment: Alignment.centerLeft,
+                          children: [
+                            Positioned.fill(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: RotatingSearchHint(
+                                  controller: _searchCtrl,
+                                  hints: homeSearchHints,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
                             ),
-                            filled: false,
-                            isDense: true,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 12,
+                            TextField(
+                              controller: _searchCtrl,
+                              focusNode: _searchFocus,
+                              textInputAction: TextInputAction.search,
+                              onChanged: (v) => setState(() {
+                                _query = v;
+                                if (v.trim().isEmpty) {
+                                  _filter = _HomeSearchFilter.all;
+                                }
+                              }),
+                              onSubmitted: (v) => unawaited(_recordSearch(v)),
+                              onTapOutside: (_) =>
+                                  FocusScope.of(context).unfocus(),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurface,
+                              ),
+                              decoration: const InputDecoration(
+                                filled: false,
+                                isDense: true,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                       if (_query.isNotEmpty)
