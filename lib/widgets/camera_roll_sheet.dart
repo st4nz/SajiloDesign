@@ -237,7 +237,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
         _loadingMore = false;
       });
     } catch (_) {
-      if (mounted) {
+      if (mounted && _selectedAlbum?.id == album.id) {
         setState(() {
           _loading = false;
           _loadingMore = false;
