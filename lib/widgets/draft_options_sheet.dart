@@ -116,7 +116,7 @@ void showDraftOptionsSheet(
   );
 }
 
-/// Consistent floating white rounded-square overflow trigger for draft cards.
+/// Compact translucent circular overflow trigger for draft cards.
 class DraftOptionsButton extends StatelessWidget {
   const DraftOptionsButton({super.key, required this.onTap});
 
@@ -124,34 +124,22 @@ class DraftOptionsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Tooltip(
       message: 'Draft options',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(11),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .09),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(11),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(11),
-            child: SizedBox(
-              width: 36,
-              height: 36,
-              child: Icon(
-                LucideIcons.ellipsis,
-                size: 20,
-                color: theme.colorScheme.onSurface,
-              ),
+      child: Material(
+        color: Colors.black.withValues(alpha: .36),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: const SizedBox(
+            width: 28,
+            height: 28,
+            child: Icon(
+              LucideIcons.ellipsis,
+              size: 15,
+              color: Colors.white,
             ),
           ),
         ),
