@@ -109,3 +109,15 @@ How decisions get made on this project, and the record of ones already made.
 - **YYYY-MM-DD — <decision>.**
   Because <reason>. Alternative considered: <option> (rejected: <why>).
 ```
+
+- **2026-12-25 — Magnetic full-pull threshold to add a new page.**
+  Small swipes and flicks on the last page accidentally created blank pages. Adding a page by swiping now requires pulling past `max(180px, 55% of canvasWidth)` with haptic feedback and resistance; releasing early smoothly snaps back (`Curves.easeOutBack`).
+
+- **2026-12-25 — Multi-page PDF 1.4 export + page selector with zero extra packages.**
+  Generalizes `CanvasExporter.buildSinglePagePdf` into `buildMultiPagePdf` writing pure PDF 1.4 `/Pages` + `/Page` objects directly, paired with page-selector chips in `ExportSheet`.
+
+- **2026-12-25 — Split monolithic screens into focused files (`part` + standalone helpers).**
+  Keeps `canvas_screen.dart` (1,752 lines), `more_screen.dart` (386), `export_sheet.dart` (757), `element_view.dart` (622), `home_screen.dart` (299), and `color_picker_sheet.dart` (652) readable while introducing zero runtime overhead or abstraction churn.
+
+- **2026-12-25 — Smaller, lighter bottom nav icons (`iconSize: 21`, Regular strokes).**
+  Bold Phosphor glyphs at default `24px` looked too heavy on the main bottom bar; `PhosphorIconsRegular` at `21px` (and `Icons.more_horiz`) matches the light visual weight across all tabs and the `+` button.

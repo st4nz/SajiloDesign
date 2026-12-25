@@ -33,9 +33,10 @@ Durable facts about me and the project. Update when something becomes true.
 
 ## Status
 
-- Beta: version restarted at `0.x`; current release is `0.3.0`
+- Beta: version restarted at `0.x`; current release is `0.5.0`
   (`v1.0.0` release deleted). Changelog in `brain/changelog.md`
   (auto-updated and categorized from Conventional Commits via
   `tool/update_changelog.dart`, and automatically written on `v*` tag releases in CI).
-- Done: bottom bar, home templates, templates filter, create canvas sizes, drafts, canvas editor (text, shapes, photos, backgrounds, layers, undo/redo), CI with per-ABI APKs on GitHub Releases, in-app updater. Editor depth added: full HSV color picker with gradients, text outline/shadow/decoration/vertical align, image filter presets (saturation, temperature, tint, vignette, duotone) and in-frame crop, multi-select + grouping, element smart guides, rulers/grid/margins, edge handles, 15° rotation snap, numeric position fields, background photos, grid spacing/radius, layer thumbnails/rename, local version history.
-- Next: high-quality export/share.
+- Done: bottom bar (`Home · Templates · Create (+) · Library · More`), home templates, templates filter, create canvas sizes / Camera roll picker, drafts in Library with cached sorting, canvas editor (text + lists + effect presets, 30+ Devanagari/Latin fonts with search/filters/recents + `.ttf` import, shapes, photos, 14-tool image suite, U²-Net BG removal, backgrounds, layers, Copy/Paste style, Tidy up, Document + Photo colors, canvas eyedropper, undo/redo, multi-page drafts + magnetic pull-to-add + redesigned overview grid, PNG/JPG/multi-page PDF export with page selector), CI with per-ABI APKs on GitHub Releases, in-app updater.
+- Large screens split into focused modules: `canvas_screen.dart` (4,576 → 1,752 lines), `more_screen.dart` (1,731 → 386), `export_sheet.dart` (1,105 → 757), `element_view.dart` (1,014 → 622), `home_screen.dart` (926 → 299), `color_picker_sheet.dart` (907 → 652).
+- Next: real-device frame profiling, Brand Kit (optional), and curved text.
