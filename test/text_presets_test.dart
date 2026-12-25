@@ -62,4 +62,16 @@ void main() {
     expect(el.textShadow, isFalse);
     expect(el.textStrokeWidth, 0);
   });
+
+  test('textCurve round-trips through JSON and clamps to -100..100', () {
+    final el = EditorElement(
+      id: 'curve1',
+      type: ElementType.text,
+      text: 'Curved',
+      textCurve: 45,
+    );
+    expect(el.copy().textCurve, 45);
+    final clamped = EditorElement.fromJson({...el.toJson(), 'textCurve': 250});
+    expect(clamped.textCurve, 100);
+  });
 }

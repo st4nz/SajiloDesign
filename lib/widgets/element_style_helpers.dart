@@ -1,9 +1,90 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
 import '../models/editor_element.dart';
+
+/// Renders single-line or flattened text along a circular arc controlled by
+/// [curve] in `-100..100` (positive arches upward, negative smiles downward).
+class CurvedTextPainter extends CustomPainter {
+  const CurvedTextPainter({
+    required this.text,
+    required this.style,
+    required this.curve,
+  });
+
+  final String text;
+  final TextStyle style;
+  final double curve;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final flat = text.replaceAll('\n', ' ');
+    if (flat.isEmpty) return;
+    final chars = flat.characters.toList();
+    if (chars.isEmpty) return;
+
+    final painters = <TextPainter>[];
+    var totalWidth = 0.0;
+    var maxHeight = 0.0;
+    for (final ch in chars) {
+      final tp = TextPainter(
+        text: TextSpan(text: ch, style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      painters.add(tp);
+      totalWidth += tp.width;
+      if (tp.height > maxHeight) maxHeight = tp.height;
+    }
+    if (totalWidth <= 0.1) return;
+
+    final clamped = curve.clamp(-100.0, 100.0);
+    if (clamped.abs() < 1.0) {
+      var x = (size.width - totalWidth) / 2;
+      final y = (size.height - maxHeight) / 2;
+      for (final tp in painters) {
+        tp.paint(canvas, Offset(x, y));
+        x += tp.width;
+      }
+      return;
+    }
+
+    final sweep = (clamped.abs() / 100.0) * math.pi * 1.8;
+    final radius = math.max(maxHeight * 0.6, totalWidth / sweep);
+    final upward = clamped > 0;
+    final center = Offset(
+      size.width / 2,
+      upward ? size.height / 2 + radius : size.height / 2 - radius,
+    );
+
+    var consumed = 0.0;
+    for (final tp in painters) {
+      final halfW = tp.width / 2;
+      final progress = (consumed + halfW) / totalWidth - 0.5;
+      final angle = progress * sweep;
+      consumed += tp.width;
+
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      if (upward) {
+        canvas.rotate(angle);
+        tp.paint(canvas, Offset(-halfW, -radius - tp.height / 2));
+      } else {
+        canvas.rotate(-angle);
+        tp.paint(canvas, Offset(-halfW, radius - tp.height / 2));
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CurvedTextPainter oldDelegate) =>
+      oldDelegate.text != text ||
+      oldDelegate.style != style ||
+      oldDelegate.curve != curve;
+}
 
 /// Shared display string (applies uppercase and bullet/numbered list prefixing).
 String displayElementText(EditorElement e) {

@@ -65,6 +65,7 @@ class EditorElement {
     this.textStrikethrough = false,
     this.textVerticalAlign = 'middle',
     this.textListMode = 'none',
+    this.textCurve = 0.0,
     this.shadowColor = const Color(0x73000000),
     this.shadowOffsetX = 0,
     this.shadowOffsetY = 2,
@@ -143,6 +144,7 @@ class EditorElement {
   bool textStrikethrough;
   String textVerticalAlign;
   String textListMode;
+  double textCurve;
   Color shadowColor;
   double shadowOffsetX;
   double shadowOffsetY;
@@ -234,6 +236,7 @@ class EditorElement {
     'textStrikethrough': textStrikethrough,
     'textVerticalAlign': textVerticalAlign,
     if (textListMode != 'none') 'textListMode': textListMode,
+    if (textCurve != 0.0) 'textCurve': textCurve,
     'shadowColor': shadowColor.toARGB32(),
     'shadowOffsetX': shadowOffsetX,
     'shadowOffsetY': shadowOffsetY,
@@ -330,6 +333,10 @@ class EditorElement {
       textStrikethrough: json['textStrikethrough'] as bool? ?? false,
       textVerticalAlign: json['textVerticalAlign'] as String? ?? 'middle',
       textListMode: json['textListMode'] as String? ?? 'none',
+      textCurve: ((json['textCurve'] as num?)?.toDouble() ?? 0.0).clamp(
+        -100.0,
+        100.0,
+      ),
       shadowColor: c(json['shadowColor'] as int?, const Color(0x73000000)),
       shadowOffsetX: (json['shadowOffsetX'] as num?)?.toDouble() ?? 0,
       shadowOffsetY: (json['shadowOffsetY'] as num?)?.toDouble() ?? 2,

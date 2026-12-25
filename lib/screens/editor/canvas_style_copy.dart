@@ -34,6 +34,7 @@ void applyCopiedElementStyle(EditorElement target, EditorElement src) {
     target.textStrikethrough = src.textStrikethrough;
     target.textVerticalAlign = src.textVerticalAlign;
     target.textListMode = src.textListMode;
+    target.textCurve = src.textCurve;
   } else if (target.type == ElementType.image &&
       src.type == ElementType.image) {
     target.brightness = src.brightness;

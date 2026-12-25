@@ -320,11 +320,25 @@ extension _ElementViewPartsExt on ElementViewState {
             _ => 0.0,
           },
         );
-        final text = Text(
-          displayElementText(e),
-          textAlign: align,
-          style: buildElementTextStyle(e, widget.scale),
-        );
+        final displayText = displayElementText(e);
+        final textStyle = buildElementTextStyle(e, widget.scale);
+        final Widget text = e.textCurve.abs() >= 1.0
+            ? SizedBox(
+                width: w,
+                height: h,
+                child: CustomPaint(
+                  painter: CurvedTextPainter(
+                    text: displayText,
+                    style: textStyle,
+                    curve: e.textCurve,
+                  ),
+                ),
+              )
+            : Text(
+                displayText,
+                textAlign: align,
+                style: textStyle,
+              );
         return Container(
           width: w,
           height: h,

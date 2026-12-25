@@ -220,6 +220,20 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                   widget.onLiveUpdate();
                 },
               ),
+              EditorSlider(
+                label: 'Curve',
+                valueText: e.textCurve.round().toString(),
+                value: e.textCurve.clamp(-100.0, 100.0),
+                min: -100.0,
+                max: 100.0,
+                defaultValue: 0.0,
+                onChangeStart: (_) => widget.onGestureStart(),
+                onChanged: (v) {
+                  setState(() => e.textCurve = v);
+                  widget.onLiveUpdate();
+                },
+                onChangeEnd: (_) => widget.onGestureEnd(),
+              ),
               const SizedBox(height: 6),
               Text('Vertical align', style: theme.textTheme.labelLarge),
               const SizedBox(height: 6),

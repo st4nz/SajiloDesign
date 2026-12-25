@@ -177,12 +177,23 @@ class _PreviewLayer extends StatelessWidget {
           'right' => Alignment.centerRight,
           _ => Alignment.center,
         };
+        final displayText = displayElementText(e);
+        final textStyle = buildElementTextStyle(e, scale);
+        if (e.textCurve.abs() >= 1.0) {
+          return CustomPaint(
+            painter: CurvedTextPainter(
+              text: displayText,
+              style: textStyle,
+              curve: e.textCurve,
+            ),
+          );
+        }
         return Container(
           alignment: boxAlign,
           child: Text(
-            displayElementText(e),
+            displayText,
             textAlign: align,
-            style: buildElementTextStyle(e, scale),
+            style: textStyle,
           ),
         );
       case ElementType.shape:
