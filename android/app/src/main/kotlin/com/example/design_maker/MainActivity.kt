@@ -97,13 +97,17 @@ class MainActivity : FlutterActivity() {
             return
         }
         if (!packageManager.canRequestPackageInstalls()) {
-            startActivity(
-                Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:$packageName"),
-                ),
-            )
-            result.success("permission")
+            try {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:$packageName"),
+                    ),
+                )
+                result.success("permission")
+            } catch (error: Exception) {
+                result.error("permission", error.message ?: "Cannot open install settings", null)
+            }
             return
         }
         try {
