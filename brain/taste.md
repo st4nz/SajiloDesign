@@ -6,6 +6,7 @@ What I like, what I don't, and where the project is heading.
 
 - Small, focused diffs over big rewrites.
 - Conventional Commits, one logical change per commit.
+- Commit locally after each change; never push until explicitly asked.
 - Tests that cover behavior, not implementation details.
 - Fast, quiet UI: no spinners where an instant local read works.
 - One slider design everywhere: label top-left, current value in a rounded
