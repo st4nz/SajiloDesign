@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -25,7 +24,6 @@ import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/download_complete_sheet.dart';
-import '../widgets/editor_slider.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/image_tools/image_adjust_sheet.dart';
 import '../widgets/image_tools/image_colors_sheet.dart';
@@ -38,7 +36,11 @@ import '../widgets/share_sheet.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
 import 'editor/bar_action_icons.dart';
+import 'editor/canvas_eyedropper.dart';
+import 'editor/canvas_grid_helpers.dart';
 import 'editor/canvas_overlay_painter.dart';
+import 'editor/canvas_style_copy.dart';
+import 'editor/canvas_widgets.dart';
 import 'editor/color_swatch_strip.dart';
 import 'editor/element_view.dart';
 import 'editor/corners_sheet.dart';
@@ -203,194 +205,14 @@ class _CanvasScreenState extends State<CanvasScreen>
     return ImagePaletteService.combine(paths);
   }
 
-  /// Unique opaque colors currently used on the active page (background +
-  /// elements), ordered so the user sees their design's palette first.
-  List<Color> get _documentColors {
-    final seen = <int>{};
-    final out = <Color>[];
-    void add(Color? c) {
-      if (c == null || c.a <= 0.01) return;
-      final opaque = c.withValues(alpha: 1);
-      if (seen.add(opaque.toARGB32())) out.add(opaque);
-    }
+  List<Color> get _documentColors => collectDocumentColors(
+    background: _background,
+    backgroundGradientEnd: _backgroundGradientEnd,
+    elements: _elements,
+  );
 
-    add(_background);
-    add(_backgroundGradientEnd);
-    for (final e in _elements) {
-      if (e.type != ElementType.image) add(e.color);
-      add(e.gradientEndColor);
-      add(e.strokeColor);
-      add(e.textBgColor);
-      add(e.textStrokeColor);
-    }
-    return out;
-  }
-
-  /// Captures the current artboard once and lets the user tap/drag to sample
-  /// an exact pixel color directly from the canvas.
-  Future<Color?> _sampleColorFromCanvas() async {
-    final boundary =
-        _canvasKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    final overlay = Overlay.maybeOf(context, rootOverlay: true);
-    if (boundary == null || overlay == null) return null;
-
-    final boxRect = boundary.localToGlobal(Offset.zero) & boundary.size;
-    if (boxRect.isEmpty) return null;
-
-    ui.Image? snapshot;
-    ByteData? rgba;
-    try {
-      snapshot = await boundary.toImage(pixelRatio: 1.0);
-      rgba = await snapshot.toByteData(format: ui.ImageByteFormat.rawRgba);
-    } catch (_) {
-      snapshot?.dispose();
-      return null;
-    }
-    if (rgba == null || !mounted) {
-      snapshot.dispose();
-      return null;
-    }
-    final width = snapshot.width;
-    final height = snapshot.height;
-    final bytes = rgba;
-
-    Color sampleAt(Offset globalPos) {
-      final nx = ((globalPos.dx - boxRect.left) / boxRect.width).clamp(
-        0.0,
-        1.0,
-      );
-      final ny = ((globalPos.dy - boxRect.top) / boxRect.height).clamp(
-        0.0,
-        1.0,
-      );
-      final px = (nx * (width - 1)).round().clamp(0, width - 1);
-      final py = (ny * (height - 1)).round().clamp(0, height - 1);
-      final i = (py * width + px) * 4;
-      return Color.fromARGB(
-        255,
-        bytes.getUint8(i),
-        bytes.getUint8(i + 1),
-        bytes.getUint8(i + 2),
-      );
-    }
-
-    final completer = Completer<Color?>();
-    Offset pointer = boxRect.center;
-    Color current = sampleAt(pointer);
-    late OverlayEntry entry;
-
-    void finish(Color? color) {
-      if (!completer.isCompleted) {
-        completer.complete(color);
-        entry.remove();
-        snapshot?.dispose();
-      }
-    }
-
-    entry = OverlayEntry(
-      builder: (_) => StatefulBuilder(
-        builder: (ctx, setOverlay) {
-          final hex =
-              '#${current.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
-          final screen = MediaQuery.sizeOf(ctx);
-          final badgeLeft = (pointer.dx - 44).clamp(12.0, screen.width - 100);
-          final badgeTop = (pointer.dy - 88).clamp(48.0, screen.height - 100);
-          return Material(
-            color: Colors.transparent,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (d) {
-                      current = sampleAt(d.globalPosition);
-                      finish(current);
-                    },
-                    onPanStart: (d) {
-                      setOverlay(() {
-                        pointer = d.globalPosition;
-                        current = sampleAt(pointer);
-                      });
-                    },
-                    onPanUpdate: (d) {
-                      setOverlay(() {
-                        pointer = d.globalPosition;
-                        current = sampleAt(pointer);
-                      });
-                    },
-                    onPanEnd: (_) => finish(current),
-                  ),
-                ),
-                Positioned(
-                  left: pointer.dx - 22,
-                  top: pointer.dy - 22,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 3),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: .35),
-                            blurRadius: 8,
-                          ),
-                        ],
-                        color: current,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: badgeLeft,
-                  top: badgeTop,
-                  child: IgnorePointer(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black87,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        hex,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: MediaQuery.paddingOf(ctx).top + 12,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: ActionChip(
-                      backgroundColor: Colors.black87,
-                      label: const Text(
-                        'Tap or drag canvas · Cancel',
-                        style: TextStyle(color: Colors.white, fontSize: 12),
-                      ),
-                      onPressed: () => finish(null),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-    overlay.insert(entry);
-    return completer.future;
-  }
+  Future<Color?> _sampleColorFromCanvas() =>
+      sampleColorFromCanvas(context, _canvasKey);
 
   Future<void> _syncPhotoColors() async {
     final paths = <String>{
@@ -915,8 +737,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     );
   }
 
-  static const double _defaultGridSpacingRatio = 0.014;
-  static const double _maxGridSpacingRatio = 0.14;
+  static const double _defaultGridSpacingRatio = defaultGridSpacingRatio;
 
   /// Adds [grid] directly with default spacing and Canva-style photo slots
   /// (no pre-insert spacing/radius popup).
@@ -952,9 +773,8 @@ class _CanvasScreenState extends State<CanvasScreen>
     _canvasTick.value++;
   }
 
-  List<EditorElement> _gridMembers(String gridId) => _elements
-      .where((e) => e.gridId == gridId && e.gridCell != null)
-      .toList();
+  List<EditorElement> _gridMembers(String gridId) =>
+      gridMembersFor(_elements, gridId);
 
   /// Returns the active gridId when the whole grid (not a single photo slot)
   /// is selected, supporting both multi-cell and single-cell grids.
@@ -979,21 +799,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     return null;
   }
 
-  Rect? _gridFrameRect(String gridId) {
-    final members = _gridMembers(gridId);
-    if (members.isEmpty) return null;
-    var left = members.first.x;
-    var top = members.first.y;
-    var right = members.first.x + members.first.width;
-    var bottom = members.first.y + members.first.height;
-    for (final m in members.skip(1)) {
-      if (m.x < left) left = m.x;
-      if (m.y < top) top = m.y;
-      if (m.x + m.width > right) right = m.x + m.width;
-      if (m.y + m.height > bottom) bottom = m.y + m.height;
-    }
-    return Rect.fromLTRB(left, top, right, bottom);
-  }
+  Rect? _gridFrameRect(String gridId) => gridFrameRectFor(_elements, gridId);
 
   void _selectWholeGrid(String gridId) {
     final members = _gridMembers(gridId);
@@ -1012,28 +818,8 @@ class _CanvasScreenState extends State<CanvasScreen>
     _canvasTick.value++;
   }
 
-  void _layoutGridInBounds(String gridId, Rect bounds, double gapRatio) {
-    final members = _gridMembers(gridId);
-    if (members.isEmpty) return;
-    final clampedW = math.max(60.0, bounds.width);
-    final clampedH = math.max(60.0, bounds.height);
-    final gap = math.min(clampedW, clampedH) * gapRatio;
-    for (final cell in members) {
-      final c = cell.gridCell!;
-      final left =
-          bounds.left + c.left * clampedW + (c.left > 0.001 ? gap / 2 : 0);
-      final top = bounds.top + c.top * clampedH + (c.top > 0.001 ? gap / 2 : 0);
-      final right =
-          bounds.left + c.right * clampedW - (c.right < 0.999 ? gap / 2 : 0);
-      final bottom =
-          bounds.top + c.bottom * clampedH - (c.bottom < 0.999 ? gap / 2 : 0);
-      cell.x = left;
-      cell.y = top;
-      cell.width = (right - left).clamp(16.0, clampedW);
-      cell.height = (bottom - top).clamp(16.0, clampedH);
-      cell.gridSpacingRatio = gapRatio;
-    }
-  }
+  void _layoutGridInBounds(String gridId, Rect bounds, double gapRatio) =>
+      layoutGridInBounds(_elements, gridId, bounds, gapRatio);
 
   void _applyGridSpacing(String gridId, double gapRatio) {
     final bounds = _gridFrameRect(gridId);
@@ -1051,74 +837,16 @@ class _CanvasScreenState extends State<CanvasScreen>
   Future<void> _openGridSpacingSheet(String gridId) async {
     final members = _gridMembers(gridId);
     if (members.isEmpty) return;
-    final currentRatio =
-        (members.first.gridSpacingRatio ?? _defaultGridSpacingRatio).clamp(
-          0.0,
-          _maxGridSpacingRatio,
-        );
-    var spacing = (currentRatio / _maxGridSpacingRatio) * 100.0;
-    _startGesture();
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: false,
-      barrierColor: Colors.transparent,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          clipBehavior: Clip.antiAlias,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFD1D5DB),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Grid spacing',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF111214),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  EditorSlider(
-                    label: 'Spacing',
-                    valueText: '${spacing.round()}',
-                    value: spacing,
-                    min: 0,
-                    max: 100,
-                    defaultValue: 10,
-                    onChanged: (v) {
-                      setSheetState(() => spacing = v);
-                      final ratio = (v / 100.0) * _maxGridSpacingRatio;
-                      _updateGesture(() => _applyGridSpacing(gridId, ratio));
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    await showGridSpacingSheet(
+      context,
+      initialRatio: members.first.gridSpacingRatio ?? _defaultGridSpacingRatio,
+      onChangedRatio: (ratio) =>
+          _updateGesture(() => _applyGridSpacing(gridId, ratio)),
+      onGestureStart: _startGesture,
+      onGestureEnd: () {
+        if (_gestureOpen) _endGesture();
+      },
     );
-    if (_gestureOpen) {
-      _endGesture();
-    }
   }
 
   Future<Directory> _uploadsDir() async {
@@ -1917,59 +1645,8 @@ class _CanvasScreenState extends State<CanvasScreen>
     ];
   }
 
-  void _applyStyle(EditorElement target, EditorElement src) {
-    target.opacity = src.opacity;
-    target.color = src.color;
-    target.gradientEndColor = src.gradientEndColor;
-    target.gradientStyle = src.gradientStyle;
-    target.strokeColor = src.strokeColor;
-    target.strokeWidth = src.strokeWidth;
-    target.strokeStyle = src.strokeStyle;
-    target.borderRadius = src.borderRadius;
-    target.shadowEnabled = src.shadowEnabled;
-    target.shadowColor = src.shadowColor;
-    target.shadowOffsetX = src.shadowOffsetX;
-    target.shadowOffsetY = src.shadowOffsetY;
-    target.shadowBlur = src.shadowBlur;
-    if (target.type == ElementType.text && src.type == ElementType.text) {
-      target.fontFamily = src.fontFamily;
-      target.fontSize = src.fontSize;
-      target.bold = src.bold;
-      target.italic = src.italic;
-      target.textAlign = src.textAlign;
-      target.lineHeight = src.lineHeight;
-      target.letterSpacing = src.letterSpacing;
-      target.wordSpacing = src.wordSpacing;
-      target.uppercase = src.uppercase;
-      target.textBgColor = src.textBgColor;
-      target.textShadow = src.textShadow;
-      target.textStrokeColor = src.textStrokeColor;
-      target.textStrokeWidth = src.textStrokeWidth;
-      target.textUnderline = src.textUnderline;
-      target.textStrikethrough = src.textStrikethrough;
-      target.textVerticalAlign = src.textVerticalAlign;
-      target.textListMode = src.textListMode;
-    } else if (target.type == ElementType.image &&
-        src.type == ElementType.image) {
-      target.brightness = src.brightness;
-      target.contrast = src.contrast;
-      target.blur = src.blur;
-      target.saturation = src.saturation;
-      target.temperature = src.temperature;
-      target.tint = src.tint;
-      target.vignette = src.vignette;
-      target.highlights = src.highlights;
-      target.shadows = src.shadows;
-      target.whites = src.whites;
-      target.blacks = src.blacks;
-      target.vibrance = src.vibrance;
-      target.sharpness = src.sharpness;
-      target.clarity = src.clarity;
-      target.duotoneColor = src.duotoneColor;
-      target.flipX = src.flipX;
-      target.flipY = src.flipY;
-    }
-  }
+  void _applyStyle(EditorElement target, EditorElement src) =>
+      applyCopiedElementStyle(target, src);
 
   /// Screen-space rect (in canvas coordinates) for the floating pill above
   /// the current selection, or null when nothing is selected or cropping.
@@ -2784,7 +2461,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           ),
                         ),
                         const Divider(height: 1, color: Color(0xFFF0F1F4)),
-                        _OptionActionRow(
+                        OptionActionRow(
                           icon: Icons.history_rounded,
                           label: 'Version history',
                           onTap: () {
@@ -2794,7 +2471,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                         ),
                         if (_elements.isNotEmpty) ...[
                           const Divider(height: 1, color: Color(0xFFF0F1F4)),
-                          _OptionActionRow(
+                          OptionActionRow(
                             icon: Icons.select_all_rounded,
                             label: 'Select all',
                             onTap: () {
@@ -2811,7 +2488,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                         ],
                         if (_selectedIds.isNotEmpty) ...[
                           const Divider(height: 1, color: Color(0xFFF0F1F4)),
-                          _OptionActionRow(
+                          OptionActionRow(
                             icon: Icons.deselect_rounded,
                             label: 'Deselect',
                             onTap: () {
@@ -2833,19 +2510,19 @@ class _CanvasScreenState extends State<CanvasScreen>
                             ),
                           ),
                         ),
-                        _OptionSwitchRow(
+                        OptionSwitchRow(
                           icon: Icons.straighten_rounded,
                           label: 'Rulers',
                           value: _showRulers,
                           onChanged: (v) => toggle(() => _showRulers = v),
                         ),
-                        _OptionSwitchRow(
+                        OptionSwitchRow(
                           icon: Icons.grid_4x4_rounded,
                           label: 'Grid',
                           value: _showGrid,
                           onChanged: (v) => toggle(() => _showGrid = v),
                         ),
-                        _OptionSwitchRow(
+                        OptionSwitchRow(
                           icon: Icons.crop_free_rounded,
                           label: 'Margins',
                           value: _showMargins,
@@ -3156,7 +2833,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                   height: canvasHeight,
                                                   child: IgnorePointer(
                                                     child: nextPage != null
-                                                        ? _PagePeekCard(
+                                                        ? PagePeekCard(
                                                             page: nextPage,
                                                             width: _draft.width
                                                                 .toDouble(),
@@ -3164,7 +2841,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                                 .height
                                                                 .toDouble(),
                                                           )
-                                                        : _NewPagePeekCard(
+                                                        : NewPagePeekCard(
                                                             progress:
                                                                 ((-swipeDx) /
                                                                         math.max(
@@ -3190,7 +2867,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                   width: canvasWidth,
                                                   height: canvasHeight,
                                                   child: IgnorePointer(
-                                                    child: _PagePeekCard(
+                                                    child: PagePeekCard(
                                                       page: prevPage,
                                                       width: _draft.width
                                                           .toDouble(),
@@ -3591,7 +3268,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                     if (bounds == null) {
                                                       return const SizedBox.shrink();
                                                     }
-                                                    return _GridResizeOverlay(
+                                                    return GridResizeOverlay(
                                                       key: ValueKey(
                                                         'grid-overlay-$gid',
                                                       ),
@@ -3854,7 +3531,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                     left: 0,
                                     right: 0,
                                     bottom: 4,
-                                    child: _PageIndicatorBar(
+                                    child: PageIndicatorBar(
                                       pageCount: _pages.length,
                                       currentIndex: _pageIndex,
                                       onTap: _openPagesOverview,
@@ -4102,475 +3779,3 @@ class _CanvasScreenState extends State<CanvasScreen>
   }
 }
 
-class _OptionActionRow extends StatelessWidget {
-  const _OptionActionRow({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: const Color(0xFF111214)),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w400,
-                  color: Color(0xFF111214),
-                ),
-              ),
-            ),
-            const Icon(
-              PhosphorIconsRegular.caretRight,
-              size: 14,
-              color: Color(0xFF94A3B8),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OptionSwitchRow extends StatelessWidget {
-  const _OptionSwitchRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => onChanged(!value),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: const Color(0xFF111214)),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w400,
-                  color: Color(0xFF111214),
-                ),
-              ),
-            ),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              curve: Curves.easeOut,
-              width: 38,
-              height: 22,
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                color: value ? Colors.black : const Color(0xFFE5E7EB),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: AnimatedAlign(
-                duration: const Duration(milliseconds: 160),
-                curve: Curves.easeOut,
-                alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-                child: Container(
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.14),
-                        blurRadius: 3,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PageIndicatorBar extends StatelessWidget {
-  const _PageIndicatorBar({
-    required this.pageCount,
-    required this.currentIndex,
-    required this.onTap,
-  });
-
-  final int pageCount;
-  final int currentIndex;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final visibleDots = math.min(pageCount, 7);
-    final activeDot = pageCount <= 7
-        ? currentIndex
-        : ((currentIndex / (pageCount - 1)) * (visibleDots - 1)).round();
-    return Material(
-      type: MaterialType.transparency,
-      child: Center(
-        child: Tooltip(
-          message: 'All pages',
-          child: InkWell(
-            key: const ValueKey('page-indicator-pill'),
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(14),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < visibleDots; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOut,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: i == activeDot ? 16 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: i == activeDot
-                            ? const Color(0xFF4B5563)
-                            : const Color(0xFFBDC3CC),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${currentIndex + 1}/$pageCount',
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF4B5563),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PagePeekCard extends StatelessWidget {
-  const _PagePeekCard({
-    required this.page,
-    required this.width,
-    required this.height,
-  });
-
-  final CanvasPage page;
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: page.backgroundColor,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: DesignPreview(
-        width: width,
-        height: height,
-        backgroundColor: page.backgroundColor,
-        elements: page.elements,
-      ),
-    );
-  }
-}
-
-class _NewPagePeekCard extends StatelessWidget {
-  const _NewPagePeekCard({this.progress = 0});
-
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final ready = progress >= 0.999;
-    final accent = ready ? const Color(0xFF2563EB) : const Color(0xFF111214);
-    final iconScale = 0.88 + 0.22 * progress;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ready
-            ? const Color(0xFFEFF6FF).withValues(alpha: 0.95)
-            : Colors.white.withValues(alpha: 0.72),
-        border: Border.all(
-          color: ready
-              ? const Color(0xFF2563EB)
-              : Colors.black.withValues(alpha: 0.16),
-          width: ready ? 2.2 : 1.5,
-        ),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Transform.scale(
-            scale: iconScale,
-            child: Icon(
-              ready ? Icons.check_circle_outline : PhosphorIconsRegular.plus,
-              size: 32,
-              color: accent,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            ready ? 'Release to add' : 'Pull to add page',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: accent,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-enum _GridHandle {
-  topLeft,
-  top,
-  topRight,
-  right,
-  bottomRight,
-  bottom,
-  bottomLeft,
-  left,
-}
-
-class _GridResizeOverlay extends StatefulWidget {
-  const _GridResizeOverlay({
-    super.key,
-    required this.bounds,
-    required this.scale,
-    required this.origin,
-    required this.getZoomScale,
-    required this.onResize,
-    required this.onGestureStart,
-    required this.onGestureEnd,
-  });
-
-  final Rect bounds;
-  final double scale;
-  final Offset origin;
-  final double Function() getZoomScale;
-  final ValueChanged<Rect> onResize;
-  final VoidCallback onGestureStart;
-  final VoidCallback onGestureEnd;
-
-  @override
-  State<_GridResizeOverlay> createState() => _GridResizeOverlayState();
-}
-
-class _GridResizeOverlayState extends State<_GridResizeOverlay> {
-  static const double _pad = 20;
-  static const double _hit = 36;
-  static const double _minSize = 60;
-  static const Color _accent = Color(0xFF2563EB);
-
-  Rect _dragBounds = Rect.zero;
-  double _startAspect = 1;
-
-  double get _effScale => widget.scale * widget.getZoomScale();
-
-  void _startResize() {
-    _dragBounds = widget.bounds;
-    _startAspect = widget.bounds.height <= 0
-        ? 1.0
-        : widget.bounds.width / widget.bounds.height;
-    widget.onGestureStart();
-  }
-
-  void _dragHandle(_GridHandle h, DragUpdateDetails details) {
-    final dx = details.delta.dx / _effScale;
-    final dy = details.delta.dy / _effScale;
-    final b = _dragBounds;
-    Rect next;
-    switch (h) {
-      case _GridHandle.topLeft:
-        final w = (b.right - (b.left + dx)).clamp(_minSize, 10000.0);
-        final ht = (w / _startAspect).clamp(_minSize, 10000.0);
-        final rw = ht * _startAspect;
-        next = Rect.fromLTRB(b.right - rw, b.bottom - ht, b.right, b.bottom);
-      case _GridHandle.topRight:
-        final w = ((b.right + dx) - b.left).clamp(_minSize, 10000.0);
-        final ht = (w / _startAspect).clamp(_minSize, 10000.0);
-        final rw = ht * _startAspect;
-        next = Rect.fromLTRB(b.left, b.bottom - ht, b.left + rw, b.bottom);
-      case _GridHandle.bottomLeft:
-        final w = (b.right - (b.left + dx)).clamp(_minSize, 10000.0);
-        final ht = (w / _startAspect).clamp(_minSize, 10000.0);
-        final rw = ht * _startAspect;
-        next = Rect.fromLTRB(b.right - rw, b.top, b.right, b.top + ht);
-      case _GridHandle.bottomRight:
-        final w = ((b.right + dx) - b.left).clamp(_minSize, 10000.0);
-        final ht = (w / _startAspect).clamp(_minSize, 10000.0);
-        final rw = ht * _startAspect;
-        next = Rect.fromLTRB(b.left, b.top, b.left + rw, b.top + ht);
-      case _GridHandle.top:
-        final top = math.min(b.top + dy, b.bottom - _minSize);
-        next = Rect.fromLTRB(b.left, top, b.right, b.bottom);
-      case _GridHandle.bottom:
-        final bottom = math.max(b.bottom + dy, b.top + _minSize);
-        next = Rect.fromLTRB(b.left, b.top, b.right, bottom);
-      case _GridHandle.left:
-        final left = math.min(b.left + dx, b.right - _minSize);
-        next = Rect.fromLTRB(left, b.top, b.right, b.bottom);
-      case _GridHandle.right:
-        final right = math.max(b.right + dx, b.left + _minSize);
-        next = Rect.fromLTRB(b.left, b.top, right, b.bottom);
-    }
-    _dragBounds = next;
-    widget.onResize(next);
-  }
-
-  Widget _handle(
-    _GridHandle h,
-    double left,
-    double top, {
-    bool pill = false,
-    bool vertical = false,
-  }) {
-    final Widget visual = pill
-        ? Container(
-            width: vertical ? 7 : 22,
-            height: vertical ? 22 : 7,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: _accent, width: 1.8),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.16),
-                  blurRadius: 3,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-          )
-        : Container(
-            width: 16,
-            height: 16,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: _accent, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-          );
-
-    return Positioned(
-      left: left - _hit / 2,
-      top: top - _hit / 2,
-      width: _hit,
-      height: _hit,
-      child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          gestureSettings: const DeviceGestureSettings(touchSlop: 4),
-        ),
-        child: GestureDetector(
-          key: ValueKey('grid-resize-${h.name}'),
-          behavior: HitTestBehavior.opaque,
-          dragStartBehavior: DragStartBehavior.down,
-          onPanStart: (_) => _startResize(),
-          onPanUpdate: (d) => _dragHandle(h, d),
-          onPanEnd: (_) => widget.onGestureEnd(),
-          child: Center(child: visual),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final w = widget.bounds.width * widget.scale;
-    final h = widget.bounds.height * widget.scale;
-    final left = widget.origin.dx + widget.bounds.left * widget.scale - _pad;
-    final top = widget.origin.dy + widget.bounds.top * widget.scale - _pad;
-    return Positioned(
-      left: left,
-      top: top,
-      width: w + _pad * 2,
-      height: h + _pad * 2,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: _pad,
-            top: _pad,
-            width: w,
-            height: h,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(color: _accent, width: 2),
-                ),
-              ),
-            ),
-          ),
-          _handle(_GridHandle.topLeft, _pad, _pad),
-          _handle(_GridHandle.topRight, _pad + w, _pad),
-          _handle(_GridHandle.bottomLeft, _pad, _pad + h),
-          _handle(_GridHandle.bottomRight, _pad + w, _pad + h),
-          _handle(_GridHandle.top, _pad + w / 2, _pad, pill: true),
-          _handle(_GridHandle.bottom, _pad + w / 2, _pad + h, pill: true),
-          _handle(
-            _GridHandle.left,
-            _pad,
-            _pad + h / 2,
-            pill: true,
-            vertical: true,
-          ),
-          _handle(
-            _GridHandle.right,
-            _pad + w,
-            _pad + h / 2,
-            pill: true,
-            vertical: true,
-          ),
-        ],
-      ),
-    );
-  }
-}
