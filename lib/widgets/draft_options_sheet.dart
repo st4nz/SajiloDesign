@@ -265,39 +265,33 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (_editing)
-                            Material(
-                              type: MaterialType.transparency,
-                              child: TextField(
-                                controller: _ctrl,
-                                focusNode: _focus,
-                                autofocus: true,
-                                textInputAction: TextInputAction.done,
-                                onSubmitted: (_) => _commitRename(),
-                                onTapOutside: (_) => _commitRename(),
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                decoration: InputDecoration(
-                                  isDense: true,
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(
-                                      color: Color(0xFF111827),
-                                      width: 1.2,
+                            Theme(
+                              data: theme.copyWith(
+                                textSelectionTheme:
+                                    const TextSelectionThemeData(
+                                      selectionColor: Color(0x26111827),
+                                      cursorColor: Color(0xFF111827),
+                                      selectionHandleColor: Color(0xFF111827),
                                     ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(
-                                      color: Color(0xFF111827),
-                                      width: 1.4,
-                                    ),
+                              ),
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: TextField(
+                                  controller: _ctrl,
+                                  focusNode: _focus,
+                                  autofocus: true,
+                                  cursorColor: const Color(0xFF111827),
+                                  textInputAction: TextInputAction.done,
+                                  onSubmitted: (_) => _commitRename(),
+                                  onTapOutside: (_) => _commitRename(),
+                                  style: theme.textTheme.titleMedium,
+                                  decoration: const InputDecoration(
+                                    isCollapsed: true,
+                                    filled: false,
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    contentPadding: EdgeInsets.zero,
                                   ),
                                 ),
                               ),
