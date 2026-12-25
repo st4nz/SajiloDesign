@@ -1,6 +1,40 @@
 part of 'element_view.dart';
 
 extension _ElementViewPartsExt on ElementViewState {
+  Widget _rotationBadge(EditorElement e) {
+    final deg = ((e.rotation * 180 / math.pi).round()) % 360;
+    final display = deg > 180 ? deg - 360 : (deg < -180 ? deg + 360 : deg);
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: ElementViewState._pad + e.height * widget.scale + 6,
+      child: IgnorePointer(
+        child: Center(
+          child: Transform.rotate(
+            angle: -e.rotation,
+            child: Container(
+              key: const ValueKey('rotation-angle-badge'),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: .78),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '$display°',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _sizeBadge(EditorElement e) {
     return Positioned(
       left: 0,
@@ -138,8 +172,14 @@ extension _ElementViewPartsExt on ElementViewState {
         dragStartBehavior: DragStartBehavior.down,
         onPanStart: _rotateStart,
         onPanUpdate: _rotateUpdate,
-        onPanEnd: (_) => widget.onGestureEnd(),
-        onPanCancel: widget.onGestureEnd,
+        onPanEnd: (_) {
+          if (_rotating) _applyState(() => _rotating = false);
+          widget.onGestureEnd();
+        },
+        onPanCancel: () {
+          if (_rotating) _applyState(() => _rotating = false);
+          widget.onGestureEnd();
+        },
         child: SizedBox(
           width: 34,
           height: 34,

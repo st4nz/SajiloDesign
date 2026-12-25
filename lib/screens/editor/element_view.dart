@@ -90,6 +90,7 @@ class ElementViewState extends State<ElementView> {
   double _dragRawX = 0;
   double _dragRawY = 0;
   bool _rotationSnapped = false;
+  bool _rotating = false;
   bool _sizing = false;
   bool _editing = false;
   TextEditingController? _textController;
@@ -172,6 +173,7 @@ class ElementViewState extends State<ElementView> {
     widget.onSelect();
     widget.onGestureStart();
     _rotationSnapped = false;
+    setState(() => _rotating = true);
     final center = _elementCenter();
     if (center == null) return;
     final vector = details.globalPosition - center;
@@ -454,6 +456,7 @@ class ElementViewState extends State<ElementView> {
                       _rotateHandle(w),
                     ],
                     if (_sizing) _sizeBadge(e),
+                    if (_rotating) _rotationBadge(e),
                     if (widget.cropping) _cropBadge(e),
                   ],
                 ],
