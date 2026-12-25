@@ -86,6 +86,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   static const double _sheetInsetCompact = 0.30;
   static const double _sheetInsetMedium = 0.44;
   static const double _sheetInsetTall = 0.52;
+  static const Curve _sheetInsetCurve = Cubic(0.22, 1.0, 0.36, 1.0);
 
   void _applyState(VoidCallback fn) => setState(fn);
 
@@ -148,9 +149,9 @@ class _CanvasScreenState extends State<CanvasScreen>
     _sheetInsetAnim =
         AnimationController(
           vsync: this,
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 300),
         )..addListener(() {
-          final t = Curves.easeOutCubic.transform(_sheetInsetAnim.value);
+          final t = _sheetInsetCurve.transform(_sheetInsetAnim.value);
           _sheetInsetFraction.value = ui.lerpDouble(
             _sheetInsetFrom,
             _sheetInsetTo,
@@ -242,11 +243,16 @@ class _CanvasScreenState extends State<CanvasScreen>
     final clamped = target.clamp(0.0, _elementsInitialExtent).toDouble();
     _sheetInsetFrom = _sheetInsetFraction.value;
     _sheetInsetTo = clamped;
-    if ((_sheetInsetFrom - _sheetInsetTo).abs() < 0.001) {
+    final delta = (_sheetInsetFrom - _sheetInsetTo).abs();
+    if (delta < 0.001) {
       _sheetInsetAnim.stop();
       _sheetInsetFraction.value = _sheetInsetTo;
       return;
     }
+    final isClosing = _sheetInsetTo < _sheetInsetFrom;
+    final baseMs = isClosing ? 240 : 300;
+    final ratio = (delta / _elementsInitialExtent).clamp(0.45, 1.0);
+    _sheetInsetAnim.duration = Duration(milliseconds: (baseMs * ratio).round());
     _sheetInsetAnim.forward(from: 0);
   }
 
@@ -810,53 +816,80 @@ class _CanvasScreenState extends State<CanvasScreen>
                     maxWidth,
                     maxHeight * aspect,
                   );
+                  final canvasWidth = closedCanvasWidth;
+                  final canvasHeight = canvasWidth / aspect;
+                  final scale = canvasWidth / _draft.width;
                   return Column(
                     children: [
                       Expanded(
                         child: ClipRect(
                           child: LayoutBuilder(
                             builder: (context, outer) {
+                              final canvasLeft =
+                                  (outer.maxWidth - canvasWidth) / 2;
+                              final canvasTop =
+                                  (outer.maxHeight - canvasHeight) / 2;
                               final designSize = Size(
                                 _draft.width.toDouble(),
                                 _draft.height.toDouble(),
                               );
+                              final origin = Offset(canvasLeft, canvasTop);
                               return Stack(
                                 children: [
                                   Positioned.fill(
                                     child: ValueListenableBuilder<double>(
                                       valueListenable: _sheetInsetFraction,
-                                      builder: (context, insetFraction, _) {
-                                        // Canva-style: fit and center the full
-                                        // artboard in the visible strip above
-                                        // any open editor sheet.
-                                        final visibleHeight =
-                                            outer.maxHeight *
-                                            (1 - insetFraction);
-                                        final fitMaxHeight = math.max(
-                                          40.0,
-                                          visibleHeight - 28,
+                                      builder: (context, insetFraction, child) {
+                                        // GPU-composited transform: the canvas
+                                        // subtree never rebuilds, relayouts, or
+                                        // remounts during sheet transitions.
+                                        final Matrix4 matrix;
+                                        if (insetFraction <= 0.0005) {
+                                          matrix = Matrix4.identity();
+                                        } else {
+                                          final visibleHeight =
+                                              outer.maxHeight *
+                                              (1 - insetFraction);
+                                          final fitMaxHeight = math.max(
+                                            40.0,
+                                            visibleHeight - 28,
+                                          );
+                                          final fitCanvasWidth = math.min(
+                                            maxWidth,
+                                            fitMaxHeight * aspect,
+                                          );
+                                          final scaleFactor =
+                                              (fitCanvasWidth /
+                                                      closedCanvasWidth)
+                                                  .clamp(0.05, 1.0);
+                                          final dy =
+                                              (visibleHeight -
+                                                  outer.maxHeight) /
+                                              2;
+                                          final cx = outer.maxWidth / 2;
+                                          final cy = outer.maxHeight / 2;
+                                          matrix = Matrix4.identity()
+                                            ..translateByDouble(
+                                              cx,
+                                              cy + dy,
+                                              0,
+                                              1,
+                                            )
+                                            ..scaleByDouble(
+                                              scaleFactor,
+                                              scaleFactor,
+                                              1,
+                                              1,
+                                            )
+                                            ..translateByDouble(-cx, -cy, 0, 1);
+                                        }
+                                        return Transform(
+                                          transform: matrix,
+                                          child: child,
                                         );
-                                        final fitCanvasWidth = math.min(
-                                          maxWidth,
-                                          fitMaxHeight * aspect,
-                                        );
-                                        final canvasWidth = math.min(
-                                          closedCanvasWidth,
-                                          fitCanvasWidth,
-                                        );
-                                        final canvasHeight =
-                                            canvasWidth / aspect;
-                                        final scale =
-                                            canvasWidth / _draft.width;
-                                        final canvasLeft =
-                                            (outer.maxWidth - canvasWidth) / 2;
-                                        final canvasTop =
-                                            (visibleHeight - canvasHeight) / 2;
-                                        final origin = Offset(
-                                          canvasLeft,
-                                          canvasTop,
-                                        );
-                                        return Stack(
+                                      },
+                                      child: RepaintBoundary(
+                                        child: Stack(
                                           children: [
                                             InteractiveViewer(
                                     transformationController: _zoom,
@@ -1600,8 +1633,8 @@ class _CanvasScreenState extends State<CanvasScreen>
                                     },
                                   ),
                                           ],
-                                        );
-                                      },
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   // Canva-style page dots + count floating below the
@@ -1686,7 +1719,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                               (130 / slot.maxHeight)
                                                   .clamp(0.12, 0.5)
                                                   .toDouble();
-                                          return DraggableScrollableSheet(
+                                          final sheet = DraggableScrollableSheet(
                                             controller:
                                                 _elementsSheetController,
                                             initialChildSize:
@@ -1791,8 +1824,15 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                             _elementsMinExtent) {
                                                           _closeElementsPanel();
                                                         } else {
-                                                          controller.jumpTo(
+                                                          controller.animateTo(
                                                             nearest,
+                                                            duration:
+                                                                const Duration(
+                                                                  milliseconds:
+                                                                      220,
+                                                                ),
+                                                            curve: Curves
+                                                                .easeOutCubic,
                                                           );
                                                         }
                                                       }
@@ -1833,6 +1873,29 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                 ],
                                               ),
                                             ),
+                                          );
+                                          return ValueListenableBuilder<double>(
+                                            valueListenable:
+                                                _sheetInsetFraction,
+                                            builder: (context, inset, child) {
+                                              double offsetY = 0;
+                                              if (_sheetInsetAnim.isAnimating &&
+                                                  _sheetInsetTo > 0) {
+                                                final progress =
+                                                    (inset /
+                                                            _elementsInitialExtent)
+                                                        .clamp(0.0, 1.0);
+                                                offsetY =
+                                                    (1 - progress) *
+                                                    slot.maxHeight *
+                                                    _elementsInitialExtent;
+                                              }
+                                              return Transform.translate(
+                                                offset: Offset(0, offsetY),
+                                                child: child,
+                                              );
+                                            },
+                                            child: sheet,
                                           );
                                         },
                                       ),
