@@ -1,0 +1,138 @@
+part of '../canvas_screen.dart';
+
+extension _CanvasPagesExt on _CanvasScreenState {
+  void _animatePageSwipeTo(
+    double target, {
+    required Duration duration,
+    required Curve curve,
+    VoidCallback? onComplete,
+  }) {
+    _pageSwipeOnComplete = onComplete;
+    _pageSwipeFrom = _pageSwipeDx.value;
+    _pageSwipeTo = target;
+    _pageSwipeAnim
+      ..duration = duration
+      ..reset()
+      ..animateTo(1.0, curve: curve);
+  }
+
+
+  void _syncActivePage() {
+    _pages[_pageIndex] = CanvasPage(
+      elements: _elements.map((e) => e.copy()).toList(),
+      backgroundColor: _background,
+      backgroundGradientEnd: _backgroundGradientEnd,
+      backgroundImagePath: _backgroundImagePath,
+    );
+  }
+
+  void _loadPageIntoActive(int index) {
+    final target = index.clamp(0, _pages.length - 1);
+    final page = _pages[target];
+    _pageIndex = target;
+    _draft = _draft.copyWith(
+      elements: page.elements.map((e) => e.copy()).toList(),
+      backgroundColor: page.backgroundColor,
+      backgroundGradientEnd: page.backgroundGradientEnd,
+      clearBackgroundGradient: page.backgroundGradientEnd == null,
+      backgroundImagePath: page.backgroundImagePath,
+      clearBackgroundImage: page.backgroundImagePath == null,
+    );
+    _background = page.backgroundColor;
+    _backgroundGradientEnd = page.backgroundGradientEnd;
+    _backgroundImagePath = page.backgroundImagePath;
+    _selectedIds.clear();
+    _cropId = null;
+    _canvasSelected = false;
+    _colorStripVisible = false;
+    _strokeColorStripVisible = false;
+    _guides = const [];
+    _zoom.value = Matrix4.identity();
+    _isZoomedIn = false;
+    unawaited(_syncPhotoColors());
+  }
+
+  void _switchToPage(int index) {
+    if (index == _pageIndex || index < 0 || index >= _pages.length) return;
+    _syncActivePage();
+    _applyState(() => _loadPageIntoActive(index));
+    _canvasTick.value++;
+  }
+
+  void _addPage({int? afterIndex}) {
+    _syncActivePage();
+    final insertAt = (afterIndex ?? _pageIndex) + 1;
+    _mutate(() {
+      _pages.insert(insertAt, CanvasPage());
+      _loadPageIntoActive(insertAt);
+    });
+    _canvasTick.value++;
+  }
+
+  void _duplicatePage(int index) {
+    _syncActivePage();
+    final source = _pages[index.clamp(0, _pages.length - 1)];
+    final copy = source.copy();
+    final insertAt = index + 1;
+    _mutate(() {
+      _pages.insert(insertAt, copy);
+      _loadPageIntoActive(insertAt);
+    });
+    _canvasTick.value++;
+  }
+
+  void _deletePage(int index) {
+    if (_pages.length <= 1) return;
+    _syncActivePage();
+    _mutate(() {
+      _pages.removeAt(index);
+      final nextIndex = index.clamp(0, _pages.length - 1);
+      _loadPageIntoActive(nextIndex);
+    });
+    _canvasTick.value++;
+  }
+
+  Future<void> _openPagesOverview() async {
+    if (_pagesOverviewOpen || !mounted) return;
+    _pagesOverviewOpen = true;
+    _syncActivePage();
+    _zoom.value = Matrix4.identity();
+    _isZoomedIn = false;
+    try {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (routeContext) => StatefulBuilder(
+            builder: (context, setModalState) => PagesOverviewScreen(
+              pages: _pages,
+              currentIndex: _pageIndex,
+              designWidth: _draft.width,
+              designHeight: _draft.height,
+              onSelect: (idx) {
+                _switchToPage(idx);
+                Navigator.of(routeContext).pop();
+              },
+              onAdd: () {
+                _addPage(afterIndex: _pages.length - 1);
+                setModalState(() {});
+              },
+              onDuplicate: (idx) {
+                _duplicatePage(idx);
+                setModalState(() {});
+              },
+              onDelete: (idx) {
+                _deletePage(idx);
+                setModalState(() {});
+              },
+              onClose: () => Navigator.of(routeContext).pop(),
+            ),
+          ),
+        ),
+      );
+    } finally {
+      _pagesOverviewOpen = false;
+      if (mounted) _applyState(() {});
+    }
+  }
+
+}

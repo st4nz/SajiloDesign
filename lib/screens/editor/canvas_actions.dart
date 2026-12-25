@@ -1,0 +1,590 @@
+part of '../canvas_screen.dart';
+
+extension _CanvasActionsExt on _CanvasScreenState {
+  void _addElement(EditorElement el) {
+    _mutate(() {
+      el.zIndex = _elements.isEmpty
+          ? 0
+          : _elements.map((e) => e.zIndex).reduce(math.max) + 1;
+      _draft = _draft.copyWith(elements: [..._elements, el]);
+      _selectOnly(el.id);
+    });
+  }
+
+  void _addText() {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.text,
+        x: w * 0.25,
+        y: h * 0.4,
+        width: w * 0.5,
+        height: 80,
+        text: 'Double-tap to edit',
+      ),
+    );
+  }
+
+  void _addShape(ShapeType shape) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final base = math.min(w, h);
+    final isLine =
+        shape == ShapeType.line ||
+        shape == ShapeType.dashedLine ||
+        shape == ShapeType.arrowLine;
+    final isWide =
+        shape == ShapeType.arrowRight ||
+        shape == ShapeType.arrowLeft ||
+        shape == ShapeType.doubleArrow;
+    final ew = isLine ? w * 0.55 : (isWide ? base * 0.42 : base * 0.34);
+    final eh = isLine
+        ? math.max(base * 0.05, 36.0)
+        : (isWide ? base * 0.24 : base * 0.34);
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.shape,
+        x: (w - ew) / 2,
+        y: (h - eh) / 2,
+        width: ew,
+        height: eh,
+        shape: shape,
+        color: const Color(0xFFD62828),
+      ),
+    );
+  }
+
+
+  /// Adds [grid] directly with default spacing and Canva-style photo slots
+  /// (no pre-insert spacing/radius popup).
+  void _addGrid(GridDefinition grid) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final gridId = 'grid_${_newId()}';
+    final cells = grid.buildElements(
+      w,
+      h,
+      _newId,
+      gapRatio: defaultGridSpacingRatio,
+      gridId: gridId,
+    );
+    _mutate(() {
+      var nextZ = _elements.isEmpty
+          ? 0
+          : _elements.map((e) => e.zIndex).reduce(math.max) + 1;
+      for (final cell in cells) {
+        cell.zIndex = nextZ++;
+      }
+      _draft = _draft.copyWith(elements: [..._elements, ...cells]);
+      _activeTool = null;
+      _canvasSelected = false;
+      _cropId = null;
+      _colorStripVisible = false;
+      _strokeColorStripVisible = false;
+      _wholeGridId = cells.isEmpty ? null : gridId;
+      _selectedIds
+        ..clear()
+        ..addAll(cells.map((c) => c.id));
+    });
+    _canvasTick.value++;
+  }
+
+  List<EditorElement> _gridMembers(String gridId) =>
+      gridMembersFor(_elements, gridId);
+
+  /// Returns the active gridId when the whole grid (not a single photo slot)
+  /// is selected, supporting both multi-cell and single-cell grids.
+  String? get _activeWholeGridId {
+    if (_selectedIds.isEmpty || _cropId != null) return null;
+    if (_wholeGridId != null) {
+      final members = _gridMembers(_wholeGridId!);
+      if (members.isNotEmpty &&
+          _selectedIds.length == members.length &&
+          members.every((e) => _selectedIds.contains(e.id))) {
+        return _wholeGridId;
+      }
+    }
+    if (_selectedIds.length > 1) {
+      final sel = _selectionList;
+      final gid = sel.first.gridId;
+      if (gid != null && sel.every((e) => e.gridId == gid)) {
+        final members = _gridMembers(gid);
+        if (members.length == sel.length) return gid;
+      }
+    }
+    return null;
+  }
+
+  Rect? _gridFrameRect(String gridId) => gridFrameRectFor(_elements, gridId);
+
+  void _selectWholeGrid(String gridId) {
+    final members = _gridMembers(gridId);
+    if (members.isEmpty) return;
+    _closeElementsPanel();
+    _applyState(() {
+      _canvasSelected = false;
+      _cropId = null;
+      _colorStripVisible = false;
+      _strokeColorStripVisible = false;
+      _wholeGridId = gridId;
+      _selectedIds
+        ..clear()
+        ..addAll(members.map((e) => e.id));
+    });
+    _canvasTick.value++;
+  }
+
+  void _layoutGridInBounds(String gridId, Rect bounds, double gapRatio) =>
+      layoutGridInBounds(_elements, gridId, bounds, gapRatio);
+
+  void _applyGridSpacing(String gridId, double gapRatio) {
+    final bounds = _gridFrameRect(gridId);
+    if (bounds == null) return;
+    _layoutGridInBounds(gridId, bounds, gapRatio);
+  }
+
+  void _resizeGrid(String gridId, Rect newBounds) {
+    final members = _gridMembers(gridId);
+    if (members.isEmpty) return;
+    final gapRatio = members.first.gridSpacingRatio ?? defaultGridSpacingRatio;
+    _updateGesture(() => _layoutGridInBounds(gridId, newBounds, gapRatio));
+  }
+
+  Future<void> _openGridSpacingSheet(String gridId) async {
+    final members = _gridMembers(gridId);
+    if (members.isEmpty) return;
+    await showGridSpacingSheet(
+      context,
+      initialRatio: members.first.gridSpacingRatio ?? defaultGridSpacingRatio,
+      onChangedRatio: (ratio) =>
+          _updateGesture(() => _applyGridSpacing(gridId, ratio)),
+      onGestureStart: _startGesture,
+      onGestureEnd: () {
+        if (_gestureOpen) _endGesture();
+      },
+    );
+  }
+
+  Future<Directory> _uploadsDir() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final folder = Directory('${dir.path}/uploads');
+    await folder.create(recursive: true);
+    return folder;
+  }
+
+  Future<void> _loadUploads() async {
+    try {
+      final folder = await _uploadsDir();
+      // Async listing keeps directory IO off the UI thread.
+      final files = <File>[];
+      await for (final entity in folder.list()) {
+        if (entity is File && !entity.path.endsWith('.tmp')) files.add(entity);
+      }
+      files.sort((a, b) => b.path.compareTo(a.path));
+      if (!mounted) return;
+      _applyState(() => _uploads = files);
+    } catch (_) {
+      // Uploads are best-effort outside a real device (e.g. widget tests).
+    }
+  }
+
+  /// Opens the shared [CameraRollSheet] and refreshes the local uploads cache.
+  Future<String?> _pickPhoto() async {
+    final picked = await CameraRollSheet.show(context);
+    if (picked == null) return null;
+    await _loadUploads();
+    return picked.path;
+  }
+
+  Future<String?> _capturePhoto() async {
+    final picked = await CameraRollSheet.pickFromCamera(context);
+    if (picked == null) return null;
+    await _loadUploads();
+    return picked.path;
+  }
+
+  Future<void> _replaceImage(EditorElement el) async {
+    final path = await _pickPhoto();
+    if (path == null || !mounted) return;
+    _mutate(() {
+      el.imagePath = path;
+    });
+    unawaited(_syncPhotoColors());
+  }
+
+  Future<void> _removeBackground(EditorElement el) async {
+    final path = el.imagePath;
+    if (path == null || path.isEmpty || _removingBg) return;
+    _applyState(() {
+      _removingBg = true;
+      _removingBgId = el.id;
+    });
+    try {
+      final resultPath = await BgRemovalService.removeBackground(path);
+      if (!mounted) return;
+      _mutate(() {
+        el.imagePath = resultPath;
+      });
+      await _loadUploads();
+    } on BgRemovalException catch (e) {
+      if (!mounted) return;
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Background removal failed',
+        message: e.message,
+        actions: [
+          GlassDialogAction(
+            label: 'OK',
+            isPrimary: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    } finally {
+      if (mounted) {
+        _applyState(() {
+          _removingBg = false;
+          _removingBgId = null;
+        });
+      }
+    }
+  }
+
+  void _addImagePath(String path) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.image,
+        x: w * 0.2,
+        y: h * 0.2,
+        width: w * 0.6,
+        height: h * 0.4,
+        imagePath: path,
+      ),
+    );
+    unawaited(_syncPhotoColors());
+  }
+
+  void _applyTemplate(TemplateItem template, {bool keepExisting = false}) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final built =
+        template.buildElements?.call(w, h, _newId) ?? <EditorElement>[];
+    _mutate(() {
+      var nextZ = keepExisting && _elements.isNotEmpty
+          ? _elements.map((e) => e.zIndex).reduce(math.max) + 1
+          : 0;
+      for (final e in built) {
+        e.zIndex = nextZ++;
+      }
+      _draft = _draft.copyWith(
+        elements: keepExisting ? [..._elements, ...built] : built,
+        backgroundColor: keepExisting ? _background : template.backgroundColor,
+      );
+      if (!keepExisting) {
+        _background = template.backgroundColor;
+        _backgroundGradientEnd = null;
+        _backgroundImagePath = null;
+      }
+      _selectOnly(built.isEmpty ? null : built.first.id);
+    });
+  }
+
+  void _addEmoji(String emoji) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.text,
+        x: w * 0.35,
+        y: h * 0.35,
+        width: w * 0.3,
+        height: w * 0.3,
+        text: emoji,
+        fontSize: w * 0.2,
+        color: Colors.black,
+      ),
+    );
+  }
+
+  void _deleteSelected() {
+    if (_selectedIds.isEmpty) return;
+    _mutate(() {
+      _draft = _draft.copyWith(
+        elements: _elements.where((e) => !_selectedIds.contains(e.id)).toList(),
+      );
+      _selectedIds.clear();
+      _wholeGridId = null;
+      _cropId = null;
+      _colorStripVisible = false;
+      _strokeColorStripVisible = false;
+    });
+    unawaited(_syncPhotoColors());
+  }
+
+  void _duplicateElement(EditorElement sel) {
+    final copy = sel.copy(id: _newId())
+      ..x += 20
+      ..y += 20;
+    _addElement(copy);
+  }
+
+  void _duplicateSelected() {
+    final sel = _selectionList;
+    if (sel.isEmpty) return;
+    if (sel.length == 1) {
+      _duplicateElement(sel.single);
+      return;
+    }
+    _mutate(() {
+      var nextZ = _elements.map((e) => e.zIndex).reduce(math.max) + 1;
+      final groupIds = <String, String>{};
+      final gridIds = <String, String>{};
+      final copies = <EditorElement>[];
+      for (final e in sel) {
+        final copy = e.copy(id: _newId())
+          ..x += 20
+          ..y += 20
+          ..zIndex = nextZ++;
+        final group = copy.groupId;
+        if (group != null) {
+          copy.groupId = groupIds.putIfAbsent(group, _newId);
+        }
+        final grid = copy.gridId;
+        if (grid != null) {
+          copy.gridId = gridIds.putIfAbsent(grid, () => 'grid_${_newId()}');
+        }
+        copies.add(copy);
+      }
+      _draft = _draft.copyWith(elements: [..._elements, ...copies]);
+      _selectedIds
+        ..clear()
+        ..addAll(copies.map((c) => c.id));
+      if (_wholeGridId != null) {
+        _wholeGridId = gridIds[_wholeGridId!];
+      }
+    });
+  }
+
+  void _bringFront() {
+    final sel = _selectionList;
+    if (sel.isEmpty) return;
+    _mutate(() {
+      var z = _elements.map((e) => e.zIndex).reduce(math.max) + 1;
+      for (final e in sel) {
+        e.zIndex = z++;
+      }
+    });
+  }
+
+  void _sendBack() {
+    final sel = _selectionList;
+    if (sel.isEmpty) return;
+    _mutate(() {
+      var z = _elements.map((e) => e.zIndex).reduce(math.min) - sel.length;
+      for (final e in sel) {
+        e.zIndex = z++;
+      }
+    });
+  }
+
+  void _groupSelection() {
+    if (_selectedIds.length < 2) return;
+    final groupId = _newId();
+    _mutate(() {
+      for (final e in _elements) {
+        if (_selectedIds.contains(e.id)) e.groupId = groupId;
+      }
+    });
+  }
+
+  void _ungroupSelection() {
+    _mutate(() {
+      for (final e in _elements) {
+        if (_selectedIds.contains(e.id)) e.groupId = null;
+      }
+    });
+  }
+
+  void _moveSelection(Offset delta) {
+    _updateGesture(() {
+      for (final e in _elements) {
+        if (_selectedIds.contains(e.id)) {
+          e.x += delta.dx;
+          e.y += delta.dy;
+        }
+      }
+    });
+  }
+
+  /// Canva flow: Color first shows a quick swatch strip above the bar; the
+  /// full picker opens from the strip's rainbow + / arrow.
+  void _openColorStrip() {
+    _applyState(() {
+      _colorStripVisible = true;
+      _strokeColorStripVisible = false;
+    });
+  }
+
+  /// Same swatch-strip flow as Color, but for the shape's stroke color.
+  void _openStrokeColorStrip() {
+    _applyState(() {
+      _strokeColorStripVisible = true;
+      _colorStripVisible = false;
+    });
+  }
+
+  /// Makes a picked stroke visible: a zero weight or "No stroke" pattern would
+  /// otherwise hide the new color.
+  void _applyStrokeColor(EditorElement el, Color color) {
+    el.strokeColor = color;
+    if (el.strokeWidth == 0) el.strokeWidth = 6;
+    if (el.strokeStyle == StrokeStyle.none) {
+      el.strokeStyle = StrokeStyle.solid;
+    }
+  }
+
+  Future<void> _pickStrokeColor(EditorElement el) =>
+      _pickColorFor(el, stroke: true);
+
+  Future<void> _pickColor(EditorElement el) => _pickColorFor(el, stroke: false);
+
+  /// Shared picker flow for fill and stroke color: live-previews on the canvas,
+  /// reverts and drops the session's undo steps on cancel, and records Done as
+  /// one undo step when nothing was dragged.
+  Future<void> _pickColorFor(EditorElement el, {required bool stroke}) async {
+    if (stroke) {
+      if (_strokeColorStripVisible) {
+        _applyState(() => _strokeColorStripVisible = false);
+      }
+    } else if (_colorStripVisible) {
+      _applyState(() => _colorStripVisible = false);
+    }
+    final allowGradient = !stroke && el.type != ElementType.image;
+    final prevColor = stroke ? el.strokeColor : el.color;
+    final prevEnd = el.gradientEndColor;
+    final prevStyle = el.gradientStyle;
+    final prevWidth = el.strokeWidth;
+    final prevStrokeStyle = el.strokeStyle;
+    final undoDepth = _undo.length;
+
+    void apply(ColorSelection sel) {
+      if (stroke) {
+        _applyStrokeColor(el, sel.color);
+      } else {
+        el.color = sel.color;
+        if (allowGradient) {
+          el.gradientEndColor = sel.gradientEnd;
+          el.gradientStyle = sel.style ?? el.gradientStyle;
+        }
+      }
+    }
+
+    final picked = await ColorPickerSheet.show(
+      context,
+      initial: stroke ? (el.strokeColor ?? const Color(0xFF111214)) : el.color,
+      initialGradientEnd: allowGradient ? el.gradientEndColor : null,
+      initialStyle: allowGradient ? el.gradientStyle : null,
+      allowGradient: allowGradient,
+      title: stroke ? 'Stroke color' : null,
+      documentColors: _documentColors,
+      onPickFromCanvas: _sampleColorFromCanvas,
+      onGestureStart: _startGesture,
+      onGestureEnd: _endGesture,
+      onColorChanged: (sel) {
+        apply(sel);
+        _updateElementLive(el);
+      },
+    );
+    if (_gestureOpen) _endGesture();
+    if (!mounted) return;
+    if (picked == null) {
+      // Cancelled: revert the live preview and drop the session's undo steps.
+      _applyState(() {
+        if (stroke) {
+          el.strokeColor = prevColor;
+          el.strokeWidth = prevWidth;
+          el.strokeStyle = prevStrokeStyle;
+        } else {
+          el.color = prevColor!;
+          if (allowGradient) {
+            el.gradientEndColor = prevEnd;
+            el.gradientStyle = prevStyle;
+          }
+        }
+        _draft = _draft.copyWith(elements: [..._elements]);
+      });
+      while (_undo.length > undoDepth) {
+        _undo.removeLast();
+      }
+      _redo.clear();
+      _save();
+      return;
+    }
+    if (_undo.length == undoDepth) {
+      // No live interaction happened: record Done as a single undo step.
+      _mutate(() => apply(picked));
+    } else {
+      _applyState(() => apply(picked));
+      _save();
+    }
+  }
+
+  Future<void> _pickFont(EditorElement el) =>
+      showFontPicker(context, element: el, updateElement: _updateElement);
+
+  /// Applies [change] to [el] as one undoable step. The change runs inside the
+  /// history capture, so undo restores the value from before it.
+  void _updateElement(EditorElement el, void Function() change) {
+    _mutate(() {
+      change();
+      final idx = _elements.indexWhere((e) => e.id == el.id);
+      if (idx >= 0) _elements[idx] = el;
+      _draft = _draft.copyWith(elements: [..._elements]);
+    });
+  }
+
+  /// Same as [_updateElement] but coalesced into the active gesture.
+  void _updateElementLive(EditorElement el) {
+    _updateGesture(() {
+      final idx = _elements.indexWhere((e) => e.id == el.id);
+      if (idx >= 0) _elements[idx] = el;
+    });
+  }
+
+  Future<void> _pickBackgroundColor() async {
+    final picked = await ColorPickerSheet.show(
+      context,
+      initial: _background,
+      initialGradientEnd: _backgroundGradientEnd,
+      allowGradientStyle: false,
+      title: 'Background',
+      documentColors: _documentColors,
+      onPickFromCanvas: _sampleColorFromCanvas,
+    );
+    if (picked == null || !mounted) return;
+    _mutate(() {
+      _background = picked.color;
+      _backgroundGradientEnd = picked.gradientEnd;
+    });
+  }
+
+  void _cycleTextAlign() {
+    final e = _selected;
+    if (e == null) return;
+    _mutate(() {
+      e.textAlign = switch (e.textAlign) {
+        'left' => 'center',
+        'center' => 'right',
+        _ => 'left',
+      };
+    });
+  }
+
+}
