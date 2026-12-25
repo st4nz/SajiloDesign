@@ -500,6 +500,8 @@ void main() {
         -200,
         scrollable: find.byType(Scrollable).last,
       );
+      await tester.ensureVisible(find.text('Mukta'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Mukta'));
       await tester.pumpAndSettle();
 

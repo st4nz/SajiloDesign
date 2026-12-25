@@ -73,77 +73,144 @@ class FontOption {
     required this.label,
     required this.family,
     this.variableWeight = false,
+    this.category = 'Sans',
   });
 
   final String label;
   final String? family;
   final bool variableWeight;
+  final String category;
 }
 
 /// Bundled open-licensed Devanagari + Latin fonts (see THIRD_PARTY_NOTICES.md).
 const editorFonts = <FontOption>[
-  FontOption(label: 'System', family: null),
-  FontOption(label: 'Mukta', family: 'Mukta'),
-  FontOption(label: 'Poppins', family: 'Poppins'),
+  FontOption(label: 'System', family: null, category: 'Sans'),
+  FontOption(label: 'Mukta', family: 'Mukta', category: 'Devanagari'),
+  FontOption(label: 'Poppins', family: 'Poppins', category: 'Devanagari'),
   FontOption(
     label: 'Noto Sans Devanagari',
     family: 'NotoSansDevanagari',
     variableWeight: true,
+    category: 'Devanagari',
   ),
   FontOption(
     label: 'Noto Serif Devanagari',
     family: 'NotoSerifDevanagari',
     variableWeight: true,
+    category: 'Devanagari',
   ),
-  FontOption(label: 'Yatra One', family: 'YatraOne'),
-  FontOption(label: 'Khand', family: 'Khand'),
-  FontOption(label: 'Rozha One', family: 'RozhaOne'),
-  FontOption(label: 'Kalam', family: 'Kalam'),
-  FontOption(label: 'Hind', family: 'Hind'),
-  FontOption(label: 'Martel', family: 'Martel'),
-  FontOption(label: 'Baloo 2', family: 'Baloo2', variableWeight: true),
+  FontOption(label: 'Yatra One', family: 'YatraOne', category: 'Devanagari'),
+  FontOption(label: 'Khand', family: 'Khand', category: 'Devanagari'),
+  FontOption(label: 'Rozha One', family: 'RozhaOne', category: 'Devanagari'),
+  FontOption(label: 'Kalam', family: 'Kalam', category: 'Devanagari'),
+  FontOption(label: 'Hind', family: 'Hind', category: 'Devanagari'),
+  FontOption(label: 'Martel', family: 'Martel', category: 'Devanagari'),
+  FontOption(
+    label: 'Baloo 2',
+    family: 'Baloo2',
+    variableWeight: true,
+    category: 'Devanagari',
+  ),
   // Latin sans-serif (variable weight range, italic files where bundled).
-  FontOption(label: 'Inter', family: 'Inter', variableWeight: true),
-  FontOption(label: 'Montserrat', family: 'Montserrat', variableWeight: true),
-  FontOption(label: 'DM Sans', family: 'DMSans', variableWeight: true),
-  FontOption(label: 'Oswald', family: 'Oswald', variableWeight: true),
-  FontOption(label: 'Raleway', family: 'Raleway', variableWeight: true),
-  FontOption(label: 'Nunito', family: 'Nunito', variableWeight: true),
-  FontOption(label: 'Fredoka', family: 'Fredoka', variableWeight: true),
-  FontOption(label: 'Comfortaa', family: 'Comfortaa', variableWeight: true),
+  FontOption(
+    label: 'Inter',
+    family: 'Inter',
+    variableWeight: true,
+    category: 'Sans',
+  ),
+  FontOption(
+    label: 'Montserrat',
+    family: 'Montserrat',
+    variableWeight: true,
+    category: 'Sans',
+  ),
+  FontOption(
+    label: 'DM Sans',
+    family: 'DMSans',
+    variableWeight: true,
+    category: 'Sans',
+  ),
+  FontOption(
+    label: 'Oswald',
+    family: 'Oswald',
+    variableWeight: true,
+    category: 'Display',
+  ),
+  FontOption(
+    label: 'Raleway',
+    family: 'Raleway',
+    variableWeight: true,
+    category: 'Sans',
+  ),
+  FontOption(
+    label: 'Nunito',
+    family: 'Nunito',
+    variableWeight: true,
+    category: 'Sans',
+  ),
+  FontOption(
+    label: 'Fredoka',
+    family: 'Fredoka',
+    variableWeight: true,
+    category: 'Display',
+  ),
+  FontOption(
+    label: 'Comfortaa',
+    family: 'Comfortaa',
+    variableWeight: true,
+    category: 'Sans',
+  ),
   FontOption(
     label: 'JetBrains Mono',
     family: 'JetBrainsMono',
     variableWeight: true,
+    category: 'Sans',
   ),
   // Latin serif.
   FontOption(
     label: 'Playfair Display',
     family: 'PlayfairDisplay',
     variableWeight: true,
+    category: 'Serif',
   ),
-  FontOption(label: 'Tinos (Times)', family: 'Tinos'),
-  FontOption(label: 'Lora', family: 'Lora', variableWeight: true),
+  FontOption(label: 'Tinos (Times)', family: 'Tinos', category: 'Serif'),
+  FontOption(
+    label: 'Lora',
+    family: 'Lora',
+    variableWeight: true,
+    category: 'Serif',
+  ),
   FontOption(
     label: 'Libre Baskerville',
     family: 'LibreBaskerville',
     variableWeight: true,
+    category: 'Serif',
   ),
   // High-impact display.
-  FontOption(label: 'Bebas Neue', family: 'BebasNeue'),
-  FontOption(label: 'Anton', family: 'Anton'),
-  FontOption(label: 'Abril Fatface', family: 'AbrilFatface'),
-  FontOption(label: 'Righteous', family: 'Righteous'),
+  FontOption(label: 'Bebas Neue', family: 'BebasNeue', category: 'Display'),
+  FontOption(label: 'Anton', family: 'Anton', category: 'Display'),
+  FontOption(
+    label: 'Abril Fatface',
+    family: 'AbrilFatface',
+    category: 'Display',
+  ),
+  FontOption(label: 'Righteous', family: 'Righteous', category: 'Display'),
   // Script / handwriting.
-  FontOption(label: 'Great Vibes', family: 'GreatVibes'),
+  FontOption(label: 'Great Vibes', family: 'GreatVibes', category: 'Script'),
   FontOption(
     label: 'Dancing Script',
     family: 'DancingScript',
     variableWeight: true,
+    category: 'Script',
   ),
-  FontOption(label: 'Caveat', family: 'Caveat', variableWeight: true),
-  FontOption(label: 'Pacifico', family: 'Pacifico'),
-  FontOption(label: 'Lobster', family: 'Lobster'),
+  FontOption(
+    label: 'Caveat',
+    family: 'Caveat',
+    variableWeight: true,
+    category: 'Script',
+  ),
+  FontOption(label: 'Pacifico', family: 'Pacifico', category: 'Script'),
+  FontOption(label: 'Lobster', family: 'Lobster', category: 'Script'),
 ];
 
 const canvasPresets = <CanvasPreset>[
