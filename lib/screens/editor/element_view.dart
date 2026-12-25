@@ -148,9 +148,15 @@ class ElementViewState extends State<ElementView> {
   }
 
   void _handleFocusChange() {
-    if (_editing && _focusNode?.hasFocus == false) {
+    final focus = _focusNode;
+    if (_editing && focus?.hasFocus == false) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _editing) _finishEdit();
+        if (mounted &&
+            _editing &&
+            identical(_focusNode, focus) &&
+            focus?.hasFocus == false) {
+          _finishEdit();
+        }
       });
     }
   }
