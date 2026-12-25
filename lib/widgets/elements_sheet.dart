@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/element_catalog.dart';
-import '../icons/phosphor_icons.dart';
 import '../models/editor_element.dart';
 import '../services/photo_search_service.dart';
 import '../services/recent_elements_store.dart';
@@ -310,7 +310,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                   if (_view != _ElementsView.home)
                     IconButton(
                       icon: const Icon(
-                        PhosphorIconsRegular.caretLeft,
+                        LucideIcons.chevronLeft,
                         size: 22,
                       ),
                       tooltip: 'Back',
@@ -336,7 +336,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                           color: Color(0xFF9CA3AF),
                         ),
                         prefixIcon: const Icon(
-                          PhosphorIconsRegular.magnifyingGlass,
+                          LucideIcons.search,
                           size: 20,
                           color: Color(0xFF6B7280),
                         ),
@@ -345,7 +345,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                             : IconButton(
                                 tooltip: 'Clear',
                                 icon: const Icon(
-                                  Icons.close_rounded,
+                                  LucideIcons.x,
                                   size: 18,
                                   color: Color(0xFF6B7280),
                                 ),
@@ -448,7 +448,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
           children: [
             Expanded(
               child: ElementCategoryCard(
-                icon: PhosphorIconsRegular.shapes,
+                icon: LucideIcons.shapes,
                 label: 'Shapes',
                 accent: const Color(0xFF7C3AED),
                 imageAsset: 'assets/elements/shapes.jpg',
@@ -458,7 +458,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: ElementCategoryCard(
-                icon: PhosphorIconsRegular.image,
+                icon: LucideIcons.image,
                 label: 'Photos',
                 accent: const Color(0xFF0E7490),
                 imageAsset: 'assets/elements/photos.jpg',
@@ -468,7 +468,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: ElementCategoryCard(
-                icon: PhosphorIconsRegular.squaresFour,
+                icon: LucideIcons.layoutGrid,
                 label: 'Grids',
                 accent: const Color(0xFF4338CA),
                 imageAsset: 'assets/elements/grids.jpg',
@@ -667,7 +667,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
           child: Row(
             children: [
               const Icon(
-                PhosphorIconsRegular.magnifyingGlass,
+                LucideIcons.search,
                 color: Color(0xFF0E7490),
                 size: 20,
               ),
@@ -684,7 +684,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 ),
               ),
               const Icon(
-                PhosphorIconsRegular.caretRight,
+                LucideIcons.chevronRight,
                 color: Color(0xFF0E7490),
                 size: 16,
               ),

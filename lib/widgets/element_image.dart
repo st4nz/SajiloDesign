@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../icons/phosphor_icons.dart';
 
 /// Shared image resolver for design layers, previews, and recent thumbnails.
 /// Supports bundled `asset:` paths, remote `http(s)://` URLs, and local files
@@ -34,7 +34,7 @@ class ElementImage extends StatelessWidget {
     color: fallbackColor,
     alignment: Alignment.center,
     child: Icon(
-      PhosphorIconsRegular.image,
+      LucideIcons.image,
       size: fallbackIconSize,
       color: const Color(0xFF171513).withValues(alpha: 0.38),
     ),

@@ -9,10 +9,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
 import '../data/element_catalog.dart';
-import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
 import '../services/bg_removal_service.dart';
@@ -640,7 +640,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                         IconButton(
                           tooltip: 'Back',
                           icon: const Icon(
-                            PhosphorIconsRegular.caretLeft,
+                            LucideIcons.chevronLeft,
                             color: Colors.white,
                             size: 22,
                           ),
@@ -650,7 +650,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           IconButton(
                             tooltip: 'Undo',
                             icon: Icon(
-                              PhosphorIconsRegular.arrowCounterClockwise,
+                              LucideIcons.rotateCcw,
                               size: 22,
                               color: !_history.canUndo
                                   ? Colors.white.withValues(alpha: 0.45)
@@ -661,7 +661,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           IconButton(
                             tooltip: 'Redo',
                             icon: Icon(
-                              PhosphorIconsRegular.arrowClockwise,
+                              LucideIcons.rotateCw,
                               size: 22,
                               color: !_history.canRedo
                                   ? Colors.white.withValues(alpha: 0.45)
@@ -675,7 +675,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           key: _moreButtonKey,
                           tooltip: 'View options',
                           icon: const Icon(
-                            Icons.more_horiz_rounded,
+                            LucideIcons.ellipsis,
                             color: Colors.white,
                             size: 24,
                           ),
@@ -693,7 +693,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                   ),
                                 )
                               : const Icon(
-                                  PhosphorIconsRegular.downloadSimple,
+                                  LucideIcons.download,
                                   color: Colors.white,
                                   size: 22,
                                 ),
@@ -702,7 +702,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                         IconButton(
                           tooltip: 'Export',
                           icon: const Icon(
-                            PhosphorIconsRegular.export,
+                            LucideIcons.share,
                             color: Colors.white,
                             size: 22,
                           ),

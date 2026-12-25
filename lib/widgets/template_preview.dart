@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
-import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
 import 'element_image.dart';
@@ -227,7 +227,7 @@ class _PreviewLayer extends StatelessWidget {
                           ? const Alignment(0, -0.58)
                           : Alignment.center,
                       child: Icon(
-                        PhosphorIconsRegular.image,
+                        LucideIcons.image,
                         size: (e.width * scale * (isCircle ? 0.34 : 0.16))
                             .clamp(8.0, 28.0),
                         color: const Color(0xFF171513).withValues(alpha: .38),

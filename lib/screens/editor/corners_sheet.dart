@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/editor_slider.dart';
@@ -121,7 +122,7 @@ class _CornersSheetState extends State<CornersSheet> {
                   IconButton(
                     tooltip: 'Done',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.check),
+                    icon: const Icon(LucideIcons.check),
                   ),
                 ],
               ),

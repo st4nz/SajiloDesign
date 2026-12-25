@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../icons/phosphor_icons.dart';
 import '../../models/editor_element.dart';
 
 /// Reference Position panel: title + checkmark, then three tabs —
@@ -212,7 +212,7 @@ class _PositionSheetState extends State<PositionSheet> {
       children: [
         row(
           _actionButton(
-            icon: Icons.arrow_upward,
+            icon: LucideIcons.arrowUp,
             label: 'Forward',
             onTap: () {
               widget.onForward();
@@ -220,7 +220,7 @@ class _PositionSheetState extends State<PositionSheet> {
             },
           ),
           _actionButton(
-            icon: Icons.arrow_downward,
+            icon: LucideIcons.arrowDown,
             label: 'Backward',
             onTap: () {
               widget.onBackward();
@@ -231,7 +231,7 @@ class _PositionSheetState extends State<PositionSheet> {
         const SizedBox(height: 10),
         row(
           _actionButton(
-            icon: PhosphorIconsRegular.selectionForeground,
+            icon: LucideIcons.bringToFront,
             label: 'To front',
             onTap: () {
               widget.onToFront();
@@ -239,7 +239,7 @@ class _PositionSheetState extends State<PositionSheet> {
             },
           ),
           _actionButton(
-            icon: PhosphorIconsRegular.selectionBackground,
+            icon: LucideIcons.sendToBack,
             label: 'To back',
             onTap: () {
               widget.onToBack();
@@ -268,12 +268,12 @@ class _PositionSheetState extends State<PositionSheet> {
       children: [
         row(
           _actionButton(
-            icon: Icons.vertical_align_top,
+            icon: LucideIcons.alignStartHorizontal,
             label: 'Top',
             onTap: () => _align(null, 0),
           ),
           _actionButton(
-            icon: Icons.align_horizontal_left,
+            icon: LucideIcons.alignStartVertical,
             label: 'Left',
             onTap: () => _align(0, null),
           ),
@@ -281,12 +281,12 @@ class _PositionSheetState extends State<PositionSheet> {
         const SizedBox(height: 10),
         row(
           _actionButton(
-            icon: Icons.vertical_align_center,
+            icon: LucideIcons.alignCenterVertical,
             label: 'Middle',
             onTap: () => _align(null, (height - el.height) / 2),
           ),
           _actionButton(
-            icon: Icons.align_horizontal_center,
+            icon: LucideIcons.alignCenterHorizontal,
             label: 'Center',
             onTap: () => _align((width - el.width) / 2, null),
           ),
@@ -294,12 +294,12 @@ class _PositionSheetState extends State<PositionSheet> {
         const SizedBox(height: 10),
         row(
           _actionButton(
-            icon: Icons.vertical_align_bottom,
+            icon: LucideIcons.alignEndHorizontal,
             label: 'Bottom',
             onTap: () => _align(null, height - el.height),
           ),
           _actionButton(
-            icon: Icons.align_horizontal_right,
+            icon: LucideIcons.alignEndVertical,
             label: 'Right',
             onTap: () => _align(width - el.width, null),
           ),
@@ -393,7 +393,7 @@ class _PositionSheetState extends State<PositionSheet> {
                 height: 42,
                 child: Center(
                   child: Icon(
-                    locked ? Icons.lock : Icons.lock_open,
+                    locked ? LucideIcons.lock : LucideIcons.lockOpen,
                     size: 20,
                     color: colors(locked),
                   ),
@@ -502,7 +502,7 @@ class _PositionSheetState extends State<PositionSheet> {
                       if (_tab == 2) _applyFields();
                       Navigator.of(context).pop();
                     },
-                    icon: const Icon(Icons.check),
+                    icon: const Icon(LucideIcons.check),
                   ),
                 ],
               ),

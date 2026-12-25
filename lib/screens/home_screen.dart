@@ -1,9 +1,9 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
-import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../services/template_suggestions.dart';
 import '../widgets/category_tile.dart';
@@ -136,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       children: [
                         Icon(
-                          PhosphorIconsRegular.magnifyingGlass,
+                          LucideIcons.search,
                           size: 19,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

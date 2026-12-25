@@ -1,9 +1,9 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
-import '../icons/phosphor_icons.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/template_preview.dart';
@@ -354,7 +354,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                         child: Row(
                           children: [
                             Icon(
-                              PhosphorIconsRegular.magnifyingGlass,
+                              LucideIcons.search,
                               size: 19,
                               color: theme.colorScheme.onSurfaceVariant
                                   .withValues(alpha: searchAlpha),
@@ -398,7 +398,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                                 child: Padding(
                                   padding: const EdgeInsets.all(4),
                                   child: Icon(
-                                    Icons.close_rounded,
+                                    LucideIcons.x,
                                     size: 18,
                                     color: theme.colorScheme.onSurfaceVariant
                                         .withValues(alpha: searchAlpha),
@@ -452,7 +452,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                           tooltip: 'Search templates',
                           onPressed: onSearchTap,
                           icon: Icon(
-                            PhosphorIconsRegular.magnifyingGlass,
+                            LucideIcons.search,
                             size: 20,
                             color: theme.colorScheme.onSurface.withValues(
                               alpha: iconAlpha,

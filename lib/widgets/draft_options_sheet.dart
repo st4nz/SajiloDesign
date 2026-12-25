@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../services/template_suggestions.dart';
 import 'template_preview.dart';
@@ -76,7 +76,7 @@ void showDraftOptionsSheet(
             const GlassDivider(),
             if (onDownload != null)
               GlassListTile(
-                leading: const Icon(PhosphorIconsRegular.downloadSimple),
+                leading: const Icon(LucideIcons.download),
                 title: const Text('Download'),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
@@ -85,7 +85,7 @@ void showDraftOptionsSheet(
               ),
             if (onDuplicate != null)
               GlassListTile(
-                leading: const Icon(PhosphorIconsRegular.copy),
+                leading: const Icon(LucideIcons.copy),
                 title: const Text('Make a copy'),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
@@ -96,7 +96,7 @@ void showDraftOptionsSheet(
               const GlassDivider(),
               GlassListTile(
                 leading: Icon(
-                  PhosphorIconsRegular.trash,
+                  LucideIcons.trash2,
                   color: theme.colorScheme.error,
                 ),
                 title: Text(
@@ -148,7 +148,7 @@ class DraftOptionsButton extends StatelessWidget {
               width: 36,
               height: 36,
               child: Icon(
-                Icons.more_horiz_rounded,
+                LucideIcons.ellipsis,
                 size: 20,
                 color: theme.colorScheme.onSurface,
               ),

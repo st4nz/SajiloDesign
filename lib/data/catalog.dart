@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../icons/phosphor_icons.dart';
 import '../models/editor_element.dart';
 import 'templates/marriage_templates.dart';
 import 'templates/resume_templates.dart';
@@ -42,12 +42,12 @@ class TemplateItem {
 }
 
 IconData categoryIcon(String category) => switch (category) {
-  'News' => PhosphorIconsRegular.article,
-  'Sports' => PhosphorIconsRegular.squaresFour,
-  'Marriage Invitation' => PhosphorIconsRegular.sparkle,
-  'Birthdays' => PhosphorIconsRegular.sticker,
-  'Resume' => PhosphorIconsRegular.layout,
-  _ => PhosphorIconsRegular.square,
+  'News' => LucideIcons.newspaper,
+  'Sports' => LucideIcons.layoutGrid,
+  'Marriage Invitation' => LucideIcons.sparkles,
+  'Birthdays' => LucideIcons.sticker,
+  'Resume' => LucideIcons.layoutTemplate,
+  _ => LucideIcons.square,
 };
 
 Color categoryTint(String category) => switch (category) {

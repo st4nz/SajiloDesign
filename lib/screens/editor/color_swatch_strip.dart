@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../widgets/checkerboard.dart';
 
@@ -61,7 +62,7 @@ class ColorSwatchStrip extends StatelessWidget {
                       Color(0xFFE5484D),
                     ],
                   ),
-                  child: const Icon(Icons.add, color: Colors.white, size: 22),
+                  child: const Icon(LucideIcons.plus, color: Colors.white, size: 22),
                 ),
                 _Swatch(
                   tooltip: 'Transparent',
@@ -113,7 +114,7 @@ class ColorSwatchStrip extends StatelessWidget {
                   onTap: onExpand,
                   border: true,
                   child: const Icon(
-                    Icons.arrow_upward,
+                    LucideIcons.arrowUp,
                     color: Colors.black,
                     size: 20,
                   ),

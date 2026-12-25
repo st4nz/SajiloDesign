@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/editor_element.dart';
 import '../services/image_palette_service.dart';
@@ -370,7 +371,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
         customBorder: const CircleBorder(),
         child: const Padding(
           padding: EdgeInsets.all(6),
-          child: Icon(Icons.check, size: 26, color: Colors.black),
+          child: Icon(LucideIcons.check, size: 26, color: Colors.black),
         ),
       ),
     );
@@ -453,7 +454,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
-                  Icons.colorize_rounded,
+                  LucideIcons.pipette,
                   size: 20,
                   color: Colors.black,
                 ),
@@ -603,7 +604,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                   ],
                 ),
               ),
-              child: const Icon(Icons.add, color: Colors.white, size: 22),
+              child: const Icon(LucideIcons.plus, color: Colors.white, size: 22),
             ),
           ),
         ),

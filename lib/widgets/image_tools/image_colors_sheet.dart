@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Compact reusable sheet showing colors extracted from a photo with 1-tap
 /// Copy hex, Set canvas background, and Set image border actions.
@@ -93,7 +94,7 @@ class _ImageColorsSheetState extends State<ImageColorsSheet> {
                     tooltip: 'Done',
                     onPressed:
                         widget.onClose ?? () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.check),
+                    icon: const Icon(LucideIcons.check),
                   ),
                 ],
               ),
@@ -208,7 +209,7 @@ class _ImageColorsSheetState extends State<ImageColorsSheet> {
                         if (mounted) setState(() => _copied = true);
                       },
                       icon: Icon(
-                        _copied ? Icons.check_rounded : Icons.copy_rounded,
+                        _copied ? LucideIcons.check : LucideIcons.copy,
                         size: 16,
                       ),
                       label: Text(_copied ? 'Copied' : 'Copy'),

@@ -217,7 +217,7 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
                           child: Row(
                             children: [
                               Icon(
-                                PhosphorIconsRegular.magnifyingGlass,
+                                LucideIcons.search,
                                 size: 19,
                                 color: theme.colorScheme.onSurfaceVariant
                                     .withValues(alpha: searchAlpha),
@@ -260,7 +260,7 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
                                   child: Padding(
                                     padding: const EdgeInsets.all(4),
                                     child: Icon(
-                                      Icons.close_rounded,
+                                      LucideIcons.x,
                                       size: 18,
                                       color: theme.colorScheme.onSurfaceVariant
                                           .withValues(alpha: searchAlpha),
@@ -284,7 +284,7 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
                   tooltip: 'Back',
                   onPressed: onBack,
                   icon: Icon(
-                    PhosphorIconsRegular.caretLeft,
+                    LucideIcons.chevronLeft,
                     color: theme.colorScheme.onSurface,
                   ),
                 ),
@@ -330,7 +330,7 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
                                 tooltip: searchHint ?? 'Search',
                                 onPressed: onSearchTap,
                                 icon: Icon(
-                                  PhosphorIconsRegular.magnifyingGlass,
+                                  LucideIcons.search,
                                   size: 20,
                                   color: theme.colorScheme.onSurface.withValues(
                                     alpha: iconAlpha,
@@ -482,7 +482,7 @@ class _MenuRow extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Icon(
-                PhosphorIconsRegular.caretRight,
+                LucideIcons.chevronRight,
                 size: 14,
                 color: ink.withValues(alpha: .7),
               ),

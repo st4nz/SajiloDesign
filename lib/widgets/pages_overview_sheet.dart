@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import 'template_preview.dart';
 
@@ -66,7 +66,7 @@ class PagesOverviewScreen extends StatelessWidget {
                       tooltip: 'Close pages',
                       onPressed: onClose,
                       icon: const Icon(
-                        PhosphorIconsRegular.caretLeft,
+                        LucideIcons.chevronLeft,
                         color: Colors.white,
                         size: 22,
                       ),
@@ -165,21 +165,21 @@ class PagesOverviewScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _BottomBarItem(
-                              icon: Icons.add_box_outlined,
+                              icon: LucideIcons.squarePlus,
                               label: 'Add page',
                               onTap: onAdd,
                             ),
                           ),
                           Expanded(
                             child: _BottomBarItem(
-                              icon: Icons.copy_all_outlined,
+                              icon: LucideIcons.copyPlus,
                               label: 'Duplicate',
                               onTap: () => onDuplicate(safeCurrent),
                             ),
                           ),
                           Expanded(
                             child: _BottomBarItem(
-                              icon: PhosphorIconsRegular.trash,
+                              icon: LucideIcons.trash2,
                               label: 'Delete',
                               onTap: canDelete
                                   ? () => onDelete(safeCurrent)
@@ -209,7 +209,7 @@ class PagesOverviewScreen extends StatelessWidget {
                                 height: 52,
                                 child: Center(
                                   child: Icon(
-                                    Icons.check_rounded,
+                                    LucideIcons.check,
                                     size: 24,
                                     color: Colors.black,
                                   ),
@@ -358,7 +358,7 @@ class _PageCard extends StatelessWidget {
                               minHeight: 28,
                             ),
                             icon: const Icon(
-                              Icons.more_horiz,
+                              LucideIcons.ellipsis,
                               size: 18,
                               color: Color(0xFF111214),
                             ),
@@ -390,7 +390,7 @@ class _PageCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.crop_portrait_rounded,
+                LucideIcons.rectangleVertical,
                 size: 15,
                 color: selected
                     ? const Color(0xFF2563EB)
@@ -436,7 +436,7 @@ class _AddPageCard extends StatelessWidget {
               ),
               child: const Center(
                 child: Icon(
-                  PhosphorIconsRegular.plus,
+                  LucideIcons.plus,
                   size: 32,
                   color: Color(0xFF111214),
                 ),

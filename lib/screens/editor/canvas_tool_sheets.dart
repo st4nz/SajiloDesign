@@ -81,7 +81,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     return [
       for (var i = 0; i < colors.length; i++)
         EditorBarAction(
-          icon: Icons.circle,
+          icon: LucideIcons.circle,
           label: 'Color ${i + 1}',
           swatchColor: colors[i],
           onTap: () => _openPhotoColorsSheet(el, initialIndex: i),

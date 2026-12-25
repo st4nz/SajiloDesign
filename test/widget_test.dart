@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:design_maker/data/catalog.dart';
-import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/main.dart';
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
@@ -22,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -65,7 +65,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsRegular.plus),
+        matching: find.byIcon(LucideIcons.plus),
       ),
       findsOneWidget,
     );
@@ -116,7 +116,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsRegular.plus),
+        matching: find.byIcon(LucideIcons.plus),
       ),
     );
     await tester.pumpAndSettle();
@@ -148,7 +148,7 @@ void main() {
     expect(find.byTooltip('Undo'), findsNothing);
     expect(find.byTooltip('Redo'), findsNothing);
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
+    await tester.tap(find.byIcon(LucideIcons.chevronLeft));
     await tester.pumpAndSettle();
     // Back lands on Library, where the saved draft is listed.
     expect(find.text('Instagram post'), findsOneWidget);
@@ -243,7 +243,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('templates_search_bar')),
-        matching: find.byIcon(PhosphorIconsRegular.magnifyingGlass),
+        matching: find.byIcon(LucideIcons.search),
       ),
       findsOneWidget,
     );
@@ -368,7 +368,7 @@ void main() {
     expect(ids, hasLength(2));
     expect(ids.toSet(), hasLength(2));
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
+    await tester.tap(find.byIcon(LucideIcons.chevronLeft));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(DraftPreview).first);
     await tester.pumpAndSettle();
@@ -406,11 +406,11 @@ void main() {
 
     // One drag must be exactly one history entry: first undo restores the
     // position, second undo removes the element entirely.
-    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
     await tester.pumpAndSettle();
     expect((await DraftStore.load()).single.elements.single.x, startX);
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
     await tester.pumpAndSettle();
     expect((await DraftStore.load()).single.elements, isEmpty);
   });
@@ -455,7 +455,7 @@ void main() {
     );
 
     // The whole inline session is one undo step.
-    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
     await tester.pumpAndSettle();
     expect(
       (await DraftStore.load()).single.elements.single.text,
@@ -560,7 +560,7 @@ void main() {
       expect(find.text('Print'), findsOneWidget);
       expect(find.text('Compress PDF'), findsOneWidget);
       expect(
-        find.byIcon(Icons.picture_as_pdf_rounded),
+        find.byIcon(LucideIcons.fileText),
         findsAtLeastNWidgets(1),
       );
       expect(find.text('Download PDF'), findsOneWidget);
@@ -586,7 +586,7 @@ void main() {
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
+    await tester.tap(find.byIcon(LucideIcons.chevronLeft));
     await tester.pumpAndSettle();
     expect(find.text('Instagram post'), findsOneWidget);
 
@@ -620,7 +620,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram post'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(PhosphorIconsRegular.caretLeft));
+    await tester.tap(find.byIcon(LucideIcons.chevronLeft));
     await tester.pumpAndSettle();
 
     // Switch back to Home and confirm dynamic sections update.
@@ -686,13 +686,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Double-tap to edit'), findsOneWidget);
 
-      await tester.tap(find.byIcon(PhosphorIconsRegular.trash).first);
+      await tester.tap(find.byIcon(LucideIcons.trash2).first);
       await tester.pumpAndSettle();
       expect(find.text('Element deleted'), findsNothing);
       expect(find.text('Double-tap to edit'), findsNothing);
 
       // Undo still works from the toolbar.
-      await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+      await tester.tap(find.byIcon(LucideIcons.rotateCcw));
       await tester.pumpAndSettle();
       expect(find.text('Double-tap to edit'), findsOneWidget);
     },
@@ -762,7 +762,7 @@ void main() {
     await tester.tap(find.text('Double-tap to edit'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.trash).first);
+    await tester.tap(find.byIcon(LucideIcons.trash2).first);
     await tester.pumpAndSettle();
     expect(find.text('Element deleted'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -1161,9 +1161,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // The pill's more button opens the full contextual controls.
-    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.tap(find.byTooltip('More actions'));
     await tester.pumpAndSettle();
-    expect(find.byIcon(PhosphorIconsRegular.trash), findsAtLeastNWidgets(1));
+    expect(find.byIcon(LucideIcons.trash2), findsAtLeastNWidgets(1));
     expect(find.text('Delete'), findsOneWidget);
     expect(find.text('Duplicate'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -1226,7 +1226,7 @@ void main() {
     await tester.drag(sliderFinder, const Offset(400, 0));
     await tester.pumpAndSettle();
     expect(find.text('100%'), findsOneWidget);
-    expect(find.byIcon(Icons.add), findsOneWidget);
+    expect(find.byIcon(LucideIcons.plus), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     final saved = (await DraftStore.load()).single;
@@ -1310,12 +1310,12 @@ void main() {
 
     await tester.tap(find.byTooltip('Layers'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(PhosphorIconsRegular.eye));
+    await tester.tap(find.byIcon(LucideIcons.eye));
     await tester.pumpAndSettle();
     // Close the layers sheet, then undo the toggle.
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 20; i++) {

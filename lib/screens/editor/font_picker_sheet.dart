@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/catalog.dart';
-import '../../icons/phosphor_icons.dart';
 import '../../models/editor_element.dart';
 import '../../services/font_store.dart';
 
@@ -181,7 +181,7 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                         }
                       },
                       icon: const Icon(
-                        PhosphorIconsRegular.uploadSimple,
+                        LucideIcons.upload,
                         size: 16,
                       ),
                       label: const Text('Import .ttf'),
@@ -197,14 +197,14 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                   decoration: InputDecoration(
                     hintText: 'Search fonts',
                     prefixIcon: const Icon(
-                      PhosphorIconsRegular.magnifyingGlass,
+                      LucideIcons.search,
                       size: 18,
                     ),
                     suffixIcon: _query.isEmpty
                         ? null
                         : IconButton(
                             tooltip: 'Clear search',
-                            icon: const Icon(Icons.close_rounded, size: 18),
+                            icon: const Icon(LucideIcons.x, size: 18),
                             onPressed: () {
                               _searchCtrl.clear();
                               setState(() => _query = '');
@@ -275,7 +275,7 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                                     widget.element.fontFamily == font.family,
                                 trailing: IconButton(
                                   icon: const Icon(
-                                    PhosphorIconsRegular.trash,
+                                    LucideIcons.trash2,
                                     size: 18,
                                   ),
                                   tooltip: 'Remove font',
@@ -323,7 +323,7 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                               trailing:
                                   widget.element.fontFamily == font.family
                                   ? Icon(
-                                      PhosphorIconsRegular.caretRight,
+                                      LucideIcons.chevronRight,
                                       size: 16,
                                       color: theme.colorScheme.onSurface,
                                     )

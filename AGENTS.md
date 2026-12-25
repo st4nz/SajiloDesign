@@ -36,9 +36,9 @@ this repository. Read it before making changes.
 ## Repository layout
 
 - `lib/` — app code (`main.dart`, `models/`, `screens/`, `services/`,
-  `widgets/`, `icons/`, `data/`).
+  `widgets/`, `data/`).
 - `test/` — widget + storage tests.
-- `assets/fonts/` — Phosphor icon fonts.
+- `assets/fonts/` — bundled Devanagari and Latin fonts.
 - `brain/` — decision log, facts, taste, voice, and changelog (see below). Read before
   non-trivial work.
 - `tool/` — small local/CI utilities (`update_changelog.dart`).

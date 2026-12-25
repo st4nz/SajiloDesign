@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../icons/phosphor_icons.dart';
 import '../../widgets/glass_surface.dart';
 
 /// Small floating pill shown on a selected canvas element with the basic
@@ -33,19 +33,19 @@ class ElementActionPill extends StatelessWidget {
           children: [
             IconButton(
               onPressed: onDuplicate,
-              icon: const Icon(PhosphorIconsRegular.copy),
+              icon: const Icon(LucideIcons.copy),
               tooltip: 'Duplicate',
               iconSize: 20,
             ),
             IconButton(
               onPressed: onDelete,
-              icon: const Icon(PhosphorIconsRegular.trash),
+              icon: const Icon(LucideIcons.trash2),
               tooltip: 'Delete',
               iconSize: 20,
             ),
             IconButton(
               onPressed: onMore,
-              icon: const Icon(Icons.more_horiz),
+              icon: const Icon(LucideIcons.ellipsis),
               tooltip: 'More actions',
               iconSize: 20,
             ),

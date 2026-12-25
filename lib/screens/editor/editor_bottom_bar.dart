@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../icons/phosphor_icons.dart';
 
 enum EditorTool {
   templates,
@@ -57,12 +57,12 @@ class EditorBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(EditorTool, IconData, String)>[
-      (EditorTool.templates, PhosphorIconsRegular.layout, 'Templates'),
-      (EditorTool.elements, PhosphorIconsRegular.shapes, 'Elements'),
-      (EditorTool.text, PhosphorIconsRegular.textT, 'Text'),
-      (EditorTool.cameraRoll, PhosphorIconsRegular.camera, 'Camera roll'),
-      (EditorTool.uploads, PhosphorIconsRegular.cloudArrowUp, 'Uploads'),
-      (EditorTool.layers, PhosphorIconsRegular.stack, 'Layers'),
+      (EditorTool.templates, LucideIcons.layoutTemplate, 'Templates'),
+      (EditorTool.elements, LucideIcons.shapes, 'Elements'),
+      (EditorTool.text, LucideIcons.type, 'Text'),
+      (EditorTool.cameraRoll, LucideIcons.camera, 'Camera roll'),
+      (EditorTool.uploads, LucideIcons.cloudUpload, 'Uploads'),
+      (EditorTool.layers, LucideIcons.layers, 'Layers'),
     ];
     final theme = Theme.of(context);
     final selectionItems = actions;

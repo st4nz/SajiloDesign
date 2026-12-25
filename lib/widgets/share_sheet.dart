@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../icons/phosphor_icons.dart';
 import '../services/canvas_exporter.dart';
 
 class _ShareTarget {
@@ -301,7 +301,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       visualDensity: VisualDensity.compact,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(
-                        Icons.close_rounded,
+                        LucideIcons.x,
                         color: Color(0xFF111214),
                         size: 22,
                       ),
@@ -317,7 +317,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                     hintText: 'Search apps…',
                     hintStyle: const TextStyle(color: Color(0xFF64748B)),
                     prefixIcon: const Icon(
-                      PhosphorIconsRegular.magnifyingGlass,
+                      LucideIcons.search,
                       size: 18,
                       color: Color(0xFF4B5563),
                     ),
@@ -325,7 +325,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                         ? null
                         : IconButton(
                             tooltip: 'Clear search',
-                            icon: const Icon(Icons.close_rounded, size: 18),
+                            icon: const Icon(LucideIcons.x, size: 18),
                             onPressed: () {
                               _search.clear();
                               setState(() {});
@@ -386,7 +386,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                   child: FilledButton.icon(
                     onPressed: widget.onDownload,
                     icon: const Icon(
-                      PhosphorIconsRegular.downloadSimple,
+                      LucideIcons.download,
                       size: 20,
                     ),
                     label: const Text(
@@ -468,7 +468,7 @@ class _ShareTargetTile extends StatelessWidget {
                         colorFilter: target.svgColorFilter,
                       )
                     : const Icon(
-                        Icons.more_horiz_rounded,
+                        LucideIcons.ellipsis,
                         color: Color(0xFF111214),
                         size: 24,
                       ),

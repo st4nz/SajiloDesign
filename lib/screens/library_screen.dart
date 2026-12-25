@@ -1,8 +1,8 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../widgets/draft_options_sheet.dart';
 import '../widgets/empty_state_view.dart';
@@ -279,7 +279,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                         child: Row(
                           children: [
                             Icon(
-                              PhosphorIconsRegular.magnifyingGlass,
+                              LucideIcons.search,
                               size: 19,
                               color: theme.colorScheme.onSurfaceVariant
                                   .withValues(alpha: searchAlpha),
@@ -323,7 +323,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                                 child: Padding(
                                   padding: const EdgeInsets.all(4),
                                   child: Icon(
-                                    Icons.close_rounded,
+                                    LucideIcons.x,
                                     size: 18,
                                     color: theme.colorScheme.onSurfaceVariant
                                         .withValues(alpha: searchAlpha),
@@ -373,7 +373,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                           tooltip: 'Search drafts',
                           onPressed: onSearchTap,
                           icon: Icon(
-                            PhosphorIconsRegular.magnifyingGlass,
+                            LucideIcons.search,
                             size: 20,
                             color: theme.colorScheme.onSurface.withValues(
                               alpha: iconAlpha,
@@ -490,7 +490,7 @@ class _Empty extends StatelessWidget {
       message: 'Designs you create are saved on this phone\nand show up here.',
       action: FilledButton.icon(
         onPressed: onCreate,
-        icon: const Icon(PhosphorIconsRegular.plus, size: 18),
+        icon: const Icon(LucideIcons.plus, size: 18),
         label: const Text('Create a design'),
       ),
     );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../icons/phosphor_icons.dart';
 import '../../models/editor_element.dart';
 import '../editor_slider.dart';
 
@@ -44,7 +44,7 @@ class _AdjustMeta {
 final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ImageAdjustParam.temperature: _AdjustMeta(
     'Temperature',
-    Icons.thermostat_outlined,
+    LucideIcons.thermometer,
     -1,
     1,
     0,
@@ -53,7 +53,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.tint: _AdjustMeta(
     'Tint',
-    Icons.gradient_rounded,
+    LucideIcons.blend,
     -1,
     1,
     0,
@@ -62,7 +62,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.brightness: _AdjustMeta(
     'Brightness',
-    Icons.wb_sunny_outlined,
+    LucideIcons.sun,
     -0.5,
     0.5,
     0,
@@ -71,7 +71,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.contrast: _AdjustMeta(
     'Contrast',
-    Icons.contrast_rounded,
+    LucideIcons.contrast,
     0.5,
     1.8,
     1,
@@ -80,7 +80,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.highlights: _AdjustMeta(
     'Highlights',
-    Icons.highlight_rounded,
+    LucideIcons.sunMedium,
     -1,
     1,
     0,
@@ -89,7 +89,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.shadows: _AdjustMeta(
     'Shadows',
-    Icons.nights_stay_outlined,
+    LucideIcons.moon,
     -1,
     1,
     0,
@@ -98,7 +98,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.whites: _AdjustMeta(
     'Whites',
-    Icons.brightness_high_rounded,
+    LucideIcons.sun,
     -1,
     1,
     0,
@@ -107,7 +107,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.blacks: _AdjustMeta(
     'Blacks',
-    Icons.brightness_low_rounded,
+    LucideIcons.sunDim,
     -1,
     1,
     0,
@@ -116,7 +116,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.vibrance: _AdjustMeta(
     'Vibrance',
-    Icons.auto_awesome_outlined,
+    LucideIcons.sparkles,
     -1,
     1,
     0,
@@ -125,7 +125,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.saturation: _AdjustMeta(
     'Saturation',
-    Icons.palette_outlined,
+    LucideIcons.palette,
     0,
     2,
     1,
@@ -134,7 +134,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.sharpness: _AdjustMeta(
     'Sharpness',
-    Icons.change_history_rounded,
+    LucideIcons.triangle,
     0,
     1,
     0,
@@ -143,7 +143,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.clarity: _AdjustMeta(
     'Clarity',
-    Icons.blur_off_rounded,
+    LucideIcons.dropletOff,
     -1,
     1,
     0,
@@ -152,7 +152,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.vignette: _AdjustMeta(
     'Vignette',
-    Icons.vignette_rounded,
+    LucideIcons.aperture,
     0,
     0.85,
     0,
@@ -307,7 +307,7 @@ class _ImageAdjustSheetState extends State<ImageAdjustSheet> {
                         Navigator.of(context).pop();
                       }
                     },
-                    icon: const Icon(Icons.check),
+                    icon: const Icon(LucideIcons.check),
                   ),
                 ],
               ),
@@ -320,7 +320,7 @@ class _ImageAdjustSheetState extends State<ImageAdjustSheet> {
                     widget.onToggle(() => ImageAdjustSheet.applyAutoAdjust(e));
                     setState(() {});
                   },
-                  icon: const Icon(PhosphorIconsRegular.sparkle, size: 17),
+                  icon: const Icon(LucideIcons.sparkles, size: 17),
                   label: const Text('Auto adjust'),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF111214),

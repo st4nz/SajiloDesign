@@ -113,7 +113,7 @@ class _FontsPageState extends State<_FontsPage> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: const Icon(
-                      PhosphorIconsRegular.uploadSimple,
+                      LucideIcons.upload,
                       size: 17,
                     ),
                     label: Text(
@@ -190,7 +190,7 @@ class _FontsPageState extends State<_FontsPage> {
                               child: Padding(
                                 padding: const EdgeInsets.all(4),
                                 child: Icon(
-                                  Icons.close_rounded,
+                                  LucideIcons.x,
                                   size: 18,
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
@@ -317,7 +317,7 @@ class _FontRow extends StatelessWidget {
             IconButton(
               tooltip: 'Remove font',
               onPressed: onDelete,
-              icon: Icon(PhosphorIconsRegular.trash, size: 19, color: ink),
+              icon: Icon(LucideIcons.trash2, size: 19, color: ink),
             ),
         ],
       ),
@@ -624,7 +624,7 @@ class _TrashPageState extends State<_TrashPage> {
               ),
               const GlassDivider(),
               GlassListTile(
-                leading: const Icon(Icons.restore_rounded),
+                leading: const Icon(LucideIcons.rotateCcw),
                 title: const Text('Restore'),
                 onTap: () {
                   Navigator.of(sheetCtx).pop();
@@ -637,7 +637,7 @@ class _TrashPageState extends State<_TrashPage> {
               const GlassDivider(),
               GlassListTile(
                 leading: Icon(
-                  PhosphorIconsRegular.trash,
+                  LucideIcons.trash2,
                   color: theme.colorScheme.error,
                 ),
                 title: Text(

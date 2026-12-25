@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../icons/phosphor_icons.dart';
 import '../../models/editor_element.dart';
 import '../../widgets/element_image.dart';
 import '../../widgets/shape_painter.dart';
@@ -145,8 +145,8 @@ class _LayersSheetState extends State<LayersSheet> {
                         IconButton(
                           icon: Icon(
                             e.visible
-                                ? PhosphorIconsRegular.eye
-                                : PhosphorIconsRegular.eyeSlash,
+                                ? LucideIcons.eye
+                                : LucideIcons.eyeOff,
                           ),
                           onPressed: () {
                             widget.onToggleVisible(e);
@@ -155,7 +155,7 @@ class _LayersSheetState extends State<LayersSheet> {
                         ),
                         IconButton(
                           isSelected: e.locked,
-                          icon: const Icon(PhosphorIconsRegular.lockSimple),
+                          icon: const Icon(LucideIcons.lock),
                           tooltip: e.locked ? 'Unlock' : 'Lock',
                           onPressed: () {
                             widget.onToggleLock(e);

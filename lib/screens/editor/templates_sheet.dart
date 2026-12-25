@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/catalog.dart';
-import '../../icons/phosphor_icons.dart';
 import '../../widgets/template_preview.dart';
 
 /// Template picker sheet body. Owns its search controller so the TextField
@@ -73,7 +73,7 @@ class TemplatesSheetState extends State<TemplatesSheet> {
                 isDense: true,
                 hintText: 'Search templates…',
                 prefixIcon: const Icon(
-                  PhosphorIconsRegular.magnifyingGlass,
+                  LucideIcons.search,
                   size: 18,
                 ),
                 border: OutlineInputBorder(

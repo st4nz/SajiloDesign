@@ -7,8 +7,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../icons/phosphor_icons.dart';
 import '../editor_slider.dart';
 
 class _EraserStroke {
@@ -206,7 +206,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
         leading: IconButton(
           tooltip: 'Cancel',
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close),
+          icon: const Icon(LucideIcons.x),
         ),
         title: const Text(
           'Pixel eraser',
@@ -217,13 +217,13 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
             IconButton(
               tooltip: 'Undo',
               onPressed: _undo,
-              icon: const Icon(Icons.undo_rounded),
+              icon: const Icon(LucideIcons.undo2),
             ),
           if (_redo.isNotEmpty)
             IconButton(
               tooltip: 'Redo',
               onPressed: _redoStroke,
-              icon: const Icon(Icons.redo_rounded),
+              icon: const Icon(LucideIcons.redo2),
             ),
           if (_strokes.isNotEmpty)
             TextButton(
@@ -242,7 +242,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
                       color: Colors.white,
                     ),
                   )
-                : const Icon(Icons.check),
+                : const Icon(LucideIcons.check),
           ),
         ],
       ),
@@ -300,7 +300,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
                       children: [
                         _ModePill(
                           key: const ValueKey('eraser-mode-erase'),
-                          icon: Icons.auto_fix_off_outlined,
+                          icon: LucideIcons.ban,
                           label: 'Erase',
                           selected: _eraseMode,
                           onTap: () => setState(() => _eraseMode = true),
@@ -308,7 +308,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
                         const SizedBox(width: 10),
                         _ModePill(
                           key: const ValueKey('eraser-mode-restore'),
-                          icon: PhosphorIconsRegular.paintBrush,
+                          icon: LucideIcons.paintbrush,
                           label: 'Restore',
                           selected: !_eraseMode,
                           onTap: () => setState(() => _eraseMode = false),

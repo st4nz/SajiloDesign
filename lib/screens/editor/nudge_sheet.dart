@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Nudge panel: four arrow buttons that move the selection one design pixel
 /// per step. Holding a button keeps moving in that direction smoothly.
@@ -136,7 +137,7 @@ class _NudgeSheetState extends State<NudgeSheet> {
                   IconButton(
                     tooltip: 'Done',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.check),
+                    icon: const Icon(LucideIcons.check),
                   ),
                 ],
               ),
@@ -145,28 +146,28 @@ class _NudgeSheetState extends State<NudgeSheet> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   _arrow(
-                    icon: Icons.arrow_back,
+                    icon: LucideIcons.arrowLeft,
                     tooltip: 'Left',
                     dx: -1,
                     dy: 0,
                   ),
                   const SizedBox(width: 12),
                   _arrow(
-                    icon: Icons.arrow_upward,
+                    icon: LucideIcons.arrowUp,
                     tooltip: 'Up',
                     dx: 0,
                     dy: -1,
                   ),
                   const SizedBox(width: 12),
                   _arrow(
-                    icon: Icons.arrow_downward,
+                    icon: LucideIcons.arrowDown,
                     tooltip: 'Down',
                     dx: 0,
                     dy: 1,
                   ),
                   const SizedBox(width: 12),
                   _arrow(
-                    icon: Icons.arrow_forward,
+                    icon: LucideIcons.arrowRight,
                     tooltip: 'Right',
                     dx: 1,
                     dy: 0,

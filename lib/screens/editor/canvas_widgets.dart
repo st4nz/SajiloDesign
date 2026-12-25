@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../icons/phosphor_icons.dart';
 import '../../models/draft.dart';
 import '../../widgets/template_preview.dart';
 
@@ -40,7 +40,7 @@ class OptionActionRow extends StatelessWidget {
               ),
             ),
             const Icon(
-              PhosphorIconsRegular.caretRight,
+              LucideIcons.chevronRight,
               size: 14,
               color: Color(0xFF94A3B8),
             ),
@@ -251,7 +251,7 @@ class NewPagePeekCard extends StatelessWidget {
           Transform.scale(
             scale: iconScale,
             child: Icon(
-              ready ? Icons.check_circle_outline : PhosphorIconsRegular.plus,
+              ready ? LucideIcons.circleCheck : LucideIcons.plus,
               size: 32,
               color: accent,
             ),

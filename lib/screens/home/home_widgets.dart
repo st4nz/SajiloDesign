@@ -122,7 +122,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                               tooltip: 'Search templates',
                               onPressed: onSearchTap,
                               icon: Icon(
-                                PhosphorIconsRegular.magnifyingGlass,
+                                LucideIcons.search,
                                 size: 20,
                                 color: theme.colorScheme.onSurface.withValues(
                                   alpha: iconAlpha,
@@ -444,7 +444,7 @@ class _HeroCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          PhosphorIconsBold.plus,
+                          LucideIcons.plus,
                           size: 14,
                           color: theme.colorScheme.onSurface,
                         ),

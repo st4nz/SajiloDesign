@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../icons/phosphor_icons.dart';
 import '../../models/draft.dart';
 import '../../services/version_store.dart';
 import '../../widgets/empty_state_view.dart';
@@ -60,7 +60,7 @@ Future<void> showVersionHistorySheet(
                       for (final (i, v) in versions.reversed.indexed)
                         ListTile(
                           leading: const Icon(
-                            PhosphorIconsRegular.arrowCounterClockwise,
+                            LucideIcons.rotateCcw,
                           ),
                           title: Text(_formatVersionTime(v.savedAt)),
                           subtitle: Text(

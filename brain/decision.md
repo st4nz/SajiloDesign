@@ -127,3 +127,6 @@ How decisions get made on this project, and the record of ones already made.
 
 - **2026-12-25 — Sign CI release APKs with a stable keystore via GitHub Secrets.**
   Ephemeral debug keystores on each GitHub Actions runner caused Android `"package conflicts with an existing package"` errors on in-place updates; decoding `ANDROID_KEYSTORE_BASE64` + credentials in CI keeps every release signed with one consistent key.
+
+- **2026-12-25 — Unify all UI icons on `lucide_icons_flutter`.**
+  Replaced mixed vendored Phosphor fonts (125 calls, with `Phosphor-Fill` unused and `Phosphor-Bold` used once) and Material `Icons.*` (143 calls) with tree-shaken `LucideIcons` for consistent stroke weight and ~1.4 MB smaller bundled font assets.

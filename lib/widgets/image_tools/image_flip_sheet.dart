@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
 
@@ -113,7 +114,7 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
                         Navigator.of(context).pop();
                       }
                     },
-                    icon: const Icon(Icons.check),
+                    icon: const Icon(LucideIcons.check),
                   ),
                 ],
               ),
@@ -122,7 +123,7 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
                 children: [
                   _flipButton(
                     key: const ValueKey('flip-horizontal-button'),
-                    icon: Icons.flip_rounded,
+                    icon: LucideIcons.flipHorizontal2,
                     label: 'Flip horizontal',
                     active: e.flipX,
                     onTap: () {
@@ -133,7 +134,7 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
                   const SizedBox(width: 12),
                   _flipButton(
                     key: const ValueKey('flip-vertical-button'),
-                    icon: Icons.swap_vert_rounded,
+                    icon: LucideIcons.arrowUpDown,
                     label: 'Flip vertical',
                     active: e.flipY,
                     onTap: () {

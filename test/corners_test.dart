@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<Uint8List> _renderPolygon({
   required int sides,
@@ -114,7 +115,7 @@ void main() {
 
     final cornersAction = find.byTooltip('Corners');
     expect(cornersAction, findsOneWidget);
-    expect(find.byIcon(Icons.rounded_corner_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.squareRoundCorner), findsOneWidget);
     await tester.ensureVisible(cornersAction);
     await tester.tap(cornersAction);
     await tester.pumpAndSettle();

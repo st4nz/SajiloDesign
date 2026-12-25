@@ -209,13 +209,13 @@ extension _CanvasSelectionExt on _CanvasScreenState {
     if (_selectedIds.isEmpty && _canvasSelected) {
       return [
         EditorBarAction(
-          icon: PhosphorIconsRegular.paintBrush,
+          icon: LucideIcons.paintbrush,
           label: 'Color',
           swatchColor: _background,
           onTap: _pickBackgroundColor,
         ),
         EditorBarAction(
-          icon: PhosphorIconsRegular.image,
+          icon: LucideIcons.image,
           label: _backgroundImagePath == null ? 'Photo' : 'Replace',
           onTap: () async {
             final path = await _pickPhoto();
@@ -225,29 +225,29 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         ),
         if (_backgroundImagePath != null)
           EditorBarAction(
-            icon: PhosphorIconsRegular.trash,
+            icon: LucideIcons.trash2,
             label: 'Clear photo',
             onTap: () => _mutate(() => _backgroundImagePath = null),
           ),
         EditorBarAction(
-          icon: PhosphorIconsRegular.plus,
+          icon: LucideIcons.plus,
           label: 'Add page',
           onTap: _addPage,
         ),
         EditorBarAction(
-          icon: PhosphorIconsRegular.copy,
+          icon: LucideIcons.copy,
           label: 'Duplicate',
           onTap: () => _duplicatePage(_pageIndex),
         ),
         if (_pages.length > 1)
           EditorBarAction(
-            icon: PhosphorIconsRegular.trash,
+            icon: LucideIcons.trash2,
             label: 'Delete',
             onTap: () => _deletePage(_pageIndex),
           ),
         if (_elements.isNotEmpty)
           EditorBarAction(
-            icon: Icons.select_all_rounded,
+            icon: LucideIcons.squareCheckBig,
             label: 'Select all',
             onTap: () => _applyState(() {
               _canvasSelected = false;
@@ -257,7 +257,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             }),
           ),
         EditorBarAction(
-          icon: Icons.check_rounded,
+          icon: LucideIcons.check,
           label: 'Done',
           highlight: true,
           onTap: _clearSelection,
@@ -274,13 +274,13 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         else
           switch (kind) {
           _SelKind.color => EditorBarAction(
-            icon: PhosphorIconsRegular.paintBrush,
+            icon: LucideIcons.paintbrush,
             label: 'Color',
             swatchColor: el!.color,
             onTap: _openColorStrip,
           ),
           _SelKind.stroke => EditorBarAction(
-            icon: Icons.border_color,
+            icon: LucideIcons.penTool,
             label: 'Stroke color',
             glyph: StrokeColorGlyph(
               color: el!.strokeColor,
@@ -289,72 +289,72 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             onTap: _openStrokeColorStrip,
           ),
           _SelKind.font => EditorBarAction(
-            icon: PhosphorIconsRegular.textAa,
+            icon: LucideIcons.caseSensitive,
             label: 'Font',
             onTap: () => _pickFont(el!),
           ),
           _SelKind.textStyle => EditorBarAction(
-            icon: Icons.tune_rounded,
+            icon: LucideIcons.slidersHorizontal,
             label: 'Style',
             onTap: () => _openTextStyleSheet(el!),
           ),
           _SelKind.replace => EditorBarAction(
-            icon: Icons.photo_library_outlined,
+            icon: LucideIcons.images,
             label: 'Replace',
             onTap: () => _replaceImage(el!),
           ),
           _SelKind.photoColors => throw StateError('Handled separately'),
           _SelKind.adjust => EditorBarAction(
-            icon: Icons.tune_rounded,
+            icon: LucideIcons.slidersHorizontal,
             label: 'Adjust',
             onTap: () => _openImageAdjustSheet(el!),
           ),
           _SelKind.pixelEraser => EditorBarAction(
-            icon: Icons.auto_fix_off_outlined,
+            icon: LucideIcons.ban,
             label: 'Eraser',
             glyph: const EraserGlyph(),
             onTap: () => _openPixelEraser(el!),
           ),
           _SelKind.filters => EditorBarAction(
-            icon: Icons.photo_filter_rounded,
+            icon: LucideIcons.wandSparkles,
             label: 'Filters',
             onTap: () => _openImageFiltersSheet(el!),
           ),
           _SelKind.flip => EditorBarAction(
-            icon: Icons.flip_rounded,
+            icon: LucideIcons.flipHorizontal2,
             label: 'Flip',
             onTap: () => _openImageFlipSheet(el!),
           ),
           _SelKind.shadow => EditorBarAction(
-            icon: Icons.blur_on_rounded,
+            icon: LucideIcons.droplets,
             label: 'Shadow',
             glyph: const ShadowGlyph(),
             onTap: () => _openImageShadowSheet(el!),
           ),
           _SelKind.crop => EditorBarAction(
-            icon: Icons.crop_rounded,
+            icon: LucideIcons.crop,
             label: 'Crop',
             onTap: () => _applyState(() {
               _cropId = _cropId == el!.id ? null : el.id;
             }),
           ),
           _SelKind.removeBg => EditorBarAction(
-            icon: Icons.auto_fix_high_rounded,
+            icon: LucideIcons.wandSparkles,
             label: 'BG remover',
             onTap: _removingBg ? () {} : () => _removeBackground(el!),
           ),
           _SelKind.shapeStyle => EditorBarAction(
-            icon: Icons.border_style_rounded,
+            icon: LucideIcons.squareDashed,
             label: 'Style',
             onTap: () => _openEffectsSheet(el!),
           ),
           _SelKind.corners => EditorBarAction(
-            icon: Icons.rounded_corner_rounded,
+            icon: LucideIcons.squareRoundCorner,
             label: 'Corners',
             onTap: () => _openCornersSheet(el!),
           ),
           _SelKind.gridSpacing => EditorBarAction(
-            icon: PhosphorIconsRegular.squaresFour,
+            icon: LucideIcons.layoutGrid,
             label: 'Spacing',
             onTap: () {
               final gid = _activeWholeGridId ?? el?.gridId;
@@ -362,7 +362,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             },
           ),
           _SelKind.selectGrid => EditorBarAction(
-            icon: PhosphorIconsRegular.selectionForeground,
+            icon: LucideIcons.bringToFront,
             label: 'Grid',
             onTap: () {
               final gid = el?.gridId;
@@ -370,48 +370,48 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             },
           ),
           _SelKind.effects => EditorBarAction(
-            icon: Icons.tune_rounded,
+            icon: LucideIcons.slidersHorizontal,
             label: 'Effects',
             onTap: () => _openEffectsSheet(el!),
           ),
           _SelKind.transparency => EditorBarAction(
-            icon: Icons.opacity,
+            icon: LucideIcons.droplet,
             label: 'Transparency',
             glyph: const TransparencyGlyph(),
             onTap: () => _showTransparencySheet(el!),
           ),
           _SelKind.position => EditorBarAction(
-            icon: Icons.open_with,
+            icon: LucideIcons.move,
             label: 'Position',
             onTap: () => _showAlignSheet(el!),
           ),
           _SelKind.nudge => EditorBarAction(
-            icon: Icons.control_camera,
+            icon: LucideIcons.move,
             label: 'Nudge',
             onTap: () => _openNudgeSheet(el!),
           ),
           _SelKind.layers => EditorBarAction(
-            icon: PhosphorIconsRegular.stack,
+            icon: LucideIcons.layers,
             label: 'Layers',
             onTap: _showLayersSheet,
           ),
           _SelKind.group => EditorBarAction(
-            icon: PhosphorIconsRegular.squaresFour,
+            icon: LucideIcons.layoutGrid,
             label: 'Group',
             onTap: _groupSelection,
           ),
           _SelKind.ungroup => EditorBarAction(
-            icon: Icons.merge_type,
+            icon: LucideIcons.merge,
             label: 'Ungroup',
             onTap: _ungroupSelection,
           ),
           _SelKind.alignMulti => EditorBarAction(
-            icon: PhosphorIconsRegular.cornersOut,
+            icon: LucideIcons.expand,
             label: 'Align',
             onTap: _showMultiAlignSheet,
           ),
           _SelKind.done => EditorBarAction(
-            icon: Icons.check,
+            icon: LucideIcons.check,
             label: 'Done',
             highlight: true,
             onTap: _clearSelection,
@@ -459,7 +459,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         if (_sheetKinds.contains(kind))
           switch (kind) {
             _SelKind.color => MoreAction(
-              icon: PhosphorIconsRegular.paintBrush,
+              icon: LucideIcons.paintbrush,
               label: 'Color',
               onTap: () {
                 close();
@@ -467,7 +467,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.font => MoreAction(
-              icon: PhosphorIconsRegular.textAa,
+              icon: LucideIcons.caseSensitive,
               label: 'Font',
               onTap: () {
                 close();
@@ -475,12 +475,12 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.textAlign => MoreAction(
-              icon: PhosphorIconsRegular.textAlignLeft,
+              icon: LucideIcons.textAlignStart,
               label: 'Text align',
               onTap: _cycleTextAlign,
             ),
             _SelKind.textStyle => MoreAction(
-              icon: Icons.tune_rounded,
+              icon: LucideIcons.slidersHorizontal,
               label: 'Text style',
               onTap: () {
                 close();
@@ -488,7 +488,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.replace => MoreAction(
-              icon: Icons.photo_library_outlined,
+              icon: LucideIcons.images,
               label: 'Replace',
               onTap: () {
                 close();
@@ -496,7 +496,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.photoColors => MoreAction(
-              icon: Icons.palette_outlined,
+              icon: LucideIcons.palette,
               label: 'Colors',
               onTap: () {
                 close();
@@ -504,7 +504,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.adjust => MoreAction(
-              icon: Icons.tune_rounded,
+              icon: LucideIcons.slidersHorizontal,
               label: 'Adjust',
               onTap: () {
                 close();
@@ -512,7 +512,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.pixelEraser => MoreAction(
-              icon: Icons.auto_fix_off_outlined,
+              icon: LucideIcons.ban,
               label: 'Eraser',
               onTap: () {
                 close();
@@ -520,7 +520,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.filters => MoreAction(
-              icon: Icons.photo_filter_rounded,
+              icon: LucideIcons.wandSparkles,
               label: 'Filters',
               onTap: () {
                 close();
@@ -528,7 +528,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.flip => MoreAction(
-              icon: Icons.flip_rounded,
+              icon: LucideIcons.flipHorizontal2,
               label: 'Flip',
               onTap: () {
                 close();
@@ -536,7 +536,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.shadow => MoreAction(
-              icon: Icons.blur_on_rounded,
+              icon: LucideIcons.droplets,
               label: 'Shadow',
               onTap: () {
                 close();
@@ -544,7 +544,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.crop => MoreAction(
-              icon: Icons.crop,
+              icon: LucideIcons.crop,
               label: 'Crop',
               onTap: () {
                 close();
@@ -554,19 +554,19 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.imageFit => MoreAction(
-              icon: PhosphorIconsRegular.arrowsOutSimple,
+              icon: LucideIcons.maximize2,
               label: el!.imageFit == 'cover' ? 'Fill' : 'Fit',
               onTap: () => _mutate(() {
                 el.imageFit = el.imageFit == 'cover' ? 'contain' : 'cover';
               }),
             ),
             _SelKind.removeBg => MoreAction(
-              icon: Icons.auto_fix_high_rounded,
+              icon: LucideIcons.wandSparkles,
               label: 'BG remover',
               onTap: _removingBg ? () {} : () => _removeBackground(el!),
             ),
             _SelKind.shapeStyle => MoreAction(
-              icon: Icons.border_style_rounded,
+              icon: LucideIcons.squareDashed,
               label: 'Style',
               onTap: () {
                 close();
@@ -574,7 +574,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.corners => MoreAction(
-              icon: Icons.rounded_corner,
+              icon: LucideIcons.squareRoundCorner,
               label: 'Corners',
               onTap: () {
                 close();
@@ -582,7 +582,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.gridSpacing => MoreAction(
-              icon: PhosphorIconsRegular.squaresFour,
+              icon: LucideIcons.layoutGrid,
               label: 'Spacing',
               onTap: () {
                 close();
@@ -591,7 +591,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.nudge => MoreAction(
-              icon: Icons.control_camera,
+              icon: LucideIcons.move,
               label: 'Nudge',
               onTap: () {
                 close();
@@ -599,7 +599,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.effects => MoreAction(
-              icon: Icons.tune_rounded,
+              icon: LucideIcons.slidersHorizontal,
               label: 'Effects',
               onTap: () {
                 close();
@@ -608,25 +608,25 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             ),
             _SelKind.lockSize => MoreAction(
               icon: el!.lockAspect
-                  ? Icons.lock_open_rounded
-                  : Icons.lock_outline_rounded,
+                  ? LucideIcons.lockOpen
+                  : LucideIcons.lock,
               label: el.lockAspect ? 'Unlock size' : 'Lock size',
               onTap: () => _mutate(() {
                 el.lockAspect = !el.lockAspect;
               }),
             ),
             _SelKind.front => MoreAction(
-              icon: PhosphorIconsRegular.selectionForeground,
+              icon: LucideIcons.bringToFront,
               label: 'Bring front',
               onTap: _bringFront,
             ),
             _SelKind.back => MoreAction(
-              icon: PhosphorIconsRegular.selectionBackground,
+              icon: LucideIcons.sendToBack,
               label: 'Send back',
               onTap: _sendBack,
             ),
             _SelKind.duplicate => MoreAction(
-              icon: PhosphorIconsRegular.copy,
+              icon: LucideIcons.copy,
               label: 'Duplicate',
               onTap: () {
                 close();
@@ -634,7 +634,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.delete => MoreAction(
-              icon: PhosphorIconsRegular.trash,
+              icon: LucideIcons.trash2,
               label: 'Delete',
               onTap: () {
                 close();
@@ -642,12 +642,12 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.group => MoreAction(
-              icon: PhosphorIconsRegular.squaresFour,
+              icon: LucideIcons.layoutGrid,
               label: 'Group',
               onTap: _groupSelection,
             ),
             _SelKind.ungroup => MoreAction(
-              icon: Icons.merge_type,
+              icon: LucideIcons.merge,
               label: 'Ungroup',
               onTap: _ungroupSelection,
             ),
@@ -655,7 +655,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           },
       if (el != null && _selectedIds.length == 1)
         MoreAction(
-          icon: Icons.format_paint_outlined,
+          icon: LucideIcons.paintRoller,
           label: 'Copy style',
           onTap: () {
             _copiedStyle = el.copy();
@@ -667,7 +667,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           _copiedStyle != null &&
           _copiedStyle!.type == el.type)
         MoreAction(
-          icon: Icons.format_paint_rounded,
+          icon: LucideIcons.paintRoller,
           label: 'Paste style',
           onTap: () {
             final src = _copiedStyle!;

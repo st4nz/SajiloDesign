@@ -7,8 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../icons/phosphor_icons.dart';
 
 /// Selected photo returned from [CameraRollSheet].
 class CameraRollSelection {
@@ -410,7 +410,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                 IconButton(
                   tooltip: 'Close',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.arrow_back_rounded, color: ink, size: 24),
+                  icon: Icon(LucideIcons.arrowLeft, color: ink, size: 24),
                 ),
                 Expanded(
                   child: Text(
@@ -457,7 +457,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                       ),
                     ),
                     Icon(
-                      Icons.keyboard_arrow_down_rounded,
+                      LucideIcons.chevronDown,
                       size: 24,
                       color: ink,
                     ),
@@ -521,14 +521,14 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                     itemBuilder: (context, index) {
                       if (index == 0) {
                         return _ActionTile(
-                          icon: PhosphorIconsRegular.camera,
+                          icon: LucideIcons.camera,
                           label: 'Camera',
                           onTap: () => _pickWithImagePicker(ImageSource.camera),
                         );
                       }
                       if (showWebGalleryTile) {
                         return _ActionTile(
-                          icon: PhosphorIconsRegular.images,
+                          icon: LucideIcons.images,
                           label: 'Gallery',
                           onTap: () =>
                               _pickWithImagePicker(ImageSource.gallery),
@@ -680,7 +680,7 @@ class _AlbumOptionRowState extends State<_AlbumOptionRow> {
     return GlassListTile(
       title: Text(name),
       subtitle: _count != null ? Text('$_count photos') : null,
-      trailing: widget.selected ? const Icon(Icons.check_rounded) : null,
+      trailing: widget.selected ? const Icon(LucideIcons.check) : null,
       onTap: widget.onTap,
     );
   }

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/screens/editor/color_swatch_strip.dart';
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
@@ -11,6 +10,7 @@ import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/widgets/color_picker_sheet.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -135,7 +135,7 @@ void main() {
     );
 
     // A single undo should go straight back to the original color.
-    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
     await tester.pumpAndSettle();
     expect(
       (await DraftStore.load()).single.elements.single.color.toARGB32(),

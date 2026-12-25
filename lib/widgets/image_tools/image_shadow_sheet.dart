@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
 import '../editor_slider.dart';
@@ -195,7 +196,7 @@ class _ImageShadowSheetState extends State<ImageShadowSheet> {
                         Navigator.of(context).pop();
                       }
                     },
-                    icon: const Icon(Icons.check),
+                    icon: const Icon(LucideIcons.check),
                   ),
                 ],
               ),
@@ -258,7 +259,7 @@ class _ImageShadowSheetState extends State<ImageShadowSheet> {
                                 ),
                                 child: !preset.enabled
                                     ? const Icon(
-                                        Icons.block_rounded,
+                                        LucideIcons.ban,
                                         size: 16,
                                         color: Color(0xFF9CA3AF),
                                       )

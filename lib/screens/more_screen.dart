@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
-import '../icons/phosphor_icons.dart';
 import '../models/draft.dart';
 import '../services/font_store.dart';
 import '../services/template_suggestions.dart';
@@ -219,10 +219,10 @@ class _MoreScreenState extends State<MoreScreen> {
                                 ),
                               )
                             else if (upToDate)
-                              Icon(Icons.check_rounded, size: 20, color: ink)
+                              Icon(LucideIcons.check, size: 20, color: ink)
                             else
                               Icon(
-                                Icons.system_update_outlined,
+                                LucideIcons.cloudDownload,
                                 size: 20,
                                 color: ink,
                               ),
@@ -242,7 +242,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             ),
                             if (!checking && !upToDate)
                               Icon(
-                                PhosphorIconsRegular.caretRight,
+                                LucideIcons.chevronRight,
                                 size: 14,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -288,7 +288,7 @@ class _MoreScreenState extends State<MoreScreen> {
               delegate: SliverChildListDelegate([
                 const _SectionLabel('Assets'),
                 _MenuRow(
-                  icon: PhosphorIconsRegular.textAa,
+                  icon: LucideIcons.caseSensitive,
                   label: 'My fonts',
                   trailingText: customFontsCount > 0
                       ? '$customFontsCount'
@@ -297,7 +297,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const _RowDivider(),
                 _MenuRow(
-                  icon: PhosphorIconsRegular.cloudArrowUp,
+                  icon: LucideIcons.cloudUpload,
                   label: 'My uploads',
                   trailingText: uploadsCount > 0 ? '$uploadsCount' : null,
                   onTap: () => _push(const _UploadsPage()),
@@ -306,7 +306,7 @@ class _MoreScreenState extends State<MoreScreen> {
 
                 const _SectionLabel('Designs'),
                 _MenuRow(
-                  icon: PhosphorIconsRegular.trash,
+                  icon: LucideIcons.trash2,
                   label: 'Trash',
                   trailingText: trashCount > 0 ? '$trashCount' : null,
                   onTap: () => _push(
@@ -322,7 +322,7 @@ class _MoreScreenState extends State<MoreScreen> {
 
                 const _SectionLabel('Support & info'),
                 _MenuRow(
-                  icon: Icons.help_outline_rounded,
+                  icon: LucideIcons.circleHelp,
                   label: 'Help & feedback',
                   onTap: () => _push(
                     const _InfoPage(
@@ -346,7 +346,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const _RowDivider(),
                 _MenuRow(
-                  icon: Icons.shield_outlined,
+                  icon: LucideIcons.shield,
                   label: 'Privacy policy',
                   onTap: () => _push(
                     const _InfoPage(
@@ -370,7 +370,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const _RowDivider(),
                 _MenuRow(
-                  icon: Icons.info_outline_rounded,
+                  icon: LucideIcons.info,
                   label: 'About',
                   trailingText: _versionLabel.isEmpty ? null : _versionLabel,
                   onTap: _showAboutSheet,

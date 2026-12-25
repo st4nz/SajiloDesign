@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
-import '../../icons/phosphor_icons.dart';
 import '../../widgets/element_image.dart';
 import '../../widgets/element_style_helpers.dart';
 import '../../widgets/grid_placeholder_painter.dart';

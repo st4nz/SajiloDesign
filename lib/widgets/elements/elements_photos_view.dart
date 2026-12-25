@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/element_catalog.dart';
-import '../../icons/phosphor_icons.dart';
 import '../../services/photo_search_service.dart';
 
 /// Photo search tab inside the Elements sheet (Wikimedia Commons / Openverse)
@@ -51,7 +51,7 @@ class ElementsPhotosView extends StatelessWidget {
             itemBuilder: (context, i) {
               if (i == 0) {
                 return ActionChip(
-                  avatar: const Icon(PhosphorIconsRegular.images, size: 16),
+                  avatar: const Icon(LucideIcons.images, size: 16),
                   label: const Text('Gallery'),
                   onPressed: onPickGallery,
                 );
@@ -99,14 +99,14 @@ class ElementsPhotosView extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onRetry,
                       icon: const Icon(
-                        PhosphorIconsRegular.arrowClockwise,
+                        LucideIcons.rotateCw,
                         size: 16,
                       ),
                       label: const Text('Retry'),
                     ),
                     FilledButton.tonalIcon(
                       onPressed: onPickGallery,
-                      icon: const Icon(PhosphorIconsRegular.images, size: 16),
+                      icon: const Icon(LucideIcons.images, size: 16),
                       label: const Text('Pick from gallery'),
                     ),
                   ],
@@ -167,7 +167,7 @@ class ElementsPhotosView extends StatelessWidget {
                           },
                           errorBuilder: (_, _, _) => const Center(
                             child: Icon(
-                              PhosphorIconsRegular.image,
+                              LucideIcons.image,
                               color: Color(0xFF9CA3AF),
                             ),
                           ),

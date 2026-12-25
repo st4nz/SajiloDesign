@@ -1,4 +1,3 @@
-import 'package:design_maker/icons/phosphor_icons.dart';
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
@@ -9,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -60,7 +60,10 @@ void main() {
 
     final nudgeAction = find.byTooltip('Nudge');
     expect(nudgeAction, findsOneWidget);
-    expect(find.byIcon(Icons.control_camera), findsOneWidget);
+    expect(
+      find.descendant(of: nudgeAction, matching: find.byIcon(LucideIcons.move)),
+      findsOneWidget,
+    );
     await tester.ensureVisible(nudgeAction);
     await tester.tap(nudgeAction);
     await tester.pumpAndSettle();
@@ -69,10 +72,10 @@ void main() {
     for (final dir in ['Up', 'Down', 'Left', 'Right']) {
       expect(find.byTooltip(dir), findsOneWidget);
     }
-    expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowUp), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowDown), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowRight), findsOneWidget);
 
     await tester.tap(find.byTooltip('Right'));
     await tester.pumpAndSettle();
@@ -127,7 +130,7 @@ void main() {
     // Close the sheet and undo once: the whole hold reverts together.
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowCounterClockwise));
+    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
     await tester.pumpAndSettle();
     final saved = (await DraftStore.load()).single;
     expect(saved.elements.single.x, 200);

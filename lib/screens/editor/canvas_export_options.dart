@@ -220,7 +220,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                         ),
                         const Divider(height: 1, color: Color(0xFFF0F1F4)),
                         OptionActionRow(
-                          icon: Icons.history_rounded,
+                          icon: LucideIcons.history,
                           label: 'Version history',
                           onTap: () {
                             Navigator.of(dialogContext).pop();
@@ -230,7 +230,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                         if (_elements.isNotEmpty) ...[
                           const Divider(height: 1, color: Color(0xFFF0F1F4)),
                           OptionActionRow(
-                            icon: Icons.select_all_rounded,
+                            icon: LucideIcons.squareCheckBig,
                             label: 'Select all',
                             onTap: () {
                               Navigator.of(dialogContext).pop();
@@ -247,7 +247,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                         if (_selectedIds.isNotEmpty) ...[
                           const Divider(height: 1, color: Color(0xFFF0F1F4)),
                           OptionActionRow(
-                            icon: Icons.deselect_rounded,
+                            icon: LucideIcons.squareMinus,
                             label: 'Deselect',
                             onTap: () {
                               Navigator.of(dialogContext).pop();
@@ -269,19 +269,19 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                           ),
                         ),
                         OptionSwitchRow(
-                          icon: Icons.straighten_rounded,
+                          icon: LucideIcons.ruler,
                           label: 'Rulers',
                           value: _showRulers,
                           onChanged: (v) => toggle(() => _showRulers = v),
                         ),
                         OptionSwitchRow(
-                          icon: Icons.grid_4x4_rounded,
+                          icon: LucideIcons.grid3x3,
                           label: 'Grid',
                           value: _showGrid,
                           onChanged: (v) => toggle(() => _showGrid = v),
                         ),
                         OptionSwitchRow(
-                          icon: Icons.crop_free_rounded,
+                          icon: LucideIcons.scan,
                           label: 'Margins',
                           value: _showMargins,
                           onChanged: (v) => toggle(() => _showMargins = v),

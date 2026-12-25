@@ -193,7 +193,7 @@ extension _ElementViewPartsExt on ElementViewState {
                 border: Border.all(color: Colors.blue),
               ),
               child: const Icon(
-                PhosphorIconsRegular.arrowClockwise,
+                LucideIcons.rotateCw,
                 size: 13,
                 color: Colors.blue,
               ),
@@ -393,7 +393,7 @@ extension _ElementViewPartsExt on ElementViewState {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            PhosphorIconsRegular.image,
+                            LucideIcons.image,
                             size: (math.min(w, h) * (isCircle ? 0.28 : 0.14))
                                 .clamp(16.0, 44.0),
                             color: const Color(0xFF171513)

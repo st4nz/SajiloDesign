@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/color_picker_sheet.dart';
@@ -378,7 +379,7 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                           ),
                         ),
                         child: color == null
-                            ? const Icon(Icons.block, size: 16)
+                            ? const Icon(LucideIcons.ban, size: 16)
                             : null,
                       ),
                     ),
@@ -399,7 +400,7 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.black26),
                       ),
-                      child: const Icon(Icons.add, size: 16),
+                      child: const Icon(LucideIcons.plus, size: 16),
                     ),
                   ),
                 ],

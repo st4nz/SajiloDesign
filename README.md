@@ -96,7 +96,6 @@ Output APKs are written to `build/app/outputs/flutter-apk/`.
 ```text
 lib/
   data/         # catalog, presets, fonts, element definitions, templates/
-  icons/        # vendored Phosphor icon font mappings
   models/       # Draft and EditorElement models
   screens/      # Home, Search/Templates, Library, Drafts, Splash, editor/
   services/     # draft store, font store, export, bg removal, photo search, updater
@@ -104,7 +103,7 @@ lib/
 test/           # unit, widget, persistence, export, and tool tests
 tool/           # update_changelog.dart (auto-generates brain/changelog.md)
 brain/          # decision log, facts, taste, voice, and changelog
-assets/         # template images, Devanagari & Phosphor fonts, U²-Net-P model
+assets/         # template images, Devanagari & Latin fonts, U²-Net-P model
 ```
 
 ## Tech Stack
@@ -147,4 +146,4 @@ dart run tool/update_changelog.dart
 
 SajiloDesign is licensed under the **GNU General Public License v3.0 only** (`GPL-3.0-only`) — see [LICENSE](LICENSE).
 
-Third-party assets stay under their respective open licenses (Phosphor Icons under MIT, bundled Devanagari fonts under SIL OFL 1.1, and U²-Net-P under Apache-2.0) — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Third-party assets stay under their respective open licenses (Lucide Icons under ISC/MIT, bundled Devanagari and Latin fonts under SIL OFL 1.1, and U²-Net-P under Apache-2.0) — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

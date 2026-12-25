@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/element_catalog.dart';
-import '../../icons/phosphor_icons.dart';
 import '../../models/editor_element.dart';
 import '../../services/recent_elements_store.dart';
 import '../element_image.dart';
@@ -214,7 +214,7 @@ class TextQuickTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
-              child: const Icon(PhosphorIconsRegular.textT, size: 26),
+              child: const Icon(LucideIcons.type, size: 26),
             ),
             const SizedBox(height: 4),
             const Text(
@@ -298,7 +298,7 @@ class RecentElementTile extends StatelessWidget {
       case RecentElementKind.grid:
         final grid = findGridDefinition(entry.value);
         visual = grid == null
-            ? const Icon(PhosphorIconsRegular.squaresFour, size: 24)
+            ? const Icon(LucideIcons.layoutGrid, size: 24)
             : Padding(
                 padding: const EdgeInsets.all(6),
                 child: SizedBox.expand(
@@ -308,7 +308,7 @@ class RecentElementTile extends StatelessWidget {
       case RecentElementKind.emoji:
         visual = Text(entry.value, style: const TextStyle(fontSize: 26));
       case RecentElementKind.text:
-        visual = const Icon(PhosphorIconsRegular.textT, size: 26);
+        visual = const Icon(LucideIcons.type, size: 26);
       case RecentElementKind.photo:
         visual = ClipRRect(
           borderRadius: BorderRadius.circular(12),

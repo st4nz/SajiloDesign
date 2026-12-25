@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'icons/phosphor_icons.dart';
 
 import 'data/catalog.dart';
 import 'models/draft.dart';
@@ -418,7 +418,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               ),
               for (final preset in canvasPresets)
                 GlassListTile(
-                  leading: const Icon(PhosphorIconsRegular.imageSquare),
+                  leading: const Icon(LucideIcons.image),
                   title: Text(preset.name),
                   subtitle: Text(preset.sizeLabel),
                   trailing: GlassListTile.chevron,
@@ -434,7 +434,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   },
                 ),
               GlassListTile(
-                leading: const Icon(PhosphorIconsRegular.cornersOut),
+                leading: const Icon(LucideIcons.expand),
                 title: const Text('Custom size'),
                 subtitle: const Text('Enter width × height in px'),
                 trailing: GlassListTile.chevron,
@@ -701,30 +701,30 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           iconSize: 21,
           tabs: const [
             GlassTab(
-              icon: Icon(PhosphorIconsRegular.house),
-              activeIcon: Icon(PhosphorIconsRegular.house),
+              icon: Icon(LucideIcons.house),
+              activeIcon: Icon(LucideIcons.house),
               label: 'Home',
             ),
             GlassTab(
-              icon: Icon(PhosphorIconsRegular.squaresFour),
-              activeIcon: Icon(PhosphorIconsRegular.squaresFour),
+              icon: Icon(LucideIcons.layoutGrid),
+              activeIcon: Icon(LucideIcons.layoutGrid),
               label: 'Templates',
             ),
             GlassTab(
-              icon: Icon(PhosphorIconsRegular.images),
-              activeIcon: Icon(PhosphorIconsRegular.images),
+              icon: Icon(LucideIcons.images),
+              activeIcon: Icon(LucideIcons.images),
               label: 'Library',
             ),
             GlassTab(
-              icon: Icon(Icons.more_horiz),
-              activeIcon: Icon(Icons.more_horiz),
+              icon: Icon(LucideIcons.ellipsis),
+              activeIcon: Icon(LucideIcons.ellipsis),
               label: 'More',
             ),
           ],
           selectedIconColor: Theme.of(context).colorScheme.onSurface,
           selectedLabelColor: Theme.of(context).colorScheme.onSurface,
           extraButton: GlassTabBarExtraButton(
-            icon: const Icon(PhosphorIconsRegular.plus, size: 22),
+            icon: const Icon(LucideIcons.plus, size: 22),
             iconColor: Theme.of(context).colorScheme.onSurface,
             label: 'Create',
             onTap: () => unawaited(_openCameraRoll()),

@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../icons/phosphor_icons.dart';
 import '../../models/draft.dart';
 import '../../services/canvas_exporter.dart';
 import '../../widgets/editor_slider.dart';
@@ -154,17 +154,17 @@ class _ExportSheetState extends State<ExportSheet> {
 
   (IconData, Color, Color) _formatIconStyle(ExportFormat f) => switch (f) {
     ExportFormat.pdf => (
-      Icons.picture_as_pdf_rounded,
+      LucideIcons.fileText,
       const Color(0xFFD62828),
       const Color(0xFFFDECEC),
     ),
     ExportFormat.png => (
-      PhosphorIconsRegular.image,
+      LucideIcons.image,
       const Color(0xFF2563EB),
       const Color(0xFFEFF6FF),
     ),
     ExportFormat.jpg => (
-      PhosphorIconsRegular.image,
+      LucideIcons.image,
       const Color(0xFF111214),
       const Color(0xFFF1F2F4),
     ),
@@ -265,7 +265,7 @@ class _ExportSheetState extends State<ExportSheet> {
                         width: 36,
                         height: 36,
                         child: Icon(
-                          PhosphorIconsRegular.caretLeft,
+                          LucideIcons.chevronLeft,
                           size: 18,
                           color: Color(0xFF111214),
                         ),
@@ -369,7 +369,7 @@ class _ExportSheetState extends State<ExportSheet> {
                         ),
                       ),
                       const Icon(
-                        Icons.keyboard_arrow_down_rounded,
+                        LucideIcons.chevronDown,
                         color: Color(0xFF111214),
                         size: 22,
                       ),
@@ -657,7 +657,7 @@ class _ExportSheetState extends State<ExportSheet> {
                         children: [
                           if (_format == ExportFormat.png) ...[
                             _ToggleRow(
-                              icon: Icons.grid_on_rounded,
+                              icon: LucideIcons.grid2x2,
                               label: 'Transparent background',
                               subtitle: 'Keep background empty (alpha PNG)',
                               value: _transparent,
@@ -674,7 +674,7 @@ class _ExportSheetState extends State<ExportSheet> {
                           ],
                           if (_format == ExportFormat.pdf) ...[
                             _ToggleRow(
-                              icon: Icons.compress_rounded,
+                              icon: LucideIcons.minimize2,
                               label: 'Compress PDF',
                               subtitle: 'Much smaller file · 45%, max 1×',
                               value: _compressPdf,
@@ -690,7 +690,7 @@ class _ExportSheetState extends State<ExportSheet> {
                             const Divider(height: 1, color: Color(0xFFEAECEF)),
                           ],
                           _ToggleRow(
-                            icon: Icons.bookmark_outline_rounded,
+                            icon: LucideIcons.bookmark,
                             label: 'Save download settings',
                             subtitle: 'Remember choices on this device',
                             value: _saveSettings,
@@ -716,8 +716,8 @@ class _ExportSheetState extends State<ExportSheet> {
                       ? const SizedBox.shrink()
                       : Icon(
                           _format == ExportFormat.pdf
-                              ? Icons.picture_as_pdf_rounded
-                              : PhosphorIconsRegular.downloadSimple,
+                              ? LucideIcons.fileText
+                              : LucideIcons.download,
                           size: 19,
                         ),
                   label: _busy
