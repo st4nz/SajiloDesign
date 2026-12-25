@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
 import 'template_preview.dart';
 
-/// Fitted solid bottom sheet for template actions on the Templates tab.
+const _kInk = Color(0xFF111827);
+const _kMuted = Color(0xFF6B7280);
+const _kBadgeBg = Color(0xFFF3F4F6);
+const _kDivider = Color(0xFFECEEF0);
+
+/// Fitted pure-white bottom sheet for template actions on Home and Templates.
 void showTemplateOptionsSheet(
   BuildContext context, {
   required TemplateItem template,
@@ -13,111 +19,243 @@ void showTemplateOptionsSheet(
   bool isFavorite = false,
   VoidCallback? onToggleFavorite,
 }) {
-  final theme = Theme.of(context);
-  final tint = categoryTint(template.category);
-
   GlassModalSheet.show<void>(
     context: context,
     detents: const {GlassSheetDetent.fitted},
     surfaceStyle: GlassSurfaceStyle.solid,
-    builder: (sheetContext) => SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    template.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: tint.withValues(alpha: 0.14),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          categoryIcon(template.category),
-                          size: 14,
-                          color: tint,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          '${template.category} · ${template.sizeLabel}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const GlassDivider(),
-            if (onToggleFavorite != null)
-              GlassListTile(
-                leading: Icon(
-                  LucideIcons.star,
-                  color: isFavorite ? theme.colorScheme.primary : null,
-                ),
-                title: Text(
-                  isFavorite ? 'Remove from favorites' : 'Save to favorites',
-                  style: isFavorite
-                      ? TextStyle(color: theme.colorScheme.primary)
-                      : null,
-                ),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  onToggleFavorite();
-                },
-              ),
-            GlassListTile(
-              leading: const Icon(LucideIcons.squarePen),
-              title: const Text('Customize this template'),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                onUseTemplate();
-              },
-            ),
-            GlassListTile(
-              leading: const Icon(LucideIcons.zoomIn),
-              title: const Text('Preview template'),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                showTemplatePreviewDialog(
-                  context,
-                  template: template,
-                  onUseTemplate: onUseTemplate,
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+    expandedColor: Colors.white,
+    expandedDarkColor: Colors.white,
+    builder: (sheetContext) => _TemplateOptionsSheetBody(
+      hostContext: context,
+      sheetContext: sheetContext,
+      template: template,
+      initialFavorite: isFavorite,
+      onUseTemplate: onUseTemplate,
+      onToggleFavorite: onToggleFavorite,
     ),
   );
+}
+
+class _TemplateOptionsSheetBody extends StatefulWidget {
+  const _TemplateOptionsSheetBody({
+    required this.hostContext,
+    required this.sheetContext,
+    required this.template,
+    required this.initialFavorite,
+    required this.onUseTemplate,
+    this.onToggleFavorite,
+  });
+
+  final BuildContext hostContext;
+  final BuildContext sheetContext;
+  final TemplateItem template;
+  final bool initialFavorite;
+  final VoidCallback onUseTemplate;
+  final VoidCallback? onToggleFavorite;
+
+  @override
+  State<_TemplateOptionsSheetBody> createState() =>
+      _TemplateOptionsSheetBodyState();
+}
+
+class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
+  late bool _isFavorite = widget.initialFavorite;
+
+  void _toggleFavorite() {
+    widget.onToggleFavorite?.call();
+    setState(() => _isFavorite = !_isFavorite);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final template = widget.template;
+
+    return ColoredBox(
+      color: Colors.white,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      template.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: _kInk,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.35,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          decoration: const BoxDecoration(
+                            color: _kBadgeBg,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            categoryIcon(template.category),
+                            size: 15,
+                            color: _kInk,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            '${template.category} · ${template.sizeLabel}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: _kMuted,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1, thickness: 1, color: _kDivider),
+              const SizedBox(height: 6),
+              if (widget.onToggleFavorite != null)
+                _SheetActionRow(
+                  icon: _HeartToggleIcon(filled: _isFavorite, size: 21),
+                  label: _isFavorite
+                      ? 'Saved to favorites'
+                      : 'Save to favorites',
+                  fontWeight: _isFavorite ? FontWeight.w600 : FontWeight.w500,
+                  onTap: _toggleFavorite,
+                ),
+              _SheetActionRow(
+                icon: const Icon(LucideIcons.squarePen, size: 21, color: _kInk),
+                label: 'Customize this template',
+                onTap: () {
+                  Navigator.of(widget.sheetContext).pop();
+                  widget.onUseTemplate();
+                },
+              ),
+              _SheetActionRow(
+                icon: const Icon(LucideIcons.zoomIn, size: 21, color: _kInk),
+                label: 'Preview template',
+                onTap: () {
+                  Navigator.of(widget.sheetContext).pop();
+                  showTemplatePreviewDialog(
+                    widget.hostContext,
+                    template: template,
+                    onUseTemplate: widget.onUseTemplate,
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetActionRow extends StatelessWidget {
+  const _SheetActionRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.fontWeight = FontWeight.w500,
+  });
+
+  final Widget icon;
+  final String label;
+  final VoidCallback onTap;
+  final FontWeight fontWeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        highlightColor: Colors.black.withValues(alpha: 0.03),
+        splashColor: Colors.black.withValues(alpha: 0.05),
+        child: SizedBox(
+          height: 54,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: Center(child: icon),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: _kInk,
+                      fontSize: 15.5,
+                      fontWeight: fontWeight,
+                      letterSpacing: -0.15,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Exact Lucide heart geometry with seamless outline-to-filled black toggle.
+class _HeartToggleIcon extends StatelessWidget {
+  const _HeartToggleIcon({required this.filled, this.size = 21});
+
+  final bool filled;
+  final double size;
+
+  static const _heartPath =
+      'M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0'
+      'A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5'
+      'l-5.492 5.313a2 2 0 0 1-3 .019L5 15'
+      'c-1.5-1.5-3-3.2-3-5.5';
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = filled ? '#111827' : 'none';
+    final svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
+        'fill="$fill" stroke="#111827" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="$_heartPath"/></svg>';
+
+    return AnimatedScale(
+      scale: filled ? 1.06 : 1.0,
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutBack,
+      child: SvgPicture.string(svg, width: size, height: size),
+    );
+  }
 }
 
 /// Full preview dialog opened from the template options sheet.
@@ -156,6 +294,7 @@ void showTemplatePreviewDialog(
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
+                            color: _kInk,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -164,7 +303,9 @@ void showTemplatePreviewDialog(
                           '${template.category} · ${template.sizeLabel}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: _kMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -172,7 +313,7 @@ void showTemplatePreviewDialog(
                   IconButton(
                     tooltip: 'Close preview',
                     onPressed: () => Navigator.of(dialogContext).pop(),
-                    icon: const Icon(LucideIcons.x, size: 20),
+                    icon: const Icon(LucideIcons.x, size: 20, color: _kInk),
                   ),
                 ],
               ),
@@ -205,6 +346,14 @@ void showTemplatePreviewDialog(
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: _kInk,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
                 onPressed: () {
                   Navigator.of(dialogContext).pop();
                   onUseTemplate();

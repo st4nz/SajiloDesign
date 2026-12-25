@@ -64,6 +64,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(toggled?.key, first.key);
       expect(opened, isNull);
+      // Sheet stays open and updates label to "Saved to favorites".
+      expect(find.text('Saved to favorites'), findsOneWidget);
+      expect(find.text('Customize this template'), findsOneWidget);
+
+      await tester.tap(find.text('Saved to favorites'));
+      await tester.pumpAndSettle();
+      expect(find.text('Save to favorites'), findsOneWidget);
     },
   );
 
