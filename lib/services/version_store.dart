@@ -95,6 +95,7 @@ class VersionStore {
 
   static bool _sameDesign(Map<String, dynamic> a, Map<String, dynamic> b) {
     return jsonEncode(a['elements']) == jsonEncode(b['elements']) &&
+        jsonEncode(a['extraPages']) == jsonEncode(b['extraPages']) &&
         a['backgroundColor'] == b['backgroundColor'] &&
         a['backgroundGradientEnd'] == b['backgroundGradientEnd'] &&
         a['backgroundImagePath'] == b['backgroundImagePath'];
@@ -104,7 +105,8 @@ class VersionStore {
   static Future<void> record(Draft draft) => _queue.run(() async {
     final list = await _read(draft.id);
     final json = draft.toJson();
-    final last = list.isEmpty ? null : list.last['draft'] as Map<String, dynamic>;
+    final rawLast = list.isEmpty ? null : list.last['draft'];
+    final last = rawLast is Map ? Map<String, dynamic>.from(rawLast) : null;
     if (last != null && _sameDesign(last, json)) return;
     list.add({'at': DateTime.now().toIso8601String(), 'draft': json});
     while (list.length > _maxPerDraft) {
@@ -113,20 +115,26 @@ class VersionStore {
     await _write(draft.id, list);
   });
 
-  /// Oldest first.
+  /// Oldest first. Malformed snapshots are skipped instead of breaking history.
   static Future<List<DraftVersion>> load(String draftId) => _queue.run(() async {
-    return [
-      for (final entry in await _read(draftId))
-        if (entry['draft'] is Map)
+    final out = <DraftVersion>[];
+    for (final entry in await _read(draftId)) {
+      final rawDraft = entry['draft'];
+      if (rawDraft is! Map) continue;
+      try {
+        out.add(
           DraftVersion(
             savedAt:
                 DateTime.tryParse(entry['at'] as String? ?? '') ??
                 DateTime.fromMillisecondsSinceEpoch(0),
-            draft: Draft.fromJson(
-              Map<String, dynamic>.from(entry['draft'] as Map),
-            ),
+            draft: Draft.fromJson(Map<String, dynamic>.from(rawDraft)),
           ),
-    ];
+        );
+      } catch (_) {
+        // Skip one unreadable snapshot instead of dropping the rest.
+      }
+    }
+    return out;
   });
 
   static Future<void> clear(String draftId) => _queue.run(() async {

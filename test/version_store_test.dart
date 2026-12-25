@@ -59,4 +59,22 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('draft_versions_v1'), isNull);
   });
+
+  test('records a new version when only extraPages change', () async {
+    final base = Draft(
+      id: 'mp_ver',
+      title: 'Deck',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    await VersionStore.clear(base.id);
+    await VersionStore.record(base);
+    final withPage2 = base.copyWith(extraPages: [CanvasPage()]);
+    await VersionStore.record(withPage2);
+    final loaded = await VersionStore.load(base.id);
+    expect(loaded.length, 2);
+    expect(loaded.last.draft.extraPages.length, 1);
+  });
 }
