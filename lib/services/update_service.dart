@@ -124,6 +124,14 @@ class UpdateService {
       }
       onProgress?.call(1);
       return file;
+    } catch (_) {
+      // Remove any corrupt or partial APK so failed downloads don't linger.
+      if (await file.exists()) {
+        try {
+          await file.delete();
+        } catch (_) {}
+      }
+      rethrow;
     } finally {
       client.close();
     }

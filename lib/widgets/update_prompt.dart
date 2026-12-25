@@ -102,7 +102,22 @@ class UpdatePrompt {
         onProgress: (value) => progress.value = value,
       );
       closeDialog();
-      await UpdateService.install(apk);
+      final status = await UpdateService.install(apk);
+      if (status == 'permission' && context.mounted) {
+        await GlassDialog.show<void>(
+          context: context,
+          title: 'Allow app installs',
+          message:
+              'Enable "Install unknown apps" for SajiloDesign in Settings, then tap Update again.',
+          actions: [
+            GlassDialogAction(
+              label: 'OK',
+              isPrimary: true,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        );
+      }
     } catch (error) {
       closeDialog();
       if (context.mounted) {
