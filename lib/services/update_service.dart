@@ -57,7 +57,7 @@ class UpdateService {
       final info = await PackageInfo.fromPlatform();
       final response = await http
           .get(
-            Uri.parse('https://api.github.com/repos/$_repo/releases/latest'),
+            Uri.parse('https://api.github.com/repos/$_repo/releases?per_page=20'),
             headers: const {
               'Accept': 'application/vnd.github+json',
               'User-Agent': 'SajiloDesign',
@@ -67,17 +67,20 @@ class UpdateService {
       if (response.statusCode != 200) return null;
       await prefs.setInt(_lastCheckKey, now);
 
-      final release = jsonDecode(response.body) as Map<String, dynamic>;
-      final tag = (release['tag_name'] as String? ?? '').trim();
-      final version = tag.startsWith('v') ? tag.substring(1) : tag;
-      if (!isNewerVersion(version, info.version)) return null;
+      final decoded = jsonDecode(response.body);
+      if (decoded is! List) return null;
+      final releases = decoded.whereType<Map<String, dynamic>>().toList();
+      final missed = newerReleases(releases, info.version);
+      if (missed.isEmpty) return null;
 
+      final latest = missed.first;
+      final version = _versionOf(latest);
       final abi = await _channel.invokeMethod<String>('abi') ?? 'arm64-v8a';
-      final asset = pickAsset(release, abi);
+      final asset = pickAsset(latest, abi);
       if (asset == null) return null;
       return AppUpdate(
         version: version,
-        notes: (release['body'] as String? ?? '').trim(),
+        notes: combineReleaseNotes(missed),
         apkUrl: asset['browser_download_url'] as String,
         apkName: asset['name'] as String? ?? 'update.apk',
         apkSize: (asset['size'] as num?)?.toInt() ?? 0,
@@ -163,15 +166,56 @@ class UpdateService {
   }
 
   /// True when [candidate] (e.g. 0.2.0) is a newer release than [current].
-  static bool isNewerVersion(String candidate, String current) {
-    final a = _versionParts(candidate);
-    final b = _versionParts(current);
-    for (var i = 0; i < a.length || i < b.length; i++) {
-      final left = i < a.length ? a[i] : 0;
-      final right = i < b.length ? b[i] : 0;
-      if (left != right) return left > right;
+  static bool isNewerVersion(String candidate, String current) =>
+      compareVersions(candidate, current) > 0;
+
+  /// Compares two semantic-ish version strings numerically.
+  static int compareVersions(String a, String b) {
+    final leftParts = _versionParts(a);
+    final rightParts = _versionParts(b);
+    for (var i = 0; i < leftParts.length || i < rightParts.length; i++) {
+      final left = i < leftParts.length ? leftParts[i] : 0;
+      final right = i < rightParts.length ? rightParts[i] : 0;
+      if (left != right) return left.compareTo(right);
     }
-    return false;
+    return 0;
+  }
+
+  static String _versionOf(Map<String, dynamic> release) {
+    final tag = (release['tag_name'] as String? ?? '').trim();
+    return tag.startsWith('v') ? tag.substring(1) : tag;
+  }
+
+  /// Filters published releases newer than [currentVersion], sorted newest first.
+  static List<Map<String, dynamic>> newerReleases(
+    List<Map<String, dynamic>> releases,
+    String currentVersion,
+  ) {
+    final newer = releases.where((r) {
+      if (r['draft'] == true || r['prerelease'] == true) return false;
+      final v = _versionOf(r);
+      return v.isNotEmpty && isNewerVersion(v, currentVersion);
+    }).toList();
+    newer.sort((a, b) => compareVersions(_versionOf(b), _versionOf(a)));
+    return newer;
+  }
+
+  /// Combines release notes across skipped versions. Single-version updates
+  /// keep their original body; multi-version jumps prefix each with `## vX.Y.Z`.
+  static String combineReleaseNotes(List<Map<String, dynamic>> releases) {
+    if (releases.isEmpty) return '';
+    if (releases.length == 1) {
+      return (releases.first['body'] as String? ?? '').trim();
+    }
+    final buf = StringBuffer();
+    for (final r in releases) {
+      final body = (r['body'] as String? ?? '').trim();
+      if (body.isEmpty) continue;
+      if (buf.isNotEmpty) buf.writeln('\n');
+      buf.writeln('## v${_versionOf(r)}');
+      buf.writeln(body);
+    }
+    return buf.toString().trim();
   }
 
   static List<int> _versionParts(String version) {

@@ -81,4 +81,38 @@ void main() {
       );
     });
   });
+
+  group('newerReleases and combineReleaseNotes', () {
+    test('filters drafts/prereleases, sorts newest first, and merges notes', () {
+      final releases = [
+        {'tag_name': 'v1.1.0', 'body': 'Old'},
+        {'tag_name': 'v1.2.0', 'body': '### Fixed\n- Fix A'},
+        {'tag_name': 'v1.3.0-beta', 'prerelease': true, 'body': 'Beta'},
+        {'tag_name': 'v1.4.0', 'draft': true, 'body': 'Draft'},
+        {'tag_name': 'v1.6.0', 'body': '### Added\n- Feature B'},
+      ];
+
+      final missed = UpdateService.newerReleases(releases, '1.1.0');
+      expect(missed.map((r) => r['tag_name']).toList(), ['v1.6.0', 'v1.2.0']);
+
+      final combined = UpdateService.combineReleaseNotes(missed);
+      expect(combined, contains('## v1.6.0'));
+      expect(combined, contains('Feature B'));
+      expect(combined, contains('## v1.2.0'));
+      expect(combined, contains('Fix A'));
+      expect(combined, isNot(contains('Beta')));
+      expect(combined, isNot(contains('Draft')));
+      expect(combined, isNot(contains('Old')));
+    });
+
+    test('keeps single-version release body unprefixed', () {
+      final single = [
+        {'tag_name': 'v1.2.0', 'body': '### Fixed\n- Only fix'},
+      ];
+      expect(
+        UpdateService.combineReleaseNotes(single),
+        '### Fixed\n- Only fix',
+      );
+    });
+  });
 }
