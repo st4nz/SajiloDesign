@@ -5,8 +5,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
 import '../models/draft.dart';
-import '../services/template_suggestions.dart';
 import '../widgets/draft_options_sheet.dart';
+import '../widgets/edited_time_text.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_options_sheet.dart';
@@ -577,10 +577,8 @@ class _DraftGridCard extends StatelessWidget {
             style: theme.textTheme.titleSmall,
           ),
           const SizedBox(height: 1),
-          Text(
-            TemplateSuggestions.editedLabel(draft.updatedAt),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          EditedTimeText(
+            updatedAt: draft.updatedAt,
             style: theme.textTheme.bodySmall,
           ),
         ],

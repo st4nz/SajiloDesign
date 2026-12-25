@@ -285,10 +285,8 @@ class _RecentDraftTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 1),
-            Text(
-              TemplateSuggestions.editedLabel(draft.updatedAt),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            EditedTimeText(
+              updatedAt: draft.updatedAt,
               style: theme.textTheme.bodySmall,
             ),
           ],
