@@ -332,6 +332,9 @@ extension _CanvasActionsExt on _CanvasScreenState {
     final copy = sel.copy(id: _newId())
       ..x += 20
       ..y += 20;
+    if (copy.gridId != null) {
+      copy.gridId = 'grid_${_newId()}';
+    }
     _addElement(copy);
   }
 
