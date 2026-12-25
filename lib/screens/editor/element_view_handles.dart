@@ -1,0 +1,399 @@
+part of 'element_view.dart';
+
+extension _ElementViewPartsExt on ElementViewState {
+  Widget _sizeBadge(EditorElement e) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: ElementViewState._pad + e.height * widget.scale + 6,
+      child: IgnorePointer(
+        child: Center(
+          child: Transform.rotate(
+            angle: -e.rotation,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: .72),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                'h: ${e.height.round()}  w: ${e.width.round()}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _handle(Alignment align, double s, String id, double w, double h) {
+    final isCorner = align.x != 0 && align.y != 0;
+    // Edge handles keep a smaller hit box so they don't swallow taps on the
+    // body of short elements.
+    final hit = isCorner ? 36.0 : 24.0;
+    final half = hit / 2;
+    final isVertical = align.x == 0;
+    return Positioned(
+      left: align.x < 0
+          ? ElementViewState._pad - half
+          : (align.x == 0 ? ElementViewState._pad + w / 2 - half : null),
+      right: align.x > 0 ? ElementViewState._pad - half : null,
+      top: align.y < 0
+          ? ElementViewState._pad - half
+          : (align.y == 0 ? ElementViewState._pad + h / 2 - half : null),
+      bottom: align.y > 0 ? ElementViewState._pad - half : null,
+      child: GestureDetector(
+        key: ValueKey('element-resize-$id'),
+        behavior: HitTestBehavior.opaque,
+        dragStartBehavior: DragStartBehavior.down,
+        onPanStart: (_) {
+          _startWidth = widget.element.width;
+          _startHeight = widget.element.height;
+          widget.onGestureStart();
+          _applyState(() => _sizing = true);
+        },
+        onPanUpdate: (d) {
+          final e = widget.element;
+          if (e.locked) return;
+          final zoom = widget.getZoomScale();
+          final effScale = s * (zoom <= 0 ? 1.0 : zoom);
+          final dx = d.delta.dx / effScale;
+          final dy = d.delta.dy / effScale;
+          if (align == Alignment.topLeft) {
+            e.width = (e.width - dx).clamp(20.0, 10000.0);
+            e.height = (e.height - dy).clamp(20.0, 10000.0);
+            e.x += dx;
+            e.y += dy;
+          } else if (align == Alignment.topRight) {
+            e.width = (e.width + dx).clamp(20.0, 10000.0);
+            e.height = (e.height - dy).clamp(20.0, 10000.0);
+            e.y += dy;
+          } else if (align == Alignment.bottomLeft) {
+            e.width = (e.width - dx).clamp(20.0, 10000.0);
+            e.height = (e.height + dy).clamp(20.0, 10000.0);
+            e.x += dx;
+          } else if (align == Alignment.topCenter) {
+            e.height = (e.height - dy).clamp(20.0, 10000.0);
+            e.y += dy;
+          } else if (align == Alignment.bottomCenter) {
+            e.height = (e.height + dy).clamp(20.0, 10000.0);
+          } else if (align == Alignment.centerLeft) {
+            e.width = (e.width - dx).clamp(20.0, 10000.0);
+            e.x += dx;
+          } else if (align == Alignment.centerRight) {
+            e.width = (e.width + dx).clamp(20.0, 10000.0);
+          } else {
+            e.width = (e.width + dx).clamp(20.0, 10000.0);
+            e.height = (e.height + dy).clamp(20.0, 10000.0);
+          }
+          if (isCorner && e.lockAspect && _startHeight > 0 && _startWidth > 0) {
+            final height = (e.width * (_startHeight / _startWidth)).clamp(
+              20.0,
+              10000.0,
+            );
+            if (align.y < 0) e.y += e.height - height;
+            e.height = height;
+          }
+          widget.onChanged(e);
+        },
+        onPanEnd: (_) {
+          _applyState(() => _sizing = false);
+          widget.onGestureEnd();
+        },
+        onPanCancel: () {
+          _applyState(() => _sizing = false);
+          widget.onGestureEnd();
+        },
+        child: SizedBox(
+          width: hit,
+          height: hit,
+          child: Center(
+            child: Container(
+              width: isCorner ? 14 : (isVertical ? 22 : 8),
+              height: isCorner ? 14 : (isVertical ? 8 : 22),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.blue),
+                shape: isCorner ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: isCorner ? null : BorderRadius.circular(4),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _rotateHandle(double w) {
+    return Positioned(
+      left: ElementViewState._pad + w / 2 - 17,
+      top: 0,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        dragStartBehavior: DragStartBehavior.down,
+        onPanStart: _rotateStart,
+        onPanUpdate: _rotateUpdate,
+        onPanEnd: (_) => widget.onGestureEnd(),
+        onPanCancel: widget.onGestureEnd,
+        child: SizedBox(
+          width: 34,
+          height: 34,
+          child: Center(
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.blue),
+              ),
+              child: const Icon(
+                PhosphorIconsRegular.arrowClockwise,
+                size: 13,
+                color: Colors.blue,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Decode photos near their on-screen size instead of full resolution,
+  /// which keeps large camera images from janking or running out of memory.
+  int _decodeWidth(double w) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return (w * dpr).round().clamp(64, 2048);
+  }
+
+  /// Photo drawn at [EditorElement.imageZoom] inside the frame, panned by
+  /// the offset fields (Alignment -1..1).
+  Widget _imageContent(EditorElement e, double w, double h) {
+    final zoom = e.imageZoom.clamp(1.0, 4.0);
+    final iw = w * zoom;
+    final ih = h * zoom;
+    final photo = ElementImage(
+      path: e.imagePath,
+      width: iw,
+      height: ih,
+      fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
+      cacheWidth: _decodeWidth(iw),
+      fallbackColor: e.color,
+    );
+    if (zoom <= 1.001) return photo;
+    return ClipRect(
+      child: OverflowBox(
+        maxWidth: iw,
+        maxHeight: ih,
+        alignment: Alignment(e.imageOffsetX, e.imageOffsetY),
+        child: photo,
+      ),
+    );
+  }
+
+  Widget _cropBadge(EditorElement e) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: ElementViewState._pad + e.height * widget.scale + 6,
+      child: IgnorePointer(
+        child: Center(
+          child: Transform.rotate(
+            angle: -e.rotation,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.green.shade700,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                'Crop · drag to move · pinch to zoom',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextEditor(EditorElement e, double w, double h) {
+    return SizedBox(
+      width: w,
+      height: h,
+      child: TextField(
+        controller: _textController,
+        focusNode: _focusNode,
+        expands: true,
+        maxLines: null,
+        textAlign: switch (e.textAlign) {
+          'left' => TextAlign.left,
+          'right' => TextAlign.right,
+          _ => TextAlign.center,
+        },
+        textAlignVertical: switch (e.textVerticalAlign) {
+          'top' => TextAlignVertical.top,
+          'bottom' => TextAlignVertical.bottom,
+          _ => TextAlignVertical.center,
+        },
+        cursorColor: e.color,
+        onTapOutside: (_) => _focusNode?.unfocus(),
+        style: buildElementTextStyle(e, widget.scale),
+        decoration: const InputDecoration(
+          isDense: true,
+          filled: false,
+          contentPadding: EdgeInsets.zero,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+        ),
+      ),
+    );
+  }
+
+  Widget _render(EditorElement e, double w, double h) {
+    switch (e.type) {
+      case ElementType.text:
+        final align = switch (e.textAlign) {
+          'left' => TextAlign.left,
+          'right' => TextAlign.right,
+          _ => TextAlign.center,
+        };
+        final boxAlign = Alignment(
+          switch (e.textAlign) {
+            'left' => -1.0,
+            'right' => 1.0,
+            _ => 0.0,
+          },
+          switch (e.textVerticalAlign) {
+            'top' => -1.0,
+            'bottom' => 1.0,
+            _ => 0.0,
+          },
+        );
+        final text = Text(
+          displayElementText(e),
+          textAlign: align,
+          style: buildElementTextStyle(e, widget.scale),
+        );
+        return Container(
+          width: w,
+          height: h,
+          alignment: boxAlign,
+          // Gradient text: mask the glyphs with the element's gradient.
+          child: e.gradientEndColor == null
+              ? text
+              : ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (bounds) => buildElementGradient(
+                    e.color,
+                    e.gradientEndColor!,
+                    e.gradientStyle,
+                    bounds,
+                  ),
+                  child: text,
+                ),
+        );
+      case ElementType.shape:
+        final painted = CustomPaint(
+          size: Size(w, h),
+          painter: EditorShapePainter(e, widget.scale),
+        );
+        final shown = !e.flipX && !e.flipY
+            ? painted
+            : Transform.scale(
+                scaleX: e.flipX ? -1.0 : 1.0,
+                scaleY: e.flipY ? -1.0 : 1.0,
+                child: painted,
+              );
+        return applyElementShadow(shown, e, widget.scale);
+      case ElementType.image:
+        final isCircle = e.shape == ShapeType.circle;
+        final scaledStroke = e.strokeWidth * widget.scale;
+        final content = e.imagePath == null
+            ? (e.gridId != null
+                  ? SizedBox(
+                      width: w,
+                      height: h,
+                      child: const CustomPaint(
+                        painter: CanvaPlaceholderPainter(),
+                      ),
+                    )
+                  : Container(
+                      width: w,
+                      height: h,
+                      color: e.color,
+                      alignment: (!isCircle && h > w * 0.9)
+                          ? const Alignment(0, -0.58)
+                          : Alignment.center,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            PhosphorIconsRegular.image,
+                            size: (math.min(w, h) * (isCircle ? 0.28 : 0.14))
+                                .clamp(16.0, 44.0),
+                            color: const Color(0xFF171513)
+                                .withValues(alpha: .55),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            e.text.isEmpty ? 'Add photo' : e.text,
+                            style: TextStyle(
+                              fontSize:
+                                  (math.min(w, h) * (isCircle ? 0.1 : 0.042))
+                                      .clamp(9.0, 14.0),
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF171513)
+                                  .withValues(alpha: .65),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ))
+            : _imageContent(e, w, h);
+        final clipped = applyElementImageEffects(
+          SizedBox(width: w, height: h, child: content),
+          e,
+          widget.scale,
+          isCircle: isCircle,
+          applyCrop: !widget.cropping,
+        );
+        if (scaledStroke <= 0 ||
+            e.strokeColor == null ||
+            e.strokeStyle == StrokeStyle.none) {
+          return applyElementShadow(clipped, e, widget.scale);
+        }
+        return Stack(
+          children: [
+            applyElementShadow(clipped, e, widget.scale),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+                    borderRadius: !isCircle && e.borderRadius > 0.1
+                        ? BorderRadius.circular(e.borderRadius * widget.scale)
+                        : null,
+                    border: Border.all(
+                      color: e.strokeColor!,
+                      width: scaledStroke,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+    }
+  }
+}
