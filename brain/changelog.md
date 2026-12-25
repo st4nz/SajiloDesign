@@ -9,6 +9,76 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
+### Added
+
+- **search:** Rotate helpful search tips inside search bars (a3c5a57)
+- **search:** Add Nepali synonyms, fuzzy matching, recent searches, elements, and filter pills (3a922ee)
+- **search:** Search inline on Home and rank template results in a grid (4910ff7)
+- **templates:** Add descriptive names, hidden color tags, and token search (bf69d79)
+- **drafts:** Default non-template designs to Untitled Design and use template name (26d1aa9)
+- **editor:** Rename inline in canvas header and view options, remove version history (a90b248)
+- **drafts:** Update edited time labels in real time with smooth transition (ce8f192)
+- **drafts:** Edit name inline next to title in options sheet (8d2ccba)
+- **drafts:** Add Rename in draft options menu and editor header (7944bc9)
+- **drafts:** Show only title and relative edited time on recent cards (e655b39)
+- **library:** Show preview-only saved templates with more sheet (f44c3ed)
+- **home:** Show preview-only template cards with more sheet (f71a7c7)
+- **templates:** Show preview-only cards with Canva-style more sheet (c5626f4)
+- **editor:** Show Templates sheet as a 2-column grid (0eb123f)
+- **editor:** Fit canvas above all modal editor sheets (f265123)
+- **editor:** Fit canvas above open Elements sheet like Canva (e8e9a98)
+- **elements:** Add 21 normalized LaLiga SVG logos (349bc15)
+- **elements:** Add LaLiga category with asset auto-discovery (fdd7724)
+- **elements:** Add 21 normalized Premier League SVG logos (067e431)
+- **elements:** Add Premier League category with asset auto-discovery (7c61d3a)
+- **elements:** Add 278 SVG flags with popular countries first (7ab3e75)
+- **elements:** Add Flags category with asset auto-discovery (67e7e80)
+- **elements:** Add 8 optimized NPL team logos as WebP (afdc1e7)
+- **elements:** Add NPL Logos category with asset auto-discovery (b456870)
+- **home:** Use Instagram icon card and add custom size units (1db4ad4)
+- **templates:** Save favorite templates and show them in Library (46bdf6a)
+- **icons:** Unify all UI icons on lucide_icons_flutter (bcc9f0c)
+- **updater:** Combine release notes across skipped versions (8937e66)
+
+### Changed
+
+- **search:** Match pill search bar on Templates and Library (b6941a0)
+- **home:** Widen and modernize search bar as a floating pill (32dd611)
+- **drafts:** Use borderless inline rename with neutral selection highlight (4c0c740)
+- **templates:** Polish options sheet with pure white, black ink, and filled heart (843d27e)
+- **editor:** Show preview-only cards and hide count in Templates sheet (5d382d7)
+- **elements:** Move NPL Logos to section matching Shapes and Grids (8dfcc2f)
+- **drafts:** Use compact translucent circle for options button (aa6e611)
+- **templates:** Use compact translucent circle for favorite button (0416f99)
+
+### Fixed
+
+- **search:** Smooth rotating hint transition with staggered fade and glide (bcdd47f)
+- **elements:** Convert 3 gradient Premier League SVGs to WebP (db12833)
+- **elements:** Fix Sudurpaschim Royals logo filename typo (d064730)
+- **ui:** Switch custom size dialog background to white (d1e4293)
+- **ui:** Give custom size dialog a black spacious layout (5585187)
+- **templates:** Keep card still when tapping favorite button (2fa4806)
+- **home:** Align Recently opened preview flush with title and header (7714c5e)
+- **icons:** Use distinct Lucide icons for eraser, filters, and position (a2f9b3e)
+
+### Performance
+
+- **editor:** Drive canvas and Elements sheet with critically damped spring (7091651)
+- **editor:** GPU-compose canvas sheet inset transition (3238db8)
+
+### Documentation
+
+- **brain:** Record commit-locally preference (86e47a0)
+
+### Maintenance
+
+- **elements:** Remove Text & stickers section from sheet (d4de6c5)
+- **elements:** Remove oversized Sevilla and Getafe SVGs (652759a)
+- **elements:** Keep only 30 popular country flags (ec0653a)
+
 ## [0.6.2] - 2026-12-25
 
 ### Fixed
@@ -444,6 +514,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.7.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.7.0
 [0.6.2]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.2
 [0.6.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.1
 [0.6.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.0
