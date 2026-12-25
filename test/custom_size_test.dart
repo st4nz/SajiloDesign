@@ -91,8 +91,8 @@ void main() {
     expect(find.text('Width (mm)'), findsOneWidget);
     expect(find.text('Height (mm)'), findsOneWidget);
 
-    final wField = find.widgetWithText(TextField, 'Width (mm)');
-    final hField = find.widgetWithText(TextField, 'Height (mm)');
+    final wField = find.byKey(const Key('custom_size_width'));
+    final hField = find.byKey(const Key('custom_size_height'));
     await tester.enterText(wField, '210');
     await tester.enterText(hField, '297');
     await tester.pumpAndSettle();

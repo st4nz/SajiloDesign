@@ -863,6 +863,40 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
     });
   }
 
+  Widget _buildFieldLabel(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: Color(0xFFA1A1AA),
+        letterSpacing: 0.2,
+      ),
+    ),
+  );
+
+  InputDecoration _darkInputDecoration({String? hintText}) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFF27272E)),
+    );
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(color: Color(0xFF52525B)),
+      filled: true,
+      fillColor: const Color(0xFF16161A),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      border: border,
+      enabledBorder: border,
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Colors.white, width: 1.2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -872,133 +906,252 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
     final clampedH = rawH.clamp(CanvasUnit.minPx, CanvasUnit.maxPx);
     final wasClamped = rawW != clampedW || rawH != clampedH;
     final readout = wasClamped
-        ? '$clampedW × $clampedH px (clamped to ${CanvasUnit.minPx}–${CanvasUnit.maxPx} px)'
+        ? '$clampedW × $clampedH px (clamped ${CanvasUnit.minPx}–${CanvasUnit.maxPx})'
         : _unit == CanvasUnit.px
         ? '$clampedW × $clampedH px'
         : '$clampedW × $clampedH px · ${CanvasUnit.dpi.round()} DPI';
 
-    return AlertDialog(
-      title: const Text('Custom canvas size'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _titleCtrl,
-            decoration: const InputDecoration(labelText: 'Title'),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                for (final unit in CanvasUnit.values)
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(9),
-                      onTap: () => _selectUnit(unit),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
-                        padding: const EdgeInsets.symmetric(vertical: 7),
-                        decoration: BoxDecoration(
-                          color: _unit == unit
-                              ? Colors.white
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(9),
-                          boxShadow: _unit == unit
-                              ? [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: .07),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ]
-                              : null,
+    return Dialog(
+      backgroundColor: const Color(0xFF0A0A0C),
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+        side: const BorderSide(color: Color(0xFF232329)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Custom canvas size',
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Choose dimensions and unit for your design',
+                style: TextStyle(fontSize: 13, color: Color(0xFF8E8E98)),
+              ),
+              const SizedBox(height: 24),
+              _buildFieldLabel('Title'),
+              TextField(
+                key: const Key('custom_size_title'),
+                controller: _titleCtrl,
+                style: const TextStyle(color: Colors.white, fontSize: 15),
+                cursorColor: Colors.white,
+                decoration: _darkInputDecoration(hintText: 'Custom design'),
+              ),
+              const SizedBox(height: 22),
+              _buildFieldLabel('Unit'),
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF16161A),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFF232329)),
+                ),
+                child: Row(
+                  children: [
+                    for (final unit in CanvasUnit.values)
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _selectUnit(unit),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 140),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: _unit == unit
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              unit.label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: _unit == unit
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: _unit == unit
+                                    ? const Color(0xFF0A0A0C)
+                                    : const Color(0xFF9CA3AF),
+                              ),
+                            ),
+                          ),
                         ),
-                        child: Text(
-                          unit.label,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: _unit == unit
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: _unit == unit
-                                ? theme.colorScheme.primary
-                                : theme.colorScheme.onSurfaceVariant,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildFieldLabel('Width (${_unit.label})'),
+                        TextField(
+                          key: const Key('custom_size_width'),
+                          controller: _wCtrl,
+                          inputFormatters: [_decimalFilter],
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          cursorColor: Colors.white,
+                          decoration: _darkInputDecoration(),
+                          onChanged: (_) => setState(() {
+                            _lastWPx = _parsePx(_wCtrl.text, _lastWPx);
+                          }),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildFieldLabel('Height (${_unit.label})'),
+                        TextField(
+                          key: const Key('custom_size_height'),
+                          controller: _hCtrl,
+                          inputFormatters: [_decimalFilter],
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          cursorColor: Colors.white,
+                          decoration: _darkInputDecoration(),
+                          onChanged: (_) => setState(() {
+                            _lastHPx = _parsePx(_hCtrl.text, _lastHPx);
+                          }),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF141418),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: wasClamped
+                        ? theme.colorScheme.error.withValues(alpha: 0.45)
+                        : const Color(0xFF232329),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      LucideIcons.ruler,
+                      size: 14,
+                      color: wasClamped
+                          ? const Color(0xFFF87171)
+                          : const Color(0xFF8E8E98),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        readout,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: wasClamped
+                              ? const Color(0xFFF87171)
+                              : const Color(0xFFA1A1AA),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 48,
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: TextButton.styleFrom(
+                          backgroundColor: const Color(0xFF1C1C22),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ),
                   ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _wCtrl,
-                  inputFormatters: [_decimalFilter],
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SizedBox(
+                      height: 48,
+                      child: FilledButton(
+                        onPressed: () {
+                          final title = _titleCtrl.text.trim().isEmpty
+                              ? 'Custom design'
+                              : _titleCtrl.text.trim();
+                          Navigator.of(context).pop((title, clampedW, clampedH));
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: theme.colorScheme.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text(
+                          'Create',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  decoration: InputDecoration(
-                    labelText: 'Width (${_unit.label})',
-                  ),
-                  onChanged: (_) => setState(() {
-                    _lastWPx = _parsePx(_wCtrl.text, _lastWPx);
-                  }),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: _hCtrl,
-                  inputFormatters: [_decimalFilter],
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: 'Height (${_unit.label})',
-                  ),
-                  onChanged: (_) => setState(() {
-                    _lastHPx = _parsePx(_hCtrl.text, _lastHPx);
-                  }),
-                ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            readout,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: wasClamped
-                  ? theme.colorScheme.error
-                  : theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
+        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () {
-            final title = _titleCtrl.text.trim().isEmpty
-                ? 'Custom design'
-                : _titleCtrl.text.trim();
-            Navigator.of(context).pop((title, clampedW, clampedH));
-          },
-          child: const Text('Create'),
-        ),
-      ],
     );
   }
 }
