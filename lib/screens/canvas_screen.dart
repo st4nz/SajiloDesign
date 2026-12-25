@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -86,7 +87,17 @@ class _CanvasScreenState extends State<CanvasScreen>
   static const double _sheetInsetCompact = 0.30;
   static const double _sheetInsetMedium = 0.44;
   static const double _sheetInsetTall = 0.52;
-  static const Curve _sheetInsetCurve = Cubic(0.22, 1.0, 0.36, 1.0);
+  // Critically damped spring (zeta ≈ 1.0): fastest glide with zero overshoot,
+  // matched to GlassModalSheet's feel (mass 1, stiffness 220, damping 30).
+  static const SpringDescription _sheetSpring = SpringDescription(
+    mass: 1.0,
+    stiffness: 240.0,
+    damping: 31.0,
+  );
+  static const Tolerance _sheetSpringTolerance = Tolerance(
+    distance: 0.0005,
+    velocity: 0.001,
+  );
 
   void _applyState(VoidCallback fn) => setState(fn);
 
@@ -134,8 +145,10 @@ class _CanvasScreenState extends State<CanvasScreen>
   EditorElement? _copiedStyle;
   DraggableScrollableController? _elementsSheetController;
   late final AnimationController _sheetInsetAnim;
-  double _sheetInsetFrom = 0;
   double _sheetInsetTo = 0;
+  bool _elementsMounted = false;
+  bool _elementsSheetSliding = false;
+  double _elementsSheetSlideFrom = _elementsInitialExtent;
   final List<_SheetInsetEntry> _sheetInsetStack = [];
   final ValueNotifier<double> _sheetInsetFraction = ValueNotifier<double>(0);
 
@@ -146,18 +159,26 @@ class _CanvasScreenState extends State<CanvasScreen>
   @override
   void initState() {
     super.initState();
-    _sheetInsetAnim =
-        AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 300),
-        )..addListener(() {
-          final t = _sheetInsetCurve.transform(_sheetInsetAnim.value);
-          _sheetInsetFraction.value = ui.lerpDouble(
-            _sheetInsetFrom,
-            _sheetInsetTo,
-            t,
-          )!;
-        });
+    _sheetInsetAnim = AnimationController.unbounded(vsync: this)
+      ..addListener(() {
+        _sheetInsetFraction.value = _sheetInsetAnim.value
+            .clamp(0.0, _elementsInitialExtent)
+            .toDouble();
+      })
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed ||
+            status == AnimationStatus.dismissed) {
+          if (_elementsSheetSliding) {
+            _elementsSheetSliding = false;
+            if (_activeTool != EditorTool.elements &&
+                _sheetInsetTo <= 0.001 &&
+                _elementsMounted &&
+                mounted) {
+              setState(() => _elementsMounted = false);
+            }
+          }
+        }
+      });
     _pageSwipeAnim =
         AnimationController(
           vsync: this,
@@ -241,19 +262,32 @@ class _CanvasScreenState extends State<CanvasScreen>
 
   void _animateSheetInset(double target) {
     final clamped = target.clamp(0.0, _elementsInitialExtent).toDouble();
-    _sheetInsetFrom = _sheetInsetFraction.value;
+    final current = _sheetInsetFraction.value;
     _sheetInsetTo = clamped;
-    final delta = (_sheetInsetFrom - _sheetInsetTo).abs();
-    if (delta < 0.001) {
+    if ((current - clamped).abs() < 0.001 && !_sheetInsetAnim.isAnimating) {
       _sheetInsetAnim.stop();
-      _sheetInsetFraction.value = _sheetInsetTo;
+      _sheetInsetAnim.value = clamped;
+      _sheetInsetFraction.value = clamped;
+      if (_activeTool != EditorTool.elements &&
+          clamped <= 0.001 &&
+          _elementsMounted &&
+          mounted) {
+        _elementsSheetSliding = false;
+        setState(() => _elementsMounted = false);
+      }
       return;
     }
-    final isClosing = _sheetInsetTo < _sheetInsetFrom;
-    final baseMs = isClosing ? 240 : 300;
-    final ratio = (delta / _elementsInitialExtent).clamp(0.45, 1.0);
-    _sheetInsetAnim.duration = Duration(milliseconds: (baseMs * ratio).round());
-    _sheetInsetAnim.forward(from: 0);
+    final velocity = _sheetInsetAnim.isAnimating
+        ? _sheetInsetAnim.velocity
+        : 0.0;
+    final sim = SpringSimulation(
+      _sheetSpring,
+      current,
+      clamped,
+      velocity,
+      tolerance: _sheetSpringTolerance,
+    );
+    _sheetInsetAnim.animateWith(sim);
   }
 
   /// Keeps the full artboard fitted above modal editor sheets (Canva-style)
@@ -283,12 +317,19 @@ class _CanvasScreenState extends State<CanvasScreen>
   }
 
   void _openElementsPanel() {
-    // Dispose the previous session's controller only now that its sheet is
-    // fully off-stage; disposing during a drag notification would assert.
-    _elementsSheetController?.dispose();
-    _elementsSheetController = DraggableScrollableController()
-      ..addListener(_onElementsSheetExtent);
-    setState(() => _activeTool = EditorTool.elements);
+    // Reuse the controller if the sheet is still sliding out mid-close; only
+    // dispose once it is completely off-stage to avoid assertion errors.
+    if (!_elementsMounted) {
+      _elementsSheetController?.dispose();
+      _elementsSheetController = DraggableScrollableController()
+        ..addListener(_onElementsSheetExtent);
+    }
+    _elementsSheetSlideFrom = _elementsInitialExtent;
+    _elementsSheetSliding = true;
+    setState(() {
+      _activeTool = EditorTool.elements;
+      _elementsMounted = true;
+    });
     _animateSheetInset(_elementsInitialExtent);
   }
 
@@ -340,8 +381,15 @@ class _CanvasScreenState extends State<CanvasScreen>
 
   void _closeElementsPanel() {
     if (_activeTool != EditorTool.elements) return;
-    // Leave the controller for _openElementsPanel/dispose to clean up:
-    // the sheet is still attached while this unwind is in progress.
+    // Keep the sheet mounted until the spring finishes sliding it down in
+    // lockstep with the canvas; status listener unmounts it once settled.
+    final currentSize = _elementsSheetController?.isAttached == true
+        ? _elementsSheetController!.size
+        : _sheetInsetFraction.value;
+    _elementsSheetSlideFrom = currentSize
+        .clamp(0.0, _elementsInitialExtent)
+        .toDouble();
+    _elementsSheetSliding = true;
     setState(() => _activeTool = null);
     _animateSheetInset(0);
   }
@@ -359,13 +407,17 @@ class _CanvasScreenState extends State<CanvasScreen>
     // Track drags below the resting detent so the canvas smoothly expands back;
     // dragging upward toward full height slides over the scaled-down canvas.
     final clamped = size.clamp(0.0, _elementsInitialExtent).toDouble();
-    if (_sheetInsetAnim.isAnimating) {
-      if (_sheetInsetTo > 0 && clamped < _sheetInsetTo - 0.01) {
+    if (_elementsSheetSliding && _sheetInsetAnim.isAnimating) {
+      if (_sheetInsetTo > 0 && clamped < _sheetInsetTo - 0.02) {
+        _elementsSheetSliding = false;
         _sheetInsetAnim.stop();
+        _sheetInsetAnim.value = clamped;
         _sheetInsetFraction.value = clamped;
       }
       return;
     }
+    if (_sheetInsetAnim.isAnimating) _sheetInsetAnim.stop();
+    _sheetInsetAnim.value = clamped;
     _sheetInsetFraction.value = clamped;
   }
 
@@ -601,7 +653,21 @@ class _CanvasScreenState extends State<CanvasScreen>
       return;
     }
     if (_activeTool == EditorTool.elements) {
-      _animateSheetInset(0);
+      final opensModal =
+          tool == EditorTool.templates ||
+          tool == EditorTool.uploads ||
+          tool == EditorTool.layers ||
+          tool == EditorTool.cameraRoll;
+      if (opensModal) {
+        _elementsMounted = false;
+        _elementsSheetSliding = false;
+      } else {
+        _elementsSheetSlideFrom = _sheetInsetFraction.value
+            .clamp(0.0, _elementsInitialExtent)
+            .toDouble();
+        _elementsSheetSliding = true;
+        _animateSheetInset(0);
+      }
     }
     setState(() => _activeTool = tool);
     switch (tool) {
@@ -1707,7 +1773,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                             _pickStrokeColor(_selected!),
                                       ),
                                     ),
-                                  if (_activeTool == EditorTool.elements)
+                                  if (_elementsMounted)
                                     Positioned.fill(
                                       key: const ValueKey('elements-sheet'),
                                       child: LayoutBuilder(
@@ -1879,23 +1945,21 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                 _sheetInsetFraction,
                                             builder: (context, inset, child) {
                                               double offsetY = 0;
-                                              if (_sheetInsetAnim.isAnimating &&
-                                                  _sheetInsetTo > 0) {
-                                                final progress =
-                                                    (inset /
-                                                            _elementsInitialExtent)
-                                                        .clamp(0.0, 1.0);
+                                              if (_elementsSheetSliding) {
                                                 offsetY =
-                                                    (1 - progress) *
-                                                    slot.maxHeight *
-                                                    _elementsInitialExtent;
+                                                    (_elementsSheetSlideFrom -
+                                                            inset)
+                                                        .clamp(0.0, 1.0) *
+                                                    slot.maxHeight;
                                               }
                                               return Transform.translate(
                                                 offset: Offset(0, offsetY),
                                                 child: child,
                                               );
                                             },
-                                            child: sheet,
+                                            child: RepaintBoundary(
+                                              child: sheet,
+                                            ),
                                           );
                                         },
                                       ),

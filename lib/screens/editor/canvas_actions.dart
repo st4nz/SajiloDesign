@@ -80,6 +80,10 @@ extension _CanvasActionsExt on _CanvasScreenState {
       }
       _draft = _draft.copyWith(elements: [..._elements, ...cells]);
       _activeTool = null;
+      _elementsSheetSlideFrom = _sheetInsetFraction.value
+          .clamp(0.0, _CanvasScreenState._elementsInitialExtent)
+          .toDouble();
+      _elementsSheetSliding = _elementsMounted;
       _animateSheetInset(0);
       _canvasSelected = false;
       _cropId = null;
