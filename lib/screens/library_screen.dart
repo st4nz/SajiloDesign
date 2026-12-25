@@ -48,7 +48,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
   String _query = '';
+  bool _searchFocused = false;
   late List<Draft> _sortedDrafts = _sortDrafts(widget.drafts);
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocus.addListener(_onSearchFocusChanged);
+  }
+
+  void _onSearchFocusChanged() {
+    if (!mounted) return;
+    if (_searchFocused != _searchFocus.hasFocus) {
+      setState(() => _searchFocused = _searchFocus.hasFocus);
+    }
+  }
 
   static List<Draft> _sortDrafts(List<Draft> drafts) =>
       [...drafts]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -74,6 +88,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   void dispose() {
+    _searchFocus.removeListener(_onSearchFocusChanged);
     _scrollCtrl.dispose();
     _searchCtrl.dispose();
     _searchFocus.dispose();
@@ -112,6 +127,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               theme: theme,
               searchController: _searchCtrl,
               searchFocus: _searchFocus,
+              searchFocused: _searchFocused,
               query: _query,
               onQueryChanged: (v) => setState(() => _query = v),
               onClear: () {
@@ -279,6 +295,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.theme,
     required this.searchController,
     required this.searchFocus,
+    required this.searchFocused,
     required this.query,
     required this.onQueryChanged,
     required this.onClear,
@@ -288,13 +305,14 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
   final ThemeData theme;
   final TextEditingController searchController;
   final FocusNode searchFocus;
+  final bool searchFocused;
   final String query;
   final ValueChanged<String> onQueryChanged;
   final VoidCallback onClear;
   final VoidCallback onSearchTap;
 
   @override
-  double get maxExtent => 126.0;
+  double get maxExtent => 136.0;
 
   @override
   double get minExtent => 54.0;
@@ -349,10 +367,10 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
             clipBehavior: Clip.hardEdge,
             children: [
               Positioned(
-                left: 20,
-                right: 20,
+                left: 12,
+                right: 12,
                 top: searchTop,
-                height: 48,
+                height: 54,
                 child: IgnorePointer(
                   ignoring: t > 0.45,
                   child: ExcludeSemantics(
@@ -362,25 +380,36 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                       alignment: Alignment.topCenter,
                       child: Container(
                         key: const ValueKey('library_search_bar'),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 2,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(18, 2, 10, 2),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: searchAlpha),
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(999),
                           border: Border.all(
-                            color: Colors.black.withValues(
-                              alpha: 0.06 * searchAlpha,
-                            ),
+                            color: (searchFocused
+                                    ? const Color(0x47111827)
+                                    : const Color(0x14111827))
+                                .withValues(
+                                  alpha:
+                                      (searchFocused ? 0.28 : 0.08) *
+                                      searchAlpha,
+                                ),
+                            width: searchFocused ? 1.25 : 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(
-                                alpha: 0.04 * searchAlpha,
+                              color: const Color(0xFF111827).withValues(
+                                alpha:
+                                    (searchFocused ? 0.09 : 0.06) * searchAlpha,
                               ),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
+                              blurRadius: searchFocused ? 28 : 22,
+                              offset: const Offset(0, 8),
+                            ),
+                            BoxShadow(
+                              color: const Color(0xFF111827).withValues(
+                                alpha: 0.03 * searchAlpha,
+                              ),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
                             ),
                           ],
                         ),
@@ -388,11 +417,13 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                           children: [
                             Icon(
                               LucideIcons.search,
-                              size: 19,
-                              color: theme.colorScheme.onSurfaceVariant
+                              size: 20,
+                              color: (searchFocused
+                                      ? const Color(0xFF111827)
+                                      : const Color(0xFF6B7280))
                                   .withValues(alpha: searchAlpha),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Stack(
                                 alignment: Alignment.centerLeft,
@@ -405,12 +436,10 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                                         hints: librarySearchHints,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
-                                              color: theme
-                                                  .colorScheme
-                                                  .onSurfaceVariant
-                                                  .withValues(
-                                                    alpha: searchAlpha,
-                                                  ),
+                                              fontSize: 15,
+                                              color: const Color(
+                                                0xFF6B7280,
+                                              ).withValues(alpha: searchAlpha),
                                             ),
                                       ),
                                     ),
@@ -422,8 +451,10 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                                     onTapOutside: (_) =>
                                         FocusScope.of(context).unfocus(),
                                     style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.onSurface
-                                          .withValues(alpha: searchAlpha),
+                                      fontSize: 15,
+                                      color: const Color(
+                                        0xFF111827,
+                                      ).withValues(alpha: searchAlpha),
                                     ),
                                     decoration: const InputDecoration(
                                       filled: false,
@@ -432,7 +463,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                                       enabledBorder: InputBorder.none,
                                       focusedBorder: InputBorder.none,
                                       contentPadding: EdgeInsets.symmetric(
-                                        vertical: 12,
+                                        vertical: 15,
                                       ),
                                     ),
                                   ),
@@ -442,16 +473,28 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                             if (query.isNotEmpty)
                               GestureDetector(
                                 onTap: onClear,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(4),
+                                behavior: HitTestBehavior.opaque,
+                                child: Container(
+                                  width: 30,
+                                  height: 30,
+                                  margin: const EdgeInsets.only(left: 6),
+                                  decoration: BoxDecoration(
+                                    color: const Color(
+                                      0xFFF3F4F6,
+                                    ).withValues(alpha: searchAlpha),
+                                    shape: BoxShape.circle,
+                                  ),
                                   child: Icon(
                                     LucideIcons.x,
-                                    size: 18,
-                                    color: theme.colorScheme.onSurfaceVariant
-                                        .withValues(alpha: searchAlpha),
+                                    size: 15,
+                                    color: const Color(
+                                      0xFF111827,
+                                    ).withValues(alpha: searchAlpha),
                                   ),
                                 ),
-                              ),
+                              )
+                            else
+                              const SizedBox(width: 8),
                           ],
                         ),
                       ),
@@ -519,7 +562,8 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
     return oldDelegate.theme != theme ||
         oldDelegate.query != query ||
         oldDelegate.searchController != searchController ||
-        oldDelegate.searchFocus != searchFocus;
+        oldDelegate.searchFocus != searchFocus ||
+        oldDelegate.searchFocused != searchFocused;
   }
 }
 
