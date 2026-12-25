@@ -49,27 +49,96 @@ class TemplateItem {
 
   IconData get icon => categoryIcon(category);
 
-  /// Matches every whitespace-separated token against name, category, size,
-  /// and hidden color keywords.
-  bool matchesQuery(String rawQuery) {
-    final tokens = rawQuery
-        .trim()
-        .toLowerCase()
+  static const _colorAliases = <String, List<String>>{
+    'gray': ['grey'],
+    'grey': ['gray'],
+    'red': ['crimson', 'maroon'],
+    'crimson': ['red'],
+    'maroon': ['red'],
+    'gold': ['yellow', 'amber'],
+    'yellow': ['gold', 'amber'],
+    'amber': ['gold', 'yellow'],
+    'dark': ['black'],
+    'black': ['dark'],
+    'beige': ['cream'],
+    'cream': ['beige'],
+  };
+
+  /// Relevance score (> 0 means match). Matches every whitespace-separated
+  /// token against name, category, orientation, size, and hidden color tags.
+  int searchScore(String rawQuery) {
+    final normalized = rawQuery.trim().toLowerCase();
+    if (normalized.isEmpty) return 1;
+    final tokens = normalized
         .split(RegExp(r'\s+'))
-        .where((t) => t.isNotEmpty);
-    if (tokens.isEmpty) return true;
+        .where((t) => t.isNotEmpty)
+        .toList();
+    if (tokens.isEmpty) return 1;
+
     final nameLower = name.toLowerCase();
+    final nameWords = nameLower.split(RegExp(r'[^a-z0-9]+'));
     final categoryLower = category.toLowerCase();
-    final sizeLower = sizeLabel.toLowerCase();
-    final colorsLower = colors.map((c) => c.toLowerCase()).toList();
-    return tokens.every(
-      (token) =>
-          nameLower.contains(token) ||
-          categoryLower.contains(token) ||
-          sizeLower.contains(token) ||
-          colorsLower.any((c) => c.contains(token)),
-    );
+    final sizeCompact = '${width}x$height';
+    final colorsLower = colors.map((c) => c.toLowerCase()).toSet();
+    final formatTerms = <String>[
+      if (height > width) ...['portrait', 'vertical', 'tall'],
+      if (width > height) ...['landscape', 'horizontal', 'wide', 'banner'],
+      if (width == height) 'square',
+      if (width == 1240 && height == 1754) 'a4',
+    ];
+
+    var total = 0;
+    for (final token in tokens) {
+      final tokenCompact = token.replaceAll('×', 'x');
+      final aliases = _colorAliases[token] ?? const [];
+      var score = 0;
+      if (nameWords.any((w) => w == token)) {
+        score = 10;
+      } else if (nameWords.any((w) => w.startsWith(token))) {
+        score = 8;
+      } else if (nameLower.contains(token)) {
+        score = 6;
+      } else if (categoryLower.contains(token)) {
+        score = 5;
+      } else if (formatTerms.any((f) => f.startsWith(token))) {
+        score = 4;
+      } else if (colorsLower.any((c) => c == token)) {
+        score = 4;
+      } else if (colorsLower.any((c) => c.startsWith(token))) {
+        score = 3;
+      } else if (aliases.any((a) => colorsLower.contains(a))) {
+        score = 2;
+      } else if (sizeCompact.contains(tokenCompact) ||
+          sizeLabel.contains(token)) {
+        score = 3;
+      }
+      if (score == 0) return 0;
+      total += score;
+    }
+    return total;
   }
+
+  /// Matches every whitespace-separated token against name, category,
+  /// orientation, size, and hidden color keywords.
+  bool matchesQuery(String rawQuery) => searchScore(rawQuery) > 0;
+}
+
+/// Filters and ranks [source] templates by relevance to [query].
+List<TemplateItem> searchTemplates(
+  Iterable<TemplateItem> source,
+  String query, {
+  String? category,
+}) {
+  final matches = <(TemplateItem item, int score)>[];
+  for (final t in source) {
+    if (category != null && category != 'All' && t.category != category) {
+      continue;
+    }
+    final score = t.searchScore(query);
+    if (score > 0) matches.add((t, score));
+  }
+  matches.sort((a, b) => b.$2.compareTo(a.$2));
+  return [for (final m in matches) m.$1];
 }
 
 IconData categoryIcon(String category) => switch (category) {

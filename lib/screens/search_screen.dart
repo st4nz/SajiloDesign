@@ -70,15 +70,11 @@ class _SearchScreenState extends State<SearchScreen> {
     ...{...templateCategories, for (final t in templates) t.category},
   ];
 
-  Map<String, List<TemplateItem>> get _groupedResults {
-    final q = _query.trim().toLowerCase();
-    final activeCategory = _activeCategory;
-    final filtered = templates.where((t) {
-      final matchQuery = t.matchesQuery(q);
-      final matchCat = activeCategory == 'All' || t.category == activeCategory;
-      return matchQuery && matchCat;
-    });
+  List<TemplateItem> get _rankedResults =>
+      searchTemplates(templates, _query, category: _activeCategory);
 
+  Map<String, List<TemplateItem>> get _groupedResults {
+    final filtered = _rankedResults;
     final grouped = <String, List<TemplateItem>>{};
     for (final cat in _categories) {
       final items = filtered.where((t) => t.category == cat).toList();
@@ -91,7 +87,9 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final activeCategory = _activeCategory;
-    final grouped = _groupedResults;
+    final isSearching = _query.trim().isNotEmpty;
+    final ranked = isSearching ? _rankedResults : const <TemplateItem>[];
+    final grouped = isSearching ? const <String, List<TemplateItem>>{} : _groupedResults;
 
     return SafeArea(
       bottom: false,
@@ -185,21 +183,49 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
                 const SizedBox(height: 22),
 
-                // Category sections with horizontally scrollable template rails.
-                if (grouped.isEmpty)
+                // Ranked grid when searching; category carousels when browsing.
+                if (isSearching ? ranked.isEmpty : grouped.isEmpty)
                   EmptyStateView(
-                    imageAsset: _query.trim().isNotEmpty
+                    imageAsset: isSearching
                         ? 'assets/empty/search.png'
                         : 'assets/empty/templates.png',
-                    title: _query.trim().isNotEmpty
+                    title: isSearching
                         ? 'No templates match "${_query.trim()}".'
                         : activeCategory == 'All'
                         ? 'No templates yet.'
                         : 'No $activeCategory templates yet.',
-                    message: _query.trim().isNotEmpty
-                        ? 'Try a different keyword or category.'
+                    message: isSearching
+                        ? 'Try a color, style, size, or category.'
                         : 'New layouts for this category will appear here.',
                     compact: true,
+                  )
+                else if (isSearching)
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: ranked.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 0.78,
+                        ),
+                    itemBuilder: (context, i) {
+                      final template = ranked[i];
+                      final onToggle = widget.onToggleFavoriteTemplate;
+                      return _TemplateCard(
+                        width: null,
+                        template: template,
+                        onTap: () => widget.onUseTemplate(template),
+                        isFavorite: widget.favoriteTemplateKeys.contains(
+                          template.key,
+                        ),
+                        onToggleFavorite: onToggle == null
+                            ? null
+                            : () => onToggle(template),
+                      );
+                    },
                   )
                 else
                   for (final entry in grouped.entries) ...[
@@ -527,16 +553,18 @@ class _TemplateCard extends StatelessWidget {
     required this.onTap,
     this.isFavorite = false,
     this.onToggleFavorite,
+    this.width = 156,
   });
   final TemplateItem template;
   final VoidCallback onTap;
   final bool isFavorite;
   final VoidCallback? onToggleFavorite;
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 156,
+      width: width,
       child: Stack(
         fit: StackFit.expand,
         children: [

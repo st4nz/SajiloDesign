@@ -94,9 +94,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final allSaved = templates
         .where((t) => widget.favoriteTemplateKeys.contains(t.key))
         .toList();
-    final filteredSaved = q.isEmpty
-        ? allSaved
-        : allSaved.where((t) => t.matchesQuery(q)).toList();
+    final filteredSaved = q.isEmpty ? allSaved : searchTemplates(allSaved, q);
     final hasAnyContent = recentDrafts.isNotEmpty || allSaved.isNotEmpty;
 
     return SafeArea(

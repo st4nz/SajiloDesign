@@ -9,7 +9,7 @@ import '../services/template_suggestions.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/draft_options_sheet.dart';
 import '../widgets/edited_time_text.dart';
-import '../widgets/glass_surface.dart';
+import '../widgets/empty_state_view.dart';
 import '../widgets/template_options_sheet.dart';
 import '../widgets/template_preview.dart';
 
@@ -57,10 +57,26 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _scrollCtrl = ScrollController();
+  final _searchCtrl = TextEditingController();
+  final _searchFocus = FocusNode();
+  String _query = '';
+
+  Future<void> _jumpToSearch() async {
+    if (_scrollCtrl.hasClients && _scrollCtrl.offset > 0) {
+      await _scrollCtrl.animateTo(
+        0,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+    if (mounted) _searchFocus.requestFocus();
+  }
 
   @override
   void dispose() {
     _scrollCtrl.dispose();
+    _searchCtrl.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -82,6 +98,19 @@ class _HomeScreenState extends State<HomeScreen> {
     final onOpenCategory = widget.onOpenCategory;
     final recentDrafts = [...drafts]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final trimmedQuery = _query.trim();
+    final isSearching = trimmedQuery.isNotEmpty;
+    final matchedDrafts = isSearching
+        ? recentDrafts.where((d) {
+            final q = trimmedQuery.toLowerCase();
+            return d.title.toLowerCase().contains(q) ||
+                d.sizeLabel.contains(q) ||
+                (d.category?.toLowerCase().contains(q) ?? false);
+          }).toList()
+        : const <Draft>[];
+    final matchedTemplates = isSearching
+        ? searchTemplates(templates, trimmedQuery)
+        : const <TemplateItem>[];
     final suggested = TemplateSuggestions.ranked(templates, recentDrafts);
     final suggestionReason = TemplateSuggestions.reason(recentDrafts);
 
@@ -98,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
             delegate: _HomeHeaderDelegate(
               theme: theme,
               scrollController: _scrollCtrl,
-              onSearchTap: onOpenTemplates,
+              onSearchTap: _jumpToSearch,
             ),
           ),
           SliverPadding(
@@ -136,37 +165,166 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 18),
 
-                // Solid-glass search bar jumping straight to Templates.
-                GestureDetector(
-                  onTap: onOpenTemplates,
-                  child: GlassSurface(
-                    borderRadius: 18,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
+                // Live inline search across both drafts and templates.
+                Container(
+                  key: const ValueKey('home_search_bar'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: Colors.black.withValues(alpha: 0.06),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          LucideIcons.search,
-                          size: 19,
-                          color: theme.colorScheme.onSurfaceVariant,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        LucideIcons.search,
+                        size: 19,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchCtrl,
+                          focusNode: _searchFocus,
+                          textInputAction: TextInputAction.search,
+                          onChanged: (v) => setState(() => _query = v),
+                          onTapOutside: (_) =>
+                              FocusScope.of(context).unfocus(),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Search templates & drafts',
+                            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            filled: false,
+                            isDense: true,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                            ),
+                          ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Search News & Sports templates',
-                            style: theme.textTheme.bodyMedium?.copyWith(
+                      ),
+                      if (_query.isNotEmpty)
+                        GestureDetector(
+                          onTap: () {
+                            _searchCtrl.clear();
+                            setState(() => _query = '');
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(
+                              LucideIcons.x,
+                              size: 18,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 26),
 
+                if (isSearching) ...[
+                  if (matchedDrafts.isEmpty && matchedTemplates.isEmpty)
+                    EmptyStateView(
+                      imageAsset: 'assets/empty/search.png',
+                      title: 'No results for "$trimmedQuery".',
+                      message: 'Try a color, style, size, or category.',
+                      compact: true,
+                    )
+                  else ...[
+                    if (matchedDrafts.isNotEmpty) ...[
+                      Text(
+                        'Drafts',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 178,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: matchedDrafts.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 14),
+                          itemBuilder: (context, i) {
+                            final draft = matchedDrafts[i];
+                            return _RecentDraftTile(
+                              draft: draft,
+                              onTap: () => onOpenDraft(draft),
+                              onRename: onRenameDraft != null
+                                  ? (next) => onRenameDraft(draft, next)
+                                  : null,
+                              onDownload: onDownloadDraft != null
+                                  ? () => onDownloadDraft(draft)
+                                  : null,
+                              onDuplicate: onDuplicateDraft != null
+                                  ? () => onDuplicateDraft(draft)
+                                  : null,
+                              onDelete: onDeleteDraft != null
+                                  ? () => onDeleteDraft(draft)
+                                  : null,
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                    if (matchedTemplates.isNotEmpty) ...[
+                      Text(
+                        'Templates',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: matchedTemplates.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 14,
+                              mainAxisSpacing: 14,
+                              childAspectRatio: 0.78,
+                            ),
+                        itemBuilder: (context, i) {
+                          final template = matchedTemplates[i];
+                          final onToggle = widget.onToggleFavoriteTemplate;
+                          return _SuggestedTemplateCard(
+                            width: null,
+                            template: template,
+                            onTap: () => onUseTemplate(template),
+                            isFavorite: widget.favoriteTemplateKeys.contains(
+                              template.key,
+                            ),
+                            onToggleFavorite: onToggle == null
+                                ? null
+                                : () => onToggle(template),
+                          );
+                        },
+                      ),
+                    ],
+                  ],
+                ] else ...[
                 // 1. Recently opened strip or Start creating hero.
                 if (recentDrafts.isNotEmpty) ...[
                   _SectionHeader(
@@ -317,6 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                 ),
+                ],
               ]),
             ),
           ),

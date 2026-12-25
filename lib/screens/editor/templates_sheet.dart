@@ -34,13 +34,7 @@ class TemplatesSheetState extends State<TemplatesSheet> {
   @override
   Widget build(BuildContext context) {
     final q = _query.text.trim().toLowerCase();
-    final filtered = templates
-        .where(
-          (t) =>
-              t.matchesQuery(q) &&
-              (_category == null || t.category == _category),
-        )
-        .toList();
+    final filtered = searchTemplates(templates, q, category: _category);
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.68,
       child: Column(

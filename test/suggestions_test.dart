@@ -185,5 +185,17 @@ void main() {
 
     final resume = templates.firstWhere((t) => t.category == 'Resume');
     expect(resume.matchesQuery('monochrome'), isTrue);
+    expect(resume.matchesQuery('gray a4'), isTrue);
+
+    final landscape = searchTemplates(templates, 'landscape');
+    expect(landscape.length, greaterThanOrEqualTo(2));
+    expect(landscape.every((t) => t.width > t.height), isTrue);
+
+    final sized = searchTemplates(templates, '1200x634');
+    expect(sized.single.key, 'News::News Template 6');
+
+    final newsRanked = searchTemplates(templates, 'news');
+    // Name matches rank ahead of category-only matches.
+    expect(newsRanked.first.name.toLowerCase(), contains('news'));
   });
 }

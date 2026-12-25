@@ -302,17 +302,19 @@ class _SuggestedTemplateCard extends StatelessWidget {
     required this.onTap,
     this.isFavorite = false,
     this.onToggleFavorite,
+    this.width = 156,
   });
 
   final TemplateItem template;
   final VoidCallback onTap;
   final bool isFavorite;
   final VoidCallback? onToggleFavorite;
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 156,
+      width: width,
       child: Stack(
         fit: StackFit.expand,
         children: [
