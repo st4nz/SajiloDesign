@@ -220,13 +220,12 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   void _restoreVersion(Draft version) {
     _pushHistory();
     _applyState(() {
+      final restoredPages = version.pages.map((p) => p.copy()).toList();
+      _pages = restoredPages.isEmpty ? [CanvasPage()] : restoredPages;
       _draft = version.copyWith(updatedAt: DateTime.now());
-      _background = version.backgroundColor;
-      _backgroundGradientEnd = version.backgroundGradientEnd;
-      _backgroundImagePath = version.backgroundImagePath;
-      _selectedIds.clear();
-      _cropId = null;
+      _loadPageIntoActive(0);
     });
+    _canvasTick.value++;
     _save();
   }
 
