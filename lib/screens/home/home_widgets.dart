@@ -286,10 +286,17 @@ class _RecentDraftTile extends StatelessWidget {
 }
 
 class _SuggestedTemplateCard extends StatelessWidget {
-  const _SuggestedTemplateCard({required this.template, required this.onTap});
+  const _SuggestedTemplateCard({
+    required this.template,
+    required this.onTap,
+    this.isFavorite = false,
+    this.onToggleFavorite,
+  });
 
   final TemplateItem template;
   final VoidCallback onTap;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -302,22 +309,36 @@ class _SuggestedTemplateCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: .07),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+              child: Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: .07),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: TemplatePreview(
-                  template: template,
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                    child: TemplatePreview(
+                      template: template,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  if (onToggleFavorite != null)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: FavoriteTemplateButton(
+                        isFavorite: isFavorite,
+                        onTap: onToggleFavorite!,
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 9),

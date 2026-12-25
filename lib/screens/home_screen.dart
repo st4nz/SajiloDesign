@@ -8,6 +8,7 @@ import '../models/draft.dart';
 import '../services/template_suggestions.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/draft_options_sheet.dart';
+import '../widgets/favorite_template_button.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
@@ -27,6 +28,8 @@ class HomeScreen extends StatefulWidget {
     this.onDownloadDraft,
     this.onDuplicateDraft,
     this.onDeleteDraft,
+    this.favoriteTemplateKeys = const {},
+    this.onToggleFavoriteTemplate,
   });
 
   final List<Draft> drafts;
@@ -35,6 +38,8 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<Draft>? onDownloadDraft;
   final ValueChanged<Draft>? onDuplicateDraft;
   final ValueChanged<Draft>? onDeleteDraft;
+  final Set<String> favoriteTemplateKeys;
+  final ValueChanged<TemplateItem>? onToggleFavoriteTemplate;
   final VoidCallback onOpenDrafts;
   final VoidCallback onCreate;
   final ValueChanged<CanvasPreset> onCreatePreset;
@@ -252,10 +257,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       scrollDirection: Axis.horizontal,
                       itemCount: suggested.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 14),
-                      itemBuilder: (context, index) => _SuggestedTemplateCard(
-                        template: suggested[index],
-                        onTap: () => onUseTemplate(suggested[index]),
-                      ),
+                      itemBuilder: (context, index) {
+                        final template = suggested[index];
+                        final onToggle = widget.onToggleFavoriteTemplate;
+                        return _SuggestedTemplateCard(
+                          template: template,
+                          onTap: () => onUseTemplate(template),
+                          isFavorite: widget.favoriteTemplateKeys.contains(
+                            template.key,
+                          ),
+                          onToggleFavorite: onToggle == null
+                              ? null
+                              : () => onToggle(template),
+                        );
+                      },
                     ),
                   ),
                 const SizedBox(height: 26),

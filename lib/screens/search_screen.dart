@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../data/catalog.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/favorite_template_button.dart';
 import '../widgets/template_preview.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -14,11 +15,15 @@ class SearchScreen extends StatefulWidget {
     required this.onUseTemplate,
     this.selectedCategory,
     this.onCategoryChanged,
+    this.favoriteTemplateKeys = const {},
+    this.onToggleFavoriteTemplate,
   });
 
   final ValueChanged<TemplateItem> onUseTemplate;
   final String? selectedCategory;
   final ValueChanged<String>? onCategoryChanged;
+  final Set<String> favoriteTemplateKeys;
+  final ValueChanged<TemplateItem>? onToggleFavoriteTemplate;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -216,12 +221,22 @@ class _SearchScreenState extends State<SearchScreen> {
                         physics: const BouncingScrollPhysics(),
                         itemCount: entry.value.length,
                         separatorBuilder: (_, _) => const SizedBox(width: 14),
-                        itemBuilder: (context, i) => _PressScale(
-                          child: _TemplateCard(
-                            template: entry.value[i],
-                            onTap: () => widget.onUseTemplate(entry.value[i]),
-                          ),
-                        ),
+                        itemBuilder: (context, i) {
+                          final template = entry.value[i];
+                          final onToggle = widget.onToggleFavoriteTemplate;
+                          return _PressScale(
+                            child: _TemplateCard(
+                              template: template,
+                              onTap: () => widget.onUseTemplate(template),
+                              isFavorite: widget.favoriteTemplateKeys.contains(
+                                template.key,
+                              ),
+                              onToggleFavorite: onToggle == null
+                                  ? null
+                                  : () => onToggle(template),
+                            ),
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(height: 26),
@@ -513,9 +528,16 @@ class _PressScaleState extends State<_PressScale> {
 }
 
 class _TemplateCard extends StatelessWidget {
-  const _TemplateCard({required this.template, required this.onTap});
+  const _TemplateCard({
+    required this.template,
+    required this.onTap,
+    this.isFavorite = false,
+    this.onToggleFavorite,
+  });
   final TemplateItem template;
   final VoidCallback onTap;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -528,22 +550,36 @@ class _TemplateCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: .07),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+              child: Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: .07),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: TemplatePreview(
-                  template: template,
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                    child: TemplatePreview(
+                      template: template,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  if (onToggleFavorite != null)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: FavoriteTemplateButton(
+                        isFavorite: isFavorite,
+                        onTap: onToggleFavorite!,
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 9),

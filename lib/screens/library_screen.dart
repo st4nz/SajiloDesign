@@ -3,9 +3,11 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../data/catalog.dart';
 import '../models/draft.dart';
 import '../widgets/draft_options_sheet.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/favorite_template_button.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 
@@ -18,6 +20,9 @@ class LibraryScreen extends StatefulWidget {
     required this.onDelete,
     this.onDownload,
     this.onDuplicate,
+    this.favoriteTemplateKeys = const {},
+    this.onUseTemplate,
+    this.onToggleFavoriteTemplate,
   });
 
   final List<Draft> drafts;
@@ -26,6 +31,9 @@ class LibraryScreen extends StatefulWidget {
   final ValueChanged<Draft> onDelete;
   final ValueChanged<Draft>? onDownload;
   final ValueChanged<Draft>? onDuplicate;
+  final Set<String> favoriteTemplateKeys;
+  final ValueChanged<TemplateItem>? onUseTemplate;
+  final ValueChanged<TemplateItem>? onToggleFavoriteTemplate;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -80,6 +88,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 d.sizeLabel.contains(q) ||
                 (d.category?.toLowerCase().contains(q) ?? false);
           }).toList();
+    final allSaved = templates
+        .where((t) => widget.favoriteTemplateKeys.contains(t.key))
+        .toList();
+    final filteredSaved = q.isEmpty
+        ? allSaved
+        : allSaved.where((t) {
+            return t.name.toLowerCase().contains(q) ||
+                t.category.toLowerCase().contains(q) ||
+                t.sizeLabel.contains(q);
+          }).toList();
+    final hasAnyContent = recentDrafts.isNotEmpty || allSaved.isNotEmpty;
 
     return SafeArea(
       bottom: false,
@@ -104,34 +123,132 @@ class _LibraryScreenState extends State<LibraryScreen> {
               onSearchTap: _jumpToSearch,
             ),
           ),
-          if (recentDrafts.isEmpty)
+          if (!hasAnyContent)
             SliverFillRemaining(
               hasScrollBody: false,
               child: _Empty(onCreate: widget.onCreate),
             )
+          else if (filtered.isEmpty && filteredSaved.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyStateView(
+                imageAsset: 'assets/empty/search.png',
+                title: 'No items match "${_query.trim()}".',
+                message: 'Try a different keyword or size.',
+                compact: true,
+              ),
+            )
           else ...[
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-              sliver: SliverToBoxAdapter(
-                child: Text(
-                  'Recents',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+            if (filteredSaved.isNotEmpty) ...[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                sliver: SliverToBoxAdapter(
+                  child: Text(
+                    'Saved templates',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-            ),
-            if (filtered.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: EmptyStateView(
-                  imageAsset: 'assets/empty/search.png',
-                  title: 'No drafts match "${_query.trim()}".',
-                  message: 'Try a different keyword or size.',
-                  compact: true,
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 248,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: filteredSaved.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 14),
+                    itemBuilder: (context, i) {
+                      final template = filteredSaved[i];
+                      final onUse = widget.onUseTemplate;
+                      final onToggle = widget.onToggleFavoriteTemplate;
+                      return GestureDetector(
+                        onTap: onUse == null ? null : () => onUse(template),
+                        child: SizedBox(
+                          width: 156,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Stack(
+                                  children: [
+                                    Container(
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(16),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: .07,
+                                            ),
+                                            blurRadius: 14,
+                                            offset: const Offset(0, 6),
+                                          ),
+                                        ],
+                                      ),
+                                      child: TemplatePreview(
+                                        template: template,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                    ),
+                                    if (onToggle != null)
+                                      Positioned(
+                                        top: 8,
+                                        right: 8,
+                                        child: FavoriteTemplateButton(
+                                          isFavorite: true,
+                                          onTap: () => onToggle(template),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 9),
+                              Text(
+                                template.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                '${template.category} · ${template.sizeLabel}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              )
-            else
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(height: filtered.isNotEmpty ? 22 : 112),
+              ),
+            ],
+            if (filtered.isNotEmpty) ...[
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  filteredSaved.isNotEmpty ? 0 : 10,
+                  20,
+                  12,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Text(
+                    'Recents',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
                 sliver: SliverGrid(
@@ -157,6 +274,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   }, childCount: filtered.length),
                 ),
               ),
+            ],
           ],
         ],
       ),

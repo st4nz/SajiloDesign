@@ -36,6 +36,8 @@ class TemplateItem {
   final List<EditorElement> Function(double w, double h, String Function() id)?
   buildElements;
 
+  String get key => '$category::$name';
+
   String get sizeLabel => '$width × $height';
 
   IconData get icon => categoryIcon(category);

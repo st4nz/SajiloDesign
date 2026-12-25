@@ -19,6 +19,7 @@ import 'screens/splash_screen.dart';
 import 'services/canvas_exporter.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
+import 'services/template_favorites_store.dart';
 import 'services/trash_store.dart';
 import 'widgets/camera_roll_sheet.dart';
 import 'widgets/glass_surface.dart';
@@ -277,12 +278,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   String _templatesCategory = 'All';
   List<Draft> _drafts = const [];
   List<Draft> _trash = const [];
+  Set<String> _favoriteTemplateKeys = const {};
 
   @override
   void initState() {
     super.initState();
     _loadDrafts();
     _loadTrash();
+    _loadFavorites();
     unawaited(FontStore.loadAll());
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -315,6 +318,21 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final trash = await TrashStore.load();
     if (!mounted) return;
     setState(() => _trash = trash);
+  }
+
+  Future<void> _loadFavorites() async {
+    final keys = await TemplateFavoritesStore.load();
+    if (!mounted) return;
+    setState(() => _favoriteTemplateKeys = keys);
+  }
+
+  Future<void> _toggleFavoriteTemplate(TemplateItem template) async {
+    final next = await TemplateFavoritesStore.toggle(
+      _favoriteTemplateKeys,
+      template.key,
+    );
+    if (!mounted) return;
+    setState(() => _favoriteTemplateKeys = next);
   }
 
   Future<void> _createDesign({
@@ -636,6 +654,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           children: [
             HomeScreen(
               drafts: _drafts,
+              favoriteTemplateKeys: _favoriteTemplateKeys,
+              onToggleFavoriteTemplate: (template) =>
+                  unawaited(_toggleFavoriteTemplate(template)),
               onUseTemplate: (template) => unawaited(
                 _createDesign(
                   title: template.name,
@@ -670,6 +691,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               selectedCategory: _templatesCategory,
               onCategoryChanged: (category) =>
                   setState(() => _templatesCategory = category),
+              favoriteTemplateKeys: _favoriteTemplateKeys,
+              onToggleFavoriteTemplate: (template) =>
+                  unawaited(_toggleFavoriteTemplate(template)),
               onUseTemplate: (template) => unawaited(
                 _createDesign(
                   title: template.name,
@@ -681,6 +705,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             ),
             LibraryScreen(
               drafts: _drafts,
+              favoriteTemplateKeys: _favoriteTemplateKeys,
+              onToggleFavoriteTemplate: (template) =>
+                  unawaited(_toggleFavoriteTemplate(template)),
+              onUseTemplate: (template) => unawaited(
+                _createDesign(
+                  title: template.name,
+                  width: template.width,
+                  height: template.height,
+                  template: template,
+                ),
+              ),
               onCreate: _openCameraRoll,
               onOpen: (draft) => unawaited(_openDraft(draft)),
               onDownload: (draft) => unawaited(_downloadDraft(draft)),
