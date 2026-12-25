@@ -99,13 +99,25 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Saved templates'), findsOneWidget);
+      expect(find.text(saved.name), findsNothing);
+      expect(
+        find.text('${saved.category} · ${saved.sizeLabel}'),
+        findsNothing,
+      );
+
+      await tester.tap(find.byTooltip('Template options'));
+      await tester.pumpAndSettle();
       expect(find.text(saved.name), findsOneWidget);
+      expect(find.text('Saved to favorites'), findsOneWidget);
 
-      await tester.tap(find.text(saved.name));
-      expect(opened?.key, saved.key);
-
-      await tester.tap(find.byTooltip('Remove from favorites'));
+      await tester.tap(find.text('Saved to favorites'));
+      await tester.pumpAndSettle();
       expect(toggled?.key, saved.key);
+      expect(find.text('Save to favorites'), findsOneWidget);
+
+      await tester.tap(find.text('Customize this template'));
+      await tester.pumpAndSettle();
+      expect(opened?.key, saved.key);
     },
   );
 }

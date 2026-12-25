@@ -7,8 +7,8 @@ import '../data/catalog.dart';
 import '../models/draft.dart';
 import '../widgets/draft_options_sheet.dart';
 import '../widgets/empty_state_view.dart';
-import '../widgets/favorite_template_button.dart';
 import '../widgets/glass_surface.dart';
+import '../widgets/template_options_sheet.dart';
 import '../widgets/template_preview.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -153,7 +153,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 248,
+                  height: 198,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     scrollDirection: Axis.horizontal,
@@ -164,64 +164,53 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       final template = filteredSaved[i];
                       final onUse = widget.onUseTemplate;
                       final onToggle = widget.onToggleFavoriteTemplate;
-                      return GestureDetector(
-                        onTap: onUse == null ? null : () => onUse(template),
-                        child: SizedBox(
-                          width: 156,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Stack(
-                                  children: [
-                                    Container(
-                                      width: double.infinity,
-                                      height: double.infinity,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(16),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(
-                                              alpha: .07,
-                                            ),
-                                            blurRadius: 14,
-                                            offset: const Offset(0, 6),
-                                          ),
-                                        ],
+                      return SizedBox(
+                        width: 156,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            GestureDetector(
+                              onTap: onUse == null
+                                  ? null
+                                  : () => onUse(template),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: Colors.black.withValues(alpha: .06),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: .07,
                                       ),
-                                      child: TemplatePreview(
-                                        template: template,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 6),
                                     ),
-                                    if (onToggle != null)
-                                      Positioned(
-                                        top: 8,
-                                        right: 8,
-                                        child: FavoriteTemplateButton(
-                                          isFavorite: true,
-                                          onTap: () => onToggle(template),
-                                        ),
-                                      ),
                                   ],
                                 ),
+                                child: TemplatePreview(
+                                  template: template,
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
                               ),
-                              const SizedBox(height: 9),
-                              Text(
-                                template.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleSmall,
+                            ),
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: TemplateOptionsButton(
+                                onTap: () => showTemplateOptionsSheet(
+                                  context,
+                                  template: template,
+                                  isFavorite: true,
+                                  onUseTemplate: () => onUse?.call(template),
+                                  onToggleFavorite: onToggle == null
+                                      ? null
+                                      : () => onToggle(template),
+                                ),
                               ),
-                              const SizedBox(height: 1),
-                              Text(
-                                '${template.category} · ${template.sizeLabel}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       );
                     },
