@@ -698,32 +698,33 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         bottomBar: GlassTabBar.bottom(
           selectedIndex: _tab,
           onTabSelected: (index) => setState(() => _tab = index),
+          iconSize: 21,
           tabs: const [
             GlassTab(
               icon: Icon(PhosphorIconsRegular.house),
-              activeIcon: Icon(PhosphorIconsBold.house),
+              activeIcon: Icon(PhosphorIconsRegular.house),
               label: 'Home',
             ),
             GlassTab(
               icon: Icon(PhosphorIconsRegular.squaresFour),
-              activeIcon: Icon(PhosphorIconsBold.squaresFour),
+              activeIcon: Icon(PhosphorIconsRegular.squaresFour),
               label: 'Templates',
             ),
             GlassTab(
               icon: Icon(PhosphorIconsRegular.images),
-              activeIcon: Icon(PhosphorIconsBold.images),
+              activeIcon: Icon(PhosphorIconsRegular.images),
               label: 'Library',
             ),
             GlassTab(
-              icon: Icon(Icons.more_horiz_rounded),
-              activeIcon: Icon(Icons.more_horiz_rounded),
+              icon: Icon(Icons.more_horiz),
+              activeIcon: Icon(Icons.more_horiz),
               label: 'More',
             ),
           ],
           selectedIconColor: Theme.of(context).colorScheme.onSurface,
           selectedLabelColor: Theme.of(context).colorScheme.onSurface,
           extraButton: GlassTabBarExtraButton(
-            icon: const Icon(PhosphorIconsBold.plus),
+            icon: const Icon(PhosphorIconsRegular.plus, size: 22),
             iconColor: Theme.of(context).colorScheme.onSurface,
             label: 'Create',
             onTap: () => unawaited(_openCameraRoll()),

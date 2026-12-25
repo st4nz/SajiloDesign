@@ -65,7 +65,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsBold.plus),
+        matching: find.byIcon(PhosphorIconsRegular.plus),
       ),
       findsOneWidget,
     );
@@ -116,7 +116,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(GlassTabBar),
-        matching: find.byIcon(PhosphorIconsBold.plus),
+        matching: find.byIcon(PhosphorIconsRegular.plus),
       ),
     );
     await tester.pumpAndSettle();
