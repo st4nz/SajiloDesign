@@ -542,7 +542,11 @@ class _QuickSizeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final meta = switch (index) {
-      0 => (const Color(0xFFFDF2F2), 'assets/sizes/post.jpg', 'Post'),
+      0 => (
+        const Color(0xFFFDF2F8),
+        'assets/sizes/instagram_post.jpg',
+        'IG Post',
+      ),
       1 => (const Color(0xFFFDF2F8), 'assets/sizes/story.jpg', 'Story'),
       2 => (const Color(0xFFFFFBEB), 'assets/sizes/poster.jpg', 'Poster'),
       3 => (const Color(0xFFEFF6FF), 'assets/sizes/slides.jpg', 'Slides'),
@@ -605,6 +609,77 @@ class _QuickSizeChip extends StatelessWidget {
             const SizedBox(height: 1),
             Text(
               preset.sizeLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                height: 1.2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CustomSizeChip extends StatelessWidget {
+  const _CustomSizeChip({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 90,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 90,
+              height: 90,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F3FF),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: const Color(0xFF7C3AED).withValues(alpha: .16),
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Center(
+                child: Icon(
+                  LucideIcons.expand,
+                  size: 30,
+                  color: Color(0xFF6D28D9),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Custom',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              'px · in · cm · mm',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,

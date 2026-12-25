@@ -23,6 +23,7 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenDrafts,
     required this.onCreate,
     required this.onCreatePreset,
+    this.onCreateCustom,
     required this.onOpenTemplates,
     required this.onOpenCategory,
     this.onDownloadDraft,
@@ -43,6 +44,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onOpenDrafts;
   final VoidCallback onCreate;
   final ValueChanged<CanvasPreset> onCreatePreset;
+  final VoidCallback? onCreateCustom;
   final VoidCallback onOpenTemplates;
   final ValueChanged<String> onOpenCategory;
 
@@ -71,6 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final onOpenDrafts = widget.onOpenDrafts;
     final onCreate = widget.onCreate;
     final onCreatePreset = widget.onCreatePreset;
+    final onCreateCustom = widget.onCreateCustom;
     final onOpenTemplates = widget.onOpenTemplates;
     final onOpenCategory = widget.onOpenCategory;
     final recentDrafts = [...drafts]
@@ -212,13 +215,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 136,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    itemCount: canvasPresets.length,
+                    itemCount:
+                        canvasPresets.length + (onCreateCustom != null ? 1 : 0),
                     separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (context, i) => _QuickSizeChip(
-                      preset: canvasPresets[i],
-                      index: i,
-                      onTap: () => onCreatePreset(canvasPresets[i]),
-                    ),
+                    itemBuilder: (context, i) {
+                      if (i == canvasPresets.length) {
+                        return _CustomSizeChip(onTap: onCreateCustom!);
+                      }
+                      return _QuickSizeChip(
+                        preset: canvasPresets[i],
+                        index: i,
+                        onTap: () => onCreatePreset(canvasPresets[i]),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: 26),

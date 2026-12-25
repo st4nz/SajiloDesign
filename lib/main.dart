@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -454,7 +455,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               GlassListTile(
                 leading: const Icon(LucideIcons.expand),
                 title: const Text('Custom size'),
-                subtitle: const Text('Enter width × height in px'),
+                subtitle: const Text('Width × height in px, in, cm, mm'),
                 trailing: GlassListTile.chevron,
                 onTap: () {
                   Navigator.of(context).pop();
@@ -678,6 +679,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   height: preset.height,
                 ),
               ),
+              onCreateCustom: () => unawaited(_showCustomSizeDialog()),
               onOpenTemplates: () => setState(() {
                 _templatesCategory = 'All';
                 _tab = 1;
@@ -770,6 +772,48 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 }
 
+/// Units supported by the custom canvas size dialog.
+///
+/// Physical units convert at 150 DPI, matching the built-in A4 preset
+/// (210 × 297 mm → 1240 × 1754 px).
+enum CanvasUnit {
+  px('px', 0),
+  inch('in', 2),
+  cm('cm', 2),
+  mm('mm', 1);
+
+  const CanvasUnit(this.label, this.decimals);
+
+  static const double dpi = 150.0;
+  static const int minPx = 200;
+  static const int maxPx = 4000;
+
+  final String label;
+  final int decimals;
+
+  double toPx(double value) => switch (this) {
+    CanvasUnit.px => value,
+    CanvasUnit.inch => value * dpi,
+    CanvasUnit.cm => (value / 2.54) * dpi,
+    CanvasUnit.mm => (value / 25.4) * dpi,
+  };
+
+  double fromPx(double px) => switch (this) {
+    CanvasUnit.px => px,
+    CanvasUnit.inch => px / dpi,
+    CanvasUnit.cm => (px / dpi) * 2.54,
+    CanvasUnit.mm => (px / dpi) * 25.4,
+  };
+
+  String format(double value) {
+    final fixed = value.toStringAsFixed(decimals);
+    if (decimals == 0) return fixed;
+    return fixed
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+  }
+}
+
 /// Owns its [TextEditingController]s so they outlive the dialog's exit
 /// animation (disposing right after `showDialog` returns throws when the
 /// dialog rebuilds mid-transition).
@@ -784,6 +828,13 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
   final _wCtrl = TextEditingController(text: '1080');
   final _hCtrl = TextEditingController(text: '1080');
   final _titleCtrl = TextEditingController(text: 'Custom design');
+  CanvasUnit _unit = CanvasUnit.px;
+  double _lastWPx = 1080;
+  double _lastHPx = 1080;
+
+  static final _decimalFilter = FilteringTextInputFormatter.allow(
+    RegExp(r'^\d*\.?\d*$'),
+  );
 
   @override
   void dispose() {
@@ -793,36 +844,143 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
     super.dispose();
   }
 
+  double _parsePx(String text, double fallbackPx) {
+    final parsed = double.tryParse(text.trim());
+    if (parsed == null || parsed <= 0) return fallbackPx;
+    return _unit.toPx(parsed);
+  }
+
+  void _selectUnit(CanvasUnit next) {
+    if (next == _unit) return;
+    final wPx = _parsePx(_wCtrl.text, _lastWPx);
+    final hPx = _parsePx(_hCtrl.text, _lastHPx);
+    setState(() {
+      _lastWPx = wPx;
+      _lastHPx = hPx;
+      _unit = next;
+      _wCtrl.text = next.format(next.fromPx(wPx));
+      _hCtrl.text = next.format(next.fromPx(hPx));
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final rawW = _parsePx(_wCtrl.text, _lastWPx).round();
+    final rawH = _parsePx(_hCtrl.text, _lastHPx).round();
+    final clampedW = rawW.clamp(CanvasUnit.minPx, CanvasUnit.maxPx);
+    final clampedH = rawH.clamp(CanvasUnit.minPx, CanvasUnit.maxPx);
+    final wasClamped = rawW != clampedW || rawH != clampedH;
+    final readout = wasClamped
+        ? '$clampedW × $clampedH px (clamped to ${CanvasUnit.minPx}–${CanvasUnit.maxPx} px)'
+        : _unit == CanvasUnit.px
+        ? '$clampedW × $clampedH px'
+        : '$clampedW × $clampedH px · ${CanvasUnit.dpi.round()} DPI';
+
     return AlertDialog(
       title: const Text('Custom canvas size'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
             controller: _titleCtrl,
             decoration: const InputDecoration(labelText: 'Title'),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                for (final unit in CanvasUnit.values)
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(9),
+                      onTap: () => _selectUnit(unit),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 140),
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        decoration: BoxDecoration(
+                          color: _unit == unit
+                              ? Colors.white
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(9),
+                          boxShadow: _unit == unit
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: .07),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: Text(
+                          unit.label,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: _unit == unit
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: _unit == unit
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: TextField(
                   controller: _wCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Width (px)'),
+                  inputFormatters: [_decimalFilter],
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Width (${_unit.label})',
+                  ),
+                  onChanged: (_) => setState(() {
+                    _lastWPx = _parsePx(_wCtrl.text, _lastWPx);
+                  }),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
                   controller: _hCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Height (px)'),
+                  inputFormatters: [_decimalFilter],
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Height (${_unit.label})',
+                  ),
+                  onChanged: (_) => setState(() {
+                    _lastHPx = _parsePx(_hCtrl.text, _lastHPx);
+                  }),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            readout,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: wasClamped
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -833,18 +991,10 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
         ),
         FilledButton(
           onPressed: () {
-            final w = (int.tryParse(_wCtrl.text.trim()) ?? 1080).clamp(
-              200,
-              4000,
-            );
-            final h = (int.tryParse(_hCtrl.text.trim()) ?? 1080).clamp(
-              200,
-              4000,
-            );
             final title = _titleCtrl.text.trim().isEmpty
                 ? 'Custom design'
                 : _titleCtrl.text.trim();
-            Navigator.of(context).pop((title, w, h));
+            Navigator.of(context).pop((title, clampedW, clampedH));
           },
           child: const Text('Create'),
         ),
