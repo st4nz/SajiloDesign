@@ -9,6 +9,53 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+### Added
+
+- **pages:** Redesign overview grid and require full magnetic pull to add page (4397b69)
+- **export:** Add multi-page PDF export and page selector (11c0095)
+- **editor:** Add Copy/Paste style and one-tap Tidy up alignment (db6b079)
+- **text:** Add bullet/numbered lists and one-tap effect presets (175001b)
+- **color:** Add document colors row and canvas eyedropper (15fc13e)
+- **editor:** Add font picker search, style filters, and recent fonts (b8a6dce)
+- **templates:** Add Black and White Monochrome CV resume template (04f0f98)
+- **fonts:** Add Tinos (metric-compatible Times New Roman stand-in) (c63cca6)
+- **fonts:** Bundle popular Latin fonts, display faces and script styles (23d0c71)
+- **templates:** Name the resume template for search and ellipsize names (f457dce)
+- **templates:** Add Resume Template 1 (serif single-column resume) (9571dba)
+
+### Changed
+
+- **editor:** Extract CanvasHistoryController and add unit tests (e405f82)
+- **color:** Split painters and knobs from color_picker_sheet (5d5819e)
+- **home:** Split header and cards from home_screen (1fc3a24)
+- **editor:** Split handles and renderers from element_view (1ca8e05)
+- **export:** Split settings cards and controls from export_sheet (ee6216a)
+- **more:** Split headers and sub-pages out of more_screen (4d3268e)
+- **editor:** Split actions, pages, and export/options from canvas_screen (6077144)
+- **editor:** Split selection and tool sheets from canvas_screen (35da6f4)
+- **editor:** Split canvas_screen helpers and widgets into focused files (299baf0)
+- **editor:** Drop the BG color entry from the canvas bottom bar (f06f7be)
+
+### Fixed
+
+- **nav:** Shrink bottom bar icon size and use lighter regular strokes (b505144)
+- **library:** Open gallery picker from empty state Create a design button (c64b3b4)
+
+### Performance
+
+- **library:** Cache sorted drafts to avoid re-sorting on search input (50e8f3f)
+- **preview:** Isolate preview repaints and skip opaque Opacity wrappers (ac5b114)
+- **images:** Cap decoded image widths for tiles and network photos (4639d95)
+
+### Documentation
+
+- **brain:** Sync facts and decision log with v0.5.0 and recent changes (b1b2752)
+
+### Maintenance
+
+- **preview:** Add golden snapshot test for DesignPreview shapes (a518ec7)
+- **android:** Resolve Gradle deps via GCS Maven Central mirror and cache ~/.gradle (4ab9f4e)
+
 ## [0.5.0] - 2026-12-24
 
 ### Added
