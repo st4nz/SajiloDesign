@@ -13,9 +13,8 @@ class MoreAction {
   final VoidCallback onTap;
 }
 
-/// Canva-style 'more' panel for a canvas selection: a grid of labeled
-/// actions instead of a bare row of icons. Icons stay neutral (on-surface);
-/// the theme accent is deliberately not used here.
+/// Canva-style 'more' panel for a canvas selection: a balanced 4-column grid
+/// of labeled neutral actions on a clean white surface.
 class SelectionMoreSheet extends StatelessWidget {
   const SelectionMoreSheet({super.key, required this.actions});
 
@@ -25,7 +24,9 @@ class SelectionMoreSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      type: MaterialType.transparency,
+      color: Colors.white,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -34,19 +35,31 @@ class SelectionMoreSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('More actions', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final action in actions)
-                    _MoreTile(
-                      icon: action.icon,
-                      label: action.label,
-                      onTap: action.onTap,
-                    ),
-                ],
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 14),
+                child: Text(
+                  'More actions',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF111214),
+                  ),
+                ),
+              ),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: actions.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 0.92,
+                ),
+                itemBuilder: (context, i) => _MoreTile(
+                  icon: actions[i].icon,
+                  label: actions[i].label,
+                  onTap: actions[i].onTap,
+                ),
               ),
             ],
           ),
@@ -69,30 +82,37 @@ class _MoreTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SizedBox(
-      width: 84,
-      height: 76,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 24, color: theme.colorScheme.onSurface),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3F4F6),
+                borderRadius: BorderRadius.circular(13),
               ),
-            ],
-          ),
+              child: Icon(icon, size: 21, color: const Color(0xFF111214)),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF111214),
+              ),
+            ),
+          ],
         ),
       ),
     );

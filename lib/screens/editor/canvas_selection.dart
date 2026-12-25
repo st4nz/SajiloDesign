@@ -440,6 +440,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
+      expandedColor: Colors.white,
       builder: (sheetContext) =>
           SelectionMoreSheet(actions: _selectionSheetActions(sheetContext)),
     );
@@ -606,8 +607,10 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.lockSize => MoreAction(
-              icon: PhosphorIconsRegular.lockSimple,
-              label: el!.lockAspect ? 'Unlock size' : 'Lock size',
+              icon: el!.lockAspect
+                  ? Icons.lock_open_rounded
+                  : Icons.lock_outline_rounded,
+              label: el.lockAspect ? 'Unlock size' : 'Lock size',
               onTap: () => _mutate(() {
                 el.lockAspect = !el.lockAspect;
               }),
@@ -703,8 +706,9 @@ extension _CanvasSelectionExt on _CanvasScreenState {
     if (bounds == null) return null;
     const pillWidth = 150.0;
     const pillHeight = 44.0;
-    var top = bounds.top - pillHeight - 8;
-    if (top < 4) top = bounds.bottom + 8;
+    // Clear the rotate handle (sits ~36px above the selection box).
+    var top = bounds.top - pillHeight - 44;
+    if (top < 4) top = bounds.bottom + 14;
     final left = (bounds.center.dx - pillWidth / 2)
         .clamp(4.0, math.max(4.0, canvasWidth - pillWidth - 4))
         .toDouble();

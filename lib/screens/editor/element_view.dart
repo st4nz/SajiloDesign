@@ -452,10 +452,14 @@ class ElementViewState extends State<ElementView> {
                       _handle(Alignment.topRight, s, 'topRight', w, h),
                       _handle(Alignment.bottomLeft, s, 'bottomLeft', w, h),
                       _handle(Alignment.bottomRight, s, 'bottomRight', w, h),
-                      _handle(Alignment.topCenter, s, 'topCenter', w, h),
-                      _handle(Alignment.bottomCenter, s, 'bottomCenter', w, h),
-                      _handle(Alignment.centerLeft, s, 'centerLeft', w, h),
-                      _handle(Alignment.centerRight, s, 'centerRight', w, h),
+                      if (w >= 52) ...[
+                        _handle(Alignment.topCenter, s, 'topCenter', w, h),
+                        _handle(Alignment.bottomCenter, s, 'bottomCenter', w, h),
+                      ],
+                      if (h >= 52) ...[
+                        _handle(Alignment.centerLeft, s, 'centerLeft', w, h),
+                        _handle(Alignment.centerRight, s, 'centerRight', w, h),
+                      ],
                       _rotateHandle(w),
                     ],
                     if (_sizing) _sizeBadge(e),
