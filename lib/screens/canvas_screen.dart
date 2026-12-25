@@ -76,7 +76,9 @@ class CanvasScreen extends StatefulWidget {
 }
 
 class _CanvasScreenState extends State<CanvasScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
+  static const double _elementsInitialExtent = 0.52;
+
   void _applyState(VoidCallback fn) => setState(fn);
 
   late Draft _draft;
@@ -122,6 +124,10 @@ class _CanvasScreenState extends State<CanvasScreen>
   bool _strokeColorStripVisible = false;
   EditorElement? _copiedStyle;
   DraggableScrollableController? _elementsSheetController;
+  late final AnimationController _sheetInsetAnim;
+  double _sheetInsetFrom = 0;
+  double _sheetInsetTo = 0;
+  final ValueNotifier<double> _sheetInsetFraction = ValueNotifier<double>(0);
 
   /// Sheet fraction below which the elements panel counts as dismissed;
   /// recomputed from the available canvas height on each build.
@@ -130,6 +136,18 @@ class _CanvasScreenState extends State<CanvasScreen>
   @override
   void initState() {
     super.initState();
+    _sheetInsetAnim =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 220),
+        )..addListener(() {
+          final t = Curves.easeOutCubic.transform(_sheetInsetAnim.value);
+          _sheetInsetFraction.value = ui.lerpDouble(
+            _sheetInsetFrom,
+            _sheetInsetTo,
+            t,
+          )!;
+        });
     _pageSwipeAnim =
         AnimationController(
           vsync: this,
@@ -205,8 +223,22 @@ class _CanvasScreenState extends State<CanvasScreen>
     _zoom.dispose();
     _canvasTick.dispose();
     _pageSwipeDx.dispose();
+    _sheetInsetAnim.dispose();
+    _sheetInsetFraction.dispose();
     _elementsSheetController?.dispose();
     super.dispose();
+  }
+
+  void _animateSheetInset(double target) {
+    final clamped = target.clamp(0.0, _elementsInitialExtent).toDouble();
+    _sheetInsetFrom = _sheetInsetFraction.value;
+    _sheetInsetTo = clamped;
+    if ((_sheetInsetFrom - _sheetInsetTo).abs() < 0.001) {
+      _sheetInsetAnim.stop();
+      _sheetInsetFraction.value = _sheetInsetTo;
+      return;
+    }
+    _sheetInsetAnim.forward(from: 0);
   }
 
   void _openElementsPanel() {
@@ -216,6 +248,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     _elementsSheetController = DraggableScrollableController()
       ..addListener(_onElementsSheetExtent);
     setState(() => _activeTool = EditorTool.elements);
+    _animateSheetInset(_elementsInitialExtent);
   }
 
   /// Tap on empty canvas (Canva behavior): close the elements panel and
@@ -269,17 +302,30 @@ class _CanvasScreenState extends State<CanvasScreen>
     // Leave the controller for _openElementsPanel/dispose to clean up:
     // the sheet is still attached while this unwind is in progress.
     setState(() => _activeTool = null);
+    _animateSheetInset(0);
   }
 
   /// Collapse the panel once the user drags it below the open threshold
   /// (Canva-style swipe-to-dismiss); drags released higher snap back open.
   void _onElementsSheetExtent() {
     final controller = _elementsSheetController;
-    if (controller != null &&
-        controller.size <= _elementsMinExtent + 0.02 &&
-        mounted) {
+    if (controller == null || !controller.isAttached || !mounted) return;
+    final size = controller.size;
+    if (size <= _elementsMinExtent + 0.02) {
       _closeElementsPanel();
+      return;
     }
+    // Track drags below the resting detent so the canvas smoothly expands back;
+    // dragging upward toward full height slides over the scaled-down canvas.
+    final clamped = size.clamp(0.0, _elementsInitialExtent).toDouble();
+    if (_sheetInsetAnim.isAnimating) {
+      if (_sheetInsetTo > 0 && clamped < _sheetInsetTo - 0.01) {
+        _sheetInsetAnim.stop();
+        _sheetInsetFraction.value = clamped;
+      }
+      return;
+    }
+    _sheetInsetFraction.value = clamped;
   }
 
   List<EditorElement> get _elements => _draft.elements;
@@ -513,6 +559,9 @@ class _CanvasScreenState extends State<CanvasScreen>
       }
       return;
     }
+    if (_activeTool == EditorTool.elements) {
+      _animateSheetInset(0);
+    }
     setState(() => _activeTool = tool);
     switch (tool) {
       case EditorTool.templates:
@@ -722,27 +771,74 @@ class _CanvasScreenState extends State<CanvasScreen>
                   final maxWidth = constraints.maxWidth - 36;
                   final maxHeight = constraints.maxHeight - 160;
                   final aspect = _draft.width / _draft.height;
-                  final canvasWidth = math.min(maxWidth, maxHeight * aspect);
-                  final canvasHeight = canvasWidth / aspect;
-                  final scale = canvasWidth / _draft.width;
+                  final closedCanvasWidth = math.min(
+                    maxWidth,
+                    maxHeight * aspect,
+                  );
+                  final closedCanvasHeight = closedCanvasWidth / aspect;
                   return Column(
                     children: [
                       Expanded(
                         child: ClipRect(
                           child: LayoutBuilder(
                             builder: (context, outer) {
-                              final canvasLeft =
-                                  (outer.maxWidth - canvasWidth) / 2;
-                              final canvasTop =
-                                  (outer.maxHeight - canvasHeight) / 2;
+                              final closedCanvasTop =
+                                  (outer.maxHeight - closedCanvasHeight) / 2;
+                              // Canva-style: while the inline sheet is open, fit
+                              // and center the full artboard in the visible strip
+                              // above it so tall and square canvases stay uncut.
+                              final openVisibleHeight =
+                                  outer.maxHeight *
+                                  (1 - _elementsInitialExtent);
+                              final openMaxHeight = math.max(
+                                40.0,
+                                openVisibleHeight - 28,
+                              );
+                              final openCanvasWidth = math.min(
+                                maxWidth,
+                                openMaxHeight * aspect,
+                              );
+                              final openCanvasHeight =
+                                  openCanvasWidth / aspect;
+                              final openCanvasTop =
+                                  (openVisibleHeight - openCanvasHeight) / 2;
                               final designSize = Size(
                                 _draft.width.toDouble(),
                                 _draft.height.toDouble(),
                               );
-                              final origin = Offset(canvasLeft, canvasTop);
                               return Stack(
                                 children: [
-                                  InteractiveViewer(
+                                  Positioned.fill(
+                                    child: ValueListenableBuilder<double>(
+                                      valueListenable: _sheetInsetFraction,
+                                      builder: (context, insetFraction, _) {
+                                        final t =
+                                            (insetFraction /
+                                                    _elementsInitialExtent)
+                                                .clamp(0.0, 1.0);
+                                        final canvasWidth = ui.lerpDouble(
+                                          closedCanvasWidth,
+                                          openCanvasWidth,
+                                          t,
+                                        )!;
+                                        final canvasHeight =
+                                            canvasWidth / aspect;
+                                        final scale =
+                                            canvasWidth / _draft.width;
+                                        final canvasLeft =
+                                            (outer.maxWidth - canvasWidth) / 2;
+                                        final canvasTop = ui.lerpDouble(
+                                          closedCanvasTop,
+                                          openCanvasTop,
+                                          t,
+                                        )!;
+                                        final origin = Offset(
+                                          canvasLeft,
+                                          canvasTop,
+                                        );
+                                        return Stack(
+                                          children: [
+                                            InteractiveViewer(
                                     transformationController: _zoom,
                                     minScale: 0.6,
                                     maxScale: 4,
@@ -1483,6 +1579,11 @@ class _CanvasScreenState extends State<CanvasScreen>
                                       );
                                     },
                                   ),
+                                          ],
+                                        );
+                                      },
+                                    ),
+                                  ),
                                   // Canva-style page dots + count floating below the
                                   // canvas behind open panels (no layout height cost).
                                   Positioned(
@@ -1568,11 +1669,14 @@ class _CanvasScreenState extends State<CanvasScreen>
                                           return DraggableScrollableSheet(
                                             controller:
                                                 _elementsSheetController,
-                                            initialChildSize: 0.6,
+                                            initialChildSize:
+                                                _elementsInitialExtent,
                                             minChildSize: _elementsMinExtent,
                                             maxChildSize: 1,
                                             snap: true,
-                                            snapSizes: const [0.6],
+                                            snapSizes: const [
+                                              _elementsInitialExtent,
+                                            ],
                                             builder: (context, scrollController) => Container(
                                               decoration: BoxDecoration(
                                                 color: Colors.white,
@@ -1649,7 +1753,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                         // dismissed, half, or full.
                                                         final detents = [
                                                           _elementsMinExtent,
-                                                          0.6,
+                                                          _elementsInitialExtent,
                                                           1.0,
                                                         ];
                                                         final nearest = detents.reduce(

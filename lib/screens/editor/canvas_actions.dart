@@ -80,6 +80,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       }
       _draft = _draft.copyWith(elements: [..._elements, ...cells]);
       _activeTool = null;
+      _animateSheetInset(0);
       _canvasSelected = false;
       _cropId = null;
       _colorStripVisible = false;

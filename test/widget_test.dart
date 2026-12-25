@@ -1253,6 +1253,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final closedRect = tester.getRect(
+      find.byKey(const ValueKey('artboard-frame')),
+    );
+
     await tester.tap(find.text('Elements'));
     await tester.pumpAndSettle();
 
@@ -1260,12 +1264,83 @@ void main() {
     expect(find.byType(EditorBottomBar), findsOneWidget);
     expect(find.text('Browse categories'), findsOneWidget);
 
-    // Tapping the Elements tool again closes the panel.
+    // Canva-style: the full artboard fits above the open sheet.
+    final openRect = tester.getRect(
+      find.byKey(const ValueKey('artboard-frame')),
+    );
+    final sheetTop = tester.getRect(find.byKey(const Key('elements_drag_handle'))).top;
+    expect(openRect.height, lessThan(closedRect.height));
+    expect(openRect.bottom, lessThanOrEqualTo(sheetTop));
+
+    // Tapping the Elements tool again closes the panel and restores the canvas.
     await tester.tap(find.text('Elements'));
     await tester.pumpAndSettle();
     expect(find.byType(ElementsSheet), findsNothing);
     expect(find.byType(EditorBottomBar), findsOneWidget);
+    expect(
+      tester.getRect(find.byKey(const ValueKey('artboard-frame'))),
+      closedRect,
+    );
   });
+
+  testWidgets(
+    'Elements sheet fits portrait canvas above sheet and restores on tool switch',
+    (tester) async {
+      final draft = Draft(
+        id: 'elements_portrait_fit',
+        title: 'Portrait fit',
+        width: 1080,
+        height: 1920,
+        createdAt: DateTime(2026, 12, 25),
+        updatedAt: DateTime(2026, 12, 25),
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(home: CanvasScreen(draft: draft)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final closedRect = tester.getRect(
+        find.byKey(const ValueKey('artboard-frame')),
+      );
+
+      await tester.tap(find.text('Elements'));
+      await tester.pumpAndSettle();
+
+      final openRect = tester.getRect(
+        find.byKey(const ValueKey('artboard-frame')),
+      );
+      final sheetTop = tester
+          .getRect(find.byKey(const Key('elements_drag_handle')))
+          .top;
+      expect(openRect.height, lessThan(closedRect.height));
+      expect(openRect.bottom, lessThanOrEqualTo(sheetTop));
+
+      // Dragging the sheet upward slides over the canvas without shrinking it.
+      await tester.drag(
+        find.byKey(const Key('elements_drag_handle')),
+        const Offset(0, -180),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(const ValueKey('artboard-frame'))).height,
+        closeTo(openRect.height, 0.5),
+      );
+
+      // Switching directly to another tool restores the full canvas size.
+      await tester.tap(find.text('Text'));
+      await tester.pumpAndSettle();
+      // Text selects the new element (which slightly changes bottom bar height),
+      // so compare artboard height to confirm the sheet inset fully cleared.
+      expect(
+        tester.getRect(find.byKey(const ValueKey('artboard-frame'))).height,
+        closeTo(closedRect.height, 0.5),
+      );
+    },
+  );
 
   testWidgets(
     'adding from the inline Elements panel keeps the sheet attached',
@@ -1295,7 +1370,10 @@ void main() {
       // controller asserts when attached to two states at once).
       await tester.enterText(find.byType(EditableText), 'star');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Star').first);
+      final star = find.text('Star').first;
+      await tester.ensureVisible(star);
+      await tester.pumpAndSettle();
+      await tester.tap(star);
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -1627,15 +1705,24 @@ void main() {
       await tester.tap(gridsTile);
       await tester.pumpAndSettle();
 
-      // Tap first grid tile -> inserts immediately with no popup dialog.
-      await tester.tap(
-        find
-            .descendant(
-              of: find.byKey(const ValueKey('elements_grids')),
-              matching: find.byType(InkWell),
-            )
-            .first,
+      // Expand the sheet on the short 800×600 test viewport so the full
+      // 3-column grid tile center is visible above the bottom bar.
+      await tester.drag(
+        find.byKey(const Key('elements_drag_handle')),
+        const Offset(0, -240),
       );
+      await tester.pumpAndSettle();
+
+      // Tap first grid tile -> inserts immediately with no popup dialog.
+      final firstGrid = find
+          .descendant(
+            of: find.byKey(const ValueKey('elements_grids')),
+            matching: find.byType(InkWell),
+          )
+          .first;
+      await tester.ensureVisible(firstGrid);
+      await tester.pumpAndSettle();
+      await tester.tap(firstGrid);
       await tester.pumpAndSettle();
       expect(find.text('Add grid'), findsNothing);
 
