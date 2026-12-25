@@ -121,30 +121,69 @@ class TemplatesSheetState extends State<TemplatesSheet> {
                       ),
                     ),
                   )
-                : ListView(
-                    children: [
-                      for (final t in filtered)
-                        ListTile(
-                          leading: SizedBox(
-                            width: 44,
-                            height: 54,
-                            child: TemplatePreview(
-                              template: t,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
-                          title: Text(
-                            t.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text('${t.category} · ${t.sizeLabel}'),
-                          onTap: () {
-                            Navigator.pop(context);
-                            widget.onApply(t, _keepExisting);
-                          },
+                : GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: filtered.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 0.72,
                         ),
-                    ],
+                    itemBuilder: (context, index) {
+                      final t = filtered[index];
+                      final theme = Theme.of(context);
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          Navigator.pop(context);
+                          widget.onApply(t, _keepExisting);
+                        },
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Container(
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.06,
+                                      ),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: TemplatePreview(
+                                  template: t,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              t.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              '${t.category} · ${t.sizeLabel}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
           ),
         ],
