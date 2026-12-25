@@ -681,7 +681,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             ),
             LibraryScreen(
               drafts: _drafts,
-              onCreate: _showCreateSheet,
+              onCreate: _openCameraRoll,
               onOpen: (draft) => unawaited(_openDraft(draft)),
               onDownload: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicate: (draft) => unawaited(_duplicateDraft(draft)),
