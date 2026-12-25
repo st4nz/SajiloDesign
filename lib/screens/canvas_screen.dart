@@ -36,6 +36,7 @@ import '../widgets/share_sheet.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
 import 'editor/bar_action_icons.dart';
+import 'editor/canvas_controller.dart';
 import 'editor/canvas_eyedropper.dart';
 import 'editor/canvas_grid_helpers.dart';
 import 'editor/canvas_overlay_painter.dart';
@@ -64,14 +65,6 @@ part 'editor/canvas_export_options.dart';
 part 'editor/canvas_pages.dart';
 part 'editor/canvas_selection.dart';
 part 'editor/canvas_tool_sheets.dart';
-
-/// What undo/redo restores: elements plus the canvas background.
-class _EditorSnapshot {
-  _EditorSnapshot(this.pages, this.pageIndex);
-
-  final List<CanvasPage> pages;
-  final int pageIndex;
-}
 
 class CanvasScreen extends StatefulWidget {
   const CanvasScreen({super.key, required this.draft});
@@ -102,8 +95,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   final Set<String> _selectedIds = {};
   String? _wholeGridId;
   String? _cropId;
-  final List<_EditorSnapshot> _undo = [];
-  final List<_EditorSnapshot> _redo = [];
+  final CanvasHistoryController _history = CanvasHistoryController();
   bool _gestureOpen = false;
   bool _gestureDirty = false;
   Color _background = const Color(0xFFFFFFFF);
@@ -375,16 +367,12 @@ class _CanvasScreenState extends State<CanvasScreen>
     if (_cropId != null && _cropId != id) _cropId = null;
   }
 
-  _EditorSnapshot _snapshot() {
+  EditorSnapshot _snapshot() {
     _syncActivePage();
-    return _EditorSnapshot(_pages.map((p) => p.copy()).toList(), _pageIndex);
+    return EditorSnapshot(_pages.map((p) => p.copy()).toList(), _pageIndex);
   }
 
-  void _pushHistory() {
-    _undo.add(_snapshot());
-    if (_undo.length > 50) _undo.removeAt(0);
-    _redo.clear();
-  }
+  void _pushHistory() => _history.push(_snapshot());
 
   Future<void> _saveQueue = Future<void>.value();
   bool _saveFailed = false;
@@ -454,7 +442,7 @@ class _CanvasScreenState extends State<CanvasScreen>
         if (e.visible && !_selectedIds.contains(e.id))
           Rect.fromLTWH(e.x, e.y, e.width, e.height),
     ];
-    final wasEmpty = _undo.isEmpty && _redo.isEmpty;
+    final wasEmpty = _history.isEmpty;
     _pushHistory();
     // Reveal Undo/Redo in the header once history appears without rebuilding
     // the full screen during subsequent drag frames.
@@ -476,8 +464,8 @@ class _CanvasScreenState extends State<CanvasScreen>
     if (_gestureOpen) {
       if (wasDirty) {
         _save();
-      } else if (_undo.isNotEmpty) {
-        _undo.removeLast(); // no-op gesture: don't leave a dead undo step
+      } else {
+        _history.discardLast(); // no-op gesture: don't leave a dead undo step
       }
     }
     _cachedSnapTargets = const [];
@@ -494,7 +482,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     }
   }
 
-  void _restore(_EditorSnapshot snapshot) {
+  void _restore(EditorSnapshot snapshot) {
     setState(() {
       _pages = snapshot.pages.map((p) => p.copy()).toList();
       if (_pages.isEmpty) _pages = [CanvasPage()];
@@ -505,15 +493,13 @@ class _CanvasScreenState extends State<CanvasScreen>
   }
 
   void _undoAction() {
-    if (_undo.isEmpty) return;
-    _redo.add(_snapshot());
-    _restore(_undo.removeLast());
+    final target = _history.undo(_snapshot());
+    if (target != null) _restore(target);
   }
 
   void _redoAction() {
-    if (_redo.isEmpty) return;
-    _undo.add(_snapshot());
-    _restore(_redo.removeLast());
+    final target = _history.redo(_snapshot());
+    if (target != null) _restore(target);
   }
 
   String _newId() => '${DateTime.now().microsecondsSinceEpoch}_${_idCounter++}';
@@ -660,28 +646,28 @@ class _CanvasScreenState extends State<CanvasScreen>
                           ),
                           onPressed: () => Navigator.of(context).maybePop(),
                         ),
-                        if (_undo.isNotEmpty || _redo.isNotEmpty) ...[
+                        if (!_history.isEmpty) ...[
                           IconButton(
                             tooltip: 'Undo',
                             icon: Icon(
                               PhosphorIconsRegular.arrowCounterClockwise,
                               size: 22,
-                              color: _undo.isEmpty
+                              color: !_history.canUndo
                                   ? Colors.white.withValues(alpha: 0.45)
                                   : Colors.white,
                             ),
-                            onPressed: _undo.isEmpty ? null : _undoAction,
+                            onPressed: !_history.canUndo ? null : _undoAction,
                           ),
                           IconButton(
                             tooltip: 'Redo',
                             icon: Icon(
                               PhosphorIconsRegular.arrowClockwise,
                               size: 22,
-                              color: _redo.isEmpty
+                              color: !_history.canRedo
                                   ? Colors.white.withValues(alpha: 0.45)
                                   : Colors.white,
                             ),
-                            onPressed: _redo.isEmpty ? null : _redoAction,
+                            onPressed: !_history.canRedo ? null : _redoAction,
                           ),
                         ],
                         const Spacer(),

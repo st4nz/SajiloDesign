@@ -472,7 +472,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
     final prevStyle = el.gradientStyle;
     final prevWidth = el.strokeWidth;
     final prevStrokeStyle = el.strokeStyle;
-    final undoDepth = _undo.length;
+    final undoDepth = _history.undoDepth;
 
     void apply(ColorSelection sel) {
       if (stroke) {
@@ -520,14 +520,11 @@ extension _CanvasActionsExt on _CanvasScreenState {
         }
         _draft = _draft.copyWith(elements: [..._elements]);
       });
-      while (_undo.length > undoDepth) {
-        _undo.removeLast();
-      }
-      _redo.clear();
+      _history.rollbackTo(undoDepth);
       _save();
       return;
     }
-    if (_undo.length == undoDepth) {
+    if (_history.undoDepth == undoDepth) {
       // No live interaction happened: record Done as a single undo step.
       _mutate(() => apply(picked));
     } else {
