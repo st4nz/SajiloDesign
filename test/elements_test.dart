@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:design_maker/data/element_catalog.dart';
+import 'package:design_maker/data/flag_names.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/services/photo_search_service.dart';
 import 'package:design_maker/services/recent_elements_store.dart';
@@ -315,6 +316,25 @@ void main() {
     expect(addedLogo, 'asset:assets/npl_logos/janakpur_bolts.png');
   });
 
+  test('sortFlagAssets puts popular countries before alphabetical rest', () {
+    final sorted = sortFlagAssets([
+      'assets/flags/zw.svg',
+      'assets/flags/ad.svg',
+      'assets/flags/us.svg',
+      'assets/flags/np.svg',
+      'assets/flags/in.svg',
+    ]);
+    expect(sorted, [
+      'assets/flags/np.svg',
+      'assets/flags/in.svg',
+      'assets/flags/us.svg',
+      'assets/flags/ad.svg',
+      'assets/flags/zw.svg',
+    ]);
+    expect(flagDisplayName('assets/flags/np.svg'), 'Nepal');
+    expect(flagDisplayName('assets/flags/gb-eng.svg'), 'England');
+  });
+
   testWidgets('ElementsSheet Flags section opens vertical grid and searches', (
     tester,
   ) async {
@@ -329,9 +349,10 @@ void main() {
               closeOnSelect: false,
               nplLogoAssets: const [],
               flagAssets: const [
-                'assets/flags/nepal.png',
-                'assets/flags/india.png',
-                'assets/flags/australia.png',
+                'assets/flags/zw.svg',
+                'assets/flags/np.svg',
+                'assets/flags/in.svg',
+                'assets/flags/au.svg',
               ],
               onAddShape: (_) {},
               onAddGrid: (_) {},
@@ -368,6 +389,6 @@ void main() {
 
     await tester.tap(find.text('Nepal'));
     await tester.pumpAndSettle();
-    expect(addedFlag, 'asset:assets/flags/nepal.png');
+    expect(addedFlag, 'asset:assets/flags/np.svg');
   });
 }

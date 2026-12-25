@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 
@@ -46,8 +47,18 @@ class ElementImage extends StatelessWidget {
     if (p == null || p.isEmpty) return _fallback();
 
     if (p.startsWith('asset:')) {
+      final assetPath = p.substring(6);
+      if (assetPath.toLowerCase().endsWith('.svg')) {
+        return SvgPicture.asset(
+          assetPath,
+          width: width,
+          height: height,
+          fit: fit,
+          placeholderBuilder: (_) => _fallback(),
+        );
+      }
       return Image.asset(
-        p.substring(6),
+        assetPath,
         width: width,
         height: height,
         fit: fit,

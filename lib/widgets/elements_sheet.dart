@@ -6,6 +6,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/element_catalog.dart';
+import '../data/flag_names.dart';
 import '../models/editor_element.dart';
 import '../services/photo_search_service.dart';
 import '../services/recent_elements_store.dart';
@@ -18,7 +19,7 @@ enum _ElementsView { home, shapes, photos, grids, nplLogos, flags }
 
 const _nplLogosPrefix = 'assets/npl_logos/';
 const _flagsPrefix = 'assets/flags/';
-const _bundledImageExtensions = <String>{'.png', '.jpg', '.jpeg', '.webp'};
+const _bundledImageExtensions = <String>{'.png', '.jpg', '.jpeg', '.webp', '.svg'};
 
 /// Formats an asset path like `assets/npl_logos/biratnagar_kings.png` into
 /// `Biratnagar Kings`.
@@ -143,7 +144,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final providedLogos = widget.nplLogoAssets;
     final providedFlags = widget.flagAssets;
     if (providedLogos != null) _nplLogos = providedLogos;
-    if (providedFlags != null) _flags = providedFlags;
+    if (providedFlags != null) _flags = sortFlagAssets(providedFlags);
     if (providedLogos == null || providedFlags == null) {
       unawaited(
         _loadBundledAssets(
@@ -170,7 +171,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
           .toList()
         ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
       final logos = loadLogos ? pick(_nplLogosPrefix) : null;
-      final flags = loadFlags ? pick(_flagsPrefix) : null;
+      final flags = loadFlags ? sortFlagAssets(pick(_flagsPrefix)) : null;
       if (!mounted) return;
       setState(() {
         if (logos != null) _nplLogos = logos;
@@ -493,22 +494,25 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     theme,
                     viewKey: 'elements_npl_logos',
                     assets: _nplLogos,
+                    labelFor: formatNplLogoLabel,
                     emptyIcon: LucideIcons.trophy,
                     emptyIconColor: const Color(0xFFB45309),
                     emptyTitle: 'No NPL logos yet',
                     emptySubtitle:
-                        'Paste PNG, JPG, or WebP files into assets/npl_logos/ and they will appear here automatically.',
+                        'Paste PNG, JPG, WebP, or SVG files into assets/npl_logos/ and they will appear here automatically.',
                     noMatchLabel: 'logos',
                   ),
                   _ElementsView.flags => _buildAssetGridView(
                     theme,
                     viewKey: 'elements_flags',
                     assets: _flags,
+                    labelFor: flagDisplayName,
+                    matchesQuery: _matchesFlag,
                     emptyIcon: LucideIcons.flag,
                     emptyIconColor: const Color(0xFF0F766E),
                     emptyTitle: 'No flags yet',
                     emptySubtitle:
-                        'Paste PNG, JPG, or WebP files into assets/flags/ and they will appear here automatically.',
+                        'Paste PNG, JPG, WebP, or SVG files into assets/flags/ and they will appear here automatically.',
                     noMatchLabel: 'flags',
                   ),
                 },
@@ -648,8 +652,10 @@ class _ElementsSheetState extends State<ElementsSheet> {
               scrollDirection: Axis.horizontal,
               itemCount: _flags.length,
               separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, i) =>
-                  SizedBox(width: 78, child: _nplLogoTile(_flags[i])),
+              itemBuilder: (context, i) => SizedBox(
+                width: 78,
+                child: _assetTile(_flags[i], labelFor: flagDisplayName),
+              ),
             ),
           ),
           const SizedBox(height: 22),
@@ -676,9 +682,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final logos = _nplLogos
         .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
         .toList();
-    final flags = _flags
-        .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
-        .toList();
+    final flags = _flags.where((p) => _matchesFlag(p, lowerQ)).toList();
     final matchesText = 'text heading title label'.contains(lowerQ);
 
     return ListView(
@@ -710,7 +714,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
             runSpacing: 10,
             children: [
               for (final p in flags)
-                SizedBox(width: 96, height: 112, child: _nplLogoTile(p)),
+                SizedBox(
+                  width: 96,
+                  height: 112,
+                  child: _assetTile(p, labelFor: flagDisplayName),
+                ),
             ],
           ),
           const SizedBox(height: 18),
@@ -834,8 +842,19 @@ class _ElementsSheetState extends State<ElementsSheet> {
     );
   }
 
-  Widget _nplLogoTile(String assetPath) {
-    final label = formatNplLogoLabel(assetPath);
+  bool _matchesFlag(String assetPath, String lowerQuery) {
+    return flagDisplayName(assetPath).toLowerCase().contains(lowerQuery) ||
+        flagCodeFromPath(assetPath).contains(lowerQuery);
+  }
+
+  Widget _nplLogoTile(String assetPath) =>
+      _assetTile(assetPath, labelFor: formatNplLogoLabel);
+
+  Widget _assetTile(
+    String assetPath, {
+    required String Function(String) labelFor,
+  }) {
+    final label = labelFor(assetPath);
     final value = 'asset:$assetPath';
     final addFn = widget.onAddLogoPath ?? widget.onAddPhotoPath;
     return InkWell(
@@ -882,6 +901,8 @@ class _ElementsSheetState extends State<ElementsSheet> {
     ThemeData theme, {
     required String viewKey,
     required List<String> assets,
+    required String Function(String) labelFor,
+    bool Function(String assetPath, String lowerQuery)? matchesQuery,
     required IconData emptyIcon,
     required Color emptyIconColor,
     required String emptyTitle,
@@ -892,7 +913,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final filtered = q.isEmpty
         ? assets
         : assets
-              .where((p) => formatNplLogoLabel(p).toLowerCase().contains(q))
+              .where(
+                (p) => matchesQuery != null
+                    ? matchesQuery(p, q)
+                    : labelFor(p).toLowerCase().contains(q),
+              )
               .toList();
 
     if (filtered.isEmpty) {
@@ -935,7 +960,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
         crossAxisSpacing: 12,
         childAspectRatio: 0.85,
       ),
-      itemBuilder: (context, i) => _nplLogoTile(filtered[i]),
+      itemBuilder: (context, i) => _assetTile(filtered[i], labelFor: labelFor),
     );
   }
 
