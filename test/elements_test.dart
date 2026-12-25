@@ -332,7 +332,8 @@ void main() {
       'assets/flags/zw.svg',
     ]);
     expect(flagDisplayName('assets/flags/np.svg'), 'Nepal');
-    expect(flagDisplayName('assets/flags/gb-eng.svg'), 'England');
+    expect(flagDisplayName('assets/flags/jp.svg'), 'Japan');
+    expect(flagDisplayName('assets/flags/zz.svg'), 'ZZ');
   });
 
   testWidgets('ElementsSheet Flags section opens vertical grid and searches', (
