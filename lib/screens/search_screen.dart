@@ -224,17 +224,15 @@ class _SearchScreenState extends State<SearchScreen> {
                         itemBuilder: (context, i) {
                           final template = entry.value[i];
                           final onToggle = widget.onToggleFavoriteTemplate;
-                          return _PressScale(
-                            child: _TemplateCard(
-                              template: template,
-                              onTap: () => widget.onUseTemplate(template),
-                              isFavorite: widget.favoriteTemplateKeys.contains(
-                                template.key,
-                              ),
-                              onToggleFavorite: onToggle == null
-                                  ? null
-                                  : () => onToggle(template),
+                          return _TemplateCard(
+                            template: template,
+                            onTap: () => widget.onUseTemplate(template),
+                            isFavorite: widget.favoriteTemplateKeys.contains(
+                              template.key,
                             ),
+                            onToggleFavorite: onToggle == null
+                                ? null
+                                : () => onToggle(template),
                           );
                         },
                       ),
@@ -542,62 +540,64 @@ class _TemplateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 156,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Stack(
+    return SizedBox(
+      width: 156,
+      child: Stack(
+        children: [
+          _PressScale(
+            child: GestureDetector(
+              onTap: onTap,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: double.infinity,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: .07),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: TemplatePreview(
-                      template: template,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  if (onToggleFavorite != null)
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: FavoriteTemplateButton(
-                        isFavorite: isFavorite,
-                        onTap: onToggleFavorite!,
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      height: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: .07),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: TemplatePreview(
+                        template: template,
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    template.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    '${template.category} · ${template.sizeLabel}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 9),
-            Text(
-              template.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall,
+          ),
+          if (onToggleFavorite != null)
+            Positioned(
+              top: 8,
+              right: 8,
+              child: FavoriteTemplateButton(
+                isFavorite: isFavorite,
+                onTap: onToggleFavorite!,
+              ),
             ),
-            const SizedBox(height: 1),
-            Text(
-              '${template.category} · ${template.sizeLabel}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

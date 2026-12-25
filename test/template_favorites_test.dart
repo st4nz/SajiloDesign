@@ -38,7 +38,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Save to favorites').first);
+    final heart = find.byTooltip('Save to favorites').first;
+    final gesture = await tester.startGesture(tester.getCenter(heart));
+    await tester.pump(const Duration(milliseconds: 120));
+    final scales = tester.widgetList<AnimatedScale>(find.byType(AnimatedScale));
+    expect(scales.every((s) => s.scale == 1.0), isTrue);
+    await gesture.up();
     await tester.pumpAndSettle();
 
     expect(toggled, isNotNull);
