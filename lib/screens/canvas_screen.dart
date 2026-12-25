@@ -25,6 +25,7 @@ import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/download_complete_sheet.dart';
+import '../widgets/draft_options_sheet.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/image_tools/image_adjust_sheet.dart';
 import '../widgets/image_tools/image_colors_sheet.dart';
@@ -828,7 +829,35 @@ class _CanvasScreenState extends State<CanvasScreen>
                             onPressed: !_history.canRedo ? null : _redoAction,
                           ),
                         ],
-                        const Spacer(),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: Tooltip(
+                              message: 'Rename design',
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: _renameCurrentDraft,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 6,
+                                  ),
+                                  child: Text(
+                                    _draft.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                         IconButton(
                           key: _moreButtonKey,
                           tooltip: 'View options',

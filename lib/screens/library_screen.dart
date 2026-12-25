@@ -19,6 +19,7 @@ class LibraryScreen extends StatefulWidget {
     required this.onCreate,
     required this.onOpen,
     required this.onDelete,
+    this.onRename,
     this.onDownload,
     this.onDuplicate,
     this.favoriteTemplateKeys = const {},
@@ -30,6 +31,7 @@ class LibraryScreen extends StatefulWidget {
   final VoidCallback onCreate;
   final ValueChanged<Draft> onOpen;
   final ValueChanged<Draft> onDelete;
+  final ValueChanged<Draft>? onRename;
   final ValueChanged<Draft>? onDownload;
   final ValueChanged<Draft>? onDuplicate;
   final Set<String> favoriteTemplateKeys;
@@ -253,6 +255,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     return _DraftGridCard(
                       draft: draft,
                       onOpen: () => widget.onOpen(draft),
+                      onRename: widget.onRename == null
+                          ? null
+                          : () => widget.onRename!(draft),
                       onDownload: widget.onDownload == null
                           ? null
                           : () => widget.onDownload!(draft),
@@ -514,6 +519,7 @@ class _DraftGridCard extends StatelessWidget {
     required this.draft,
     required this.onOpen,
     required this.onDelete,
+    this.onRename,
     this.onDownload,
     this.onDuplicate,
   });
@@ -521,6 +527,7 @@ class _DraftGridCard extends StatelessWidget {
   final Draft draft;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
+  final VoidCallback? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
 
@@ -552,6 +559,7 @@ class _DraftGridCard extends StatelessWidget {
                     onTap: () => showDraftOptionsSheet(
                       context,
                       draft: draft,
+                      onRename: onRename,
                       onDownload: onDownload,
                       onDuplicate: onDuplicate,
                       onDelete: onDelete,

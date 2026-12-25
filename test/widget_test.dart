@@ -1714,7 +1714,7 @@ void main() {
     await tester.tap(find.byTooltip('View options'));
     await tester.pumpAndSettle();
 
-    expect(find.text('My Poster'), findsOneWidget);
+    expect(find.text('My Poster'), findsNWidgets(2));
     expect(find.text('1080 × 1350'), findsOneWidget);
     expect(find.text('Version history'), findsOneWidget);
     expect(find.text('Guides'), findsOneWidget);

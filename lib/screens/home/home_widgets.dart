@@ -200,6 +200,7 @@ class _RecentDraftTile extends StatelessWidget {
   const _RecentDraftTile({
     required this.draft,
     required this.onTap,
+    this.onRename,
     this.onDownload,
     this.onDuplicate,
     this.onDelete,
@@ -207,6 +208,7 @@ class _RecentDraftTile extends StatelessWidget {
 
   final Draft draft;
   final VoidCallback onTap;
+  final VoidCallback? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
   final VoidCallback? onDelete;
@@ -215,7 +217,10 @@ class _RecentDraftTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final hasMenu =
-        onDownload != null || onDuplicate != null || onDelete != null;
+        onRename != null ||
+        onDownload != null ||
+        onDuplicate != null ||
+        onDelete != null;
 
     return GestureDetector(
       onTap: onTap,
@@ -258,6 +263,7 @@ class _RecentDraftTile extends StatelessWidget {
                           onTap: () => showDraftOptionsSheet(
                             context,
                             draft: draft,
+                            onRename: onRename,
                             onDownload: onDownload,
                             onDuplicate: onDuplicate,
                             onDelete: onDelete,

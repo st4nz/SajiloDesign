@@ -6,10 +6,143 @@ import '../models/draft.dart';
 import '../services/template_suggestions.dart';
 import 'template_preview.dart';
 
+/// Pure-white modal dialog for renaming a document. Returns the trimmed new
+/// title, or `null` if cancelled or unchanged.
+Future<String?> showRenameDraftDialog(
+  BuildContext context, {
+  required String currentTitle,
+}) {
+  return showDialog<String>(
+    context: context,
+    builder: (dialogContext) => _RenameDraftDialog(currentTitle: currentTitle),
+  );
+}
+
+class _RenameDraftDialog extends StatefulWidget {
+  const _RenameDraftDialog({required this.currentTitle});
+
+  final String currentTitle;
+
+  @override
+  State<_RenameDraftDialog> createState() => _RenameDraftDialogState();
+}
+
+class _RenameDraftDialogState extends State<_RenameDraftDialog> {
+  late final TextEditingController _ctrl = TextEditingController(
+    text: widget.currentTitle,
+  )..selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: widget.currentTitle.length,
+    );
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final next = _ctrl.text.trim();
+    if (next.isEmpty) return;
+    Navigator.of(context).pop(next == widget.currentTitle ? null : next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canSave = _ctrl.text.trim().isNotEmpty;
+    return Dialog(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Rename design',
+                style: TextStyle(
+                  color: Color(0xFF111827),
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _ctrl,
+                autofocus: true,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _submit(),
+                style: const TextStyle(
+                  color: Color(0xFF111827),
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w500,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Document name',
+                  filled: true,
+                  fillColor: const Color(0xFFF3F4F6),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF111827),
+                      width: 1.4,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF6B7280),
+                    ),
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: canSave ? _submit : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF111827),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Save'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Shared fitted solid bottom sheet for draft actions on Home and Library.
 void showDraftOptionsSheet(
   BuildContext context, {
   required Draft draft,
+  VoidCallback? onRename,
   VoidCallback? onDownload,
   VoidCallback? onDuplicate,
   VoidCallback? onDelete,
@@ -74,6 +207,15 @@ void showDraftOptionsSheet(
               ),
             ),
             const GlassDivider(),
+            if (onRename != null)
+              GlassListTile(
+                leading: const Icon(LucideIcons.pencil),
+                title: const Text('Rename'),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  onRename();
+                },
+              ),
             if (onDownload != null)
               GlassListTile(
                 leading: const Icon(LucideIcons.download),

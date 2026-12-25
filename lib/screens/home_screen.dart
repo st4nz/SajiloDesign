@@ -26,6 +26,7 @@ class HomeScreen extends StatefulWidget {
     this.onCreateCustom,
     required this.onOpenTemplates,
     required this.onOpenCategory,
+    this.onRenameDraft,
     this.onDownloadDraft,
     this.onDuplicateDraft,
     this.onDeleteDraft,
@@ -36,6 +37,7 @@ class HomeScreen extends StatefulWidget {
   final List<Draft> drafts;
   final ValueChanged<TemplateItem> onUseTemplate;
   final ValueChanged<Draft> onOpenDraft;
+  final ValueChanged<Draft>? onRenameDraft;
   final ValueChanged<Draft>? onDownloadDraft;
   final ValueChanged<Draft>? onDuplicateDraft;
   final ValueChanged<Draft>? onDeleteDraft;
@@ -67,6 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final drafts = widget.drafts;
     final onUseTemplate = widget.onUseTemplate;
     final onOpenDraft = widget.onOpenDraft;
+    final onRenameDraft = widget.onRenameDraft;
     final onDownloadDraft = widget.onDownloadDraft;
     final onDuplicateDraft = widget.onDuplicateDraft;
     final onDeleteDraft = widget.onDeleteDraft;
@@ -182,6 +185,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         return _RecentDraftTile(
                           draft: draft,
                           onTap: () => onOpenDraft(draft),
+                          onRename: onRenameDraft != null
+                              ? () => onRenameDraft(draft)
+                              : null,
                           onDownload: onDownloadDraft != null
                               ? () => onDownloadDraft(draft)
                               : null,

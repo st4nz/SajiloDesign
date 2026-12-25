@@ -139,6 +139,18 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     }
   }
 
+  Future<void> _renameCurrentDraft() async {
+    final next = await showRenameDraftDialog(
+      context,
+      currentTitle: _draft.title,
+    );
+    if (next == null || !mounted) return;
+    _applyState(() {
+      _draft = _draft.copyWith(title: next);
+    });
+    _save();
+  }
+
   Future<void> _showViewOptionsSheet() async {
     final media = MediaQuery.of(context);
     final box = _moreButtonKey.currentContext?.findRenderObject() as RenderBox?;
@@ -193,32 +205,44 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  _draft.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF111214),
+                        InkWell(
+                          onTap: () {
+                            Navigator.of(dialogContext).pop();
+                            unawaited(_renameCurrentDraft());
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _draft.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF111214),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                _draft.sizeLabel,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w400,
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  LucideIcons.pencil,
+                                  size: 13,
                                   color: Color(0xFF64748B),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 8),
+                                Text(
+                                  _draft.sizeLabel,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w400,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const Divider(height: 1, color: Color(0xFFF0F1F4)),
