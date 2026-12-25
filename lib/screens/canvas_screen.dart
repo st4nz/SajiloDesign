@@ -2549,6 +2549,14 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Future<Uint8List> _renderExport(ExportOptions options) async {
     final prevSelected = Set<String>.from(_selectedIds);
     final prevTransparent = _exportTransparent;
+    final prevPageIndex = _pageIndex;
+    _syncActivePage();
+    final requested = options.pageIndices ?? [_pageIndex];
+    final targetPages = requested
+        .where((i) => i >= 0 && i < _pages.length)
+        .toList();
+    if (targetPages.isEmpty) targetPages.add(_pageIndex);
+
     setState(() {
       _selectedIds.clear();
       _exporting = true;
@@ -2556,6 +2564,35 @@ class _CanvasScreenState extends State<CanvasScreen> {
           options.format == ExportFormat.png && options.transparentBackground;
     });
     try {
+      if (options.format == ExportFormat.pdf && targetPages.length > 1) {
+        final pdfPages =
+            <({Uint8List jpegBytes, int widthPx, int heightPx})>[];
+        for (final pageIdx in targetPages) {
+          if (_pageIndex != pageIdx) {
+            setState(() => _loadPageIntoActive(pageIdx));
+          }
+          await WidgetsBinding.instance.endOfFrame;
+          final boundary =
+              _canvasKey.currentContext?.findRenderObject()
+                  as RenderRepaintBoundary?;
+          if (boundary == null) {
+            throw StateError('Canvas is not ready to export.');
+          }
+          pdfPages.add(
+            await CanvasExporter.encodeBoundaryJpeg(
+              boundary: boundary,
+              designWidth: _draft.width,
+              options: options,
+            ),
+          );
+        }
+        return CanvasExporter.buildMultiPagePdf(pdfPages);
+      }
+
+      final onlyPage = targetPages.first;
+      if (_pageIndex != onlyPage) {
+        setState(() => _loadPageIntoActive(onlyPage));
+      }
       await WidgetsBinding.instance.endOfFrame;
       final boundary =
           _canvasKey.currentContext?.findRenderObject()
@@ -2571,6 +2608,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
     } finally {
       if (mounted) {
         setState(() {
+          if (_pageIndex != prevPageIndex) {
+            _loadPageIntoActive(prevPageIndex);
+          }
           _selectedIds
             ..clear()
             ..addAll(prevSelected);
@@ -2812,6 +2852,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => ExportSheet(
         draft: _draft,
+        pageCount: _pages.length,
+        currentPageIndex: _pageIndex,
         onBack: () {
           Navigator.of(sheetContext).pop();
           unawaited(_showShareSheet());

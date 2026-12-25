@@ -25,12 +25,16 @@ class ExportSheet extends StatefulWidget {
     required this.onDownload,
     required this.onShare,
     this.onBack,
+    this.pageCount = 1,
+    this.currentPageIndex = 0,
   });
 
   final Draft draft;
   final Future<void> Function(ExportOptions options) onDownload;
   final Future<void> Function(ExportOptions options) onShare;
   final VoidCallback? onBack;
+  final int pageCount;
+  final int currentPageIndex;
 
   @override
   State<ExportSheet> createState() => _ExportSheetState();
@@ -54,6 +58,13 @@ class _ExportSheetState extends State<ExportSheet> {
   bool _compressPdf = false;
   bool _saveSettings = false;
   bool _busy = false;
+  late Set<int> _selectedPages = {
+    for (var i = 0; i < widget.pageCount; i++) i,
+  };
+  late int _singlePageIndex = widget.currentPageIndex.clamp(
+    0,
+    widget.pageCount > 0 ? widget.pageCount - 1 : 0,
+  );
 
   @override
   void initState() {
@@ -109,11 +120,20 @@ class _ExportSheetState extends State<ExportSheet> {
         _compressPdf ? 45 : (_pdfPreset == _PdfPreset.print ? 95 : 85),
       ExportFormat.png => 100,
     };
+    final pageIndices = widget.pageCount <= 1
+        ? null
+        : _format == ExportFormat.pdf
+        ? ((_selectedPages.isEmpty
+                  ? [widget.currentPageIndex]
+                  : _selectedPages.toList())
+              ..sort())
+        : [_singlePageIndex];
     return ExportOptions(
       format: _format,
       scale: scale,
       quality: quality,
       transparentBackground: _format == ExportFormat.png && _transparent,
+      pageIndices: pageIndices,
     );
   }
 
@@ -482,6 +502,92 @@ class _ExportSheetState extends State<ExportSheet> {
                                         unawaited(_persistSettings());
                                       }
                                     },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (widget.pageCount > 1) ...[
+                      _SettingsCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'Select pages',
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF111214),
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  _format == ExportFormat.pdf
+                                      ? (_selectedPages.length ==
+                                                widget.pageCount
+                                            ? 'All ${widget.pageCount} pages'
+                                            : '${_selectedPages.length} selected')
+                                      : 'Page ${_singlePageIndex + 1}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                if (_format == ExportFormat.pdf)
+                                  FilterChip(
+                                    label: const Text('All'),
+                                    selected:
+                                        _selectedPages.length ==
+                                        widget.pageCount,
+                                    onSelected: _busy
+                                        ? null
+                                        : (v) => setState(() {
+                                            _selectedPages = v
+                                                ? {
+                                                    for (
+                                                      var i = 0;
+                                                      i < widget.pageCount;
+                                                      i++
+                                                    )
+                                                      i,
+                                                  }
+                                                : {widget.currentPageIndex};
+                                          }),
+                                  ),
+                                for (var i = 0; i < widget.pageCount; i++)
+                                  FilterChip(
+                                    label: Text('Page ${i + 1}'),
+                                    selected: _format == ExportFormat.pdf
+                                        ? _selectedPages.contains(i)
+                                        : _singlePageIndex == i,
+                                    onSelected: _busy
+                                        ? null
+                                        : (v) => setState(() {
+                                            if (_format == ExportFormat.pdf) {
+                                              if (v) {
+                                                _selectedPages.add(i);
+                                              } else if (_selectedPages.length >
+                                                  1) {
+                                                _selectedPages.remove(i);
+                                              }
+                                            } else {
+                                              _singlePageIndex = i;
+                                            }
+                                          }),
+                                  ),
+                              ],
                             ),
                           ],
                         ),

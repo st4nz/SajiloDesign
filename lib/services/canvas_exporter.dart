@@ -20,12 +20,16 @@ class ExportOptions {
     this.scale = 1.0,
     this.quality = 90,
     this.transparentBackground = false,
+    this.pageIndices,
   });
 
   final ExportFormat format;
   final double scale;
   final int quality;
   final bool transparentBackground;
+
+  /// Zero-based pages to export. Null exports only the currently open page.
+  final List<int>? pageIndices;
 
   String get extension => switch (format) {
     ExportFormat.png => 'png',
@@ -120,6 +124,46 @@ class CanvasExporter {
     return jpegBytes;
   }
 
+  /// Captures [boundary] at exact [designWidth] * [options.scale] resolution
+  /// and encodes it as JPEG bytes + pixel dimensions (for multi-page PDF).
+  static Future<({Uint8List jpegBytes, int widthPx, int heightPx})>
+  encodeBoundaryJpeg({
+    required RenderRepaintBoundary boundary,
+    required int designWidth,
+    required ExportOptions options,
+  }) async {
+    final targetWidth = options.outputWidth(designWidth).toDouble();
+    final size = boundary.size;
+    var pixelRatio = targetWidth / size.width;
+    if (size.width > 0 && size.height > 0) {
+      pixelRatio = math.min(
+        pixelRatio,
+        math.min(
+          math.sqrt(_maxOutputPixels / (size.width * size.height)),
+          _maxOutputSide / math.max(size.width, size.height),
+        ),
+      );
+    }
+    if (pixelRatio < 0.25) pixelRatio = 0.25;
+    final image = await boundary.toImage(pixelRatio: pixelRatio);
+    try {
+      final rgba = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (rgba == null) throw StateError('Failed to read image pixels.');
+      final jpegBytes = await compute(
+        _encodeJpeg,
+        _JpegJob(
+          bytes: rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes),
+          width: image.width,
+          height: image.height,
+          quality: options.quality.clamp(1, 100),
+        ),
+      );
+      return (jpegBytes: jpegBytes, widthPx: image.width, heightPx: image.height);
+    } finally {
+      image.dispose();
+    }
+  }
+
   /// Wraps a JPEG image stream inside a valid single-page PDF 1.4 document so
   /// designs (e.g. Marriage Invitations) can be printed/shared without extra
   /// PDF packages.
@@ -127,47 +171,73 @@ class CanvasExporter {
     Uint8List jpegBytes,
     int widthPx,
     int heightPx,
-  ) {
-    // 150 DPI default print mapping so 1080×1350 renders as ~7.2 × 9 inches.
-    final pageW = (widthPx * 72.0 / 150.0).toStringAsFixed(2);
-    final pageH = (heightPx * 72.0 / 150.0).toStringAsFixed(2);
-    final content = 'q\n$pageW 0 0 $pageH 0 0 cm\n/Im0 Do\nQ\n';
-    final contentBytes = latin1.encode(content);
+  ) => buildMultiPagePdf([
+    (jpegBytes: jpegBytes, widthPx: widthPx, heightPx: heightPx),
+  ]);
 
+  /// Builds a valid multi-page PDF 1.4 document from encoded JPEG pages.
+  static Uint8List buildMultiPagePdf(
+    List<({Uint8List jpegBytes, int widthPx, int heightPx})> pages,
+  ) {
+    if (pages.isEmpty) {
+      throw ArgumentError('At least one page is required to build a PDF.');
+    }
     final out = BytesBuilder(copy: false);
     final offsets = <int>[0];
     void writeStr(String s) => out.add(latin1.encode(s));
 
     writeStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
 
+    // Object 1: Catalog, Object 2: Pages tree.
     offsets.add(out.length);
     writeStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
 
-    offsets.add(out.length);
-    writeStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-
-    offsets.add(out.length);
-    writeStr(
-      '3 0 obj\n<< /Type /Page /Parent 2 0 R '
-      '/MediaBox [0 0 $pageW $pageH] '
-      '/Resources << /XObject << /Im0 4 0 R >> >> '
-      '/Contents 5 0 R >>\nendobj\n',
-    );
-
+    final kidsRefs = <String>[];
+    for (var i = 0; i < pages.length; i++) {
+      kidsRefs.add('${3 + i * 3} 0 R');
+    }
     offsets.add(out.length);
     writeStr(
-      '4 0 obj\n<< /Type /XObject /Subtype /Image '
-      '/Width $widthPx /Height $heightPx '
-      '/ColorSpace /DeviceRGB /BitsPerComponent 8 '
-      '/Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n',
+      '2 0 obj\n<< /Type /Pages /Kids [${kidsRefs.join(' ')}] '
+      '/Count ${pages.length} >>\nendobj\n',
     );
-    out.add(jpegBytes);
-    writeStr('\nendstream\nendobj\n');
 
-    offsets.add(out.length);
-    writeStr('5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n');
-    out.add(contentBytes);
-    writeStr('endstream\nendobj\n');
+    for (var i = 0; i < pages.length; i++) {
+      final page = pages[i];
+      final pageObj = 3 + i * 3;
+      final imgObj = pageObj + 1;
+      final contentObj = pageObj + 2;
+      // 150 DPI default print mapping so 1080×1350 renders as ~7.2 × 9 inches.
+      final pageW = (page.widthPx * 72.0 / 150.0).toStringAsFixed(2);
+      final pageH = (page.heightPx * 72.0 / 150.0).toStringAsFixed(2);
+      final content = 'q\n$pageW 0 0 $pageH 0 0 cm\n/Im0 Do\nQ\n';
+      final contentBytes = latin1.encode(content);
+
+      offsets.add(out.length);
+      writeStr(
+        '$pageObj 0 obj\n<< /Type /Page /Parent 2 0 R '
+        '/MediaBox [0 0 $pageW $pageH] '
+        '/Resources << /XObject << /Im0 $imgObj 0 R >> >> '
+        '/Contents $contentObj 0 R >>\nendobj\n',
+      );
+
+      offsets.add(out.length);
+      writeStr(
+        '$imgObj 0 obj\n<< /Type /XObject /Subtype /Image '
+        '/Width ${page.widthPx} /Height ${page.heightPx} '
+        '/ColorSpace /DeviceRGB /BitsPerComponent 8 '
+        '/Filter /DCTDecode /Length ${page.jpegBytes.length} >>\nstream\n',
+      );
+      out.add(page.jpegBytes);
+      writeStr('\nendstream\nendobj\n');
+
+      offsets.add(out.length);
+      writeStr(
+        '$contentObj 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n',
+      );
+      out.add(contentBytes);
+      writeStr('endstream\nendobj\n');
+    }
 
     final xrefPos = out.length;
     writeStr('xref\n0 ${offsets.length}\n');
