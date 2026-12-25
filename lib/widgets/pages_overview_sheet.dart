@@ -160,26 +160,31 @@ class PagesOverviewScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      padding: const EdgeInsets.fromLTRB(12, 8, 72, 8),
+                      padding: const EdgeInsets.fromLTRB(8, 8, 68, 8),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          _BottomBarItem(
-                            icon: Icons.add_box_outlined,
-                            label: 'Add page',
-                            onTap: onAdd,
+                          Expanded(
+                            child: _BottomBarItem(
+                              icon: Icons.add_box_outlined,
+                              label: 'Add page',
+                              onTap: onAdd,
+                            ),
                           ),
-                          _BottomBarItem(
-                            icon: Icons.copy_all_outlined,
-                            label: 'Duplicate',
-                            onTap: () => onDuplicate(safeCurrent),
+                          Expanded(
+                            child: _BottomBarItem(
+                              icon: Icons.copy_all_outlined,
+                              label: 'Duplicate',
+                              onTap: () => onDuplicate(safeCurrent),
+                            ),
                           ),
-                          _BottomBarItem(
-                            icon: PhosphorIconsRegular.trash,
-                            label: 'Delete',
-                            onTap: canDelete
-                                ? () => onDelete(safeCurrent)
-                                : null,
+                          Expanded(
+                            child: _BottomBarItem(
+                              icon: PhosphorIconsRegular.trash,
+                              label: 'Delete',
+                              onTap: canDelete
+                                  ? () => onDelete(safeCurrent)
+                                  : null,
+                            ),
                           ),
                         ],
                       ),
@@ -247,7 +252,7 @@ class _BottomBarItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -256,6 +261,7 @@ class _BottomBarItem extends StatelessWidget {
             Text(
               label,
               maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11.5,
