@@ -139,14 +139,11 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     }
   }
 
-  Future<void> _renameCurrentDraft() async {
-    final next = await showRenameDraftDialog(
-      context,
-      currentTitle: _draft.title,
-    );
-    if (next == null || !mounted) return;
+  void _commitDraftTitle(String next) {
+    final trimmed = next.trim();
+    if (trimmed.isEmpty || trimmed == _draft.title || !mounted) return;
     _applyState(() {
-      _draft = _draft.copyWith(title: next);
+      _draft = _draft.copyWith(title: trimmed);
     });
     _save();
   }
@@ -205,54 +202,39 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        InkWell(
-                          onTap: () {
-                            Navigator.of(dialogContext).pop();
-                            unawaited(_renameCurrentDraft());
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    _draft.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: Color(0xFF111214),
-                                    ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _InlineDraftTitle(
+                                  title: _draft.title,
+                                  textStyle: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF111214),
                                   ),
+                                  iconSize: 13,
+                                  iconColor: const Color(0xFF64748B),
+                                  cursorColor: const Color(0xFF111827),
+                                  selectionColor: const Color(0x26111827),
+                                  onCommit: (next) {
+                                    _commitDraftTitle(next);
+                                    setMenuState(() {});
+                                  },
                                 ),
-                                const SizedBox(width: 6),
-                                const Icon(
-                                  LucideIcons.pencil,
-                                  size: 13,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                _draft.sizeLabel,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w400,
                                   color: Color(0xFF64748B),
                                 ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _draft.sizeLabel,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w400,
-                                    color: Color(0xFF64748B),
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const Divider(height: 1, color: Color(0xFFF0F1F4)),
-                        OptionActionRow(
-                          icon: LucideIcons.history,
-                          label: 'Version history',
-                          onTap: () {
-                            Navigator.of(dialogContext).pop();
-                            _showVersionHistory();
-                          },
                         ),
                         if (_elements.isNotEmpty) ...[
                           const Divider(height: 1, color: Color(0xFFF0F1F4)),
@@ -325,5 +307,150 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
       ),
     );
   }
+}
 
+/// Borderless inline draft title editor with pencil icon next to the text.
+/// Saves on keyboard Done, focus loss, or tap outside.
+class _InlineDraftTitle extends StatefulWidget {
+  const _InlineDraftTitle({
+    required this.title,
+    required this.textStyle,
+    required this.iconColor,
+    required this.cursorColor,
+    required this.selectionColor,
+    required this.onCommit,
+    this.iconSize = 14,
+  });
+
+  final String title;
+  final TextStyle textStyle;
+  final Color iconColor;
+  final Color cursorColor;
+  final Color selectionColor;
+  final ValueChanged<String> onCommit;
+  final double iconSize;
+
+  @override
+  State<_InlineDraftTitle> createState() => _InlineDraftTitleState();
+}
+
+class _InlineDraftTitleState extends State<_InlineDraftTitle> {
+  late String _title = widget.title;
+  bool _editing = false;
+  TextEditingController? _ctrl;
+  FocusNode? _focus;
+
+  @override
+  void didUpdateWidget(covariant _InlineDraftTitle oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_editing && widget.title != oldWidget.title) {
+      _title = widget.title;
+    }
+  }
+
+  @override
+  void dispose() {
+    _focus?.removeListener(_handleFocusChange);
+    _ctrl?.dispose();
+    _focus?.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (_editing && _focus != null && !_focus!.hasFocus) {
+      _commit();
+    }
+  }
+
+  void _startEditing() {
+    if (_editing) return;
+    final ctrl = TextEditingController(text: _title)
+      ..selection = TextSelection(baseOffset: 0, extentOffset: _title.length);
+    final focus = FocusNode()..addListener(_handleFocusChange);
+    _focus?.removeListener(_handleFocusChange);
+    _ctrl?.dispose();
+    _focus?.dispose();
+    setState(() {
+      _ctrl = ctrl;
+      _focus = focus;
+      _editing = true;
+    });
+  }
+
+  void _commit() {
+    if (!_editing) return;
+    final next = _ctrl?.text.trim() ?? '';
+    final unchanged = next.isEmpty || next == _title;
+    setState(() {
+      if (!unchanged) _title = next;
+      _editing = false;
+    });
+    if (!unchanged) {
+      widget.onCommit(next);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_editing) {
+      final theme = Theme.of(context);
+      return Theme(
+        data: theme.copyWith(
+          textSelectionTheme: TextSelectionThemeData(
+            selectionColor: widget.selectionColor,
+            cursorColor: widget.cursorColor,
+            selectionHandleColor: widget.cursorColor,
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: TextField(
+            controller: _ctrl,
+            focusNode: _focus,
+            autofocus: true,
+            cursorColor: widget.cursorColor,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _commit(),
+            onTapOutside: (_) => _commit(),
+            style: widget.textStyle,
+            decoration: const InputDecoration(
+              isCollapsed: true,
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Tooltip(
+      message: 'Rename design',
+      child: GestureDetector(
+        onTap: _startEditing,
+        behavior: HitTestBehavior.opaque,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                _title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: widget.textStyle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(
+              LucideIcons.pencil,
+              size: widget.iconSize,
+              color: widget.iconColor,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

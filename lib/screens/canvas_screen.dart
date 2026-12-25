@@ -25,7 +25,6 @@ import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/download_complete_sheet.dart';
-import '../widgets/draft_options_sheet.dart';
 import '../widgets/elements_sheet.dart';
 import '../widgets/image_tools/image_adjust_sheet.dart';
 import '../widgets/image_tools/image_colors_sheet.dart';
@@ -59,7 +58,6 @@ import 'editor/selection_more_sheet.dart';
 import 'editor/templates_sheet.dart';
 import 'editor/text_style_sheet.dart';
 import 'editor/transparency_sheet.dart';
-import 'editor/version_history_sheet.dart';
 import 'editor/uploads_sheet.dart';
 
 part 'editor/canvas_actions.dart';
@@ -831,30 +829,21 @@ class _CanvasScreenState extends State<CanvasScreen>
                         ],
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Tooltip(
-                              message: 'Rename design',
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(8),
-                                onTap: _renameCurrentDraft,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 6,
-                                  ),
-                                  child: Text(
-                                    _draft.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-                                ),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: _InlineDraftTitle(
+                              title: _draft.title,
+                              textStyle: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
                               ),
+                              iconColor: Colors.white.withValues(alpha: 0.78),
+                              cursorColor: Colors.white,
+                              selectionColor: Colors.white.withValues(
+                                alpha: 0.30,
+                              ),
+                              onCommit: _commitDraftTitle,
                             ),
                           ),
                         ),

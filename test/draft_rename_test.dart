@@ -56,7 +56,7 @@ void main() {
     expect(find.text('Election Banner'), findsOneWidget);
   });
 
-  testWidgets('Editor header title opens rename dialog and updates title', (
+  testWidgets('Editor header title renames inline on keyboard submit', (
     tester,
   ) async {
     final draft = Draft(
@@ -72,10 +72,42 @@ void main() {
 
     await tester.tap(find.byTooltip('Rename design'));
     await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+
     await tester.enterText(find.byType(TextField), 'Breaking Update');
-    await tester.tap(find.text('Save'));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
     expect(find.text('Breaking Update'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('Editor View options menu renames inline without version history', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'd3',
+      title: 'Draft One',
+      width: 1080,
+      height: 1350,
+      createdAt: DateTime.now(),
+    );
+
+    await tester.pumpWidget(MaterialApp(home: CanvasScreen(draft: draft)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('View options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Version history'), findsNothing);
+
+    await tester.tap(find.byTooltip('Rename design').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+
+    await tester.enterText(find.byType(TextField).last, 'Final Poster');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Final Poster'), findsNWidgets(2));
   });
 }

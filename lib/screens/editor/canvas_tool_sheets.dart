@@ -272,28 +272,6 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     );
   }
 
-  void _restoreVersion(Draft version) {
-    _pushHistory();
-    _applyState(() {
-      final restoredPages = version.pages.map((p) => p.copy()).toList();
-      _pages = restoredPages.isEmpty ? [CanvasPage()] : restoredPages;
-      _draft = version.copyWith(updatedAt: DateTime.now());
-      _loadPageIntoActive(0);
-    });
-    _canvasTick.value++;
-    _save();
-  }
-
-  Future<void> _showVersionHistory() => _withSheetCanvasInset(
-    _CanvasScreenState._sheetInsetTall,
-    () => showVersionHistorySheet(
-      context,
-      draftId: _draft.id,
-      onRestore: _restoreVersion,
-    ),
-  );
-
-
   Future<void> _showShareSheet() async {
     await showShareSheet(
       context,

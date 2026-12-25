@@ -1716,7 +1716,7 @@ void main() {
 
     expect(find.text('My Poster'), findsNWidgets(2));
     expect(find.text('1080 × 1350'), findsOneWidget);
-    expect(find.text('Version history'), findsOneWidget);
+    expect(find.text('Version history'), findsNothing);
     expect(find.text('Guides'), findsOneWidget);
     expect(find.text('Rulers'), findsOneWidget);
     expect(find.text('Grid'), findsOneWidget);
