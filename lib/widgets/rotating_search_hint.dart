@@ -50,9 +50,29 @@ class RotatingSearchHint extends StatefulWidget {
   State<RotatingSearchHint> createState() => _RotatingSearchHintState();
 }
 
-class _RotatingSearchHintState extends State<RotatingSearchHint> {
+class _RotatingSearchHintState extends State<RotatingSearchHint>
+    with SingleTickerProviderStateMixin {
   Timer? _timer;
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 560),
+    value: 1,
+  );
+  late final Animation<double> _progress = CurvedAnimation(
+    parent: _anim,
+    curve: Curves.easeInOutCubic,
+  );
+  late final Animation<double> _outOpacity = CurvedAnimation(
+    parent: _anim,
+    curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+  ).drive(Tween<double>(begin: 1.0, end: 0.0));
+  late final Animation<double> _inOpacity = CurvedAnimation(
+    parent: _anim,
+    curve: const Interval(0.32, 1.0, curve: Curves.easeOutCubic),
+  );
+
   int _index = 0;
+  int? _prevIndex;
 
   @override
   void initState() {
@@ -71,6 +91,7 @@ class _RotatingSearchHintState extends State<RotatingSearchHint> {
     if (oldWidget.hints.length != widget.hints.length &&
         _index >= widget.hints.length) {
       _index = 0;
+      _prevIndex = null;
     }
     if (oldWidget.controller != widget.controller ||
         oldWidget.hints.length != widget.hints.length ||
@@ -89,6 +110,8 @@ class _RotatingSearchHintState extends State<RotatingSearchHint> {
     if (!shouldRun) {
       _timer?.cancel();
       _timer = null;
+      _prevIndex = null;
+      _anim.value = 1;
       return;
     }
     if (_timer != null) return;
@@ -99,8 +122,10 @@ class _RotatingSearchHintState extends State<RotatingSearchHint> {
         return;
       }
       setState(() {
+        _prevIndex = _index % widget.hints.length;
         _index = (_index + 1) % widget.hints.length;
       });
+      _anim.forward(from: 0);
     });
   }
 
@@ -108,6 +133,7 @@ class _RotatingSearchHintState extends State<RotatingSearchHint> {
   void dispose() {
     widget.controller.removeListener(_onTextChanged);
     _timer?.cancel();
+    _anim.dispose();
     super.dispose();
   }
 
@@ -115,7 +141,10 @@ class _RotatingSearchHintState extends State<RotatingSearchHint> {
   Widget build(BuildContext context) {
     if (widget.hints.isEmpty) return const SizedBox.shrink();
     final safeIndex = _index % widget.hints.length;
-    final hint = widget.hints[safeIndex];
+    final currentHint = widget.hints[safeIndex];
+    final prevHint = _prevIndex == null
+        ? null
+        : widget.hints[_prevIndex! % widget.hints.length];
 
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: widget.controller,
@@ -123,44 +152,44 @@ class _RotatingSearchHintState extends State<RotatingSearchHint> {
         if (value.text.isNotEmpty) return const SizedBox.shrink();
         return IgnorePointer(
           child: ClipRect(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 280),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              layoutBuilder: (currentChild, previousChildren) {
-                return Stack(
-                  alignment: Alignment.centerLeft,
-                  children: [
-                    ...previousChildren,
-                    ?currentChild,
-                  ],
-                );
-              },
-              transitionBuilder: (child, animation) {
-                final isIncoming = child.key == ValueKey<String>(hint);
-                final offsetTween = isIncoming
-                    ? Tween<Offset>(
-                        begin: const Offset(0, 0.35),
-                        end: Offset.zero,
-                      )
-                    : Tween<Offset>(
-                        begin: const Offset(0, -0.35),
-                        end: Offset.zero,
-                      );
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: offsetTween.animate(animation),
-                    child: child,
-                  ),
-                );
-              },
-              child: Text(
-                hint,
-                key: ValueKey<String>(hint),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: widget.style,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: AnimatedBuilder(
+                animation: _anim,
+                builder: (context, _) {
+                  final p = _progress.value;
+                  final showPrev = prevHint != null && _anim.value < 1;
+                  return Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      if (showPrev)
+                        Opacity(
+                          opacity: _outOpacity.value,
+                          child: Transform.translate(
+                            offset: Offset(0, -10.0 * p),
+                            child: Text(
+                              prevHint,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: widget.style,
+                            ),
+                          ),
+                        ),
+                      Opacity(
+                        opacity: showPrev ? _inOpacity.value : 1.0,
+                        child: Transform.translate(
+                          offset: Offset(0, showPrev ? 10.0 * (1.0 - p) : 0),
+                          child: Text(
+                            currentHint,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: widget.style,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
