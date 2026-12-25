@@ -246,4 +246,65 @@ void main() {
       recorder.endRecording().dispose();
     }
   });
+
+  test('formatNplLogoLabel turns filenames into readable titles', () {
+    expect(
+      formatNplLogoLabel('assets/npl_logos/biratnagar_kings.png'),
+      'Biratnagar Kings',
+    );
+    expect(
+      formatNplLogoLabel('assets/npl_logos/lumbini-lions.webp'),
+      'Lumbini Lions',
+    );
+  });
+
+  testWidgets('ElementsSheet NPL Logos supports empty state, search, and tap', (
+    tester,
+  ) async {
+    String? addedLogo;
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ElementsSheet(
+              closeOnSelect: false,
+              nplLogoAssets: const [
+                'assets/npl_logos/biratnagar_kings.png',
+                'assets/npl_logos/janakpur_bolts.png',
+                'assets/npl_logos/lumbini_lions.png',
+                'assets/npl_logos/pokhara_avengers.png',
+              ],
+              onAddShape: (_) {},
+              onAddGrid: (_) {},
+              onAddText: () {},
+              onAddEmoji: (_) {},
+              onAddPhotoPath: (_) {},
+              onAddLogoPath: (p) => addedLogo = p,
+              onPickGallery: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('NPL Logos'), findsOneWidget);
+    await tester.tap(find.text('NPL Logos'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('elements_npl_logos')), findsOneWidget);
+    expect(find.text('Biratnagar Kings'), findsOneWidget);
+    expect(find.text('Pokhara Avengers'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), 'janakpur');
+    await tester.pumpAndSettle();
+    expect(find.text('Janakpur Bolts'), findsOneWidget);
+    expect(find.text('Biratnagar Kings'), findsNothing);
+
+    await tester.tap(find.text('Janakpur Bolts'));
+    await tester.pumpAndSettle();
+    expect(addedLogo, 'asset:assets/npl_logos/janakpur_bolts.png');
+  });
 }

@@ -72,6 +72,7 @@ flutter:
     - assets/categories/
     - assets/elements/
     - assets/empty/
+    - assets/npl_logos/
     - assets/sizes/
     - assets/social/
     - assets/templates/images/

@@ -253,18 +253,26 @@ extension _CanvasActionsExt on _CanvasScreenState {
     }
   }
 
-  void _addImagePath(String path) {
+  void _addImagePath(
+    String path, {
+    String imageFit = 'cover',
+    bool square = false,
+  }) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
+    final side = math.min(w, h) * 0.36;
+    final ew = square ? side : w * 0.6;
+    final eh = square ? side : h * 0.4;
     _addElement(
       EditorElement(
         id: _newId(),
         type: ElementType.image,
-        x: w * 0.2,
-        y: h * 0.2,
-        width: w * 0.6,
-        height: h * 0.4,
+        x: square ? (w - ew) / 2 : w * 0.2,
+        y: square ? (h - eh) / 2 : h * 0.2,
+        width: ew,
+        height: eh,
         imagePath: path,
+        imageFit: imageFit,
       ),
     );
     unawaited(_syncPhotoColors());

@@ -77,29 +77,38 @@ class ElementCategoryCard extends StatelessWidget {
         ),
       );
     }
-    return Material(
-      color: accent.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 28, color: accent),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 116, maxHeight: 116),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: accent.withValues(alpha: 0.16)),
+                  ),
+                  child: Center(child: Icon(icon, size: 30, color: accent)),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
       ),
     );
@@ -310,10 +319,21 @@ class RecentElementTile extends StatelessWidget {
       case RecentElementKind.text:
         visual = const Icon(LucideIcons.type, size: 26);
       case RecentElementKind.photo:
-        visual = ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: ElementImage(path: entry.value, width: 58, height: 58),
-        );
+        final isLogo = entry.value.startsWith('asset:assets/npl_logos/');
+        visual = isLogo
+            ? Padding(
+                padding: const EdgeInsets.all(6),
+                child: ElementImage(
+                  path: entry.value,
+                  fit: BoxFit.contain,
+                  width: 46,
+                  height: 46,
+                ),
+              )
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ElementImage(path: entry.value, width: 58, height: 58),
+              );
     }
 
     return InkWell(

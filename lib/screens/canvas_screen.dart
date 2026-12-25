@@ -555,6 +555,8 @@ class _CanvasScreenState extends State<CanvasScreen>
         }
         _loadUploads();
       },
+      onAddLogoPath: (path) =>
+          _addImagePath(path, imageFit: 'contain', square: true),
       onPickGallery: () async {
         final path = await _pickPhoto();
         if (path == null) return;

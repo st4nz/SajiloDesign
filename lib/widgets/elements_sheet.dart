@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -8,11 +9,31 @@ import '../data/element_catalog.dart';
 import '../models/editor_element.dart';
 import '../services/photo_search_service.dart';
 import '../services/recent_elements_store.dart';
+import 'element_image.dart';
 import 'elements/element_tiles.dart';
 import 'elements/elements_photos_view.dart';
 import 'section_header.dart';
 
-enum _ElementsView { home, shapes, photos, grids }
+enum _ElementsView { home, shapes, photos, grids, nplLogos }
+
+const _nplLogosPrefix = 'assets/npl_logos/';
+const _logoExtensions = <String>{'.png', '.jpg', '.jpeg', '.webp'};
+
+/// Formats an asset path like `assets/npl_logos/biratnagar_kings.png` into
+/// `Biratnagar Kings`.
+String formatNplLogoLabel(String assetPath) {
+  final file = assetPath.split('/').last;
+  final dot = file.lastIndexOf('.');
+  final stem = dot > 0 ? file.substring(0, dot) : file;
+  final words = stem
+      .replaceAll(RegExp(r'[_-]+'), ' ')
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty);
+  return words
+      .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
+      .join(' ');
+}
 
 /// Canva-style Elements browser with search, recently used strip, browse
 /// categories (Shapes, Photos, Grids), plus quick text & emoji stickers.
@@ -24,6 +45,8 @@ class ElementsSheet extends StatefulWidget {
     required this.onAddText,
     required this.onAddEmoji,
     required this.onAddPhotoPath,
+    this.onAddLogoPath,
+    this.nplLogoAssets,
     required this.onPickGallery,
     this.photoService,
     this.scrollController,
@@ -39,6 +62,8 @@ class ElementsSheet extends StatefulWidget {
   final VoidCallback onAddText;
   final ValueChanged<String> onAddEmoji;
   final ValueChanged<String> onAddPhotoPath;
+  final ValueChanged<String>? onAddLogoPath;
+  final List<String>? nplLogoAssets;
   final VoidCallback onPickGallery;
   final PhotoSearchService? photoService;
   final ScrollController? scrollController;
@@ -52,6 +77,8 @@ class ElementsSheet extends StatefulWidget {
     required VoidCallback onAddText,
     required ValueChanged<String> onAddEmoji,
     required ValueChanged<String> onAddPhotoPath,
+    ValueChanged<String>? onAddLogoPath,
+    List<String>? nplLogoAssets,
     required VoidCallback onPickGallery,
     PhotoSearchService? photoService,
   }) {
@@ -71,6 +98,8 @@ class ElementsSheet extends StatefulWidget {
           onAddText: onAddText,
           onAddEmoji: onAddEmoji,
           onAddPhotoPath: onAddPhotoPath,
+          onAddLogoPath: onAddLogoPath,
+          nplLogoAssets: nplLogoAssets,
           onPickGallery: onPickGallery,
           photoService: photoService,
           scrollController: scrollProvider?.controller,
@@ -92,6 +121,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
   _ElementsView _view = _ElementsView.home;
   String _query = '';
   List<RecentElementEntry> _recents = const <RecentElementEntry>[];
+  List<String> _nplLogos = const <String>[];
 
   Timer? _debounce;
   List<RemotePhoto> _photos = const <RemotePhoto>[];
@@ -104,6 +134,31 @@ class _ElementsSheetState extends State<ElementsSheet> {
   void initState() {
     super.initState();
     _loadRecents();
+    final provided = widget.nplLogoAssets;
+    if (provided != null) {
+      _nplLogos = provided;
+    } else {
+      unawaited(_loadNplLogos());
+    }
+  }
+
+  Future<void> _loadNplLogos() async {
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final logos = manifest
+          .listAssets()
+          .where((path) {
+            if (!path.startsWith(_nplLogosPrefix)) return false;
+            final lower = path.toLowerCase();
+            return _logoExtensions.any(lower.endsWith);
+          })
+          .toList()
+        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      if (!mounted) return;
+      setState(() => _nplLogos = logos);
+    } catch (_) {
+      // Asset manifest unavailable in minimal test harnesses.
+    }
   }
 
   @override
@@ -228,7 +283,10 @@ class _ElementsSheetState extends State<ElementsSheet> {
       case RecentElementKind.text:
         _recordAndClose(entry, widget.onAddText);
       case RecentElementKind.photo:
-        _recordAndClose(entry, () => widget.onAddPhotoPath(entry.value));
+        final isLogo = entry.value.startsWith('asset:$_nplLogosPrefix');
+        final addFn =
+            isLogo ? (widget.onAddLogoPath ?? widget.onAddPhotoPath) : widget.onAddPhotoPath;
+        _recordAndClose(entry, () => addFn(entry.value));
     }
   }
 
@@ -291,10 +349,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final placeholder = switch (_view) {
-      _ElementsView.home => 'Search shapes, grids, photos…',
+      _ElementsView.home => 'Search shapes, grids, photos, logos…',
       _ElementsView.shapes => 'Search shapes…',
       _ElementsView.photos => 'Search photos (Wikimedia / Openverse)…',
       _ElementsView.grids => 'Search grids…',
+      _ElementsView.nplLogos => 'Search NPL logos…',
     };
 
     return Material(
@@ -406,6 +465,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     },
                   ),
                   _ElementsView.grids => _buildGridsView(theme),
+                  _ElementsView.nplLogos => _buildNplLogosView(theme),
                 },
               ),
             ),
@@ -444,38 +504,55 @@ class _ElementsSheetState extends State<ElementsSheet> {
         ],
         const SectionHeader(title: 'Browse categories'),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: ElementCategoryCard(
-                icon: LucideIcons.shapes,
-                label: 'Shapes',
-                accent: const Color(0xFF7C3AED),
-                imageAsset: 'assets/elements/shapes.jpg',
-                onTap: () => _openView(_ElementsView.shapes),
+        SizedBox(
+          height: 128,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              SizedBox(
+                width: 92,
+                child: ElementCategoryCard(
+                  icon: LucideIcons.shapes,
+                  label: 'Shapes',
+                  accent: const Color(0xFF7C3AED),
+                  imageAsset: 'assets/elements/shapes.jpg',
+                  onTap: () => _openView(_ElementsView.shapes),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ElementCategoryCard(
-                icon: LucideIcons.image,
-                label: 'Photos',
-                accent: const Color(0xFF0E7490),
-                imageAsset: 'assets/elements/photos.jpg',
-                onTap: () => _openView(_ElementsView.photos),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 92,
+                child: ElementCategoryCard(
+                  icon: LucideIcons.image,
+                  label: 'Photos',
+                  accent: const Color(0xFF0E7490),
+                  imageAsset: 'assets/elements/photos.jpg',
+                  onTap: () => _openView(_ElementsView.photos),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ElementCategoryCard(
-                icon: LucideIcons.layoutGrid,
-                label: 'Grids',
-                accent: const Color(0xFF4338CA),
-                imageAsset: 'assets/elements/grids.jpg',
-                onTap: () => _openView(_ElementsView.grids),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 92,
+                child: ElementCategoryCard(
+                  icon: LucideIcons.layoutGrid,
+                  label: 'Grids',
+                  accent: const Color(0xFF4338CA),
+                  imageAsset: 'assets/elements/grids.jpg',
+                  onTap: () => _openView(_ElementsView.grids),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 92,
+                child: ElementCategoryCard(
+                  icon: LucideIcons.trophy,
+                  label: 'NPL Logos',
+                  accent: const Color(0xFFB45309),
+                  onTap: () => _openView(_ElementsView.nplLogos),
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 22),
         SectionHeader(
@@ -529,9 +606,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final shapes = elementShapes.where((s) => s.matches(query)).toList();
     final grids = elementGrids.where((g) => g.matches(query)).toList();
     final emojis = elementEmojis.where((e) => e.matches(query)).toList();
-    final matchesText = 'text heading title label'.contains(
-      query.toLowerCase(),
-    );
+    final lowerQ = query.toLowerCase();
+    final logos = _nplLogos
+        .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
+        .toList();
+    final matchesText = 'text heading title label'.contains(lowerQ);
 
     return ListView(
       key: const ValueKey('elements_search'),
@@ -541,6 +620,19 @@ class _ElementsSheetState extends State<ElementsSheet> {
       children: [
         _photoSearchCallout(theme, query),
         const SizedBox(height: 18),
+        if (logos.isNotEmpty) ...[
+          SectionHeader(title: 'NPL Logos (${logos.length})'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final p in logos)
+                SizedBox(width: 96, height: 112, child: _nplLogoTile(p)),
+            ],
+          ),
+          const SizedBox(height: 18),
+        ],
         if (shapes.isNotEmpty) ...[
           SectionHeader(title: 'Shapes (${shapes.length})'),
           const SizedBox(height: 10),
@@ -575,7 +667,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
             ],
           ),
         ],
-        if (shapes.isEmpty && grids.isEmpty && emojis.isEmpty && !matchesText)
+        if (shapes.isEmpty &&
+            grids.isEmpty &&
+            logos.isEmpty &&
+            emojis.isEmpty &&
+            !matchesText)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
             child: Text(
@@ -652,6 +748,110 @@ class _ElementsSheetState extends State<ElementsSheet> {
           itemBuilder: (context, i) => _gridTile(grids[i], expanded: true),
         ),
       ],
+    );
+  }
+
+  Widget _nplLogoTile(String assetPath) {
+    final label = formatNplLogoLabel(assetPath);
+    final value = 'asset:$assetPath';
+    final addFn = widget.onAddLogoPath ?? widget.onAddPhotoPath;
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => _recordAndClose(
+        RecentElementEntry(
+          kind: RecentElementKind.photo,
+          value: value,
+          label: label,
+        ),
+        () => addFn(value),
+      ),
+      child: Column(
+        children: [
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3F4F6),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: ElementImage(
+                path: value,
+                fit: BoxFit.contain,
+                cacheWidth: 240,
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNplLogosView(ThemeData theme) {
+    final q = _query.trim().toLowerCase();
+    final logos = q.isEmpty
+        ? _nplLogos
+        : _nplLogos
+              .where((p) => formatNplLogoLabel(p).toLowerCase().contains(q))
+              .toList();
+
+    if (logos.isEmpty) {
+      return ListView(
+        key: const ValueKey('elements_npl_logos_empty'),
+        controller: widget.scrollController,
+        physics: widget.scrollPhysics,
+        padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
+        children: [
+          const Icon(
+            LucideIcons.trophy,
+            size: 36,
+            color: Color(0xFFB45309),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            q.isEmpty
+                ? 'No NPL logos yet'
+                : 'No logos match "${_query.trim()}"',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            q.isEmpty
+                ? 'Paste PNG, JPG, or WebP files into assets/npl_logos/ and they will appear here automatically.'
+                : 'Try another team name.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      );
+    }
+
+    return GridView.builder(
+      key: const ValueKey('elements_npl_logos'),
+      controller: widget.scrollController,
+      physics: widget.scrollPhysics,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      itemCount: logos.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.85,
+      ),
+      itemBuilder: (context, i) => _nplLogoTile(logos[i]),
     );
   }
 
