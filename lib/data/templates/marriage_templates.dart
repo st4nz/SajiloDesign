@@ -10,12 +10,14 @@ const _ink = Color(0xFF3A1F1A);
 /// Built-in Marriage Invitation category starter templates.
 final marriageTemplates = <TemplateItem>[
   TemplateItem(
-    name: 'Marriage Invitation 1',
+    id: 'Marriage Invitation::Marriage Invitation 1',
+    name: 'Cream & Maroon Wedding Card',
     category: 'Marriage Invitation',
     width: 1080,
     height: 1350,
     color: _maroon,
     backgroundColor: const Color(0xFFF1E6D2),
+    colors: ['cream', 'beige', 'maroon', 'red', 'black'],
     buildElements: (w, h, id) => [
       // 4 decorative corner swirls (locked, transparent maroon PNGs).
       EditorElement(
@@ -346,12 +348,14 @@ final marriageTemplates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'Marriage Invitation 2',
+    id: 'Marriage Invitation::Marriage Invitation 2',
+    name: 'Royal Maroon & Gold Wedding Card',
     category: 'Marriage Invitation',
     width: 1080,
     height: 1350,
     color: const Color(0xFF7D0A0C),
     backgroundColor: const Color(0xFF7D0A0C),
+    colors: ['maroon', 'red', 'gold', 'cream'],
     buildElements: (w, h, id) => [
       // 4 gold decorative corner flourishes (locked).
       EditorElement(
@@ -697,12 +701,14 @@ final marriageTemplates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'Marriage Invitation 3',
+    id: 'Marriage Invitation::Marriage Invitation 3',
+    name: 'Landscape Maroon Wedding Invite',
     category: 'Marriage Invitation',
     width: 1350,
     height: 930,
     color: const Color(0xFF7D0A0C),
     backgroundColor: const Color(0xFF7D0A0C),
+    colors: ['maroon', 'red', 'gold', 'cream'],
     buildElements: (w, h, id) => [
       // 4 gold decorative corner flourishes (locked, reused from Template 2).
       EditorElement(

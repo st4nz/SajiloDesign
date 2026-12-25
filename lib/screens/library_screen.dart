@@ -96,11 +96,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         .toList();
     final filteredSaved = q.isEmpty
         ? allSaved
-        : allSaved.where((t) {
-            return t.name.toLowerCase().contains(q) ||
-                t.category.toLowerCase().contains(q) ||
-                t.sizeLabel.contains(q);
-          }).toList();
+        : allSaved.where((t) => t.matchesQuery(q)).toList();
     final hasAnyContent = recentDrafts.isNotEmpty || allSaved.isNotEmpty;
 
     return SafeArea(

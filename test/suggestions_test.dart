@@ -162,4 +162,28 @@ void main() {
       'Edited 3 weeks ago',
     );
   });
+
+  test('template search matches descriptive names, hidden colors, and keeps keys stable', () {
+    final crimson = templates.firstWhere(
+      (t) => t.key == 'News::News Template 1',
+    );
+    expect(crimson.name, 'Crimson Portrait News Headline');
+    expect(crimson.matchesQuery('yellow news'), isTrue);
+    expect(crimson.matchesQuery('lavender news'), isFalse);
+
+    final lavender = templates.firstWhere(
+      (t) => t.key == 'News::News Template 6',
+    );
+    expect(lavender.matchesQuery('lavender'), isTrue);
+    expect(lavender.matchesQuery('orange banner'), isTrue);
+
+    final wedding = templates.firstWhere(
+      (t) => t.key == 'Marriage Invitation::Marriage Invitation 2',
+    );
+    expect(wedding.matchesQuery('gold maroon'), isTrue);
+    expect(wedding.matchesQuery('blue wedding'), isFalse);
+
+    final resume = templates.firstWhere((t) => t.category == 'Resume');
+    expect(resume.matchesQuery('monochrome'), isTrue);
+  });
 }

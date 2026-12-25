@@ -18,29 +18,58 @@ class CanvasPreset {
 
 class TemplateItem {
   const TemplateItem({
+    this.id,
     required this.name,
     required this.category,
     required this.width,
     required this.height,
     required this.color,
     this.backgroundColor = const Color(0xFFFFFFFF),
+    this.colors = const [],
     this.buildElements,
   });
 
+  /// Stable persistence key so renaming a template does not break saved favorites.
+  final String? id;
   final String name;
   final String category;
   final int width;
   final int height;
   final Color color;
   final Color backgroundColor;
+
+  /// Search-only color tags (never displayed in UI).
+  final List<String> colors;
   final List<EditorElement> Function(double w, double h, String Function() id)?
   buildElements;
 
-  String get key => '$category::$name';
+  String get key => id ?? '$category::$name';
 
   String get sizeLabel => '$width × $height';
 
   IconData get icon => categoryIcon(category);
+
+  /// Matches every whitespace-separated token against name, category, size,
+  /// and hidden color keywords.
+  bool matchesQuery(String rawQuery) {
+    final tokens = rawQuery
+        .trim()
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((t) => t.isNotEmpty);
+    if (tokens.isEmpty) return true;
+    final nameLower = name.toLowerCase();
+    final categoryLower = category.toLowerCase();
+    final sizeLower = sizeLabel.toLowerCase();
+    final colorsLower = colors.map((c) => c.toLowerCase()).toList();
+    return tokens.every(
+      (token) =>
+          nameLower.contains(token) ||
+          categoryLower.contains(token) ||
+          sizeLower.contains(token) ||
+          colorsLower.any((c) => c.contains(token)),
+    );
+  }
 }
 
 IconData categoryIcon(String category) => switch (category) {

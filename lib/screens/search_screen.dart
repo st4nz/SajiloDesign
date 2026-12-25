@@ -74,11 +74,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final q = _query.trim().toLowerCase();
     final activeCategory = _activeCategory;
     final filtered = templates.where((t) {
-      final matchQuery =
-          q.isEmpty ||
-          t.name.toLowerCase().contains(q) ||
-          t.category.toLowerCase().contains(q) ||
-          t.sizeLabel.contains(q);
+      final matchQuery = t.matchesQuery(q);
       final matchCat = activeCategory == 'All' || t.category == activeCategory;
       return matchQuery && matchCat;
     });

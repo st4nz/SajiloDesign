@@ -15,6 +15,7 @@ final resumeTemplates = <TemplateItem>[
     height: 1754,
     color: _ink,
     backgroundColor: Colors.white,
+    colors: ['black', 'white', 'grey', 'monochrome'],
     buildElements: (w, h, id) => [
       // Centered serif name.
       EditorElement(
@@ -349,6 +350,7 @@ final resumeTemplates = <TemplateItem>[
     height: 1754,
     color: _ink,
     backgroundColor: Colors.white,
+    colors: ['black', 'white', 'grey', 'monochrome'],
     buildElements: (w, h, id) =>
         _resume2Elements(w, h, id, _bar),
   ),

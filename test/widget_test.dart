@@ -181,8 +181,9 @@ void main() {
     expect(find.text('Sports'), findsOneWidget);
     expect(find.text('Marriage Invitation'), findsOneWidget);
     final wedding1 = templates.firstWhere(
-      (t) => t.name == 'Marriage Invitation 1',
+      (t) => t.key == 'Marriage Invitation::Marriage Invitation 1',
     );
+    expect(wedding1.name, 'Cream & Maroon Wedding Card');
     expect(wedding1.category, 'Marriage Invitation');
     var w1Id = 0;
     final w1Elements = wedding1.buildElements!(
@@ -200,8 +201,9 @@ void main() {
     expect(w1Elements.any((e) => e.text == 'जन्ती बिदाई'), isTrue);
     expect(w1Elements.any((e) => e.text == 'प्रीतिभोज'), isTrue);
     final wedding2 = templates.firstWhere(
-      (t) => t.name == 'Marriage Invitation 2',
+      (t) => t.key == 'Marriage Invitation::Marriage Invitation 2',
     );
+    expect(wedding2.name, 'Royal Maroon & Gold Wedding Card');
     expect(wedding2.category, 'Marriage Invitation');
     var w2Id = 0;
     final w2Elements = wedding2.buildElements!(
@@ -214,8 +216,9 @@ void main() {
     expect(w2Elements.any((e) => e.text.contains('आकाश')), isFalse);
     expect(w2Elements.any((e) => e.text.contains('आयुशा')), isFalse);
     final wedding3 = templates.firstWhere(
-      (t) => t.name == 'Marriage Invitation 3',
+      (t) => t.key == 'Marriage Invitation::Marriage Invitation 3',
     );
+    expect(wedding3.name, 'Landscape Maroon Wedding Invite');
     expect(wedding3.category, 'Marriage Invitation');
     var w3Id = 0;
     final w3Elements = wedding3.buildElements!(
@@ -260,9 +263,17 @@ void main() {
     expect(find.text('News Template 1'), findsNothing);
     expect(find.text('News Template 2'), findsNothing);
     expect(find.byTooltip('Template options'), findsWidgets);
-    expect(templates.any((t) => t.name == 'News Template 4'), isTrue);
-    expect(templates.any((t) => t.name == 'News Template 5'), isTrue);
-    final news6 = templates.firstWhere((t) => t.name == 'News Template 6');
+    expect(
+      templates.any((t) => t.name == 'Dark Red Quote Card'),
+      isTrue,
+    );
+    expect(
+      templates.any((t) => t.name == 'Fake News Fact-Check Card'),
+      isTrue,
+    );
+    final news6 = templates.firstWhere(
+      (t) => t.key == 'News::News Template 6',
+    );
     var news6Id = 0;
     final news6Elements = news6.buildElements!(
       news6.width.toDouble(),
@@ -278,7 +289,9 @@ void main() {
       isTrue,
     );
     expect(news6Elements.any((e) => e.text.contains('रस्मिता')), isFalse);
-    final news7 = templates.firstWhere((t) => t.name == 'News Template 7');
+    final news7 = templates.firstWhere(
+      (t) => t.key == 'News::News Template 7',
+    );
     var news7Id = 0;
     final news7Elements = news7.buildElements!(
       news7.width.toDouble(),
@@ -296,7 +309,9 @@ void main() {
       isFalse,
     );
     expect(news7Elements.any((e) => e.text.trim() == '>'), isFalse);
-    final news8 = templates.firstWhere((t) => t.name == 'News Template 8');
+    final news8 = templates.firstWhere(
+      (t) => t.key == 'News::News Template 8',
+    );
     expect(news8.category, 'News');
     var news8Id = 0;
     final news8Elements = news8.buildElements!(

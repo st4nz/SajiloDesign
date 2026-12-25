@@ -6,12 +6,14 @@ import '../catalog.dart';
 /// Built-in News category starter templates.
 final newsTemplates = <TemplateItem>[
   TemplateItem(
-    name: 'News Template 1',
+    id: 'News::News Template 1',
+    name: 'Crimson Portrait News Headline',
     category: 'News',
     width: 1080,
     height: 1350,
     color: const Color(0xFFC40D1E),
     backgroundColor: const Color(0xFFC40D1E),
+    colors: ['red', 'crimson', 'white', 'yellow', 'gold'],
     buildElements: (w, h, id) => [
       // Main background photo slot (full height so no seam below gradient).
       EditorElement(
@@ -117,12 +119,14 @@ final newsTemplates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'News Template 2',
+    id: 'News::News Template 2',
+    name: 'Dark Minimal News Headline',
     category: 'News',
     width: 1080,
     height: 1350,
     color: const Color(0xFF111111),
     backgroundColor: const Color(0xFF000000),
+    colors: ['black', 'dark', 'red', 'white', 'grey'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot (no seam below gradient).
       EditorElement(
@@ -199,12 +203,14 @@ final newsTemplates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'News Template 3',
+    id: 'News::News Template 3',
+    name: 'Clean White Date News Card',
     category: 'News',
     width: 1080,
     height: 1350,
     color: const Color(0xFFE7B67B),
     backgroundColor: const Color(0xFFFFFFFF),
+    colors: ['white', 'red', 'black', 'beige'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot.
       EditorElement(
@@ -327,12 +333,14 @@ final newsTemplates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'News Template 4',
+    id: 'News::News Template 4',
+    name: 'Dark Red Quote Card',
     category: 'News',
     width: 1080,
     height: 1350,
     color: const Color(0xFFF03A24),
     backgroundColor: const Color(0xFF000000),
+    colors: ['black', 'dark', 'red', 'yellow', 'gold', 'white'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot.
       EditorElement(
@@ -453,12 +461,14 @@ final newsTemplates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'News Template 5',
+    id: 'News::News Template 5',
+    name: 'Fake News Fact-Check Card',
     category: 'News',
     width: 1080,
     height: 1350,
     color: const Color(0xFFFF0D0D),
     backgroundColor: const Color(0xFF000000),
+    colors: ['black', 'dark', 'red', 'white'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot.
       EditorElement(
@@ -536,12 +546,14 @@ final newsTemplates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'News Template 6',
+    id: 'News::News Template 6',
+    name: 'Landscape Quote News Banner',
     category: 'News',
     width: 1200,
     height: 634,
     color: const Color(0xFFD51335),
     backgroundColor: const Color(0xFFF1EEF5),
+    colors: ['white', 'lavender', 'red', 'orange', 'black'],
     buildElements: (w, h, id) => [
       // Top vertical crimson ribbon behind the portrait.
       EditorElement(
@@ -688,12 +700,14 @@ final newsTemplates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'News Template 7',
+    id: 'News::News Template 7',
+    name: 'Bold Dark Headline Topic',
     category: 'News',
     width: 1080,
     height: 1350,
     color: const Color(0xFFE50914),
     backgroundColor: const Color(0xFF000000),
+    colors: ['black', 'dark', 'red', 'white'],
     buildElements: (w, h, id) => [
       // Full-bleed background photo slot.
       EditorElement(
@@ -784,12 +798,14 @@ final newsTemplates = <TemplateItem>[
     ],
   ),
   TemplateItem(
-    name: 'News Template 8',
+    id: 'News::News Template 8',
+    name: 'Cricket Century Record Card',
     category: 'News',
     width: 1080,
     height: 1350,
     color: const Color(0xFF8B0000),
     backgroundColor: const Color(0xFFFFFFFF),
+    colors: ['white', 'red', 'maroon', 'amber', 'gold', 'black'],
     buildElements: (w, h, id) => [
       // Full-bleed athlete photo slot.
       EditorElement(

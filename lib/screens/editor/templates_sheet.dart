@@ -37,9 +37,7 @@ class TemplatesSheetState extends State<TemplatesSheet> {
     final filtered = templates
         .where(
           (t) =>
-              (q.isEmpty ||
-                  t.name.toLowerCase().contains(q) ||
-                  t.category.toLowerCase().contains(q)) &&
+              t.matchesQuery(q) &&
               (_category == null || t.category == _category),
         )
         .toList();
