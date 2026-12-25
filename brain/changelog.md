@@ -9,6 +9,12 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-25
+
+### Fixed
+
+- **updater:** Format release notes cleanly and support stable CI signing (dd9660f)
+
 ## [0.6.0] - 2026-12-25
 
 ### Added
@@ -424,6 +430,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.6.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.1
 [0.6.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.0
 [0.5.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.5.0
 [0.4.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.4.0

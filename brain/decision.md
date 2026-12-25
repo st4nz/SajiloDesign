@@ -121,3 +121,9 @@ How decisions get made on this project, and the record of ones already made.
 
 - **2026-12-25 — Smaller, lighter bottom nav icons (`iconSize: 21`, Regular strokes).**
   Bold Phosphor glyphs at default `24px` looked too heavy on the main bottom bar; `PhosphorIconsRegular` at `21px` (and `Icons.more_horiz`) matches the light visual weight across all tabs and the `+` button.
+
+- **2026-12-25 — Bump patch digit (e.g., `0.6.0` → `0.6.1`) on beta releases.**
+  Preserves minor version headroom while iterating in `0.x` beta.
+
+- **2026-12-25 — Sign CI release APKs with a stable keystore via GitHub Secrets.**
+  Ephemeral debug keystores on each GitHub Actions runner caused Android `"package conflicts with an existing package"` errors on in-place updates; decoding `ANDROID_KEYSTORE_BASE64` + credentials in CI keeps every release signed with one consistent key.
