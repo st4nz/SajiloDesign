@@ -3,73 +3,108 @@ part of '../canvas_screen.dart';
 extension _CanvasToolSheetsExt on _CanvasScreenState {
   /// Opens the text style panel, keeping the selection visible above it.
   void _openTextStyleSheet(EditorElement el) {
-    TextStyleSheet.show(
-      context,
-      element: el,
-      onLiveUpdate: () => _updateElementLive(el),
-      onGestureStart: _startGesture,
-      onGestureEnd: _endGesture,
-      onToggle: (fn) => _mutate(fn),
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetMedium,
+        () => TextStyleSheet.show(
+          context,
+          element: el,
+          onLiveUpdate: () => _updateElementLive(el),
+          onGestureStart: _startGesture,
+          onGestureEnd: _endGesture,
+          onToggle: (fn) => _mutate(fn),
+        ),
+      ),
     );
   }
 
   /// Opens the effects panel, keeping the selection visible above it.
   void _openEffectsSheet(EditorElement el) {
-    EffectsSheet.show(
-      context,
-      element: el,
-      onLiveUpdate: () => _updateElementLive(el),
-      onGestureStart: _startGesture,
-      onGestureEnd: _endGesture,
-      onToggle: (fn) => _mutate(fn),
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetMedium,
+        () => EffectsSheet.show(
+          context,
+          element: el,
+          onLiveUpdate: () => _updateElementLive(el),
+          onGestureStart: _startGesture,
+          onGestureEnd: _endGesture,
+          onToggle: (fn) => _mutate(fn),
+        ),
+      ),
     );
   }
 
   void _openCornersSheet(EditorElement el) {
-    CornersSheet.show(
-      context,
-      element: el,
-      onLiveUpdate: () => _updateElementLive(el),
-      onGestureStart: _startGesture,
-      onGestureEnd: _endGesture,
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetCompact,
+        () => CornersSheet.show(
+          context,
+          element: el,
+          onLiveUpdate: () => _updateElementLive(el),
+          onGestureStart: _startGesture,
+          onGestureEnd: _endGesture,
+        ),
+      ),
     );
   }
 
   void _openImageAdjustSheet(EditorElement el) {
-    ImageAdjustSheet.show(
-      context,
-      element: el,
-      onLiveUpdate: () => _updateElementLive(el),
-      onGestureStart: _startGesture,
-      onGestureEnd: _endGesture,
-      onToggle: (fn) => _mutate(fn),
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetMedium,
+        () => ImageAdjustSheet.show(
+          context,
+          element: el,
+          onLiveUpdate: () => _updateElementLive(el),
+          onGestureStart: _startGesture,
+          onGestureEnd: _endGesture,
+          onToggle: (fn) => _mutate(fn),
+        ),
+      ),
     );
   }
 
   void _openImageFiltersSheet(EditorElement el) {
-    ImageFiltersSheet.show(
-      context,
-      element: el,
-      onToggle: (fn) => _mutate(fn),
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetMedium,
+        () => ImageFiltersSheet.show(
+          context,
+          element: el,
+          onToggle: (fn) => _mutate(fn),
+        ),
+      ),
     );
   }
 
   void _openImageFlipSheet(EditorElement el) {
-    ImageFlipSheet.show(
-      context,
-      element: el,
-      onToggle: (fn) => _mutate(fn),
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetCompact,
+        () => ImageFlipSheet.show(
+          context,
+          element: el,
+          onToggle: (fn) => _mutate(fn),
+        ),
+      ),
     );
   }
 
   void _openImageShadowSheet(EditorElement el) {
-    ImageShadowSheet.show(
-      context,
-      element: el,
-      onLiveUpdate: () => _updateElementLive(el),
-      onGestureStart: _startGesture,
-      onGestureEnd: _endGesture,
-      onToggle: (fn) => _mutate(fn),
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetMedium,
+        () => ImageShadowSheet.show(
+          context,
+          element: el,
+          onLiveUpdate: () => _updateElementLive(el),
+          onGestureStart: _startGesture,
+          onGestureEnd: _endGesture,
+          onToggle: (fn) => _mutate(fn),
+        ),
+      ),
     );
   }
 
@@ -99,16 +134,19 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     if (!mounted) return;
     await _syncPhotoColors();
     if (!mounted) return;
-    await ImageColorsSheet.show(
-      context,
-      colors: colors,
-      initialIndex: initialIndex,
-      onSetBackground: (c) => _mutate(() {
-        _background = c;
-        _backgroundGradientEnd = null;
-        _backgroundImagePath = null;
-      }),
-      onSetBorder: (c) => _mutate(() => _applyStrokeColor(el, c)),
+    await _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetCompact,
+      () => ImageColorsSheet.show(
+        context,
+        colors: colors,
+        initialIndex: initialIndex,
+        onSetBackground: (c) => _mutate(() {
+          _background = c;
+          _backgroundGradientEnd = null;
+          _backgroundImagePath = null;
+        }),
+        onSetBorder: (c) => _mutate(() => _applyStrokeColor(el, c)),
+      ),
     );
   }
 
@@ -125,31 +163,39 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   }
 
   void _openNudgeSheet(EditorElement el) {
-    NudgeSheet.show(
-      context,
-      onStart: _startGesture,
-      onStep: (dx, dy) {
-        if (el.locked) return;
-        el.x += dx * NudgeSheet.step;
-        el.y += dy * NudgeSheet.step;
-        _updateElementLive(el);
-      },
-      onEnd: _endGesture,
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetCompact,
+        () => NudgeSheet.show(
+          context,
+          onStart: _startGesture,
+          onStep: (dx, dy) {
+            if (el.locked) return;
+            el.x += dx * NudgeSheet.step;
+            el.y += dy * NudgeSheet.step;
+            _updateElementLive(el);
+          },
+          onEnd: _endGesture,
+        ),
+      ),
     );
   }
 
 
   Future<void> _showAlignSheet(EditorElement el) async {
-    await PositionSheet.show(
-      context,
-      element: el,
-      designWidth: _draft.width.toDouble(),
-      designHeight: _draft.height.toDouble(),
-      mutate: _mutate,
-      onForward: () => _reorderSelected(1),
-      onBackward: () => _reorderSelected(-1),
-      onToFront: _bringFront,
-      onToBack: _sendBack,
+    await _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetMedium,
+      () => PositionSheet.show(
+        context,
+        element: el,
+        designWidth: _draft.width.toDouble(),
+        designHeight: _draft.height.toDouble(),
+        mutate: _mutate,
+        onForward: () => _reorderSelected(1),
+        onBackward: () => _reorderSelected(-1),
+        onToFront: _bringFront,
+        onToBack: _sendBack,
+      ),
     );
   }
 
@@ -174,45 +220,54 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   }
 
   Future<void> _showMultiAlignSheet() async {
-    await showMultiAlignSheet(
-      context,
-      elements: _selectionList,
-      mutate: _mutate,
+    await _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetCompact,
+      () => showMultiAlignSheet(
+        context,
+        elements: _selectionList,
+        mutate: _mutate,
+      ),
     );
   }
 
   void _showLayersSheet() {
-    showModalBottomSheet(
-      barrierColor: Colors.transparent,
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => LayersSheet(
-        elements: () => _elements,
-        selectedIds: _selectedIds,
-        onReorder: (oldIndex, newIndex) => _mutate(() {
-          final display = _elements.reversed.toList();
-          final item = display.removeAt(oldIndex);
-          display.insert(newIndex, item);
-          _elements
-            ..clear()
-            ..addAll(display.reversed);
-          for (var i = 0; i < _elements.length; i++) {
-            _elements[i].zIndex = i;
-          }
-          _draft = _draft.copyWith(elements: [..._elements]);
-        }),
-        onSelect: (e, toggle) => _selectElement(e, toggle: toggle),
-        onToggleVisible: (e) => _updateElement(e, () => e.visible = !e.visible),
-        onToggleLock: (e) => _updateElement(e, () => e.locked = !e.locked),
-        onRename: (e, name) =>
-            _mutate(() => e.name = name.isEmpty ? null : name),
-        onDuplicate: _duplicateElement,
-        onDelete: (e) => _mutate(() {
-          _draft = _draft.copyWith(
-            elements: _elements.where((x) => x.id != e.id).toList(),
-          );
-          _selectedIds.remove(e.id);
-        }),
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetTall,
+        () => showModalBottomSheet<void>(
+          barrierColor: Colors.transparent,
+          context: context,
+          isScrollControlled: true,
+          builder: (context) => LayersSheet(
+            elements: () => _elements,
+            selectedIds: _selectedIds,
+            onReorder: (oldIndex, newIndex) => _mutate(() {
+              final display = _elements.reversed.toList();
+              final item = display.removeAt(oldIndex);
+              display.insert(newIndex, item);
+              _elements
+                ..clear()
+                ..addAll(display.reversed);
+              for (var i = 0; i < _elements.length; i++) {
+                _elements[i].zIndex = i;
+              }
+              _draft = _draft.copyWith(elements: [..._elements]);
+            }),
+            onSelect: (e, toggle) => _selectElement(e, toggle: toggle),
+            onToggleVisible: (e) =>
+                _updateElement(e, () => e.visible = !e.visible),
+            onToggleLock: (e) => _updateElement(e, () => e.locked = !e.locked),
+            onRename: (e, name) =>
+                _mutate(() => e.name = name.isEmpty ? null : name),
+            onDuplicate: _duplicateElement,
+            onDelete: (e) => _mutate(() {
+              _draft = _draft.copyWith(
+                elements: _elements.where((x) => x.id != e.id).toList(),
+              );
+              _selectedIds.remove(e.id);
+            }),
+          ),
+        ),
       ),
     );
   }
@@ -229,10 +284,13 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     _save();
   }
 
-  Future<void> _showVersionHistory() => showVersionHistorySheet(
-    context,
-    draftId: _draft.id,
-    onRestore: _restoreVersion,
+  Future<void> _showVersionHistory() => _withSheetCanvasInset(
+    _CanvasScreenState._sheetInsetTall,
+    () => showVersionHistorySheet(
+      context,
+      draftId: _draft.id,
+      onRestore: _restoreVersion,
+    ),
   );
 
 
@@ -303,15 +361,18 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   Future<void> _showUploadsSheet() async {
     // The list is kept fresh on import/removal; opening must not wait on IO.
     unawaited(_loadUploads());
-    await showModalBottomSheet(
-      barrierColor: Colors.transparent,
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => UploadsSheet(
-        uploads: _uploads,
-        onAdd: _addImagePath,
-        onPickFile: _pickPhoto,
-        onTakePhoto: _capturePhoto,
+    await _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetTall,
+      () => showModalBottomSheet<void>(
+        barrierColor: Colors.transparent,
+        context: context,
+        isScrollControlled: true,
+        builder: (context) => UploadsSheet(
+          uploads: _uploads,
+          onAdd: _addImagePath,
+          onPickFile: _pickPhoto,
+          onTakePhoto: _capturePhoto,
+        ),
       ),
     );
   }

@@ -157,15 +157,18 @@ extension _CanvasActionsExt on _CanvasScreenState {
   Future<void> _openGridSpacingSheet(String gridId) async {
     final members = _gridMembers(gridId);
     if (members.isEmpty) return;
-    await showGridSpacingSheet(
-      context,
-      initialRatio: members.first.gridSpacingRatio ?? defaultGridSpacingRatio,
-      onChangedRatio: (ratio) =>
-          _updateGesture(() => _applyGridSpacing(gridId, ratio)),
-      onGestureStart: _startGesture,
-      onGestureEnd: () {
-        if (_gestureOpen) _endGesture();
-      },
+    await _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetCompact,
+      () => showGridSpacingSheet(
+        context,
+        initialRatio: members.first.gridSpacingRatio ?? defaultGridSpacingRatio,
+        onChangedRatio: (ratio) =>
+            _updateGesture(() => _applyGridSpacing(gridId, ratio)),
+        onGestureStart: _startGesture,
+        onGestureEnd: () {
+          if (_gestureOpen) _endGesture();
+        },
+      ),
     );
   }
 
@@ -545,8 +548,10 @@ extension _CanvasActionsExt on _CanvasScreenState {
     }
   }
 
-  Future<void> _pickFont(EditorElement el) =>
-      showFontPicker(context, element: el, updateElement: _updateElement);
+  Future<void> _pickFont(EditorElement el) => _withSheetCanvasInset(
+    _CanvasScreenState._sheetInsetTall,
+    () => showFontPicker(context, element: el, updateElement: _updateElement),
+  );
 
   /// Applies [change] to [el] as one undoable step. The change runs inside the
   /// history capture, so undo restores the value from before it.

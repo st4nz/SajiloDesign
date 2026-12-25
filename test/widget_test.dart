@@ -1343,6 +1343,49 @@ void main() {
   );
 
   testWidgets(
+    'modal editor sheets shrink canvas above sheet and restore on dismiss',
+    (tester) async {
+      final draft = Draft(
+        id: 'modal_canvas_fit',
+        title: 'Modal fit',
+        width: 1080,
+        height: 1920,
+        createdAt: DateTime(2026, 12, 25),
+        updatedAt: DateTime(2026, 12, 25),
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(home: CanvasScreen(draft: draft)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final closedRect = tester.getRect(
+        find.byKey(const ValueKey('artboard-frame')),
+      );
+
+      // Open Layers (modal bottom sheet with transparent barrier).
+      await tester.tap(find.text('Layers'));
+      await tester.pumpAndSettle();
+      final openRect = tester.getRect(
+        find.byKey(const ValueKey('artboard-frame')),
+      );
+      expect(openRect.height, lessThan(closedRect.height));
+      expect(openRect.bottom, lessThan(closedRect.bottom));
+
+      // Dismiss modal sheet via barrier tap and confirm canvas restores.
+      await tester.tapAt(const Offset(20, 120));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(const ValueKey('artboard-frame'))),
+        closedRect,
+      );
+    },
+  );
+
+  testWidgets(
     'adding from the inline Elements panel keeps the sheet attached',
     (tester) async {
       final draft = Draft(

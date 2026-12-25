@@ -222,13 +222,14 @@ void main() {
     await tester.tap(styleAction);
     await tester.pumpAndSettle();
 
-    // Opening a panel must not pan, crop, or resize the canvas: it stays a
-    // full square at the same place, with no viewer translation.
+    // Canva-style: opening a panel keeps the viewer unpanned and the artboard
+    // a full square, while scaling and centering it cleanly above the sheet.
     final viewer = tester.widget<InteractiveViewer>(viewerFinder);
     expect(viewer.transformationController?.value.isIdentity(), isTrue);
     final canvasRectAfter = tester.getRect(artboardFinder);
-    expect(canvasRectAfter, canvasRectBefore);
-    expect(canvasRectAfter.width, canvasRectAfter.height);
+    expect(canvasRectAfter.height, lessThan(canvasRectBefore.height));
+    expect(canvasRectAfter.bottom, lessThan(canvasRectBefore.bottom));
+    expect(canvasRectAfter.width, closeTo(canvasRectAfter.height, 0.01));
 
     expect(find.text('Stroke weight'), findsOneWidget);
     expect(find.byTooltip('Dotted'), findsOneWidget);

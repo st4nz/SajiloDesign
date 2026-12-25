@@ -75,9 +75,17 @@ class CanvasScreen extends StatefulWidget {
   State<CanvasScreen> createState() => _CanvasScreenState();
 }
 
+class _SheetInsetEntry {
+  _SheetInsetEntry(this.fraction);
+  final double fraction;
+}
+
 class _CanvasScreenState extends State<CanvasScreen>
     with TickerProviderStateMixin {
   static const double _elementsInitialExtent = 0.52;
+  static const double _sheetInsetCompact = 0.30;
+  static const double _sheetInsetMedium = 0.44;
+  static const double _sheetInsetTall = 0.52;
 
   void _applyState(VoidCallback fn) => setState(fn);
 
@@ -127,6 +135,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   late final AnimationController _sheetInsetAnim;
   double _sheetInsetFrom = 0;
   double _sheetInsetTo = 0;
+  final List<_SheetInsetEntry> _sheetInsetStack = [];
   final ValueNotifier<double> _sheetInsetFraction = ValueNotifier<double>(0);
 
   /// Sheet fraction below which the elements panel counts as dismissed;
@@ -239,6 +248,32 @@ class _CanvasScreenState extends State<CanvasScreen>
       return;
     }
     _sheetInsetAnim.forward(from: 0);
+  }
+
+  /// Keeps the full artboard fitted above modal editor sheets (Canva-style)
+  /// and restores cleanly even when sheets overlap or replace each other.
+  Future<T?> _withSheetCanvasInset<T>(
+    double fraction,
+    Future<T?> Function() show,
+  ) async {
+    final entry = _SheetInsetEntry(fraction);
+    _sheetInsetStack.add(entry);
+    _animateSheetInset(fraction);
+    try {
+      return await show();
+    } finally {
+      _sheetInsetStack.remove(entry);
+      if (mounted) {
+        final fallback = _activeTool == EditorTool.elements
+            ? _elementsInitialExtent
+            : 0.0;
+        _animateSheetInset(
+          _sheetInsetStack.isNotEmpty
+              ? _sheetInsetStack.last.fraction
+              : fallback,
+        );
+      }
+    }
   }
 
   void _openElementsPanel() {
@@ -775,33 +810,12 @@ class _CanvasScreenState extends State<CanvasScreen>
                     maxWidth,
                     maxHeight * aspect,
                   );
-                  final closedCanvasHeight = closedCanvasWidth / aspect;
                   return Column(
                     children: [
                       Expanded(
                         child: ClipRect(
                           child: LayoutBuilder(
                             builder: (context, outer) {
-                              final closedCanvasTop =
-                                  (outer.maxHeight - closedCanvasHeight) / 2;
-                              // Canva-style: while the inline sheet is open, fit
-                              // and center the full artboard in the visible strip
-                              // above it so tall and square canvases stay uncut.
-                              final openVisibleHeight =
-                                  outer.maxHeight *
-                                  (1 - _elementsInitialExtent);
-                              final openMaxHeight = math.max(
-                                40.0,
-                                openVisibleHeight - 28,
-                              );
-                              final openCanvasWidth = math.min(
-                                maxWidth,
-                                openMaxHeight * aspect,
-                              );
-                              final openCanvasHeight =
-                                  openCanvasWidth / aspect;
-                              final openCanvasTop =
-                                  (openVisibleHeight - openCanvasHeight) / 2;
                               final designSize = Size(
                                 _draft.width.toDouble(),
                                 _draft.height.toDouble(),
@@ -812,26 +826,32 @@ class _CanvasScreenState extends State<CanvasScreen>
                                     child: ValueListenableBuilder<double>(
                                       valueListenable: _sheetInsetFraction,
                                       builder: (context, insetFraction, _) {
-                                        final t =
-                                            (insetFraction /
-                                                    _elementsInitialExtent)
-                                                .clamp(0.0, 1.0);
-                                        final canvasWidth = ui.lerpDouble(
+                                        // Canva-style: fit and center the full
+                                        // artboard in the visible strip above
+                                        // any open editor sheet.
+                                        final visibleHeight =
+                                            outer.maxHeight *
+                                            (1 - insetFraction);
+                                        final fitMaxHeight = math.max(
+                                          40.0,
+                                          visibleHeight - 28,
+                                        );
+                                        final fitCanvasWidth = math.min(
+                                          maxWidth,
+                                          fitMaxHeight * aspect,
+                                        );
+                                        final canvasWidth = math.min(
                                           closedCanvasWidth,
-                                          openCanvasWidth,
-                                          t,
-                                        )!;
+                                          fitCanvasWidth,
+                                        );
                                         final canvasHeight =
                                             canvasWidth / aspect;
                                         final scale =
                                             canvasWidth / _draft.width;
                                         final canvasLeft =
                                             (outer.maxWidth - canvasWidth) / 2;
-                                        final canvasTop = ui.lerpDouble(
-                                          closedCanvasTop,
-                                          openCanvasTop,
-                                          t,
-                                        )!;
+                                        final canvasTop =
+                                            (visibleHeight - canvasHeight) / 2;
                                         final origin = Offset(
                                           canvasLeft,
                                           canvasTop,

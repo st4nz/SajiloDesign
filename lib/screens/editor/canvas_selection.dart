@@ -423,25 +423,31 @@ extension _CanvasSelectionExt on _CanvasScreenState {
   /// Canva-style transparency sheet for the selected element. The scale runs
   /// 0 (opaque) to 100 (invisible) with minus/plus steppers either side.
   Future<void> _showTransparencySheet(EditorElement el) =>
-      showTransparencySheet(
-        context,
-        element: el,
-        mutate: _mutate,
-        liveUpdate: _updateElementLive,
-        startGesture: _startGesture,
-        endGesture: _endGesture,
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetCompact,
+        () => showTransparencySheet(
+          context,
+          element: el,
+          mutate: _mutate,
+          liveUpdate: _updateElementLive,
+          startGesture: _startGesture,
+          endGesture: _endGesture,
+        ),
       );
 
   /// 'More' sheet from the selection pill: a labeled action grid.
   Future<void> _showSelectionMoreSheet() {
-    return GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
-      context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
-      expandedColor: Colors.white,
-      builder: (sheetContext) =>
-          SelectionMoreSheet(actions: _selectionSheetActions(sheetContext)),
+    return _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetMedium,
+      () => GlassModalSheet.show<void>(
+        barrierColor: Colors.transparent,
+        context: context,
+        detents: const {GlassSheetDetent.fitted},
+        surfaceStyle: GlassSurfaceStyle.solid,
+        expandedColor: Colors.white,
+        builder: (sheetContext) =>
+            SelectionMoreSheet(actions: _selectionSheetActions(sheetContext)),
+      ),
     );
   }
 

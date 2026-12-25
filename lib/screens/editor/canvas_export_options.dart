@@ -2,13 +2,16 @@ part of '../canvas_screen.dart';
 
 extension _CanvasExportOptionsExt on _CanvasScreenState {
   Future<void> _showTemplatesSheet() async {
-    await showModalBottomSheet(
-      barrierColor: Colors.transparent,
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => TemplatesSheet(
-        onApply: (t, keepExisting) =>
-            _applyTemplate(t, keepExisting: keepExisting),
+    await _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetTall,
+      () => showModalBottomSheet<void>(
+        barrierColor: Colors.transparent,
+        context: context,
+        isScrollControlled: true,
+        builder: (context) => TemplatesSheet(
+          onApply: (t, keepExisting) =>
+              _applyTemplate(t, keepExisting: keepExisting),
+        ),
       ),
     );
   }
