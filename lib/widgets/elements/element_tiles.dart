@@ -322,6 +322,7 @@ class RecentElementTile extends StatelessWidget {
         final isContainAsset =
             entry.value.startsWith('asset:assets/npl_logos/') ||
             entry.value.startsWith('asset:assets/premier_league/') ||
+            entry.value.startsWith('asset:assets/laliga/') ||
             entry.value.startsWith('asset:assets/flags/');
         visual = isContainAsset
             ? Padding(

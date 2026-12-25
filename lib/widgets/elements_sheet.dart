@@ -23,11 +23,13 @@ enum _ElementsView {
   nplLogos,
   flags,
   premierLeague,
+  laliga,
 }
 
 const _nplLogosPrefix = 'assets/npl_logos/';
 const _flagsPrefix = 'assets/flags/';
 const _premierLeaguePrefix = 'assets/premier_league/';
+const _laligaPrefix = 'assets/laliga/';
 const _bundledImageExtensions = <String>{'.png', '.jpg', '.jpeg', '.webp', '.svg'};
 
 /// Formats an asset path like `assets/npl_logos/biratnagar_kings.png` into
@@ -60,6 +62,7 @@ class ElementsSheet extends StatefulWidget {
     this.nplLogoAssets,
     this.flagAssets,
     this.premierLeagueAssets,
+    this.laligaAssets,
     required this.onPickGallery,
     this.photoService,
     this.scrollController,
@@ -79,6 +82,7 @@ class ElementsSheet extends StatefulWidget {
   final List<String>? nplLogoAssets;
   final List<String>? flagAssets;
   final List<String>? premierLeagueAssets;
+  final List<String>? laligaAssets;
   final VoidCallback onPickGallery;
   final PhotoSearchService? photoService;
   final ScrollController? scrollController;
@@ -96,6 +100,7 @@ class ElementsSheet extends StatefulWidget {
     List<String>? nplLogoAssets,
     List<String>? flagAssets,
     List<String>? premierLeagueAssets,
+    List<String>? laligaAssets,
     required VoidCallback onPickGallery,
     PhotoSearchService? photoService,
   }) {
@@ -119,6 +124,7 @@ class ElementsSheet extends StatefulWidget {
           nplLogoAssets: nplLogoAssets,
           flagAssets: flagAssets,
           premierLeagueAssets: premierLeagueAssets,
+          laligaAssets: laligaAssets,
           onPickGallery: onPickGallery,
           photoService: photoService,
           scrollController: scrollProvider?.controller,
@@ -143,6 +149,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
   List<String> _nplLogos = const <String>[];
   List<String> _flags = const <String>[];
   List<String> _premierLeague = const <String>[];
+  List<String> _laliga = const <String>[];
 
   Timer? _debounce;
   List<RemotePhoto> _photos = const <RemotePhoto>[];
@@ -158,15 +165,21 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final providedLogos = widget.nplLogoAssets;
     final providedFlags = widget.flagAssets;
     final providedPl = widget.premierLeagueAssets;
+    final providedLaliga = widget.laligaAssets;
     if (providedLogos != null) _nplLogos = providedLogos;
     if (providedFlags != null) _flags = sortFlagAssets(providedFlags);
     if (providedPl != null) _premierLeague = providedPl;
-    if (providedLogos == null || providedFlags == null || providedPl == null) {
+    if (providedLaliga != null) _laliga = providedLaliga;
+    if (providedLogos == null ||
+        providedFlags == null ||
+        providedPl == null ||
+        providedLaliga == null) {
       unawaited(
         _loadBundledAssets(
           loadLogos: providedLogos == null,
           loadFlags: providedFlags == null,
           loadPremierLeague: providedPl == null,
+          loadLaliga: providedLaliga == null,
         ),
       );
     }
@@ -176,6 +189,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
     required bool loadLogos,
     required bool loadFlags,
     required bool loadPremierLeague,
+    required bool loadLaliga,
   }) async {
     try {
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
@@ -191,11 +205,13 @@ class _ElementsSheetState extends State<ElementsSheet> {
       final logos = loadLogos ? pick(_nplLogosPrefix) : null;
       final flags = loadFlags ? sortFlagAssets(pick(_flagsPrefix)) : null;
       final pl = loadPremierLeague ? pick(_premierLeaguePrefix) : null;
+      final laliga = loadLaliga ? pick(_laligaPrefix) : null;
       if (!mounted) return;
       setState(() {
         if (logos != null) _nplLogos = logos;
         if (flags != null) _flags = flags;
         if (pl != null) _premierLeague = pl;
+        if (laliga != null) _laliga = laliga;
       });
     } catch (_) {
       // Asset manifest unavailable in minimal test harnesses.
@@ -327,6 +343,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
         final isContain =
             entry.value.startsWith('asset:$_nplLogosPrefix') ||
             entry.value.startsWith('asset:$_premierLeaguePrefix') ||
+            entry.value.startsWith('asset:$_laligaPrefix') ||
             entry.value.startsWith('asset:$_flagsPrefix');
         final addFn = isContain
             ? (widget.onAddLogoPath ?? widget.onAddPhotoPath)
@@ -401,6 +418,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
       _ElementsView.nplLogos => 'Search NPL logos…',
       _ElementsView.flags => 'Search flags…',
       _ElementsView.premierLeague => 'Search Premier League…',
+      _ElementsView.laliga => 'Search LaLiga…',
     };
 
     return Material(
@@ -547,6 +565,18 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     emptyTitle: 'No Premier League logos yet',
                     emptySubtitle:
                         'Paste PNG, JPG, WebP, or SVG files into assets/premier_league/ and they will appear here automatically.',
+                    noMatchLabel: 'logos',
+                  ),
+                  _ElementsView.laliga => _buildAssetGridView(
+                    theme,
+                    viewKey: 'elements_laliga',
+                    assets: _laliga,
+                    labelFor: formatNplLogoLabel,
+                    emptyIcon: LucideIcons.shield,
+                    emptyIconColor: const Color(0xFFFF4B44),
+                    emptyTitle: 'No LaLiga logos yet',
+                    emptySubtitle:
+                        'Paste PNG, JPG, WebP, or SVG files into assets/laliga/ and they will appear here automatically.',
                     noMatchLabel: 'logos',
                   ),
                 },
@@ -718,6 +748,30 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 22),
         ],
+        if (_laliga.isNotEmpty) ...[
+          SectionHeader(
+            title: 'LaLiga',
+            actionLabel: 'See all',
+            onAction: () => _openView(_ElementsView.laliga),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 98,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _laliga.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, i) => SizedBox(
+                width: 78,
+                child: _assetTile(
+                  _laliga[i],
+                  labelFor: formatNplLogoLabel,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+        ],
         const SectionHeader(title: 'Text & stickers'),
         const SizedBox(height: 10),
         Wrap(
@@ -742,6 +796,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
         .toList();
     final flags = _flags.where((p) => _matchesFlag(p, lowerQ)).toList();
     final premierLeague = _premierLeague
+        .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
+        .toList();
+    final laliga = _laliga
         .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
         .toList();
     final matchesText = 'text heading title label'.contains(lowerQ);
@@ -801,6 +858,23 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 18),
         ],
+        if (laliga.isNotEmpty) ...[
+          SectionHeader(title: 'LaLiga (${laliga.length})'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final p in laliga)
+                SizedBox(
+                  width: 96,
+                  height: 112,
+                  child: _assetTile(p, labelFor: formatNplLogoLabel),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+        ],
         if (shapes.isNotEmpty) ...[
           SectionHeader(title: 'Shapes (${shapes.length})'),
           const SizedBox(height: 10),
@@ -840,6 +914,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
             logos.isEmpty &&
             flags.isEmpty &&
             premierLeague.isEmpty &&
+            laliga.isEmpty &&
             emojis.isEmpty &&
             !matchesText)
           Padding(

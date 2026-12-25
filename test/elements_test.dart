@@ -279,6 +279,7 @@ void main() {
               ],
               flagAssets: const [],
               premierLeagueAssets: const [],
+              laligaAssets: const [],
               onAddShape: (_) {},
               onAddGrid: (_) {},
               onAddText: () {},
@@ -352,6 +353,7 @@ void main() {
               closeOnSelect: false,
               nplLogoAssets: const [],
               premierLeagueAssets: const [],
+              laligaAssets: const [],
               flagAssets: const [
                 'assets/flags/zw.svg',
                 'assets/flags/np.svg',
@@ -410,6 +412,7 @@ void main() {
                 closeOnSelect: false,
                 nplLogoAssets: const [],
                 flagAssets: const [],
+                laligaAssets: const [],
                 premierLeagueAssets: const [
                   'assets/premier_league/arsenal.png',
                   'assets/premier_league/chelsea.png',
@@ -457,4 +460,63 @@ void main() {
       expect(addedLogo, 'asset:assets/premier_league/liverpool.png');
     },
   );
+
+  testWidgets('ElementsSheet LaLiga section opens vertical grid and searches', (
+    tester,
+  ) async {
+    String? addedLogo;
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ElementsSheet(
+              closeOnSelect: false,
+              nplLogoAssets: const [],
+              flagAssets: const [],
+              premierLeagueAssets: const [],
+              laligaAssets: const [
+                'assets/laliga/barcelona.svg',
+                'assets/laliga/real_madrid.svg',
+                'assets/laliga/atletico_madrid.svg',
+                'assets/laliga/sevilla.svg',
+              ],
+              onAddShape: (_) {},
+              onAddGrid: (_) {},
+              onAddText: () {},
+              onAddEmoji: (_) {},
+              onAddPhotoPath: (_) {},
+              onAddLogoPath: (p) => addedLogo = p,
+              onPickGallery: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byKey(const ValueKey('elements_home')),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('LaLiga'), findsOneWidget);
+
+    await tester.tap(find.text('See all').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('elements_laliga')), findsOneWidget);
+    expect(find.text('Barcelona'), findsOneWidget);
+    expect(find.text('Real Madrid'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), 'barc');
+    await tester.pumpAndSettle();
+    expect(find.text('Barcelona'), findsOneWidget);
+    expect(find.text('Real Madrid'), findsNothing);
+
+    await tester.tap(find.text('Barcelona'));
+    await tester.pumpAndSettle();
+    expect(addedLogo, 'asset:assets/laliga/barcelona.svg');
+  });
 }
