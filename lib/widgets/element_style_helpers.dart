@@ -2,9 +2,75 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../data/catalog.dart';
 import '../models/editor_element.dart';
+
+/// Supported Canva-style layer compositing modes.
+const elementBlendModes = <(String id, String label)>[
+  ('normal', 'Normal'),
+  ('multiply', 'Multiply'),
+  ('screen', 'Screen'),
+  ('overlay', 'Overlay'),
+  ('darken', 'Darken'),
+  ('lighten', 'Lighten'),
+];
+
+BlendMode parseElementBlendMode(String name) => switch (name) {
+  'multiply' => BlendMode.multiply,
+  'screen' => BlendMode.screen,
+  'overlay' => BlendMode.overlay,
+  'darken' => BlendMode.darken,
+  'lighten' => BlendMode.lighten,
+  _ => BlendMode.srcOver,
+};
+
+/// Composites [child] with [blendMode] against layers underneath it. Returns
+/// [child] unchanged for `'normal'` so resting layers pay zero saveLayer cost.
+Widget applyElementBlendMode(Widget child, String blendMode) {
+  final mode = parseElementBlendMode(blendMode);
+  if (mode == BlendMode.srcOver) return child;
+  return _BlendModeLayer(blendMode: mode, child: child);
+}
+
+class _BlendModeLayer extends SingleChildRenderObjectWidget {
+  const _BlendModeLayer({required this.blendMode, required super.child});
+
+  final BlendMode blendMode;
+
+  @override
+  _RenderBlendModeLayer createRenderObject(BuildContext context) =>
+      _RenderBlendModeLayer(blendMode);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderBlendModeLayer renderObject,
+  ) {
+    renderObject.blendMode = blendMode;
+  }
+}
+
+class _RenderBlendModeLayer extends RenderProxyBox {
+  _RenderBlendModeLayer(this._blendMode);
+
+  BlendMode _blendMode;
+  set blendMode(BlendMode value) {
+    if (_blendMode == value) return;
+    _blendMode = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child == null) return;
+    final paint = Paint()..blendMode = _blendMode;
+    context.canvas.saveLayer(offset & size, paint);
+    context.paintChild(child!, offset);
+    context.canvas.restore();
+  }
+}
 
 /// Renders single-line or flattened text along a circular arc controlled by
 /// [curve] in `-100..100` (positive arches upward, negative smiles downward).

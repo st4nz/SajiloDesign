@@ -3,6 +3,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/editor_slider.dart';
+import '../../widgets/element_style_helpers.dart';
 
 /// Canva-style transparency sheet for [element]. The scale runs 0 (opaque) to
 /// 100 (invisible) with minus/plus steppers either side.
@@ -41,32 +42,64 @@ Future<void> showTransparencySheet(
           }
 
           return Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-            child: EditorSlider(
-              label: 'Transparency',
-              valueText: '$pct%',
-              sliderKey: const ValueKey('transparency-slider'),
-              value: pct.toDouble(),
-              min: 0,
-              max: 100,
-              divisions: 100,
-              leading: _StepButton(
-                icon: Icons.remove,
-                tooltip: 'Less transparent',
-                onTap: pct <= 0 ? null : () => step(-1),
-              ),
-              trailing: _StepButton(
-                icon: Icons.add,
-                tooltip: 'More transparent',
-                onTap: pct >= 100 ? null : () => step(1),
-              ),
-              onChangeStart: (_) => startGesture(),
-              onChanged: (v) {
-                element.opacity = opacityFor(v.round());
-                liveUpdate(element);
-                setSheet(() {});
-              },
-              onChangeEnd: (_) => endGesture(),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                EditorSlider(
+                  label: 'Transparency',
+                  valueText: '$pct%',
+                  sliderKey: const ValueKey('transparency-slider'),
+                  value: pct.toDouble(),
+                  min: 0,
+                  max: 100,
+                  divisions: 100,
+                  leading: _StepButton(
+                    icon: Icons.remove,
+                    tooltip: 'Less transparent',
+                    onTap: pct <= 0 ? null : () => step(-1),
+                  ),
+                  trailing: _StepButton(
+                    icon: Icons.add,
+                    tooltip: 'More transparent',
+                    onTap: pct >= 100 ? null : () => step(1),
+                  ),
+                  onChangeStart: (_) => startGesture(),
+                  onChanged: (v) {
+                    element.opacity = opacityFor(v.round());
+                    liveUpdate(element);
+                    setSheet(() {});
+                  },
+                  onChangeEnd: (_) => endGesture(),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Blend mode',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final mode in elementBlendModes)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(mode.$2),
+                            selected: element.blendMode == mode.$1,
+                            visualDensity: VisualDensity.compact,
+                            onSelected: (_) {
+                              mutate(() => element.blendMode = mode.$1);
+                              setSheet(() {});
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           );
         },

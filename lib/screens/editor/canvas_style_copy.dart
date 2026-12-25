@@ -4,6 +4,7 @@ import '../../models/editor_element.dart';
 /// typography or image-adjustment properties when both share the same type.
 void applyCopiedElementStyle(EditorElement target, EditorElement src) {
   target.opacity = src.opacity;
+  target.blendMode = src.blendMode;
   target.color = src.color;
   target.gradientEndColor = src.gradientEndColor;
   target.gradientStyle = src.gradientStyle;

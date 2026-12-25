@@ -402,16 +402,19 @@ class ElementViewState extends State<ElementView> {
                         onScaleStart: _editing ? null : _scaleStart,
                         onScaleUpdate: _editing ? null : _scaleUpdate,
                         onScaleEnd: _editing ? null : _scaleEnd,
-                        child: e.opacity >= 0.999
-                            ? (_editing
-                                  ? _buildTextEditor(e, w, h)
-                                  : _render(e, w, h))
-                            : Opacity(
-                                opacity: e.opacity,
-                                child: _editing
+                        child: applyElementBlendMode(
+                          e.opacity >= 0.999
+                              ? (_editing
                                     ? _buildTextEditor(e, w, h)
-                                    : _render(e, w, h),
-                              ),
+                                    : _render(e, w, h))
+                              : Opacity(
+                                  opacity: e.opacity,
+                                  child: _editing
+                                      ? _buildTextEditor(e, w, h)
+                                      : _render(e, w, h),
+                                ),
+                          e.blendMode,
+                        ),
                       ),
                     ),
                   ),

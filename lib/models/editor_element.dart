@@ -42,6 +42,7 @@ class EditorElement {
     this.height = 100,
     this.rotation = 0,
     this.opacity = 1,
+    this.blendMode = 'normal',
     this.zIndex = 0,
     this.visible = true,
     this.locked = false,
@@ -121,6 +122,7 @@ class EditorElement {
   double height;
   double rotation;
   double opacity;
+  String blendMode;
   int zIndex;
   bool visible;
   bool locked;
@@ -207,6 +209,7 @@ class EditorElement {
     'height': height,
     'rotation': rotation,
     'opacity': opacity,
+    if (blendMode != 'normal') 'blendMode': blendMode,
     'zIndex': zIndex,
     'visible': visible,
     'locked': locked,
@@ -298,6 +301,7 @@ class EditorElement {
       height: (json['height'] as num?)?.toDouble() ?? 100,
       rotation: (json['rotation'] as num?)?.toDouble() ?? 0,
       opacity: (json['opacity'] as num?)?.toDouble() ?? 1,
+      blendMode: json['blendMode'] as String? ?? 'normal',
       zIndex: (json['zIndex'] as num?)?.toInt() ?? 0,
       visible: json['visible'] as bool? ?? true,
       locked: json['locked'] as bool? ?? false,
