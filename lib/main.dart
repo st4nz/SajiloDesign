@@ -23,7 +23,6 @@ import 'services/font_store.dart';
 import 'services/template_favorites_store.dart';
 import 'services/trash_store.dart';
 import 'widgets/camera_roll_sheet.dart';
-import 'widgets/draft_options_sheet.dart';
 import 'widgets/glass_surface.dart';
 import 'widgets/template_preview.dart';
 import 'widgets/update_prompt.dart';
@@ -479,12 +478,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await _createDesign(title: result.$1, width: result.$2, height: result.$3);
   }
 
-  Future<void> _renameDraft(Draft draft) async {
-    final next = await showRenameDraftDialog(
-      context,
-      currentTitle: draft.title,
-    );
-    if (next == null || !mounted) return;
+  Future<void> _renameDraft(Draft draft, String newTitle) async {
+    final next = newTitle.trim();
+    if (next.isEmpty || next == draft.title) return;
     await DraftStore.upsert(
       draft.copyWith(title: next, updatedAt: DateTime.now()),
     );
@@ -680,7 +676,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 ),
               ),
               onOpenDraft: (draft) => unawaited(_openDraft(draft)),
-              onRenameDraft: (draft) => unawaited(_renameDraft(draft)),
+              onRenameDraft: (draft, title) =>
+                  unawaited(_renameDraft(draft, title)),
               onDownloadDraft: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicateDraft: (draft) => unawaited(_duplicateDraft(draft)),
               onDeleteDraft: (draft) => unawaited(_deleteDraft(draft)),
@@ -734,7 +731,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               ),
               onCreate: _openCameraRoll,
               onOpen: (draft) => unawaited(_openDraft(draft)),
-              onRename: (draft) => unawaited(_renameDraft(draft)),
+              onRename: (draft, title) => unawaited(_renameDraft(draft, title)),
               onDownload: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicate: (draft) => unawaited(_duplicateDraft(draft)),
               onDelete: (draft) => unawaited(_deleteDraft(draft)),

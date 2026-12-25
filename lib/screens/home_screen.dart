@@ -37,7 +37,7 @@ class HomeScreen extends StatefulWidget {
   final List<Draft> drafts;
   final ValueChanged<TemplateItem> onUseTemplate;
   final ValueChanged<Draft> onOpenDraft;
-  final ValueChanged<Draft>? onRenameDraft;
+  final void Function(Draft draft, String newTitle)? onRenameDraft;
   final ValueChanged<Draft>? onDownloadDraft;
   final ValueChanged<Draft>? onDuplicateDraft;
   final ValueChanged<Draft>? onDeleteDraft;
@@ -186,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           draft: draft,
                           onTap: () => onOpenDraft(draft),
                           onRename: onRenameDraft != null
-                              ? () => onRenameDraft(draft)
+                              ? (next) => onRenameDraft(draft, next)
                               : null,
                           onDownload: onDownloadDraft != null
                               ? () => onDownloadDraft(draft)

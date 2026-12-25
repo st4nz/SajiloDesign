@@ -142,120 +142,254 @@ class _RenameDraftDialogState extends State<_RenameDraftDialog> {
 void showDraftOptionsSheet(
   BuildContext context, {
   required Draft draft,
-  VoidCallback? onRename,
+  ValueChanged<String>? onRename,
   VoidCallback? onDownload,
   VoidCallback? onDuplicate,
   VoidCallback? onDelete,
 }) {
-  final theme = Theme.of(context);
-  final timeLabel = TemplateSuggestions.relativeTime(draft.updatedAt);
-
   GlassModalSheet.show<void>(
     context: context,
     detents: const {GlassSheetDetent.fitted},
     surfaceStyle: GlassSurfaceStyle.solid,
-    builder: (sheetContext) => SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: Colors.black.withValues(alpha: .08),
-                      ),
-                    ),
-                    child: DraftPreview(
-                      draft: draft,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          draft.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${draft.sizeLabel} · $timeLabel',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const GlassDivider(),
-            if (onRename != null)
-              GlassListTile(
-                leading: const Icon(LucideIcons.pencil),
-                title: const Text('Rename'),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  onRename();
-                },
-              ),
-            if (onDownload != null)
-              GlassListTile(
-                leading: const Icon(LucideIcons.download),
-                title: const Text('Download'),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  onDownload();
-                },
-              ),
-            if (onDuplicate != null)
-              GlassListTile(
-                leading: const Icon(LucideIcons.copy),
-                title: const Text('Make a copy'),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  onDuplicate();
-                },
-              ),
-            if (onDelete != null) ...[
-              const GlassDivider(),
-              GlassListTile(
-                leading: Icon(
-                  LucideIcons.trash2,
-                  color: theme.colorScheme.error,
-                ),
-                title: Text(
-                  'Delete',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  onDelete();
-                },
-              ),
-            ],
-          ],
-        ),
-      ),
+    builder: (sheetContext) => _DraftOptionsSheetBody(
+      sheetContext: sheetContext,
+      draft: draft,
+      onRename: onRename,
+      onDownload: onDownload,
+      onDuplicate: onDuplicate,
+      onDelete: onDelete,
     ),
   );
+}
+
+class _DraftOptionsSheetBody extends StatefulWidget {
+  const _DraftOptionsSheetBody({
+    required this.sheetContext,
+    required this.draft,
+    this.onRename,
+    this.onDownload,
+    this.onDuplicate,
+    this.onDelete,
+  });
+
+  final BuildContext sheetContext;
+  final Draft draft;
+  final ValueChanged<String>? onRename;
+  final VoidCallback? onDownload;
+  final VoidCallback? onDuplicate;
+  final VoidCallback? onDelete;
+
+  @override
+  State<_DraftOptionsSheetBody> createState() => _DraftOptionsSheetBodyState();
+}
+
+class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
+  late String _title = widget.draft.title;
+  bool _editing = false;
+  TextEditingController? _ctrl;
+  FocusNode? _focus;
+
+  @override
+  void dispose() {
+    _ctrl?.dispose();
+    _focus?.dispose();
+    super.dispose();
+  }
+
+  void _startEditing() {
+    if (widget.onRename == null || _editing) return;
+    final ctrl = TextEditingController(text: _title)
+      ..selection = TextSelection(baseOffset: 0, extentOffset: _title.length);
+    final focus = FocusNode();
+    _ctrl?.dispose();
+    _focus?.dispose();
+    setState(() {
+      _ctrl = ctrl;
+      _focus = focus;
+      _editing = true;
+    });
+  }
+
+  void _commitRename() {
+    if (!_editing) return;
+    final next = _ctrl?.text.trim() ?? '';
+    final unchanged = next.isEmpty || next == _title;
+    setState(() {
+      if (!unchanged) _title = next;
+      _editing = false;
+    });
+    if (!unchanged) {
+      widget.onRename?.call(next);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final timeLabel = TemplateSuggestions.relativeTime(widget.draft.updatedAt);
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.black.withValues(alpha: .08),
+                        ),
+                      ),
+                      child: DraftPreview(
+                        draft: widget.draft,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_editing)
+                            Material(
+                              type: MaterialType.transparency,
+                              child: TextField(
+                                controller: _ctrl,
+                                focusNode: _focus,
+                                autofocus: true,
+                                textInputAction: TextInputAction.done,
+                                onSubmitted: (_) => _commitRename(),
+                                onTapOutside: (_) => _commitRename(),
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFF111827),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFF111827),
+                                      width: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            GestureDetector(
+                              onTap: widget.onRename == null
+                                  ? null
+                                  : _startEditing,
+                              behavior: HitTestBehavior.opaque,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      _title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleMedium,
+                                    ),
+                                  ),
+                                  if (widget.onRename != null) ...[
+                                    const SizedBox(width: 6),
+                                    Tooltip(
+                                      message: 'Rename',
+                                      child: Icon(
+                                        LucideIcons.pencil,
+                                        size: 15,
+                                        color: theme
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${widget.draft.sizeLabel} · $timeLabel',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const GlassDivider(),
+              if (widget.onDownload != null)
+                GlassListTile(
+                  leading: const Icon(LucideIcons.download),
+                  title: const Text('Download'),
+                  onTap: () {
+                    Navigator.of(widget.sheetContext).pop();
+                    widget.onDownload!();
+                  },
+                ),
+              if (widget.onDuplicate != null)
+                GlassListTile(
+                  leading: const Icon(LucideIcons.copy),
+                  title: const Text('Make a copy'),
+                  onTap: () {
+                    Navigator.of(widget.sheetContext).pop();
+                    widget.onDuplicate!();
+                  },
+                ),
+              if (widget.onDelete != null) ...[
+                const GlassDivider(),
+                GlassListTile(
+                  leading: Icon(
+                    LucideIcons.trash2,
+                    color: theme.colorScheme.error,
+                  ),
+                  title: Text(
+                    'Delete',
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                  onTap: () {
+                    Navigator.of(widget.sheetContext).pop();
+                    widget.onDelete!();
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Compact translucent circular overflow trigger for draft cards.

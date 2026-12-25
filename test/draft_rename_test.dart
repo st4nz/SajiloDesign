@@ -1,7 +1,6 @@
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/screens/library_screen.dart';
-import 'package:design_maker/widgets/draft_options_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +10,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Library draft options sheet triggers rename dialog', (
+  testWidgets('Library draft options sheet renames inline on keyboard submit', (
     tester,
   ) async {
     final draft = Draft(
@@ -31,12 +30,7 @@ void main() {
             onCreate: () {},
             onOpen: (_) {},
             onDelete: (_) {},
-            onRename: (d) async {
-              renamed = await showRenameDraftDialog(
-                tester.element(find.byType(LibraryScreen)),
-                currentTitle: d.title,
-              );
-            },
+            onRename: (_, title) => renamed = title,
           ),
         ),
       ),
@@ -45,20 +39,21 @@ void main() {
 
     await tester.tap(find.byTooltip('Draft options'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Rename'));
-    await tester.pumpAndSettle();
+    // Separate Rename list row is removed; pen icon sits inline next to title.
+    expect(find.text('Rename'), findsNothing);
+    expect(find.byTooltip('Rename'), findsOneWidget);
 
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.byType(TextField),
-      ),
-      'Election Banner',
-    );
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.byTooltip('Rename'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+
+    final field = find.byType(TextField).last;
+    await tester.enterText(field, 'Election Banner');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
     expect(renamed, 'Election Banner');
+    expect(find.text('Election Banner'), findsOneWidget);
   });
 
   testWidgets('Editor header title opens rename dialog and updates title', (

@@ -208,7 +208,7 @@ class _RecentDraftTile extends StatelessWidget {
 
   final Draft draft;
   final VoidCallback onTap;
-  final VoidCallback? onRename;
+  final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
   final VoidCallback? onDelete;

@@ -31,7 +31,7 @@ class LibraryScreen extends StatefulWidget {
   final VoidCallback onCreate;
   final ValueChanged<Draft> onOpen;
   final ValueChanged<Draft> onDelete;
-  final ValueChanged<Draft>? onRename;
+  final void Function(Draft draft, String newTitle)? onRename;
   final ValueChanged<Draft>? onDownload;
   final ValueChanged<Draft>? onDuplicate;
   final Set<String> favoriteTemplateKeys;
@@ -257,7 +257,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       onOpen: () => widget.onOpen(draft),
                       onRename: widget.onRename == null
                           ? null
-                          : () => widget.onRename!(draft),
+                          : (next) => widget.onRename!(draft, next),
                       onDownload: widget.onDownload == null
                           ? null
                           : () => widget.onDownload!(draft),
@@ -527,7 +527,7 @@ class _DraftGridCard extends StatelessWidget {
   final Draft draft;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
-  final VoidCallback? onRename;
+  final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
 
