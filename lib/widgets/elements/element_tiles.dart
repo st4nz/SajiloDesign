@@ -319,8 +319,10 @@ class RecentElementTile extends StatelessWidget {
       case RecentElementKind.text:
         visual = const Icon(LucideIcons.type, size: 26);
       case RecentElementKind.photo:
-        final isLogo = entry.value.startsWith('asset:assets/npl_logos/');
-        visual = isLogo
+        final isContainAsset =
+            entry.value.startsWith('asset:assets/npl_logos/') ||
+            entry.value.startsWith('asset:assets/flags/');
+        visual = isContainAsset
             ? Padding(
                 padding: const EdgeInsets.all(6),
                 child: ElementImage(

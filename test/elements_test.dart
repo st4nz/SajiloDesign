@@ -314,4 +314,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(addedLogo, 'asset:assets/npl_logos/janakpur_bolts.png');
   });
+
+  testWidgets('ElementsSheet Flags section opens vertical grid and searches', (
+    tester,
+  ) async {
+    String? addedFlag;
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ElementsSheet(
+              closeOnSelect: false,
+              nplLogoAssets: const [],
+              flagAssets: const [
+                'assets/flags/nepal.png',
+                'assets/flags/india.png',
+                'assets/flags/australia.png',
+              ],
+              onAddShape: (_) {},
+              onAddGrid: (_) {},
+              onAddText: () {},
+              onAddEmoji: (_) {},
+              onAddPhotoPath: (_) {},
+              onAddLogoPath: (p) => addedFlag = p,
+              onPickGallery: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byKey(const ValueKey('elements_home')),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Flags'), findsOneWidget);
+
+    await tester.tap(find.text('See all').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('elements_flags')), findsOneWidget);
+    expect(find.text('Nepal'), findsOneWidget);
+    expect(find.text('India'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), 'nep');
+    await tester.pumpAndSettle();
+    expect(find.text('Nepal'), findsOneWidget);
+    expect(find.text('India'), findsNothing);
+
+    await tester.tap(find.text('Nepal'));
+    await tester.pumpAndSettle();
+    expect(addedFlag, 'asset:assets/flags/nepal.png');
+  });
 }

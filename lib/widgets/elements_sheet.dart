@@ -14,10 +14,11 @@ import 'elements/element_tiles.dart';
 import 'elements/elements_photos_view.dart';
 import 'section_header.dart';
 
-enum _ElementsView { home, shapes, photos, grids, nplLogos }
+enum _ElementsView { home, shapes, photos, grids, nplLogos, flags }
 
 const _nplLogosPrefix = 'assets/npl_logos/';
-const _logoExtensions = <String>{'.png', '.jpg', '.jpeg', '.webp'};
+const _flagsPrefix = 'assets/flags/';
+const _bundledImageExtensions = <String>{'.png', '.jpg', '.jpeg', '.webp'};
 
 /// Formats an asset path like `assets/npl_logos/biratnagar_kings.png` into
 /// `Biratnagar Kings`.
@@ -47,6 +48,7 @@ class ElementsSheet extends StatefulWidget {
     required this.onAddPhotoPath,
     this.onAddLogoPath,
     this.nplLogoAssets,
+    this.flagAssets,
     required this.onPickGallery,
     this.photoService,
     this.scrollController,
@@ -64,6 +66,7 @@ class ElementsSheet extends StatefulWidget {
   final ValueChanged<String> onAddPhotoPath;
   final ValueChanged<String>? onAddLogoPath;
   final List<String>? nplLogoAssets;
+  final List<String>? flagAssets;
   final VoidCallback onPickGallery;
   final PhotoSearchService? photoService;
   final ScrollController? scrollController;
@@ -79,6 +82,7 @@ class ElementsSheet extends StatefulWidget {
     required ValueChanged<String> onAddPhotoPath,
     ValueChanged<String>? onAddLogoPath,
     List<String>? nplLogoAssets,
+    List<String>? flagAssets,
     required VoidCallback onPickGallery,
     PhotoSearchService? photoService,
   }) {
@@ -100,6 +104,7 @@ class ElementsSheet extends StatefulWidget {
           onAddPhotoPath: onAddPhotoPath,
           onAddLogoPath: onAddLogoPath,
           nplLogoAssets: nplLogoAssets,
+          flagAssets: flagAssets,
           onPickGallery: onPickGallery,
           photoService: photoService,
           scrollController: scrollProvider?.controller,
@@ -122,6 +127,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
   String _query = '';
   List<RecentElementEntry> _recents = const <RecentElementEntry>[];
   List<String> _nplLogos = const <String>[];
+  List<String> _flags = const <String>[];
 
   Timer? _debounce;
   List<RemotePhoto> _photos = const <RemotePhoto>[];
@@ -134,28 +140,42 @@ class _ElementsSheetState extends State<ElementsSheet> {
   void initState() {
     super.initState();
     _loadRecents();
-    final provided = widget.nplLogoAssets;
-    if (provided != null) {
-      _nplLogos = provided;
-    } else {
-      unawaited(_loadNplLogos());
+    final providedLogos = widget.nplLogoAssets;
+    final providedFlags = widget.flagAssets;
+    if (providedLogos != null) _nplLogos = providedLogos;
+    if (providedFlags != null) _flags = providedFlags;
+    if (providedLogos == null || providedFlags == null) {
+      unawaited(
+        _loadBundledAssets(
+          loadLogos: providedLogos == null,
+          loadFlags: providedFlags == null,
+        ),
+      );
     }
   }
 
-  Future<void> _loadNplLogos() async {
+  Future<void> _loadBundledAssets({
+    required bool loadLogos,
+    required bool loadFlags,
+  }) async {
     try {
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      final logos = manifest
-          .listAssets()
+      final all = manifest.listAssets();
+      List<String> pick(String prefix) => all
           .where((path) {
-            if (!path.startsWith(_nplLogosPrefix)) return false;
+            if (!path.startsWith(prefix)) return false;
             final lower = path.toLowerCase();
-            return _logoExtensions.any(lower.endsWith);
+            return _bundledImageExtensions.any(lower.endsWith);
           })
           .toList()
         ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      final logos = loadLogos ? pick(_nplLogosPrefix) : null;
+      final flags = loadFlags ? pick(_flagsPrefix) : null;
       if (!mounted) return;
-      setState(() => _nplLogos = logos);
+      setState(() {
+        if (logos != null) _nplLogos = logos;
+        if (flags != null) _flags = flags;
+      });
     } catch (_) {
       // Asset manifest unavailable in minimal test harnesses.
     }
@@ -283,9 +303,12 @@ class _ElementsSheetState extends State<ElementsSheet> {
       case RecentElementKind.text:
         _recordAndClose(entry, widget.onAddText);
       case RecentElementKind.photo:
-        final isLogo = entry.value.startsWith('asset:$_nplLogosPrefix');
-        final addFn =
-            isLogo ? (widget.onAddLogoPath ?? widget.onAddPhotoPath) : widget.onAddPhotoPath;
+        final isContain =
+            entry.value.startsWith('asset:$_nplLogosPrefix') ||
+            entry.value.startsWith('asset:$_flagsPrefix');
+        final addFn = isContain
+            ? (widget.onAddLogoPath ?? widget.onAddPhotoPath)
+            : widget.onAddPhotoPath;
         _recordAndClose(entry, () => addFn(entry.value));
     }
   }
@@ -349,11 +372,12 @@ class _ElementsSheetState extends State<ElementsSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final placeholder = switch (_view) {
-      _ElementsView.home => 'Search shapes, grids, photos, logos…',
+      _ElementsView.home => 'Search shapes, grids, photos, logos, flags…',
       _ElementsView.shapes => 'Search shapes…',
       _ElementsView.photos => 'Search photos (Wikimedia / Openverse)…',
       _ElementsView.grids => 'Search grids…',
       _ElementsView.nplLogos => 'Search NPL logos…',
+      _ElementsView.flags => 'Search flags…',
     };
 
     return Material(
@@ -465,7 +489,28 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     },
                   ),
                   _ElementsView.grids => _buildGridsView(theme),
-                  _ElementsView.nplLogos => _buildNplLogosView(theme),
+                  _ElementsView.nplLogos => _buildAssetGridView(
+                    theme,
+                    viewKey: 'elements_npl_logos',
+                    assets: _nplLogos,
+                    emptyIcon: LucideIcons.trophy,
+                    emptyIconColor: const Color(0xFFB45309),
+                    emptyTitle: 'No NPL logos yet',
+                    emptySubtitle:
+                        'Paste PNG, JPG, or WebP files into assets/npl_logos/ and they will appear here automatically.',
+                    noMatchLabel: 'logos',
+                  ),
+                  _ElementsView.flags => _buildAssetGridView(
+                    theme,
+                    viewKey: 'elements_flags',
+                    assets: _flags,
+                    emptyIcon: LucideIcons.flag,
+                    emptyIconColor: const Color(0xFF0F766E),
+                    emptyTitle: 'No flags yet',
+                    emptySubtitle:
+                        'Paste PNG, JPG, or WebP files into assets/flags/ and they will appear here automatically.',
+                    noMatchLabel: 'flags',
+                  ),
                 },
               ),
             ),
@@ -590,6 +635,25 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 22),
         ],
+        if (_flags.isNotEmpty) ...[
+          SectionHeader(
+            title: 'Flags',
+            actionLabel: 'See all',
+            onAction: () => _openView(_ElementsView.flags),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 98,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _flags.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, i) =>
+                  SizedBox(width: 78, child: _nplLogoTile(_flags[i])),
+            ),
+          ),
+          const SizedBox(height: 22),
+        ],
         const SectionHeader(title: 'Text & stickers'),
         const SizedBox(height: 10),
         Wrap(
@@ -612,6 +676,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final logos = _nplLogos
         .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
         .toList();
+    final flags = _flags
+        .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
+        .toList();
     final matchesText = 'text heading title label'.contains(lowerQ);
 
     return ListView(
@@ -630,6 +697,19 @@ class _ElementsSheetState extends State<ElementsSheet> {
             runSpacing: 10,
             children: [
               for (final p in logos)
+                SizedBox(width: 96, height: 112, child: _nplLogoTile(p)),
+            ],
+          ),
+          const SizedBox(height: 18),
+        ],
+        if (flags.isNotEmpty) ...[
+          SectionHeader(title: 'Flags (${flags.length})'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final p in flags)
                 SizedBox(width: 96, height: 112, child: _nplLogoTile(p)),
             ],
           ),
@@ -672,6 +752,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
         if (shapes.isEmpty &&
             grids.isEmpty &&
             logos.isEmpty &&
+            flags.isEmpty &&
             emojis.isEmpty &&
             !matchesText)
           Padding(
@@ -797,31 +878,34 @@ class _ElementsSheetState extends State<ElementsSheet> {
     );
   }
 
-  Widget _buildNplLogosView(ThemeData theme) {
+  Widget _buildAssetGridView(
+    ThemeData theme, {
+    required String viewKey,
+    required List<String> assets,
+    required IconData emptyIcon,
+    required Color emptyIconColor,
+    required String emptyTitle,
+    required String emptySubtitle,
+    required String noMatchLabel,
+  }) {
     final q = _query.trim().toLowerCase();
-    final logos = q.isEmpty
-        ? _nplLogos
-        : _nplLogos
+    final filtered = q.isEmpty
+        ? assets
+        : assets
               .where((p) => formatNplLogoLabel(p).toLowerCase().contains(q))
               .toList();
 
-    if (logos.isEmpty) {
+    if (filtered.isEmpty) {
       return ListView(
-        key: const ValueKey('elements_npl_logos_empty'),
+        key: ValueKey('${viewKey}_empty'),
         controller: widget.scrollController,
         physics: widget.scrollPhysics,
         padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
         children: [
-          const Icon(
-            LucideIcons.trophy,
-            size: 36,
-            color: Color(0xFFB45309),
-          ),
+          Icon(emptyIcon, size: 36, color: emptyIconColor),
           const SizedBox(height: 12),
           Text(
-            q.isEmpty
-                ? 'No NPL logos yet'
-                : 'No logos match "${_query.trim()}"',
+            q.isEmpty ? emptyTitle : 'No $noMatchLabel match "${_query.trim()}"',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w600,
             ),
@@ -829,9 +913,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 6),
           Text(
-            q.isEmpty
-                ? 'Paste PNG, JPG, or WebP files into assets/npl_logos/ and they will appear here automatically.'
-                : 'Try another team name.',
+            q.isEmpty ? emptySubtitle : 'Try another name.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -842,18 +924,18 @@ class _ElementsSheetState extends State<ElementsSheet> {
     }
 
     return GridView.builder(
-      key: const ValueKey('elements_npl_logos'),
+      key: ValueKey(viewKey),
       controller: widget.scrollController,
       physics: widget.scrollPhysics,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      itemCount: logos.length,
+      itemCount: filtered.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
         childAspectRatio: 0.85,
       ),
-      itemBuilder: (context, i) => _nplLogoTile(logos[i]),
+      itemBuilder: (context, i) => _nplLogoTile(filtered[i]),
     );
   }
 
