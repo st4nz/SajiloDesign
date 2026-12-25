@@ -5,8 +5,46 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../services/update_service.dart';
 
-/// Startup update check: silent when up to date, a popup when a newer APK
-/// is published on GitHub Releases.
+/// Parses GitHub release Markdown into structured, human-readable sections
+/// (strips `###`, `**bold:**`, and trailing `(abcdef1)` commit hashes).
+List<({String? heading, List<String> items})> parseReleaseNotes(String raw) {
+  final sections = <({String? heading, List<String> items})>[];
+  String? currentHeading;
+  var currentItems = <String>[];
+
+  void flush() {
+    if (currentItems.isNotEmpty) {
+      sections.add((heading: currentHeading, items: currentItems));
+      currentItems = <String>[];
+    }
+  }
+
+  for (final rawLine in raw.split('\n')) {
+    final line = rawLine.trim();
+    if (line.isEmpty) continue;
+    if (line.startsWith('#')) {
+      flush();
+      currentHeading = line.replaceFirst(RegExp(r'^#+\s*'), '').trim();
+      continue;
+    }
+    var cleaned = line.replaceFirst(RegExp(r'^[-*]\s+'), '');
+    cleaned = cleaned.replaceAllMapped(
+      RegExp(r'^\*\*([^*:]+):?\*\*:?\s*'),
+      (m) => '',
+    );
+    cleaned = cleaned.replaceAll('**', '');
+    cleaned = cleaned.replaceFirst(RegExp(r'\s*\([0-9a-f]{7,40}\)$'), '');
+    cleaned = cleaned.trim();
+    if (cleaned.isNotEmpty) {
+      currentItems.add(cleaned);
+    }
+  }
+  flush();
+  return sections;
+}
+
+/// Startup update check: silent when up to date, a compact scrollable dialog
+/// when a newer APK is published on GitHub Releases.
 class UpdatePrompt {
   UpdatePrompt._();
 
@@ -19,23 +57,9 @@ class UpdatePrompt {
     final update = await UpdateService.check(force: manual);
     if (update == null || !context.mounted) return false;
 
-    final accepted = await GlassDialog.show<bool>(
+    final accepted = await showDialog<bool>(
       context: context,
-      title: 'Update available',
-      message:
-          'Version ${update.version} is ready to install.\n\n'
-          '${update.notes.isEmpty ? 'A newer version of SajiloDesign is available.' : update.notes}',
-      actions: [
-        GlassDialogAction(
-          label: 'Later',
-          onPressed: () => Navigator.of(context).pop(false),
-        ),
-        GlassDialogAction(
-          label: 'Update',
-          isPrimary: true,
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-      ],
+      builder: (_) => _UpdateDialog(update: update),
     );
     if (accepted != true) {
       // "Later": don't nag, but remind again after a day.
@@ -82,10 +106,13 @@ class UpdatePrompt {
     } catch (error) {
       closeDialog();
       if (context.mounted) {
+        final msg = '$error';
         await GlassDialog.show<void>(
           context: context,
           title: 'Update failed',
-          message: '$error',
+          message: msg.contains('conflict')
+              ? 'Signature mismatch with your installed version. Back up anything important, uninstall the old app once, and install this release.'
+              : msg,
           actions: [
             GlassDialogAction(
               label: 'OK',
@@ -98,6 +125,178 @@ class UpdatePrompt {
     } finally {
       progress.dispose();
     }
+  }
+}
+
+class _UpdateDialog extends StatelessWidget {
+  const _UpdateDialog({required this.update});
+
+  final AppUpdate update;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final sections = parseReleaseNotes(update.notes);
+
+    return Dialog(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Update available',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF111214),
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFDECEC),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'v${update.version}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFD62828),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'What\'s new in this release:',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: const Color(0xFF64748B),
+              ),
+            ),
+            const SizedBox(height: 12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 280),
+              child: sections.isEmpty
+                  ? Text(
+                      'A newer version of SajiloDesign is available.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFF334155),
+                      ),
+                    )
+                  : SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var s = 0; s < sections.length; s++) ...[
+                            if (s > 0) const SizedBox(height: 12),
+                            if (sections[s].heading != null) ...[
+                              Text(
+                                sections[s].heading!,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF111214),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                            ],
+                            for (final item in sections[s].items)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 5),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 7, right: 8),
+                                      child: SizedBox(
+                                        width: 4,
+                                        height: 4,
+                                        child: DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color: Color(0xFFD62828),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        item,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          height: 1.4,
+                                          color: Color(0xFF334155),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ],
+                      ),
+                    ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFF1F2F4),
+                      foregroundColor: const Color(0xFF111214),
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text(
+                      'Later',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFD62828),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text(
+                      'Update',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

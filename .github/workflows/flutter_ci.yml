@@ -69,6 +69,28 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
+      # Decode a stable release keystore when repository secrets are configured,
+      # so every published APK shares one signature and installs in-place.
+      - name: Configure Android release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+            cat > android/key.properties <<EOF
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+            echo "Configured stable release signing."
+          else
+            echo "::warning::Release keystore secrets not set; signing with ephemeral debug key (in-place updates across releases will fail with package conflict)."
+          fi
+
       # One smaller APK per CPU architecture: armeabi-v7a, arm64-v8a, x86_64.
       - name: Build release APKs (split per ABI)
         run: flutter build apk --release --split-per-abi
