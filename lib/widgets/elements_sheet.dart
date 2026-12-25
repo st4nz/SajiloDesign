@@ -384,29 +384,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
     ),
   );
 
-  Widget _textTile() => TextQuickTile(
-    onTap: () => _recordAndClose(
-      const RecentElementEntry(
-        kind: RecentElementKind.text,
-        value: 'default',
-        label: 'Text',
-      ),
-      widget.onAddText,
-    ),
-  );
-
-  Widget _emojiTile(EmojiDefinition def) => EmojiElementTile(
-    definition: def,
-    onTap: () => _recordAndClose(
-      RecentElementEntry(
-        kind: RecentElementKind.emoji,
-        value: def.emoji,
-        label: def.label,
-      ),
-      () => widget.onAddEmoji(def.emoji),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -772,16 +749,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 22),
         ],
-        const SectionHeader(title: 'Text & stickers'),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            _textTile(),
-            for (final e in elementEmojis.take(7)) _emojiTile(e),
-          ],
-        ),
       ],
     );
   }
@@ -789,7 +756,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
   Widget _buildSearchResults(ThemeData theme, String query) {
     final shapes = elementShapes.where((s) => s.matches(query)).toList();
     final grids = elementGrids.where((g) => g.matches(query)).toList();
-    final emojis = elementEmojis.where((e) => e.matches(query)).toList();
     final lowerQ = query.toLowerCase();
     final logos = _nplLogos
         .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
@@ -801,7 +767,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final laliga = _laliga
         .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
         .toList();
-    final matchesText = 'text heading title label'.contains(lowerQ);
 
     return ListView(
       key: const ValueKey('elements_search'),
@@ -897,26 +862,12 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 18),
         ],
-        if (matchesText || emojis.isNotEmpty) ...[
-          const SectionHeader(title: 'Text & stickers'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              if (matchesText) _textTile(),
-              for (final e in emojis) _emojiTile(e),
-            ],
-          ),
-        ],
         if (shapes.isEmpty &&
             grids.isEmpty &&
             logos.isEmpty &&
             flags.isEmpty &&
             premierLeague.isEmpty &&
-            laliga.isEmpty &&
-            emojis.isEmpty &&
-            !matchesText)
+            laliga.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
             child: Text(
