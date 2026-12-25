@@ -61,9 +61,11 @@ extension _CanvasPagesExt on _CanvasScreenState {
 
   void _addPage({int? afterIndex}) {
     _syncActivePage();
-    final insertAt = (afterIndex ?? _pageIndex) + 1;
     _mutate(() {
-      _pages.insert(insertAt, CanvasPage());
+      final insertAt = CanvasPageOps.insertBlankAfter(
+        _pages,
+        afterIndex ?? _pageIndex,
+      );
       _loadPageIntoActive(insertAt);
     });
     _canvasTick.value++;
@@ -71,11 +73,8 @@ extension _CanvasPagesExt on _CanvasScreenState {
 
   void _duplicatePage(int index) {
     _syncActivePage();
-    final source = _pages[index.clamp(0, _pages.length - 1)];
-    final copy = source.copy();
-    final insertAt = index + 1;
     _mutate(() {
-      _pages.insert(insertAt, copy);
+      final insertAt = CanvasPageOps.duplicateAt(_pages, index);
       _loadPageIntoActive(insertAt);
     });
     _canvasTick.value++;
@@ -85,9 +84,8 @@ extension _CanvasPagesExt on _CanvasScreenState {
     if (_pages.length <= 1) return;
     _syncActivePage();
     _mutate(() {
-      _pages.removeAt(index);
-      final nextIndex = index.clamp(0, _pages.length - 1);
-      _loadPageIntoActive(nextIndex);
+      final nextIndex = CanvasPageOps.deleteAt(_pages, index);
+      if (nextIndex != null) _loadPageIntoActive(nextIndex);
     });
     _canvasTick.value++;
   }

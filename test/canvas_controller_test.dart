@@ -44,4 +44,29 @@ void main() {
     expect(history.canRedo, isFalse);
     expect(history.undo(_snap(9))?.pages.single.elements.single.id, 'e2');
   });
+
+  test('CanvasPageOps inserts, duplicates, and protects the last page', () {
+    final pages = [
+      CanvasPage(
+        elements: [
+          EditorElement(id: 'p1', type: ElementType.shape),
+        ],
+      ),
+    ];
+
+    expect(CanvasPageOps.deleteAt(pages, 0), isNull);
+
+    final dupIdx = CanvasPageOps.duplicateAt(pages, 0);
+    expect(dupIdx, 1);
+    expect(pages.length, 2);
+    expect(pages[1].elements.single.id, 'p1');
+
+    final addedIdx = CanvasPageOps.insertBlankAfter(pages, 1);
+    expect(addedIdx, 2);
+    expect(pages.length, 3);
+    expect(pages[2].elements, isEmpty);
+
+    expect(CanvasPageOps.deleteAt(pages, 2), 1);
+    expect(pages.length, 2);
+  });
 }

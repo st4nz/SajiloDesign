@@ -59,3 +59,31 @@ class CanvasHistoryController {
     return _redo.removeLast();
   }
 }
+
+/// Pure page-list operations decoupled from widget state so multi-page edge
+/// cases can be tested directly without pumping `CanvasScreen`.
+abstract final class CanvasPageOps {
+  /// Inserts a blank page right after [afterIndex] and returns its index.
+  static int insertBlankAfter(List<CanvasPage> pages, int afterIndex) {
+    final insertAt = (afterIndex + 1).clamp(0, pages.length);
+    pages.insert(insertAt, CanvasPage());
+    return insertAt;
+  }
+
+  /// Duplicates the page at [index] right after it and returns the new index.
+  static int duplicateAt(List<CanvasPage> pages, int index) {
+    final safe = index.clamp(0, pages.length - 1);
+    final insertAt = safe + 1;
+    pages.insert(insertAt, pages[safe].copy());
+    return insertAt;
+  }
+
+  /// Deletes [index] when more than one page exists and returns the clamped
+  /// active page index, or null if deletion is refused (last remaining page).
+  static int? deleteAt(List<CanvasPage> pages, int index) {
+    if (pages.length <= 1) return null;
+    final safe = index.clamp(0, pages.length - 1);
+    pages.removeAt(safe);
+    return safe.clamp(0, pages.length - 1);
+  }
+}
