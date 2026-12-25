@@ -1,0 +1,631 @@
+part of '../home_screen.dart';
+
+class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _HomeHeaderDelegate({
+    required this.theme,
+    required this.scrollController,
+    required this.onSearchTap,
+  });
+
+  final ThemeData theme;
+  final ScrollController scrollController;
+  final VoidCallback onSearchTap;
+
+  @override
+  double get maxExtent => 60.0;
+
+  @override
+  double get minExtent => 54.0;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return RepaintBoundary(
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: scrollController,
+          builder: (context, _) {
+            final offset = scrollController.hasClients
+                ? scrollController.offset
+                : 0.0;
+            final headerRaw = ((offset - 8.0) / 56.0).clamp(0.0, 1.0);
+            final headerT = Curves.easeOutCubic.transform(headerRaw);
+            final barAlpha = Curves.easeInOutCubic.transform(headerRaw);
+
+            // Bring in the compact search icon right as the inline bar leaves.
+            final iconRaw = ((offset - 150.0) / 64.0).clamp(0.0, 1.0);
+            final iconAlpha = Curves.easeOutCubic.transform(iconRaw);
+            final iconScale =
+                0.72 + 0.28 * Curves.easeOutBack.transform(iconRaw);
+
+            final wordmarkScale = lerpDouble(1.0, 0.76, headerT)!;
+            final wordmarkTop = lerpDouble(8.0, 0.0, headerT)!;
+            final wordmarkHeight = lerpDouble(46.0, minExtent, headerT)!;
+
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.96 * barAlpha),
+                border: Border(
+                  bottom: BorderSide(
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: barAlpha,
+                    ),
+                  ),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.045 * barAlpha),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned(
+                    left: 20,
+                    right: 64,
+                    top: wordmarkTop,
+                    height: wordmarkHeight,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Transform.scale(
+                        scale: wordmarkScale,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Sajilo',
+                              style: theme.textTheme.headlineMedium,
+                            ),
+                            Text(
+                              'Design',
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Container(
+                              width: 6,
+                              height: 6,
+                              margin: const EdgeInsets.only(top: 10),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 8,
+                    top: 3,
+                    width: 48,
+                    height: 48,
+                    child: IgnorePointer(
+                      ignoring: iconRaw < 0.5,
+                      child: ExcludeSemantics(
+                        excluding: iconRaw < 0.5,
+                        child: Transform.translate(
+                          offset: Offset(10.0 * (1.0 - iconAlpha), 0),
+                          child: Transform.scale(
+                            scale: iconScale,
+                            child: IconButton(
+                              tooltip: 'Search templates',
+                              onPressed: onSearchTap,
+                              icon: Icon(
+                                PhosphorIconsRegular.magnifyingGlass,
+                                size: 20,
+                                color: theme.colorScheme.onSurface.withValues(
+                                  alpha: iconAlpha,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _HomeHeaderDelegate oldDelegate) {
+    return oldDelegate.theme != theme ||
+        oldDelegate.scrollController != scrollController;
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.title,
+    required this.action,
+    required this.onAction,
+  });
+
+  final String title;
+  final String action;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        TextButton(
+          onPressed: onAction,
+          style: TextButton.styleFrom(
+            foregroundColor: theme.colorScheme.onSurface,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(
+            action,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RecentDraftTile extends StatelessWidget {
+  const _RecentDraftTile({
+    required this.draft,
+    required this.onTap,
+    this.onDownload,
+    this.onDuplicate,
+    this.onDelete,
+  });
+
+  final Draft draft;
+  final VoidCallback onTap;
+  final VoidCallback? onDownload;
+  final VoidCallback? onDuplicate;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final hasMenu =
+        onDownload != null || onDuplicate != null || onDelete != null;
+    final clampedRatio = (draft.width / draft.height).clamp(0.68, 1.5);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 152,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 126,
+              width: 152,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Stack(
+                  children: [
+                    // Centered page preview rising from bottom edge of the tray.
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: AspectRatio(
+                            aspectRatio: clampedRatio,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(10),
+                                ),
+                                border: Border(
+                                  top: BorderSide(
+                                    color: Colors.black.withValues(alpha: .06),
+                                  ),
+                                  left: BorderSide(
+                                    color: Colors.black.withValues(alpha: .06),
+                                  ),
+                                  right: BorderSide(
+                                    color: Colors.black.withValues(alpha: .06),
+                                  ),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: .07),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: DraftPreview(
+                                draft: draft,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(9),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Floating white rounded-square overflow menu button.
+                    if (hasMenu)
+                      Positioned(
+                        top: 10,
+                        right: 10,
+                        child: DraftOptionsButton(
+                          onTap: () => showDraftOptionsSheet(
+                            context,
+                            draft: draft,
+                            onDownload: onDownload,
+                            onDuplicate: onDuplicate,
+                            onDelete: onDelete,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 9),
+            Text(
+              draft.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SuggestedTemplateCard extends StatelessWidget {
+  const _SuggestedTemplateCard({required this.template, required this.onTap});
+
+  final TemplateItem template;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 156,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .07),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: TemplatePreview(
+                  template: template,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+            const SizedBox(height: 9),
+            Text(
+              template.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 1),
+            Text(
+              '${template.category} · ${template.sizeLabel}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: theme.colorScheme.primary.withValues(alpha: .22),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      color: Colors.white,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -.4,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      color: Colors.white.withValues(alpha: .85),
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          PhosphorIconsBold.plus,
+                          size: 14,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'New design',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Mini artboard stack graphic (clean, modern, zero AI sparkle).
+            SizedBox(
+              width: 68,
+              height: 78,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Transform.rotate(
+                    angle: -0.14,
+                    child: Container(
+                      width: 50,
+                      height: 62,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .18),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  Transform.rotate(
+                    angle: 0.08,
+                    child: Container(
+                      width: 50,
+                      height: 62,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .94),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            height: 22,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: .16,
+                              ),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            height: 5,
+                            width: 28,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            height: 4,
+                            width: 20,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFD1D5DB),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickSizeChip extends StatelessWidget {
+  const _QuickSizeChip({
+    required this.preset,
+    required this.index,
+    required this.onTap,
+  });
+
+  final CanvasPreset preset;
+  final int index;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final meta = switch (index) {
+      0 => (const Color(0xFFFDF2F2), 'assets/sizes/post.jpg', 'Post'),
+      1 => (const Color(0xFFFDF2F8), 'assets/sizes/story.jpg', 'Story'),
+      2 => (const Color(0xFFFFFBEB), 'assets/sizes/poster.jpg', 'Poster'),
+      3 => (const Color(0xFFEFF6FF), 'assets/sizes/slides.jpg', 'Slides'),
+      _ => (const Color(0xFFF0FDFA), 'assets/sizes/thumbnail.jpg', 'Thumb'),
+    };
+    final bg = meta.$1;
+    final imageAsset = meta.$2;
+    final shortName = meta.$3;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 90,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 90,
+              height: 90,
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: Colors.black.withValues(alpha: .06),
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(17),
+                child: Image.asset(
+                  imageAsset,
+                  width: 90,
+                  height: 90,
+                  cacheWidth: (90 * MediaQuery.devicePixelRatioOf(context))
+                      .round()
+                      .clamp(90, 512),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              shortName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              preset.sizeLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                height: 1.2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
