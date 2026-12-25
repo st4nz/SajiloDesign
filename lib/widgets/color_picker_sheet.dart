@@ -29,6 +29,8 @@ class ColorPickerSheet extends StatefulWidget {
     this.allowGradientStyle = true,
     this.title,
     this.suggestedColors,
+    this.documentColors = const [],
+    this.onPickFromCanvas,
     this.onColorChanged,
     this.onGestureStart,
     this.onGestureEnd,
@@ -49,6 +51,13 @@ class ColorPickerSheet extends StatefulWidget {
   /// Optional override palette; falls back to [ImagePaletteService.activeCanvasColors].
   final List<Color>? suggestedColors;
 
+  /// Colors already used on the current design (shown as "Document colors").
+  final List<Color> documentColors;
+
+  /// Optional canvas eyedropper callback. When set, an eyedropper button
+  /// appears next to the hex input.
+  final Future<Color?> Function()? onPickFromCanvas;
+
   /// Called on every change so the canvas can live-preview the color.
   final void Function(ColorSelection selection)? onColorChanged;
   final VoidCallback? onGestureStart;
@@ -63,6 +72,8 @@ class ColorPickerSheet extends StatefulWidget {
     bool allowGradientStyle = true,
     String? title,
     List<Color>? suggestedColors,
+    List<Color> documentColors = const [],
+    Future<Color?> Function()? onPickFromCanvas,
     void Function(ColorSelection selection)? onColorChanged,
     VoidCallback? onGestureStart,
     VoidCallback? onGestureEnd,
@@ -88,6 +99,8 @@ class ColorPickerSheet extends StatefulWidget {
           allowGradientStyle: allowGradientStyle,
           title: title,
           suggestedColors: suggestedColors,
+          documentColors: documentColors,
+          onPickFromCanvas: onPickFromCanvas,
           onColorChanged: onColorChanged,
           onGestureStart: onGestureStart,
           onGestureEnd: onGestureEnd,
@@ -253,6 +266,41 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
               const SizedBox(height: 12),
             ] else
               const SizedBox(height: 8),
+            if (widget.documentColors.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text('Document colors', style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final c in widget.documentColors)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: GestureDetector(
+                          onTap: () {
+                            widget.onGestureStart?.call();
+                            _setActive(HSVColor.fromColor(c));
+                            widget.onGestureEnd?.call();
+                          },
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: c,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.black.withValues(alpha: .15),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             if ((widget.suggestedColors ??
                     ImagePaletteService.activeCanvasColors)
                 .isNotEmpty) ...[
@@ -381,6 +429,36 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
             ),
           ),
         ),
+        if (widget.onPickFromCanvas != null) ...[
+          const SizedBox(width: 8),
+          Tooltip(
+            message: 'Pick color from canvas',
+            child: InkWell(
+              onTap: () async {
+                final picked = await widget.onPickFromCanvas!.call();
+                if (picked == null || !mounted) return;
+                widget.onGestureStart?.call();
+                _setActive(HSVColor.fromColor(picked));
+                widget.onGestureEnd?.call();
+              },
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest
+                      .withValues(alpha: .6),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.colorize_rounded,
+                  size: 20,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
