@@ -1,0 +1,714 @@
+part of '../canvas_screen.dart';
+
+/// One action a selection offers; the bar and the 'More' sheet each render a
+/// filtered subset, so availability is decided in one place.
+enum _SelKind {
+  color,
+  stroke,
+  font,
+  textAlign,
+  textStyle,
+  replace,
+  photoColors,
+  adjust,
+  crop,
+  imageFit,
+  removeBg,
+  pixelEraser,
+  filters,
+  flip,
+  shapeStyle,
+  corners,
+  shadow,
+  gridSpacing,
+  selectGrid,
+  effects,
+  transparency,
+  position,
+  nudge,
+  layers,
+  lockSize,
+  front,
+  back,
+  duplicate,
+  delete,
+  done,
+  group,
+  ungroup,
+  alignMulti,
+}
+
+extension _CanvasSelectionExt on _CanvasScreenState {
+  /// Everything the current selection can do, in display order. The bar and
+  /// the 'More' sheet both render from this list (filtered by [_barKinds] and
+  /// [_sheetKinds]), so the two can never disagree about what applies.
+  List<_SelKind> _selectionKinds() {
+    if (_activeWholeGridId != null) {
+      return const [
+        _SelKind.gridSpacing,
+        _SelKind.layers,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
+    if (_selectedIds.length > 1) {
+      return const [
+        _SelKind.group,
+        _SelKind.ungroup,
+        _SelKind.alignMulti,
+        _SelKind.layers,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
+    final el = _selected;
+    if (el == null) return const [];
+    final isImage = el.type == ElementType.image;
+    final isGridSlot = el.gridId != null;
+    if (isGridSlot) {
+      // Single grid slots keep the full image toolkit while staying locked to
+      // their grid cell (no individual delete/duplicate/position/nudge).
+      final hasImage = el.imagePath != null && el.imagePath!.isNotEmpty;
+      return [
+        _SelKind.replace,
+        if (hasImage) _SelKind.photoColors,
+        _SelKind.adjust,
+        if (hasImage) ...[_SelKind.removeBg, _SelKind.pixelEraser],
+        _SelKind.filters,
+        _SelKind.crop,
+        _SelKind.flip,
+        _SelKind.shapeStyle,
+        _SelKind.corners,
+        _SelKind.shadow,
+        _SelKind.gridSpacing,
+        _SelKind.selectGrid,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.done,
+      ];
+    }
+    if (isImage) {
+      final hasImage = el.imagePath != null && el.imagePath!.isNotEmpty;
+      return [
+        _SelKind.replace,
+        if (hasImage) _SelKind.photoColors,
+        _SelKind.adjust,
+        if (hasImage) ...[_SelKind.removeBg, _SelKind.pixelEraser],
+        _SelKind.filters,
+        _SelKind.crop,
+        _SelKind.flip,
+        _SelKind.shapeStyle,
+        _SelKind.corners,
+        _SelKind.shadow,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.position,
+        _SelKind.nudge,
+        if (hasImage) _SelKind.imageFit,
+        _SelKind.lockSize,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
+    return [
+      _SelKind.color,
+      if (el.type == ElementType.shape) _SelKind.stroke,
+      if (el.type == ElementType.text) ...[
+        _SelKind.font,
+        _SelKind.textAlign,
+        _SelKind.textStyle,
+      ],
+      if (el.type == ElementType.shape) ...[
+        _SelKind.shapeStyle,
+        _SelKind.corners,
+      ],
+      _SelKind.transparency,
+      _SelKind.position,
+      _SelKind.nudge,
+      _SelKind.layers,
+      _SelKind.lockSize,
+      _SelKind.front,
+      _SelKind.back,
+      _SelKind.duplicate,
+      _SelKind.delete,
+      _SelKind.done,
+    ];
+  }
+
+  /// Kinds the contextual bottom bar shows; the rest live in the 'More' sheet.
+  static const _barKinds = {
+    _SelKind.color,
+    _SelKind.stroke,
+    _SelKind.font,
+    _SelKind.textStyle,
+    _SelKind.replace,
+    _SelKind.photoColors,
+    _SelKind.adjust,
+    _SelKind.crop,
+    _SelKind.removeBg,
+    _SelKind.pixelEraser,
+    _SelKind.filters,
+    _SelKind.flip,
+    _SelKind.shapeStyle,
+    _SelKind.corners,
+    _SelKind.shadow,
+    _SelKind.gridSpacing,
+    _SelKind.selectGrid,
+    _SelKind.effects,
+    _SelKind.transparency,
+    _SelKind.position,
+    _SelKind.nudge,
+    _SelKind.layers,
+    _SelKind.group,
+    _SelKind.ungroup,
+    _SelKind.alignMulti,
+    _SelKind.done,
+  };
+
+  static const _sheetKinds = {
+    _SelKind.color,
+    _SelKind.font,
+    _SelKind.textAlign,
+    _SelKind.textStyle,
+    _SelKind.replace,
+    _SelKind.photoColors,
+    _SelKind.adjust,
+    _SelKind.crop,
+    _SelKind.imageFit,
+    _SelKind.removeBg,
+    _SelKind.pixelEraser,
+    _SelKind.filters,
+    _SelKind.flip,
+    _SelKind.shapeStyle,
+    _SelKind.corners,
+    _SelKind.shadow,
+    _SelKind.gridSpacing,
+    _SelKind.nudge,
+    _SelKind.effects,
+    _SelKind.lockSize,
+    _SelKind.front,
+    _SelKind.back,
+    _SelKind.duplicate,
+    _SelKind.delete,
+    _SelKind.group,
+    _SelKind.ungroup,
+  };
+
+  /// Bottom-bar actions for the current selection (Canva-style); null shows
+  /// the normal tool row.
+  List<EditorBarAction>? _selectionBarItems() {
+    if (_selectedIds.isEmpty && _canvasSelected) {
+      return [
+        EditorBarAction(
+          icon: PhosphorIconsRegular.paintBrush,
+          label: 'Color',
+          swatchColor: _background,
+          onTap: _pickBackgroundColor,
+        ),
+        EditorBarAction(
+          icon: PhosphorIconsRegular.image,
+          label: _backgroundImagePath == null ? 'Photo' : 'Replace',
+          onTap: () async {
+            final path = await _pickPhoto();
+            if (path == null || !mounted) return;
+            _mutate(() => _backgroundImagePath = path);
+          },
+        ),
+        if (_backgroundImagePath != null)
+          EditorBarAction(
+            icon: PhosphorIconsRegular.trash,
+            label: 'Clear photo',
+            onTap: () => _mutate(() => _backgroundImagePath = null),
+          ),
+        EditorBarAction(
+          icon: PhosphorIconsRegular.plus,
+          label: 'Add page',
+          onTap: _addPage,
+        ),
+        EditorBarAction(
+          icon: PhosphorIconsRegular.copy,
+          label: 'Duplicate',
+          onTap: () => _duplicatePage(_pageIndex),
+        ),
+        if (_pages.length > 1)
+          EditorBarAction(
+            icon: PhosphorIconsRegular.trash,
+            label: 'Delete',
+            onTap: () => _deletePage(_pageIndex),
+          ),
+        if (_elements.isNotEmpty)
+          EditorBarAction(
+            icon: Icons.select_all_rounded,
+            label: 'Select all',
+            onTap: () => _applyState(() {
+              _canvasSelected = false;
+              _selectedIds
+                ..clear()
+                ..addAll(_elements.map((e) => e.id));
+            }),
+          ),
+        EditorBarAction(
+          icon: Icons.check_rounded,
+          label: 'Done',
+          highlight: true,
+          onTap: _clearSelection,
+        ),
+      ];
+    }
+    final el = _selected;
+    final kinds = _selectionKinds().where(_barKinds.contains).toList();
+    if (kinds.isEmpty) return null;
+    return [
+      for (final kind in kinds)
+        if (kind == _SelKind.photoColors)
+          ..._photoColorBarActions(el!)
+        else
+          switch (kind) {
+          _SelKind.color => EditorBarAction(
+            icon: PhosphorIconsRegular.paintBrush,
+            label: 'Color',
+            swatchColor: el!.color,
+            onTap: _openColorStrip,
+          ),
+          _SelKind.stroke => EditorBarAction(
+            icon: Icons.border_color,
+            label: 'Stroke color',
+            glyph: StrokeColorGlyph(
+              color: el!.strokeColor,
+              visible: el.strokeStyle != StrokeStyle.none && el.strokeWidth > 0,
+            ),
+            onTap: _openStrokeColorStrip,
+          ),
+          _SelKind.font => EditorBarAction(
+            icon: PhosphorIconsRegular.textAa,
+            label: 'Font',
+            onTap: () => _pickFont(el!),
+          ),
+          _SelKind.textStyle => EditorBarAction(
+            icon: Icons.tune_rounded,
+            label: 'Style',
+            onTap: () => _openTextStyleSheet(el!),
+          ),
+          _SelKind.replace => EditorBarAction(
+            icon: Icons.photo_library_outlined,
+            label: 'Replace',
+            onTap: () => _replaceImage(el!),
+          ),
+          _SelKind.photoColors => throw StateError('Handled separately'),
+          _SelKind.adjust => EditorBarAction(
+            icon: Icons.tune_rounded,
+            label: 'Adjust',
+            onTap: () => _openImageAdjustSheet(el!),
+          ),
+          _SelKind.pixelEraser => EditorBarAction(
+            icon: Icons.auto_fix_off_outlined,
+            label: 'Eraser',
+            glyph: const EraserGlyph(),
+            onTap: () => _openPixelEraser(el!),
+          ),
+          _SelKind.filters => EditorBarAction(
+            icon: Icons.photo_filter_rounded,
+            label: 'Filters',
+            onTap: () => _openImageFiltersSheet(el!),
+          ),
+          _SelKind.flip => EditorBarAction(
+            icon: Icons.flip_rounded,
+            label: 'Flip',
+            onTap: () => _openImageFlipSheet(el!),
+          ),
+          _SelKind.shadow => EditorBarAction(
+            icon: Icons.blur_on_rounded,
+            label: 'Shadow',
+            glyph: const ShadowGlyph(),
+            onTap: () => _openImageShadowSheet(el!),
+          ),
+          _SelKind.crop => EditorBarAction(
+            icon: Icons.crop_rounded,
+            label: 'Crop',
+            onTap: () => _applyState(() {
+              _cropId = _cropId == el!.id ? null : el.id;
+            }),
+          ),
+          _SelKind.removeBg => EditorBarAction(
+            icon: Icons.auto_fix_high_rounded,
+            label: 'BG remover',
+            onTap: _removingBg ? () {} : () => _removeBackground(el!),
+          ),
+          _SelKind.shapeStyle => EditorBarAction(
+            icon: Icons.border_style_rounded,
+            label: 'Style',
+            onTap: () => _openEffectsSheet(el!),
+          ),
+          _SelKind.corners => EditorBarAction(
+            icon: Icons.rounded_corner_rounded,
+            label: 'Corners',
+            onTap: () => _openCornersSheet(el!),
+          ),
+          _SelKind.gridSpacing => EditorBarAction(
+            icon: PhosphorIconsRegular.squaresFour,
+            label: 'Spacing',
+            onTap: () {
+              final gid = _activeWholeGridId ?? el?.gridId;
+              if (gid != null) _openGridSpacingSheet(gid);
+            },
+          ),
+          _SelKind.selectGrid => EditorBarAction(
+            icon: PhosphorIconsRegular.selectionForeground,
+            label: 'Grid',
+            onTap: () {
+              final gid = el?.gridId;
+              if (gid != null) _selectWholeGrid(gid);
+            },
+          ),
+          _SelKind.effects => EditorBarAction(
+            icon: Icons.tune_rounded,
+            label: 'Effects',
+            onTap: () => _openEffectsSheet(el!),
+          ),
+          _SelKind.transparency => EditorBarAction(
+            icon: Icons.opacity,
+            label: 'Transparency',
+            glyph: const TransparencyGlyph(),
+            onTap: () => _showTransparencySheet(el!),
+          ),
+          _SelKind.position => EditorBarAction(
+            icon: Icons.open_with,
+            label: 'Position',
+            onTap: () => _showAlignSheet(el!),
+          ),
+          _SelKind.nudge => EditorBarAction(
+            icon: Icons.control_camera,
+            label: 'Nudge',
+            onTap: () => _openNudgeSheet(el!),
+          ),
+          _SelKind.layers => EditorBarAction(
+            icon: PhosphorIconsRegular.stack,
+            label: 'Layers',
+            onTap: _showLayersSheet,
+          ),
+          _SelKind.group => EditorBarAction(
+            icon: PhosphorIconsRegular.squaresFour,
+            label: 'Group',
+            onTap: _groupSelection,
+          ),
+          _SelKind.ungroup => EditorBarAction(
+            icon: Icons.merge_type,
+            label: 'Ungroup',
+            onTap: _ungroupSelection,
+          ),
+          _SelKind.alignMulti => EditorBarAction(
+            icon: PhosphorIconsRegular.cornersOut,
+            label: 'Align',
+            onTap: _showMultiAlignSheet,
+          ),
+          _SelKind.done => EditorBarAction(
+            icon: Icons.check,
+            label: 'Done',
+            highlight: true,
+            onTap: _clearSelection,
+          ),
+          _ => throw StateError('$kind is not a bar action'),
+        },
+    ];
+  }
+
+  /// Canva-style transparency sheet for the selected element. The scale runs
+  /// 0 (opaque) to 100 (invisible) with minus/plus steppers either side.
+  Future<void> _showTransparencySheet(EditorElement el) =>
+      showTransparencySheet(
+        context,
+        element: el,
+        mutate: _mutate,
+        liveUpdate: _updateElementLive,
+        startGesture: _startGesture,
+        endGesture: _endGesture,
+      );
+
+  /// 'More' sheet from the selection pill: a labeled action grid.
+  Future<void> _showSelectionMoreSheet() {
+    return GlassModalSheet.show<void>(
+      barrierColor: Colors.transparent,
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetContext) =>
+          SelectionMoreSheet(actions: _selectionSheetActions(sheetContext)),
+    );
+  }
+
+  /// Sheet actions for the current selection, from the same [kinds] list the
+  /// bar uses. Actions that open another sheet close this one first.
+  List<MoreAction> _selectionSheetActions(BuildContext sheetContext) {
+    final el = _selected;
+    void close() {
+      if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+    }
+
+    return [
+      for (final kind in _selectionKinds())
+        if (_sheetKinds.contains(kind))
+          switch (kind) {
+            _SelKind.color => MoreAction(
+              icon: PhosphorIconsRegular.paintBrush,
+              label: 'Color',
+              onTap: () {
+                close();
+                _pickColor(el!);
+              },
+            ),
+            _SelKind.font => MoreAction(
+              icon: PhosphorIconsRegular.textAa,
+              label: 'Font',
+              onTap: () {
+                close();
+                _pickFont(el!);
+              },
+            ),
+            _SelKind.textAlign => MoreAction(
+              icon: PhosphorIconsRegular.textAlignLeft,
+              label: 'Text align',
+              onTap: _cycleTextAlign,
+            ),
+            _SelKind.textStyle => MoreAction(
+              icon: Icons.tune_rounded,
+              label: 'Text style',
+              onTap: () {
+                close();
+                _openTextStyleSheet(el!);
+              },
+            ),
+            _SelKind.replace => MoreAction(
+              icon: Icons.photo_library_outlined,
+              label: 'Replace',
+              onTap: () {
+                close();
+                _replaceImage(el!);
+              },
+            ),
+            _SelKind.photoColors => MoreAction(
+              icon: Icons.palette_outlined,
+              label: 'Colors',
+              onTap: () {
+                close();
+                _openPhotoColorsSheet(el!);
+              },
+            ),
+            _SelKind.adjust => MoreAction(
+              icon: Icons.tune_rounded,
+              label: 'Adjust',
+              onTap: () {
+                close();
+                _openImageAdjustSheet(el!);
+              },
+            ),
+            _SelKind.pixelEraser => MoreAction(
+              icon: Icons.auto_fix_off_outlined,
+              label: 'Eraser',
+              onTap: () {
+                close();
+                _openPixelEraser(el!);
+              },
+            ),
+            _SelKind.filters => MoreAction(
+              icon: Icons.photo_filter_rounded,
+              label: 'Filters',
+              onTap: () {
+                close();
+                _openImageFiltersSheet(el!);
+              },
+            ),
+            _SelKind.flip => MoreAction(
+              icon: Icons.flip_rounded,
+              label: 'Flip',
+              onTap: () {
+                close();
+                _openImageFlipSheet(el!);
+              },
+            ),
+            _SelKind.shadow => MoreAction(
+              icon: Icons.blur_on_rounded,
+              label: 'Shadow',
+              onTap: () {
+                close();
+                _openImageShadowSheet(el!);
+              },
+            ),
+            _SelKind.crop => MoreAction(
+              icon: Icons.crop,
+              label: 'Crop',
+              onTap: () {
+                close();
+                _applyState(() {
+                  _cropId = _cropId == el!.id ? null : el.id;
+                });
+              },
+            ),
+            _SelKind.imageFit => MoreAction(
+              icon: PhosphorIconsRegular.arrowsOutSimple,
+              label: el!.imageFit == 'cover' ? 'Fill' : 'Fit',
+              onTap: () => _mutate(() {
+                el.imageFit = el.imageFit == 'cover' ? 'contain' : 'cover';
+              }),
+            ),
+            _SelKind.removeBg => MoreAction(
+              icon: Icons.auto_fix_high_rounded,
+              label: 'BG remover',
+              onTap: _removingBg ? () {} : () => _removeBackground(el!),
+            ),
+            _SelKind.shapeStyle => MoreAction(
+              icon: Icons.border_style_rounded,
+              label: 'Style',
+              onTap: () {
+                close();
+                _openEffectsSheet(el!);
+              },
+            ),
+            _SelKind.corners => MoreAction(
+              icon: Icons.rounded_corner,
+              label: 'Corners',
+              onTap: () {
+                close();
+                _openCornersSheet(el!);
+              },
+            ),
+            _SelKind.gridSpacing => MoreAction(
+              icon: PhosphorIconsRegular.squaresFour,
+              label: 'Spacing',
+              onTap: () {
+                close();
+                final gid = _activeWholeGridId ?? el?.gridId;
+                if (gid != null) _openGridSpacingSheet(gid);
+              },
+            ),
+            _SelKind.nudge => MoreAction(
+              icon: Icons.control_camera,
+              label: 'Nudge',
+              onTap: () {
+                close();
+                _openNudgeSheet(el!);
+              },
+            ),
+            _SelKind.effects => MoreAction(
+              icon: Icons.tune_rounded,
+              label: 'Effects',
+              onTap: () {
+                close();
+                _openEffectsSheet(el!);
+              },
+            ),
+            _SelKind.lockSize => MoreAction(
+              icon: PhosphorIconsRegular.lockSimple,
+              label: el!.lockAspect ? 'Unlock size' : 'Lock size',
+              onTap: () => _mutate(() {
+                el.lockAspect = !el.lockAspect;
+              }),
+            ),
+            _SelKind.front => MoreAction(
+              icon: PhosphorIconsRegular.selectionForeground,
+              label: 'Bring front',
+              onTap: _bringFront,
+            ),
+            _SelKind.back => MoreAction(
+              icon: PhosphorIconsRegular.selectionBackground,
+              label: 'Send back',
+              onTap: _sendBack,
+            ),
+            _SelKind.duplicate => MoreAction(
+              icon: PhosphorIconsRegular.copy,
+              label: 'Duplicate',
+              onTap: () {
+                close();
+                _duplicateSelected();
+              },
+            ),
+            _SelKind.delete => MoreAction(
+              icon: PhosphorIconsRegular.trash,
+              label: 'Delete',
+              onTap: () {
+                close();
+                _deleteSelected();
+              },
+            ),
+            _SelKind.group => MoreAction(
+              icon: PhosphorIconsRegular.squaresFour,
+              label: 'Group',
+              onTap: _groupSelection,
+            ),
+            _SelKind.ungroup => MoreAction(
+              icon: Icons.merge_type,
+              label: 'Ungroup',
+              onTap: _ungroupSelection,
+            ),
+            _ => throw StateError('$kind is not a sheet action'),
+          },
+      if (el != null && _selectedIds.length == 1)
+        MoreAction(
+          icon: Icons.format_paint_outlined,
+          label: 'Copy style',
+          onTap: () {
+            _copiedStyle = el.copy();
+            close();
+          },
+        ),
+      if (el != null &&
+          _selectedIds.length == 1 &&
+          _copiedStyle != null &&
+          _copiedStyle!.type == el.type)
+        MoreAction(
+          icon: Icons.format_paint_rounded,
+          label: 'Paste style',
+          onTap: () {
+            final src = _copiedStyle!;
+            close();
+            _mutate(() => _applyStyle(el, src));
+          },
+        ),
+    ];
+  }
+
+  void _applyStyle(EditorElement target, EditorElement src) =>
+      applyCopiedElementStyle(target, src);
+
+  /// Screen-space rect (in canvas coordinates) for the floating pill above
+  /// the current selection, or null when nothing is selected or cropping.
+  Rect? _selectionPillRect(double scale, double canvasWidth) {
+    if (_selectedIds.isEmpty || _cropId != null) return null;
+    // Individual grid slots cannot be deleted or duplicated; selecting the
+    // whole grid re-enables the action pill.
+    if (_selectedIds.length == 1 &&
+        _selected?.gridId != null &&
+        _activeWholeGridId == null) {
+      return null;
+    }
+    Rect? bounds;
+    for (final e in _elements) {
+      if (!_selectedIds.contains(e.id)) continue;
+      final r = Rect.fromLTWH(
+        e.x * scale,
+        e.y * scale,
+        e.width * scale,
+        e.height * scale,
+      );
+      bounds = bounds == null ? r : bounds.expandToInclude(r);
+    }
+    if (bounds == null) return null;
+    const pillWidth = 150.0;
+    const pillHeight = 44.0;
+    var top = bounds.top - pillHeight - 8;
+    if (top < 4) top = bounds.bottom + 8;
+    final left = (bounds.center.dx - pillWidth / 2)
+        .clamp(4.0, math.max(4.0, canvasWidth - pillWidth - 4))
+        .toDouble();
+    return Rect.fromLTWH(left, top, pillWidth, pillHeight);
+  }
+
+}
