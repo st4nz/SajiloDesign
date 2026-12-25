@@ -52,6 +52,10 @@ class ElementCategoryCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(13.5),
                       child: Image.asset(
                         asset,
+                        cacheWidth:
+                            (116 * MediaQuery.devicePixelRatioOf(context))
+                                .round()
+                                .clamp(116, 512),
                         fit: BoxFit.cover,
                         gaplessPlayback: true,
                       ),

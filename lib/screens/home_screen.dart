@@ -888,6 +888,9 @@ class _QuickSizeChip extends StatelessWidget {
                   imageAsset,
                   width: 90,
                   height: 90,
+                  cacheWidth: (90 * MediaQuery.devicePixelRatioOf(context))
+                      .round()
+                      .clamp(90, 512),
                   fit: BoxFit.cover,
                 ),
               ),

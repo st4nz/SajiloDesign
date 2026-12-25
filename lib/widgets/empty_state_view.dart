@@ -65,6 +65,10 @@ class EmptyStateView extends StatelessWidget {
                       imageAsset,
                       width: artSize,
                       height: artSize,
+                      cacheWidth:
+                          (artSize * MediaQuery.devicePixelRatioOf(context))
+                              .round()
+                              .clamp(128, 512),
                       fit: BoxFit.contain,
                     ),
                   ],

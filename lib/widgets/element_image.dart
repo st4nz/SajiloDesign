@@ -63,6 +63,7 @@ class ElementImage extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        cacheWidth: cacheWidth,
         gaplessPlayback: true,
         errorBuilder: (_, _, _) => _fallback(),
       );
