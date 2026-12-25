@@ -278,6 +278,13 @@ class _RecentDraftTile extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
+            const SizedBox(height: 1),
+            Text(
+              TemplateSuggestions.editedLabel(draft.updatedAt),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
           ],
         ),
       ),

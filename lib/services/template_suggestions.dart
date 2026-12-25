@@ -87,4 +87,16 @@ class TemplateSuggestions {
     if (diff.inDays < 7) return '${diff.inDays}d ago';
     return '${date.day}/${date.month}';
   }
+
+  /// Human-friendly edit label for recent draft cards (days then weeks).
+  static String editedLabel(DateTime date, {DateTime? now}) {
+    final diff = (now ?? DateTime.now()).difference(date);
+    if (diff.isNegative || diff.inMinutes < 1) return 'Edited just now';
+    if (diff.inMinutes < 60) return 'Edited ${diff.inMinutes}m ago';
+    if (diff.inHours < 24) return 'Edited ${diff.inHours}h ago';
+    if (diff.inDays == 1) return 'Edited 1 day ago';
+    if (diff.inDays < 7) return 'Edited ${diff.inDays} days ago';
+    final weeks = diff.inDays ~/ 7;
+    return weeks == 1 ? 'Edited 1 week ago' : 'Edited $weeks weeks ago';
+  }
 }

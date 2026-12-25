@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
 import '../models/draft.dart';
+import '../services/template_suggestions.dart';
 import '../widgets/draft_options_sheet.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/glass_surface.dart';
@@ -569,7 +570,7 @@ class _DraftGridCard extends StatelessWidget {
           ),
           const SizedBox(height: 1),
           Text(
-            '${draft.sizeLabel} · ${_formatDate(draft.updatedAt)}',
+            TemplateSuggestions.editedLabel(draft.updatedAt),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall,
@@ -577,11 +578,6 @@ class _DraftGridCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    String two(int value) => value.toString().padLeft(2, '0');
-    return '${date.year}-${two(date.month)}-${two(date.day)}';
   }
 }
 

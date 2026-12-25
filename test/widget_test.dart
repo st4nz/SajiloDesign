@@ -152,7 +152,8 @@ void main() {
     await tester.pumpAndSettle();
     // Back lands on Library, where the saved draft is listed.
     expect(find.text('Instagram post'), findsOneWidget);
-    expect(find.textContaining('1080 × 1080'), findsOneWidget);
+    expect(find.text('Edited just now'), findsOneWidget);
+    expect(find.textContaining('1080 × 1080'), findsNothing);
   });
 
   testWidgets('Home and Templates show News templates and empty Sports state', (

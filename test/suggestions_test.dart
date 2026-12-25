@@ -115,4 +115,51 @@ void main() {
       '4d ago',
     );
   });
+
+  test('formats edited labels using days then weeks', () {
+    final now = DateTime(2026, 12, 19, 12, 0);
+    expect(TemplateSuggestions.editedLabel(now, now: now), 'Edited just now');
+    expect(
+      TemplateSuggestions.editedLabel(
+        now.subtract(const Duration(minutes: 12)),
+        now: now,
+      ),
+      'Edited 12m ago',
+    );
+    expect(
+      TemplateSuggestions.editedLabel(
+        now.subtract(const Duration(hours: 2)),
+        now: now,
+      ),
+      'Edited 2h ago',
+    );
+    expect(
+      TemplateSuggestions.editedLabel(
+        now.subtract(const Duration(days: 1)),
+        now: now,
+      ),
+      'Edited 1 day ago',
+    );
+    expect(
+      TemplateSuggestions.editedLabel(
+        now.subtract(const Duration(days: 5)),
+        now: now,
+      ),
+      'Edited 5 days ago',
+    );
+    expect(
+      TemplateSuggestions.editedLabel(
+        now.subtract(const Duration(days: 7)),
+        now: now,
+      ),
+      'Edited 1 week ago',
+    );
+    expect(
+      TemplateSuggestions.editedLabel(
+        now.subtract(const Duration(days: 22)),
+        now: now,
+      ),
+      'Edited 3 weeks ago',
+    );
+  });
 }
