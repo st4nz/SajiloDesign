@@ -9,6 +9,9 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _draft = _draft.copyWith(elements: [..._elements, el]);
       _selectOnly(el.id);
     });
+    // Adding an element finishes the Elements workflow: close the panel so
+    // the new layer and its contextual selection bar are visible.
+    _closeElementsPanel();
   }
 
   void _addText({String? fontFamily}) {

@@ -1450,7 +1450,7 @@ void main() {
   );
 
   testWidgets(
-    'adding from the inline Elements panel keeps the sheet attached',
+    'adding from the inline Elements panel closes the sheet and shows the selection bar',
     (tester) async {
       final draft = Draft(
         id: 'elements_add',
@@ -1472,9 +1472,8 @@ void main() {
       await tester.tap(find.text('Elements'));
       await tester.pumpAndSettle();
 
-      // Adding a shape selects it, which floats the action pill over the canvas
-      // while the panel stays open; the sheet must not be re-created (its
-      // controller asserts when attached to two states at once).
+      // Adding a shape selects it: the Elements panel must close so the
+      // canvas and its contextual selection bar are visible.
       await tester.enterText(find.byType(EditableText), 'star');
       await tester.pumpAndSettle();
       final star = find.text('Star').first;
@@ -1484,8 +1483,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(ElementsSheet), findsOneWidget);
+      expect(find.byType(ElementsSheet), findsNothing);
       expect(find.byType(ElementActionPill), findsOneWidget);
+      expect(find.text('Color'), findsWidgets);
+      expect(find.text('Elements'), findsNothing);
     },
   );
 
