@@ -9,6 +9,38 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-26
+
+### Added
+
+- **updater:** Prompt on every app open and snooze Later for 5h (09fa8bf)
+- **editor:** Polish BG removal scan and reveal animation (47853ff)
+- **editor:** Fit image tool sheets, remove Done ticks, inline Flip (689c616)
+- **editor:** Smooth tab, pill, and docked sheet transitions (ca2a45a)
+- **editor:** Categorize text effects into compact tabbed sheet (6170523)
+- **editor:** Render nudge arrows inline above selection bar (5d7e2d9)
+- **editor:** Move transparency slider inline and remove blend mode UI (51f0a30)
+- **editor:** Render 1-2 slider contextual tabs inline above selection bar (2a21818)
+- **editor:** Render inline floating font picker strip above selection bar (8c7cf81)
+- **editor:** Dock all canvas popups above pure-white bottom bar (cc4bdd5)
+- **editor:** Unify all canvas popups to exact Elements panel height (5cc1574)
+- **editor:** Redesign text contextual toolbar and sheets (73c9650)
+- **editor:** Open text popup with font search and default styles (ac8ade8)
+
+### Changed
+
+- **editor:** Center Text styles and Advanced sheet titles (2475fc9)
+- **editor:** Fit format sheet to content with white active buttons (32e1a3f)
+- **editor:** Fit position sheet to content and remove done tick (003a27a)
+- **editor:** Simplify font picker header and bold section labels (1c458af)
+- **editor:** Set canvas stage and bottom bar background to #f3f4f7 (21bb203)
+- **elements:** Tighten top spacing and shrink panel resting height (9f12125)
+- **elements:** Shrink Browse categories tiles to compact 60x60 size (0cef2d1)
+
+### Fixed
+
+- **editor:** Restrict docked popup and white bar to main canvas menu (c3453a9)
+
 ## [0.7.0] - 2026-12-25
 
 ### Added
@@ -514,6 +546,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.7.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.7.1
 [0.7.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.7.0
 [0.6.2]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.2
 [0.6.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.1
