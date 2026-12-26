@@ -237,8 +237,22 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
               ),
               const SizedBox(height: 4),
               Expanded(
-                child: hasMatches
-                    ? ListView(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  layoutBuilder: (currentChild, previousChildren) => Stack(
+                    alignment: Alignment.topCenter,
+                    children: [
+                      for (final prev in previousChildren)
+                        Positioned.fill(child: IgnorePointer(child: prev)),
+                      ?currentChild,
+                    ],
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey('font-cat-$_activeCategory'),
+                    child: hasMatches
+                        ? ListView(
                         children: [
                           if (customFonts.isNotEmpty) ...[
                             Padding(
@@ -435,6 +449,8 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                           ),
                         ),
                       ),
+                  ),
+                ),
               ),
             ],
       ),

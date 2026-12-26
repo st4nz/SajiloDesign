@@ -6,6 +6,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/canvas_popup.dart';
 
 /// Position panel: centered title, three tabs — Arrange (layer order), Align
 /// (canvas alignment), and Advanced (width/height/ratio/x/y/rotate fields).
@@ -499,11 +500,16 @@ class _PositionSheetState extends State<PositionSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              switch (_tab) {
-                0 => _buildArrange(),
-                1 => _buildAlign(),
-                _ => _buildAdvanced(),
-              },
+              SmoothTabView(
+                child: KeyedSubtree(
+                  key: ValueKey(_tab),
+                  child: switch (_tab) {
+                    0 => _buildArrange(),
+                    1 => _buildAlign(),
+                    _ => _buildAdvanced(),
+                  },
+                ),
+              ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -514,7 +520,9 @@ class _PositionSheetState extends State<PositionSheet> {
                           key: ValueKey('pos-tab-$i'),
                           behavior: HitTestBehavior.opaque,
                           onTap: () => _switchTab(i),
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            curve: Curves.easeOutCubic,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 8,
@@ -529,9 +537,12 @@ class _PositionSheetState extends State<PositionSheet> {
                             ),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text(
-                                label,
-                                style: TextStyle(
+                              child: AnimatedDefaultTextStyle(
+                                duration: const Duration(milliseconds: 180),
+                                curve: Curves.easeOutCubic,
+                                style: (theme.textTheme.bodyMedium ??
+                                        const TextStyle())
+                                    .copyWith(
                                   fontWeight: _tab == i
                                       ? FontWeight.w600
                                       : FontWeight.w500,
@@ -539,6 +550,7 @@ class _PositionSheetState extends State<PositionSheet> {
                                       ? theme.colorScheme.primary
                                       : theme.colorScheme.onSurfaceVariant,
                                 ),
+                                child: Text(label),
                               ),
                             ),
                           ),

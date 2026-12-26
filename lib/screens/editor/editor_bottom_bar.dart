@@ -225,13 +225,13 @@ class _SelectionAction extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
-        child: Container(
-          decoration: active
-              ? BoxDecoration(
-                  color: const Color(0xFFE5E7EB),
-                  borderRadius: BorderRadius.circular(18),
-                )
-              : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            color: active ? const Color(0xFFE5E7EB) : Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 56),
             child: Padding(
@@ -304,7 +304,9 @@ class _BottomTool extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOutCubic,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
                 color: selected
@@ -315,14 +317,17 @@ class _BottomTool extends StatelessWidget {
               child: Icon(icon, size: 22, color: color),
             ),
             const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOutCubic,
+              style: const TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 10.5,
                 color: color,
+              ).copyWith(
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),
+              child: Text(label),
             ),
           ],
         ),

@@ -355,8 +355,9 @@ class _CanvasScreenState extends State<CanvasScreen>
   /// and restores cleanly even when sheets overlap or replace each other.
   Future<T?> _withSheetCanvasInset<T>(
     double fraction,
-    Future<T?> Function() show,
-  ) async {
+    Future<T?> Function() show, {
+    bool docked = false,
+  }) async {
     if (_fontStripVisible || _inlineSlider != null) {
       setState(() {
         _fontStripVisible = false;
@@ -365,7 +366,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     }
     final entry = _SheetInsetEntry(fraction);
     _sheetInsetStack.add(entry);
-    CanvasPopupMetrics.popAll();
+    if (!docked) CanvasPopupMetrics.popAll();
     _animateSheetInset(fraction);
     try {
       return await show();
@@ -737,7 +738,12 @@ class _CanvasScreenState extends State<CanvasScreen>
       setState(() => _activeTool = null);
       return;
     }
-    CanvasPopupMetrics.popAll();
+    final opensDocked =
+        tool == EditorTool.templates ||
+        tool == EditorTool.text ||
+        tool == EditorTool.uploads ||
+        tool == EditorTool.layers;
+    if (!opensDocked) CanvasPopupMetrics.popAll();
     if (_activeTool == EditorTool.elements) {
       final opensModal =
           tool == EditorTool.templates ||
@@ -779,6 +785,101 @@ class _CanvasScreenState extends State<CanvasScreen>
         _showLayersSheet(docked: true);
         break;
     }
+  }
+
+  Widget _buildActiveInlineStrip() {
+    if (_colorStripVisible && _selectedIds.length == 1 && _selected != null) {
+      return KeyedSubtree(
+        key: const ValueKey('color-swatch-strip'),
+        child: ColorSwatchStrip(
+          current: _selected!.color,
+          documentColors: _documentColors,
+          suggestedColors: _canvasPhotoColors,
+          onPick: (c) => _mutate(() {
+            _selected!.color = c;
+            _selected!.gradientEndColor = null;
+          }),
+          onTransparent: () => _mutate(() {
+            _selected!.color = _selected!.color.withValues(alpha: 0);
+            _selected!.gradientEndColor = null;
+          }),
+          onExpand: () => _pickColor(_selected!),
+        ),
+      );
+    }
+    if (_strokeColorStripVisible &&
+        _selectedIds.length == 1 &&
+        _selected != null &&
+        _selected!.type == ElementType.shape) {
+      return KeyedSubtree(
+        key: const ValueKey('stroke-color-swatch-strip'),
+        child: ColorSwatchStrip(
+          current: _selected!.strokeColor ?? const Color(0xFF111214),
+          documentColors: _documentColors,
+          suggestedColors: _canvasPhotoColors,
+          onPick: (c) => _mutate(() => _applyStrokeColor(_selected!, c)),
+          onTransparent: () => _mutate(() {
+            _selected!.strokeStyle = StrokeStyle.none;
+            _selected!.strokeWidth = 0;
+          }),
+          onExpand: () => _pickStrokeColor(_selected!),
+        ),
+      );
+    }
+    if (_fontStripVisible &&
+        _selectedIds.length == 1 &&
+        _selected != null &&
+        _selected!.type == ElementType.text) {
+      return KeyedSubtree(
+        key: const ValueKey('font-swatch-strip'),
+        child: FontSwatchStrip(
+          currentFamily: _selected!.fontFamily,
+          onPick: (fam) {
+            if (fam != null && fam.isNotEmpty) {
+              unawaited(recordRecentFont(fam));
+            }
+            _updateElement(_selected!, () => _selected!.fontFamily = fam);
+          },
+          onExpand: () => _pickFont(_selected!),
+        ),
+      );
+    }
+    if (_inlineSlider == _InlineSliderPanel.nudge &&
+        _selectedIds.length == 1 &&
+        _selected != null) {
+      return KeyedSubtree(
+        key: const ValueKey('inline-nudge-panel'),
+        child: NudgeSheet(
+          inline: true,
+          onStart: _startGesture,
+          onStep: (dx, dy) {
+            final el = _selected;
+            if (el == null || el.locked) return;
+            el.x += dx * NudgeSheet.step;
+            el.y += dy * NudgeSheet.step;
+            _updateElementLive(el);
+          },
+          onEnd: _endGesture,
+        ),
+      );
+    }
+    if (_inlineSlider != null) {
+      return KeyedSubtree(
+        key: ValueKey('inline-slider-panel-${_inlineSlider!.name}'),
+        child: KeyedSubtree(
+          key: const ValueKey('inline-slider-panel'),
+          child: ListenableBuilder(
+            listenable: _canvasTick,
+            builder: (context, _) {
+              final specs = _buildInlineSliderSpecs();
+              if (specs == null) return const SizedBox.shrink();
+              return InlineSliderPanel(sliders: specs);
+            },
+          ),
+        ),
+      );
+    }
+    return const SizedBox.shrink(key: ValueKey('inline-panel-empty'));
   }
 
   Widget _buildElementsPanel({ScrollController? scrollController}) {
@@ -1848,127 +1949,22 @@ class _CanvasScreenState extends State<CanvasScreen>
                                       onTap: _openPagesOverview,
                                     ),
                                   ),
-                                  // Quick color swatch strip: floats over the canvas
-                                  // bottom edge (no layout cost, so the canvas never
-                                  // rescales when it opens).
-                                  if (_colorStripVisible &&
-                                      _selectedIds.length == 1 &&
-                                      _selected != null)
-                                    Positioned(
-                                      key: const ValueKey('color-swatch-strip'),
-                                      left: 0,
-                                      right: 0,
-                                      bottom: 0,
-                                      child: ColorSwatchStrip(
-                                        current: _selected!.color,
-                                        documentColors: _documentColors,
-                                        suggestedColors: _canvasPhotoColors,
-                                        onPick: (c) => _mutate(() {
-                                          _selected!.color = c;
-                                          _selected!.gradientEndColor = null;
-                                        }),
-                                        onTransparent: () => _mutate(() {
-                                          _selected!.color = _selected!.color
-                                              .withValues(alpha: 0);
-                                          _selected!.gradientEndColor = null;
-                                        }),
-                                        onExpand: () => _pickColor(_selected!),
+                                  // Floating contextual inline panels (color,
+                                  // stroke color, font, nudge, 1–2 sliders):
+                                  // share one SmoothTabView so switching tabs
+                                  // cross-fades and resizes with no gap.
+                                  Positioned(
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    child: SmoothTabView(
+                                      alignment: Alignment.bottomCenter,
+                                      duration: const Duration(
+                                        milliseconds: 160,
                                       ),
+                                      child: _buildActiveInlineStrip(),
                                     ),
-                                  if (_strokeColorStripVisible &&
-                                      _selectedIds.length == 1 &&
-                                      _selected != null &&
-                                      _selected!.type == ElementType.shape)
-                                    Positioned(
-                                      key: const ValueKey(
-                                        'stroke-color-swatch-strip',
-                                      ),
-                                      left: 0,
-                                      right: 0,
-                                      bottom: 0,
-                                      child: ColorSwatchStrip(
-                                        current:
-                                            _selected!.strokeColor ??
-                                            const Color(0xFF111214),
-                                        documentColors: _documentColors,
-                                        suggestedColors: _canvasPhotoColors,
-                                        onPick: (c) => _mutate(
-                                          () =>
-                                              _applyStrokeColor(_selected!, c),
-                                        ),
-                                        onTransparent: () => _mutate(() {
-                                          _selected!.strokeStyle =
-                                              StrokeStyle.none;
-                                          _selected!.strokeWidth = 0;
-                                        }),
-                                        onExpand: () =>
-                                            _pickStrokeColor(_selected!),
-                                      ),
-                                    ),
-                                  if (_fontStripVisible &&
-                                      _selectedIds.length == 1 &&
-                                      _selected != null &&
-                                      _selected!.type == ElementType.text)
-                                    Positioned(
-                                      key: const ValueKey('font-swatch-strip'),
-                                      left: 0,
-                                      right: 0,
-                                      bottom: 0,
-                                      child: FontSwatchStrip(
-                                        currentFamily: _selected!.fontFamily,
-                                        onPick: (fam) {
-                                          if (fam != null && fam.isNotEmpty) {
-                                            unawaited(recordRecentFont(fam));
-                                          }
-                                          _updateElement(
-                                            _selected!,
-                                            () => _selected!.fontFamily = fam,
-                                          );
-                                        },
-                                        onExpand: () => _pickFont(_selected!),
-                                      ),
-                                    ),
-                                  if (_inlineSlider == _InlineSliderPanel.nudge &&
-                                      _selectedIds.length == 1 &&
-                                      _selected != null)
-                                    Positioned(
-                                      key: const ValueKey('inline-nudge-panel'),
-                                      left: 0,
-                                      right: 0,
-                                      bottom: 0,
-                                      child: NudgeSheet(
-                                        inline: true,
-                                        onStart: _startGesture,
-                                        onStep: (dx, dy) {
-                                          final el = _selected;
-                                          if (el == null || el.locked) return;
-                                          el.x += dx * NudgeSheet.step;
-                                          el.y += dy * NudgeSheet.step;
-                                          _updateElementLive(el);
-                                        },
-                                        onEnd: _endGesture,
-                                      ),
-                                    )
-                                  else if (_inlineSlider != null)
-                                    Positioned(
-                                      key: const ValueKey('inline-slider-panel'),
-                                      left: 0,
-                                      right: 0,
-                                      bottom: 0,
-                                      child: ListenableBuilder(
-                                        listenable: _canvasTick,
-                                        builder: (context, _) {
-                                          final specs =
-                                              _buildInlineSliderSpecs();
-                                          if (specs == null) {
-                                            return const SizedBox.shrink();
-                                          }
-                                          return InlineSliderPanel(
-                                            sliders: specs,
-                                          );
-                                        },
-                                      ),
-                                    ),
+                                  ),
                                   if (_elementsMounted)
                                     Positioned.fill(
                                       key: const ValueKey('elements-sheet'),

@@ -117,7 +117,21 @@ class TemplatesSheetState extends State<TemplatesSheet> {
             onChanged: (v) => setState(() => _keepExisting = v),
           ),
           Expanded(
-            child: filtered.isEmpty
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              layoutBuilder: (currentChild, previousChildren) => Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  for (final prev in previousChildren)
+                    Positioned.fill(child: IgnorePointer(child: prev)),
+                  ?currentChild,
+                ],
+              ),
+              child: KeyedSubtree(
+                key: ValueKey('tpl-cat-${_category ?? 'all'}'),
+                child: filtered.isEmpty
                 ? Center(
                     child: Text(
                       'No templates match.',
@@ -156,14 +170,16 @@ class TemplatesSheetState extends State<TemplatesSheet> {
                               ),
                             ],
                           ),
-                          child: TemplatePreview(
-                            template: t,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                        child: TemplatePreview(
+                          template: t,
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
           ),
         ],
     );

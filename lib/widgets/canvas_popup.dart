@@ -72,6 +72,28 @@ class CanvasPopupMetrics {
     }
   }
 
+  /// Pushes a docked route, or crossfades over the currently open docked route
+  /// so switching main-menu tabs never shows a vertical slide gap.
+  static Future<T?> pushOrReplace<T>(
+    NavigatorState nav, {
+    required WidgetBuilder builder,
+    required bool scrollable,
+    required bool dismissible,
+    required Color barrierColor,
+    required Color backgroundColor,
+  }) {
+    final replacing = nav.canPop();
+    final route = _CanvasSheetRoute<T>(
+      builder: builder,
+      scrollable: scrollable,
+      dismissible: dismissible,
+      barrierColor: barrierColor,
+      backgroundColor: backgroundColor,
+      crossfade: replacing,
+    );
+    return replacing ? nav.pushReplacement<T, void>(route) : nav.push<T>(route);
+  }
+
   /// Pixel height occupied by `EditorBottomBar` below the stage navigator.
   static double get bottomBarHeight => _bottomBarHeight;
 
@@ -144,14 +166,13 @@ Future<T?> showCanvasGlassPopup<T>({
 }) {
   final stageNav = docked ? CanvasPopupMetrics.navigator : null;
   if (stageNav != null) {
-    return stageNav.push<T>(
-      _CanvasSheetRoute<T>(
-        builder: builder,
-        scrollable: scrollable,
-        dismissible: dismissible,
-        barrierColor: barrierColor,
-        backgroundColor: expandedColor ?? Colors.white,
-      ),
+    return CanvasPopupMetrics.pushOrReplace<T>(
+      stageNav,
+      builder: builder,
+      scrollable: scrollable,
+      dismissible: dismissible,
+      barrierColor: barrierColor,
+      backgroundColor: expandedColor ?? Colors.white,
     );
   }
   return GlassModalSheet.show<T>(
@@ -188,14 +209,13 @@ Future<T?> showCanvasModalPopup<T>({
 }) {
   final stageNav = docked ? CanvasPopupMetrics.navigator : null;
   if (stageNav != null) {
-    return stageNav.push<T>(
-      _CanvasSheetRoute<T>(
-        builder: builder,
-        scrollable: scrollable,
-        dismissible: true,
-        barrierColor: barrierColor,
-        backgroundColor: backgroundColor,
-      ),
+    return CanvasPopupMetrics.pushOrReplace<T>(
+      stageNav,
+      builder: builder,
+      scrollable: scrollable,
+      dismissible: true,
+      barrierColor: barrierColor,
+      backgroundColor: backgroundColor,
     );
   }
   return showModalBottomSheet<T>(
@@ -263,6 +283,7 @@ class _CanvasSheetRoute<T> extends PopupRoute<T> {
     required this.dismissible,
     required Color? barrierColor,
     required this.backgroundColor,
+    this.crossfade = false,
   }) : barrierColor = barrierColor ?? Colors.transparent;
 
   final WidgetBuilder builder;
@@ -271,6 +292,7 @@ class _CanvasSheetRoute<T> extends PopupRoute<T> {
   @override
   final Color barrierColor;
   final Color backgroundColor;
+  final bool crossfade;
 
   @override
   bool get barrierDismissible => dismissible;
@@ -279,10 +301,12 @@ class _CanvasSheetRoute<T> extends PopupRoute<T> {
   String? get barrierLabel => 'Dismiss';
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 240);
+  Duration get transitionDuration =>
+      Duration(milliseconds: crossfade ? 180 : 240);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 190);
+  Duration get reverseTransitionDuration =>
+      Duration(milliseconds: crossfade ? 140 : 190);
 
   @override
   Widget buildPage(
@@ -318,12 +342,66 @@ class _CanvasSheetRoute<T> extends PopupRoute<T> {
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
+    if (crossfade) {
+      return FadeTransition(opacity: curve, child: child);
+    }
     return SlideTransition(
       position: Tween<Offset>(
         begin: const Offset(0, 1),
         end: Offset.zero,
       ).animate(curve),
       child: child,
+    );
+  }
+}
+
+/// Cross-fades and smoothly resizes between tab/panel children without a
+/// blank gap. Outgoing children are positioned at the top and ignored so the
+/// height begins animating immediately toward the incoming child.
+class SmoothTabView extends StatelessWidget {
+  const SmoothTabView({
+    super.key,
+    required this.child,
+    this.duration = const Duration(milliseconds: 180),
+    this.alignment = Alignment.topCenter,
+  });
+
+  final Widget child;
+  final Duration duration;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final anchorBottom = alignment == Alignment.bottomCenter;
+    return AnimatedSize(
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      alignment: alignment,
+      child: AnimatedSwitcher(
+        duration: duration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (currentChild, previousChildren) => Stack(
+          alignment: alignment,
+          clipBehavior: Clip.none,
+          children: [
+            for (final prev in previousChildren)
+              Positioned(
+                top: anchorBottom ? null : 0,
+                bottom: anchorBottom ? 0 : null,
+                left: 0,
+                right: 0,
+                child: IgnorePointer(child: prev),
+              ),
+            ?currentChild,
+          ],
+        ),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
+        child: child,
+      ),
     );
   }
 }

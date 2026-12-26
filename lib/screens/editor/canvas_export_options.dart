@@ -4,6 +4,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
   Future<void> _showTemplatesSheet() async {
     await _withSheetCanvasInset(
       _CanvasScreenState._sheetInsetTall,
+      docked: true,
       () => showCanvasModalPopup<void>(
         context: context,
         docked: true,

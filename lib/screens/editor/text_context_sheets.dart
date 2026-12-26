@@ -718,7 +718,9 @@ class _FormatButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            curve: Curves.easeOutCubic,
             height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
@@ -1100,52 +1102,80 @@ Future<void> showTextEffectsSheet(
                       ),
                     ),
                     const SizedBox(height: 12),
-                    for (var r = 0; r < tab.rows.length; r++) ...[
-                      if (r > 0) const SizedBox(height: 10),
-                      Row(
+                    SmoothTabView(
+                      child: Column(
+                        key: ValueKey(activeTab),
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          for (var c = 0; c < tab.rows[r].length; c++) ...[
-                            if (c > 0) const SizedBox(width: 10),
-                            Expanded(
-                              child: _EffectTile(
-                                id: tab.rows[r][c].$1,
-                                label: tab.rows[r][c].$2,
-                                selected:
-                                    element.textEffect == tab.rows[r][c].$1,
-                                onTap: () {
-                                  onToggle(
-                                    () => applyTextEffectPreset(
-                                      element,
-                                      tab.rows[r][c].$1,
+                          for (var r = 0; r < tab.rows.length; r++) ...[
+                            if (r > 0) const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                for (
+                                  var c = 0;
+                                  c < tab.rows[r].length;
+                                  c++
+                                ) ...[
+                                  if (c > 0) const SizedBox(width: 10),
+                                  Expanded(
+                                    child: _EffectTile(
+                                      id: tab.rows[r][c].$1,
+                                      label: tab.rows[r][c].$2,
+                                      selected:
+                                          element.textEffect ==
+                                          tab.rows[r][c].$1,
+                                      onTap: () {
+                                        onToggle(
+                                          () => applyTextEffectPreset(
+                                            element,
+                                            tab.rows[r][c].$1,
+                                          ),
+                                        );
+                                        setSheet(() {});
+                                      },
                                     ),
-                                  );
-                                  setSheet(() {});
-                                },
-                              ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ],
+                          SmoothTabView(
+                            child: showCurveSlider
+                                ? Padding(
+                                    key: const ValueKey('curve-slider-on'),
+                                    padding: const EdgeInsets.only(top: 14),
+                                    child: EditorSlider(
+                                      label: 'Curve',
+                                      valueText: element.textCurve
+                                          .round()
+                                          .toString(),
+                                      sliderKey: const ValueKey(
+                                        'text-curve-slider',
+                                      ),
+                                      value: element.textCurve.clamp(
+                                        -100.0,
+                                        100.0,
+                                      ),
+                                      min: -100,
+                                      max: 100,
+                                      defaultValue: 0,
+                                      onChangeStart: (_) => startGesture(),
+                                      onChanged: (v) {
+                                        element.textCurve = v;
+                                        liveUpdate(element);
+                                        setSheet(() {});
+                                      },
+                                      onChangeEnd: (_) => endGesture(),
+                                    ),
+                                  )
+                                : const SizedBox(
+                                    key: ValueKey('curve-slider-off'),
+                                    width: double.infinity,
+                                  ),
+                          ),
                         ],
                       ),
-                    ],
-                    if (showCurveSlider) ...[
-                      const SizedBox(height: 14),
-                      EditorSlider(
-                        label: 'Curve',
-                        valueText: element.textCurve.round().toString(),
-                        sliderKey: const ValueKey('text-curve-slider'),
-                        value: element.textCurve.clamp(-100.0, 100.0),
-                        min: -100,
-                        max: 100,
-                        defaultValue: 0,
-                        onChangeStart: (_) => startGesture(),
-                        onChanged: (v) {
-                          element.textCurve = v;
-                          liveUpdate(element);
-                          setSheet(() {});
-                        },
-                        onChangeEnd: (_) => endGesture(),
-                      ),
-                    ],
+                    ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -1156,7 +1186,9 @@ Future<void> showTextEffectsSheet(
                                 key: ValueKey('fx-tab-$i'),
                                 behavior: HitTestBehavior.opaque,
                                 onTap: () => setSheet(() => activeTab = i),
-                                child: Container(
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 180),
+                                  curve: Curves.easeOutCubic,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 8,
@@ -1171,9 +1203,14 @@ Future<void> showTextEffectsSheet(
                                   ),
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      entry.label,
-                                      style: TextStyle(
+                                    child: AnimatedDefaultTextStyle(
+                                      duration: const Duration(
+                                        milliseconds: 180,
+                                      ),
+                                      curve: Curves.easeOutCubic,
+                                      style: (theme.textTheme.bodyMedium ??
+                                              const TextStyle())
+                                          .copyWith(
                                         fontWeight: activeTab == i
                                             ? FontWeight.w600
                                             : FontWeight.w500,
@@ -1183,6 +1220,7 @@ Future<void> showTextEffectsSheet(
                                                 .colorScheme
                                                 .onSurfaceVariant,
                                       ),
+                                      child: Text(entry.label),
                                     ),
                                   ),
                                 ),
@@ -1234,7 +1272,9 @@ class _EffectTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),

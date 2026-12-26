@@ -4,6 +4,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   Future<void> _showTextSheet() async {
     await _withSheetCanvasInset(
       _CanvasScreenState._sheetInsetMedium,
+      docked: true,
       () => TextSheet.show(
         context,
         docked: true,
@@ -464,6 +465,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     unawaited(
       _withSheetCanvasInset(
         _CanvasScreenState._sheetInsetTall,
+        docked: docked,
         () => showCanvasModalPopup<void>(
           context: context,
           docked: docked,
@@ -570,6 +572,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     unawaited(_loadUploads());
     await _withSheetCanvasInset(
       _CanvasScreenState._sheetInsetTall,
+      docked: true,
       () => showCanvasModalPopup<void>(
         context: context,
         docked: true,
