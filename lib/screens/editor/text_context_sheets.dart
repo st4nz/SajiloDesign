@@ -331,9 +331,11 @@ Future<void> showDocumentTextStylesSheet(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-                Text(
-                  'Text styles',
-                  style: Theme.of(sheetContext).textTheme.titleLarge,
+                Center(
+                  child: Text(
+                    'Text styles',
+                    style: Theme.of(sheetContext).textTheme.titleLarge,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 for (final preset in documentTextStylePresets) ...[
@@ -805,9 +807,11 @@ Future<void> showTextAdvancedSheet(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Advanced',
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Center(
+                    child: Text(
+                      'Advanced',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
                   const SizedBox(height: 12),
                     EditorSlider(
