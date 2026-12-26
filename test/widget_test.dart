@@ -522,6 +522,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // Tap the up arrow in the quick font strip to open the full picker.
+      await tester.tap(find.byTooltip('More fonts'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Noto Serif Devanagari'),
         200,
@@ -926,12 +929,12 @@ void main() {
     expect(resized.height, lessThan(start.height));
     expect(resized.y, greaterThan(start.y));
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(EditorBottomBar),
-        matching: find.byTooltip('Position'),
-      ),
+    final posBtn = find.descendant(
+      of: find.byType(EditorBottomBar),
+      matching: find.byTooltip('Position'),
     );
+    await tester.ensureVisible(posBtn);
+    await tester.tap(posBtn);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
     await tester.pumpAndSettle();
@@ -948,12 +951,8 @@ void main() {
     expect(applied.height, 123);
 
     // Rotate is an Advanced field now; 90° sets a quarter turn.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(EditorBottomBar),
-        matching: find.byTooltip('Position'),
-      ),
-    );
+    await tester.ensureVisible(posBtn);
+    await tester.tap(posBtn);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
     await tester.pumpAndSettle();
@@ -1215,6 +1214,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Transparency opens its own slider sheet.
+    await tester.ensureVisible(find.byTooltip('Transparency'));
     await tester.tap(find.byTooltip('Transparency'));
     await tester.pumpAndSettle();
     expect(find.text('Transparency'), findsAtLeastNWidgets(1));
@@ -1246,6 +1246,7 @@ void main() {
     await tester.tap(find.text('Add a text box'));
     await tester.pumpAndSettle();
     expect(find.byType(TransparencyGlyph), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Transparency'));
     await tester.tap(find.byTooltip('Transparency'));
     await tester.pumpAndSettle();
 
@@ -1477,7 +1478,9 @@ void main() {
     const draftId = 'undo_visibility';
     await pumpEditor(tester, draftId);
 
-    await tester.tap(find.byTooltip('Layers'));
+    final layersBtn = find.byTooltip('Layers');
+    await tester.ensureVisible(layersBtn);
+    await tester.tap(layersBtn);
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(LucideIcons.eye));
     await tester.pumpAndSettle();

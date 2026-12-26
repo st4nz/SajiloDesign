@@ -67,6 +67,8 @@ class EditorElement {
     this.textVerticalAlign = 'middle',
     this.textListMode = 'none',
     this.textCurve = 0.0,
+    this.textScript = 'normal',
+    this.textEffect = 'none',
     this.shadowColor = const Color(0x73000000),
     this.shadowOffsetX = 0,
     this.shadowOffsetY = 2,
@@ -147,6 +149,8 @@ class EditorElement {
   String textVerticalAlign;
   String textListMode;
   double textCurve;
+  String textScript;
+  String textEffect;
   Color shadowColor;
   double shadowOffsetX;
   double shadowOffsetY;
@@ -240,6 +244,8 @@ class EditorElement {
     'textVerticalAlign': textVerticalAlign,
     if (textListMode != 'none') 'textListMode': textListMode,
     if (textCurve != 0.0) 'textCurve': textCurve,
+    if (textScript != 'normal') 'textScript': textScript,
+    if (textEffect != 'none') 'textEffect': textEffect,
     'shadowColor': shadowColor.toARGB32(),
     'shadowOffsetX': shadowOffsetX,
     'shadowOffsetY': shadowOffsetY,
@@ -341,6 +347,8 @@ class EditorElement {
         -100.0,
         100.0,
       ),
+      textScript: json['textScript'] as String? ?? 'normal',
+      textEffect: json['textEffect'] as String? ?? 'none',
       shadowColor: c(json['shadowColor'] as int?, const Color(0x73000000)),
       shadowOffsetX: (json['shadowOffsetX'] as num?)?.toDouble() ?? 0,
       shadowOffsetY: (json['shadowOffsetY'] as num?)?.toDouble() ?? 2,

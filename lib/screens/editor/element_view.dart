@@ -39,6 +39,7 @@ class ElementView extends StatefulWidget {
     this.origin = Offset.zero,
     this.getZoomScale = _defaultZoomScale,
     this.removingBg = false,
+    this.editToken = 0,
   });
 
   static double _defaultZoomScale() => 1.0;
@@ -74,6 +75,9 @@ class ElementView extends StatefulWidget {
 
   /// Shows the animated scanning overlay while background removal runs.
   final bool removingBg;
+
+  /// Incremented by the editor to trigger inline text editing from the bar.
+  final int editToken;
 
   @override
   State<ElementView> createState() => ElementViewState();
@@ -115,6 +119,19 @@ class ElementViewState extends State<ElementView> {
   }
 
   @override
+  void didUpdateWidget(covariant ElementView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.editToken != oldWidget.editToken &&
+        widget.editToken > 0 &&
+        widget.element.type == ElementType.text &&
+        !_editing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_editing) _beginEdit();
+      });
+    }
+  }
+
+  @override
   void dispose() {
     if (_editing) {
       _editing = false;
@@ -123,6 +140,9 @@ class ElementViewState extends State<ElementView> {
     _releaseEditorControllers(deferDispose: false);
     super.dispose();
   }
+
+  /// Starts inline text editing from outside (e.g. the Edit bar button).
+  void beginEdit() => _beginEdit();
 
   /// Canva-style inline editing: the text layer becomes a field in place,
   /// and every keystroke updates the element (one undo step per session).

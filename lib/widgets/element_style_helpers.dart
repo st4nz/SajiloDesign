@@ -177,14 +177,43 @@ TextStyle buildElementTextStyle(EditorElement e, double scale) {
     if (e.textUnderline) TextDecoration.underline,
     if (e.textStrikethrough) TextDecoration.lineThrough,
   ];
+  final isHollow = e.textEffect == 'hollow';
+  final isGlitch = e.textEffect == 'glitch';
+  final isNeon = e.textEffect == 'neon';
+  final isScript = e.textScript == 'sub' || e.textScript == 'super';
+  final scriptScale = isScript ? 0.62 : 1.0;
   final shadows = <Shadow>[
-    if (e.textShadow)
+    if (isGlitch) ...[
+      Shadow(
+        offset: Offset(-2.5 * scale, 0),
+        blurRadius: 0,
+        color: const Color(0xCC00F0FF),
+      ),
+      Shadow(
+        offset: Offset(2.5 * scale, 0),
+        blurRadius: 0,
+        color: const Color(0xCCFF0055),
+      ),
+    ],
+    if (isNeon) ...[
+      Shadow(
+        offset: Offset.zero,
+        blurRadius: 8 * scale,
+        color: e.color.withValues(alpha: 0.95),
+      ),
+      Shadow(
+        offset: Offset.zero,
+        blurRadius: 20 * scale,
+        color: e.color.withValues(alpha: 0.75),
+      ),
+    ],
+    if (e.textShadow && !isNeon)
       Shadow(
         offset: Offset(e.shadowOffsetX * scale, e.shadowOffsetY * scale),
         blurRadius: e.shadowBlur * scale,
         color: e.shadowColor,
       ),
-    if (e.textStrokeWidth > 0 && e.textStrokeColor != null)
+    if (e.textStrokeWidth > 0 && e.textStrokeColor != null && !isHollow)
       for (final dir in const [
         Offset(-1, 0),
         Offset(1, 0),
@@ -202,7 +231,7 @@ TextStyle buildElementTextStyle(EditorElement e, double scale) {
         ),
   ];
   return TextStyle(
-    fontSize: e.fontSize * scale,
+    fontSize: e.fontSize * scale * scriptScale,
     fontFamily: e.fontFamily,
     height: e.lineHeight,
     letterSpacing: e.letterSpacing * scale,
@@ -210,7 +239,14 @@ TextStyle buildElementTextStyle(EditorElement e, double scale) {
     fontVariations: isVariable
         ? [FontVariation('wght', e.bold ? 700 : 400)]
         : null,
-    color: e.color,
+    color: isHollow ? null : e.color,
+    foreground: isHollow
+        ? (Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = (e.textStrokeWidth > 0 ? e.textStrokeWidth : 1.6) *
+                scale
+            ..color = e.textStrokeColor ?? e.color)
+        : null,
     backgroundColor: e.textBgColor,
     fontWeight: e.bold ? FontWeight.bold : FontWeight.normal,
     fontStyle: e.italic ? FontStyle.italic : FontStyle.normal,

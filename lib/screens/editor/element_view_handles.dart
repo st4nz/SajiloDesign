@@ -278,6 +278,7 @@ extension _ElementViewPartsExt on ElementViewState {
         textAlign: switch (e.textAlign) {
           'left' => TextAlign.left,
           'right' => TextAlign.right,
+          'justify' => TextAlign.justify,
           _ => TextAlign.center,
         },
         textAlignVertical: switch (e.textVerticalAlign) {
@@ -306,11 +307,12 @@ extension _ElementViewPartsExt on ElementViewState {
         final align = switch (e.textAlign) {
           'left' => TextAlign.left,
           'right' => TextAlign.right,
+          'justify' => TextAlign.justify,
           _ => TextAlign.center,
         };
         final boxAlign = Alignment(
           switch (e.textAlign) {
-            'left' => -1.0,
+            'left' || 'justify' => -1.0,
             'right' => 1.0,
             _ => 0.0,
           },
@@ -322,7 +324,7 @@ extension _ElementViewPartsExt on ElementViewState {
         );
         final displayText = displayElementText(e);
         final textStyle = buildElementTextStyle(e, widget.scale);
-        final Widget text = e.textCurve.abs() >= 1.0
+        final rawText = e.textCurve.abs() >= 1.0
             ? SizedBox(
                 width: w,
                 height: h,
@@ -339,6 +341,14 @@ extension _ElementViewPartsExt on ElementViewState {
                 textAlign: align,
                 style: textStyle,
               );
+        final scriptShiftY = switch (e.textScript) {
+          'super' => -e.fontSize * 0.28 * widget.scale,
+          'sub' => e.fontSize * 0.22 * widget.scale,
+          _ => 0.0,
+        };
+        final Widget text = scriptShiftY == 0.0
+            ? rawText
+            : Transform.translate(offset: Offset(0, scriptShiftY), child: rawText);
         return Container(
           width: w,
           height: h,

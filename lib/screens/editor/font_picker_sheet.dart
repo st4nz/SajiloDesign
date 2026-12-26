@@ -18,6 +18,15 @@ const _fontCategories = <String>[
   'Script',
 ];
 
+const _recommendedFontFamilies = <String>[
+  'Poppins',
+  'Mukta',
+  'Inter',
+  'PlayfairDisplay',
+  'Lora',
+  'BebasNeue',
+];
+
 Future<List<String>> _loadRecentFonts() async {
   try {
     final prefs = await SharedPreferences.getInstance();
@@ -138,6 +147,27 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
     }
 
     final hasMatches = customFonts.isNotEmpty || filteredFonts.isNotEmpty;
+    final showSections = _activeCategory == 'All' && q.isEmpty;
+    final recentOptions = showSections
+        ? widget.recents
+            .map(
+              (fam) => editorFonts
+                  .where((f) => f.family == fam)
+                  .firstOrNull,
+            )
+            .whereType<FontOption>()
+            .toList()
+        : const <FontOption>[];
+    final recommendedOptions = showSections
+        ? _recommendedFontFamilies
+            .map(
+              (fam) => editorFonts
+                  .where((f) => f.family == fam)
+                  .firstOrNull,
+            )
+            .whereType<FontOption>()
+            .toList()
+        : const <FontOption>[];
 
     return Padding(
       padding: EdgeInsets.only(
@@ -296,6 +326,91 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                                     Navigator.pop(context, font.family),
                               ),
                             const Divider(),
+                          ],
+                          if (recentOptions.isNotEmpty) ...[
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              child: Text(
+                                'Recently used',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            for (final font in recentOptions)
+                              ListTile(
+                                title: Text(
+                                  font.label,
+                                  style: TextStyle(
+                                    fontFamily: font.family,
+                                    fontVariations: font.variableWeight
+                                        ? const [FontVariation('wght', 500)]
+                                        : null,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  'नमस्ते · SajiloDesign',
+                                  style: TextStyle(
+                                    fontFamily: font.family,
+                                    fontSize: 16,
+                                    fontVariations: font.variableWeight
+                                        ? const [FontVariation('wght', 400)]
+                                        : null,
+                                  ),
+                                ),
+                                selected:
+                                    widget.element.fontFamily == font.family,
+                                onTap: () =>
+                                    Navigator.pop(context, font.family ?? ''),
+                              ),
+                            const Divider(),
+                          ],
+                          if (recommendedOptions.isNotEmpty) ...[
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              child: Text(
+                                'Recommended',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            for (final font in recommendedOptions)
+                              ListTile(
+                                title: Text(
+                                  font.label,
+                                  style: TextStyle(
+                                    fontFamily: font.family,
+                                    fontVariations: font.variableWeight
+                                        ? const [FontVariation('wght', 500)]
+                                        : null,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  'नमस्ते · SajiloDesign',
+                                  style: TextStyle(
+                                    fontFamily: font.family,
+                                    fontSize: 16,
+                                    fontVariations: font.variableWeight
+                                        ? const [FontVariation('wght', 400)]
+                                        : null,
+                                  ),
+                                ),
+                                selected:
+                                    widget.element.fontFamily == font.family,
+                                onTap: () =>
+                                    Navigator.pop(context, font.family ?? ''),
+                              ),
+                            const Divider(),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              child: Text(
+                                'All fonts',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
                           ],
                           for (final font in filteredFonts)
                             ListTile(

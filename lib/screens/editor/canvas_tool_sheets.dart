@@ -33,18 +33,97 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     );
   }
 
-  /// Opens the text style panel, keeping the selection visible above it.
-  void _openTextStyleSheet(EditorElement el) {
+  void _editText(EditorElement el) {
+    _applyState(() {
+      _editTextId = el.id;
+      _editTextToken++;
+    });
+    _canvasTick.value++;
+  }
+
+  void _openQuickFontStrip(EditorElement el) {
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetCompact,
+        () => showQuickFontStrip(
+          context,
+          element: el,
+          updateElement: _updateElement,
+          onOpenFullPicker: () => _pickFont(el),
+        ),
+      ),
+    );
+  }
+
+  void _openDocumentTextStylesSheet(EditorElement el) {
     unawaited(
       _withSheetCanvasInset(
         _CanvasScreenState._sheetInsetMedium,
-        () => TextStyleSheet.show(
+        () => showDocumentTextStylesSheet(
           context,
           element: el,
-          onLiveUpdate: () => _updateElementLive(el),
-          onGestureStart: _startGesture,
-          onGestureEnd: _endGesture,
           onToggle: (fn) => _mutate(fn),
+        ),
+      ),
+    );
+  }
+
+  void _openFontSizeSheet(EditorElement el) {
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetCompact,
+        () => showFontSizeSheet(
+          context,
+          element: el,
+          mutate: _mutate,
+          liveUpdate: _updateElementLive,
+          startGesture: _startGesture,
+          endGesture: _endGesture,
+        ),
+      ),
+    );
+  }
+
+  void _openTextFormatSheet(EditorElement el) {
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetCompact,
+        () => showTextFormatSheet(
+          context,
+          element: el,
+          onToggle: (fn) => _mutate(fn),
+        ),
+      ),
+    );
+  }
+
+  void _openTextAdvancedSheet(EditorElement el) {
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetMedium,
+        () => showTextAdvancedSheet(
+          context,
+          element: el,
+          mutate: _mutate,
+          liveUpdate: _updateElementLive,
+          startGesture: _startGesture,
+          endGesture: _endGesture,
+        ),
+      ),
+    );
+  }
+
+  void _openTextEffectsSheet(EditorElement el) {
+    unawaited(
+      _withSheetCanvasInset(
+        _CanvasScreenState._sheetInsetMedium,
+        () => showTextEffectsSheet(
+          context,
+          element: el,
+          onToggle: (fn) => _mutate(fn),
+          liveUpdate: _updateElementLive,
+          startGesture: _startGesture,
+          endGesture: _endGesture,
         ),
       ),
     );

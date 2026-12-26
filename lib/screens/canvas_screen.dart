@@ -56,8 +56,8 @@ import 'editor/nudge_sheet.dart';
 import 'editor/position_sheet.dart';
 import 'editor/selection_more_sheet.dart';
 import 'editor/templates_sheet.dart';
+import 'editor/text_context_sheets.dart';
 import 'editor/text_sheet.dart';
-import 'editor/text_style_sheet.dart';
 import 'editor/transparency_sheet.dart';
 import 'editor/uploads_sheet.dart';
 
@@ -140,6 +140,8 @@ class _CanvasScreenState extends State<CanvasScreen>
   bool _exportTransparent = false;
   bool _removingBg = false;
   String? _removingBgId;
+  int _editTextToken = 0;
+  String? _editTextId;
   bool _colorStripVisible = false;
   bool _strokeColorStripVisible = false;
   EditorElement? _copiedStyle;
@@ -1407,6 +1409,10 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       removingBg:
                                                           _removingBg &&
                                                           _removingBgId == e.id,
+                                                      editToken:
+                                                          _editTextId == e.id
+                                                          ? _editTextToken
+                                                          : 0,
                                                       selectionCount:
                                                           _selectedIds.length,
                                                       canvasSize: Size(

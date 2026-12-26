@@ -3,11 +3,16 @@ part of '../canvas_screen.dart';
 /// One action a selection offers; the bar and the 'More' sheet each render a
 /// filtered subset, so availability is decided in one place.
 enum _SelKind {
+  editText,
   color,
   stroke,
   font,
+  fontSize,
+  textFormat,
+  textAdvanced,
   textAlign,
   textStyle,
+  textEffects,
   replace,
   photoColors,
   adjust,
@@ -119,14 +124,31 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         _SelKind.done,
       ];
     }
+    if (el.type == ElementType.text) {
+      return const [
+        _SelKind.editText,
+        _SelKind.font,
+        _SelKind.textStyle,
+        _SelKind.fontSize,
+        _SelKind.color,
+        _SelKind.textFormat,
+        _SelKind.textAdvanced,
+        _SelKind.textEffects,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.position,
+        _SelKind.nudge,
+        _SelKind.lockSize,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
     return [
       _SelKind.color,
       if (el.type == ElementType.shape) _SelKind.stroke,
-      if (el.type == ElementType.text) ...[
-        _SelKind.font,
-        _SelKind.textAlign,
-        _SelKind.textStyle,
-      ],
       if (el.type == ElementType.shape) ...[
         _SelKind.shapeStyle,
         _SelKind.corners,
@@ -146,10 +168,15 @@ extension _CanvasSelectionExt on _CanvasScreenState {
 
   /// Kinds the contextual bottom bar shows; the rest live in the 'More' sheet.
   static const _barKinds = {
+    _SelKind.editText,
     _SelKind.color,
     _SelKind.stroke,
     _SelKind.font,
     _SelKind.textStyle,
+    _SelKind.fontSize,
+    _SelKind.textFormat,
+    _SelKind.textAdvanced,
+    _SelKind.textEffects,
     _SelKind.replace,
     _SelKind.photoColors,
     _SelKind.adjust,
@@ -175,10 +202,15 @@ extension _CanvasSelectionExt on _CanvasScreenState {
   };
 
   static const _sheetKinds = {
+    _SelKind.editText,
     _SelKind.color,
     _SelKind.font,
+    _SelKind.fontSize,
+    _SelKind.textFormat,
+    _SelKind.textAdvanced,
     _SelKind.textAlign,
     _SelKind.textStyle,
+    _SelKind.textEffects,
     _SelKind.replace,
     _SelKind.photoColors,
     _SelKind.adjust,
@@ -273,6 +305,11 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           ..._photoColorBarActions(el!)
         else
           switch (kind) {
+          _SelKind.editText => EditorBarAction(
+            icon: LucideIcons.pencil,
+            label: 'Edit',
+            onTap: () => _editText(el!),
+          ),
           _SelKind.color => EditorBarAction(
             icon: LucideIcons.paintbrush,
             label: 'Color',
@@ -291,12 +328,32 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           _SelKind.font => EditorBarAction(
             icon: LucideIcons.caseSensitive,
             label: 'Font',
-            onTap: () => _pickFont(el!),
+            onTap: () => _openQuickFontStrip(el!),
           ),
           _SelKind.textStyle => EditorBarAction(
-            icon: LucideIcons.slidersHorizontal,
-            label: 'Style',
-            onTap: () => _openTextStyleSheet(el!),
+            icon: LucideIcons.heading,
+            label: 'Text styles',
+            onTap: () => _openDocumentTextStylesSheet(el!),
+          ),
+          _SelKind.fontSize => EditorBarAction(
+            icon: LucideIcons.aLargeSmall,
+            label: 'Font size',
+            onTap: () => _openFontSizeSheet(el!),
+          ),
+          _SelKind.textFormat => EditorBarAction(
+            icon: LucideIcons.bold,
+            label: 'Format',
+            onTap: () => _openTextFormatSheet(el!),
+          ),
+          _SelKind.textAdvanced => EditorBarAction(
+            icon: LucideIcons.settings2,
+            label: 'Advanced',
+            onTap: () => _openTextAdvancedSheet(el!),
+          ),
+          _SelKind.textEffects => EditorBarAction(
+            icon: LucideIcons.sparkles,
+            label: 'Effects',
+            onTap: () => _openTextEffectsSheet(el!),
           ),
           _SelKind.replace => EditorBarAction(
             icon: LucideIcons.images,
@@ -463,6 +520,14 @@ extension _CanvasSelectionExt on _CanvasScreenState {
       for (final kind in _selectionKinds())
         if (_sheetKinds.contains(kind))
           switch (kind) {
+            _SelKind.editText => MoreAction(
+              icon: LucideIcons.pencil,
+              label: 'Edit',
+              onTap: () {
+                close();
+                _editText(el!);
+              },
+            ),
             _SelKind.color => MoreAction(
               icon: LucideIcons.paintbrush,
               label: 'Color',
@@ -476,7 +541,31 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               label: 'Font',
               onTap: () {
                 close();
-                _pickFont(el!);
+                _openQuickFontStrip(el!);
+              },
+            ),
+            _SelKind.fontSize => MoreAction(
+              icon: LucideIcons.aLargeSmall,
+              label: 'Font size',
+              onTap: () {
+                close();
+                _openFontSizeSheet(el!);
+              },
+            ),
+            _SelKind.textFormat => MoreAction(
+              icon: LucideIcons.bold,
+              label: 'Format',
+              onTap: () {
+                close();
+                _openTextFormatSheet(el!);
+              },
+            ),
+            _SelKind.textAdvanced => MoreAction(
+              icon: LucideIcons.settings2,
+              label: 'Advanced',
+              onTap: () {
+                close();
+                _openTextAdvancedSheet(el!);
               },
             ),
             _SelKind.textAlign => MoreAction(
@@ -485,11 +574,19 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               onTap: _cycleTextAlign,
             ),
             _SelKind.textStyle => MoreAction(
-              icon: LucideIcons.slidersHorizontal,
-              label: 'Text style',
+              icon: LucideIcons.heading,
+              label: 'Text styles',
               onTap: () {
                 close();
-                _openTextStyleSheet(el!);
+                _openDocumentTextStylesSheet(el!);
+              },
+            ),
+            _SelKind.textEffects => MoreAction(
+              icon: LucideIcons.sparkles,
+              label: 'Effects',
+              onTap: () {
+                close();
+                _openTextEffectsSheet(el!);
               },
             ),
             _SelKind.replace => MoreAction(
