@@ -596,34 +596,28 @@ class _ElementsSheetState extends State<ElementsSheet> {
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(
-              child: ElementCategoryCard(
-                icon: LucideIcons.shapes,
-                label: 'Shapes',
-                accent: const Color(0xFF7C3AED),
-                imageAsset: 'assets/elements/shapes.jpg',
-                onTap: () => _openView(_ElementsView.shapes),
-              ),
+            ElementCategoryCard(
+              icon: LucideIcons.shapes,
+              label: 'Shapes',
+              accent: const Color(0xFF7C3AED),
+              imageAsset: 'assets/elements/shapes.jpg',
+              onTap: () => _openView(_ElementsView.shapes),
             ),
             const SizedBox(width: 10),
-            Expanded(
-              child: ElementCategoryCard(
-                icon: LucideIcons.image,
-                label: 'Photos',
-                accent: const Color(0xFF0E7490),
-                imageAsset: 'assets/elements/photos.jpg',
-                onTap: () => _openView(_ElementsView.photos),
-              ),
+            ElementCategoryCard(
+              icon: LucideIcons.image,
+              label: 'Photos',
+              accent: const Color(0xFF0E7490),
+              imageAsset: 'assets/elements/photos.jpg',
+              onTap: () => _openView(_ElementsView.photos),
             ),
             const SizedBox(width: 10),
-            Expanded(
-              child: ElementCategoryCard(
-                icon: LucideIcons.layoutGrid,
-                label: 'Grids',
-                accent: const Color(0xFF4338CA),
-                imageAsset: 'assets/elements/grids.jpg',
-                onTap: () => _openView(_ElementsView.grids),
-              ),
+            ElementCategoryCard(
+              icon: LucideIcons.layoutGrid,
+              label: 'Grids',
+              accent: const Color(0xFF4338CA),
+              imageAsset: 'assets/elements/grids.jpg',
+              onTap: () => _openView(_ElementsView.grids),
             ),
           ],
         ),
