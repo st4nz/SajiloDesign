@@ -11,7 +11,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
     });
   }
 
-  void _addText() {
+  void _addText({String? fontFamily}) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
     _addElement(
@@ -23,6 +23,37 @@ extension _CanvasActionsExt on _CanvasScreenState {
         width: w * 0.5,
         height: 80,
         text: 'Double-tap to edit',
+        fontFamily: fontFamily,
+      ),
+    );
+  }
+
+  void _addStyledText({
+    required String text,
+    required double fontSizeRatio,
+    required bool bold,
+    required double widthRatio,
+    required double yRatio,
+    String? fontFamily,
+  }) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final base = math.min(w, h);
+    final fontSize = (base * fontSizeRatio).clamp(18.0, 180.0);
+    final ew = w * widthRatio;
+    final eh = (fontSize * 1.6).clamp(64.0, 260.0);
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.text,
+        x: (w - ew) / 2,
+        y: (h * yRatio) - (eh / 2),
+        width: ew,
+        height: eh,
+        text: text,
+        fontSize: fontSize,
+        fontFamily: fontFamily,
+        bold: bold,
       ),
     );
   }

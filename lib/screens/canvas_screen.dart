@@ -56,6 +56,7 @@ import 'editor/nudge_sheet.dart';
 import 'editor/position_sheet.dart';
 import 'editor/selection_more_sheet.dart';
 import 'editor/templates_sheet.dart';
+import 'editor/text_sheet.dart';
 import 'editor/text_style_sheet.dart';
 import 'editor/transparency_sheet.dart';
 import 'editor/uploads_sheet.dart';
@@ -654,6 +655,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     if (_activeTool == EditorTool.elements) {
       final opensModal =
           tool == EditorTool.templates ||
+          tool == EditorTool.text ||
           tool == EditorTool.uploads ||
           tool == EditorTool.layers ||
           tool == EditorTool.cameraRoll;
@@ -678,7 +680,7 @@ class _CanvasScreenState extends State<CanvasScreen>
         // toolbar stays reachable (Canva-style panel).
         break;
       case EditorTool.text:
-        _addText();
+        await _showTextSheet();
         break;
       case EditorTool.cameraRoll:
         final path = await _pickPhoto();

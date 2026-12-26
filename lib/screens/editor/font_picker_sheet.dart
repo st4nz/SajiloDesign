@@ -27,7 +27,7 @@ Future<List<String>> _loadRecentFonts() async {
   }
 }
 
-Future<void> _recordRecentFont(String family) async {
+Future<void> recordRecentFont(String family) async {
   if (family.isEmpty) return;
   try {
     final prefs = await SharedPreferences.getInstance();
@@ -67,7 +67,7 @@ Future<void> showFontPicker(
   );
   if (picked != null) {
     if (picked.isNotEmpty) {
-      await _recordRecentFont(picked);
+      await recordRecentFont(picked);
     }
     updateElement(
       element,

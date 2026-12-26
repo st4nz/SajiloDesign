@@ -373,6 +373,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a text box'));
+    await tester.pumpAndSettle();
     // Leave selection mode so the tool row comes back.
     await tester.tap(find.byTooltip('Done'));
     await tester.pumpAndSettle();
@@ -382,6 +384,8 @@ void main() {
         matching: find.text('Text'),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a text box'));
     await tester.pumpAndSettle();
     expect(find.text('Double-tap to edit'), findsNWidgets(2));
 
@@ -414,6 +418,8 @@ void main() {
         matching: find.text('Text'),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a text box'));
     await tester.pumpAndSettle();
 
     final canvasText = find.descendant(
@@ -454,6 +460,8 @@ void main() {
         matching: find.text('Text'),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a text box'));
     await tester.pumpAndSettle();
 
     final canvasText = find.descendant(
@@ -503,6 +511,8 @@ void main() {
           matching: find.text('Text'),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add a text box'));
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -707,6 +717,8 @@ void main() {
 
       await tester.tap(find.text('Text'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Add a text box'));
+      await tester.pumpAndSettle();
       expect(find.text('Double-tap to edit'), findsOneWidget);
 
       await tester.tap(find.byIcon(LucideIcons.trash2).first);
@@ -779,6 +791,8 @@ void main() {
 
     await tester.tap(find.text('Text'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a text box'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Double-tap to edit'));
     await tester.pump(const Duration(milliseconds: 50));
@@ -811,6 +825,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a text box'));
     await tester.pumpAndSettle();
   }
 
@@ -960,6 +976,8 @@ void main() {
     await tester.tap(find.byTooltip('Done'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a text box'));
     await tester.pumpAndSettle();
 
     final texts = find.text('Double-tap to edit');
@@ -1182,6 +1200,8 @@ void main() {
 
     await tester.tap(find.text('Text'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a text box'));
+    await tester.pumpAndSettle();
 
     // The pill's more button opens the full contextual controls.
     await tester.tap(find.byTooltip('More actions'));
@@ -1222,6 +1242,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a text box'));
     await tester.pumpAndSettle();
     expect(find.byType(TransparencyGlyph), findsOneWidget);
     await tester.tap(find.byTooltip('Transparency'));
@@ -1353,8 +1375,11 @@ void main() {
         closeTo(openRect.height, 0.5),
       );
 
-      // Switching directly to another tool restores the full canvas size.
+      // Switching directly to another tool restores the full canvas size
+      // after the Text popup completes its insert.
       await tester.tap(find.text('Text'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add a text box'));
       await tester.pumpAndSettle();
       // Text selects the new element (which slightly changes bottom bar height),
       // so compare artboard height to confirm the sheet inset fully cleared.

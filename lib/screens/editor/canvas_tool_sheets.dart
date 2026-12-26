@@ -1,6 +1,38 @@
 part of '../canvas_screen.dart';
 
 extension _CanvasToolSheetsExt on _CanvasScreenState {
+  Future<void> _showTextSheet() async {
+    await _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetMedium,
+      () => TextSheet.show(
+        context,
+        onAddTextBox: _addText,
+        onAddHeading: () => _addStyledText(
+          text: 'Add a heading',
+          fontSizeRatio: 0.075,
+          bold: true,
+          widthRatio: 0.78,
+          yRatio: 0.34,
+        ),
+        onAddSubheading: () => _addStyledText(
+          text: 'Add a subheading',
+          fontSizeRatio: 0.048,
+          bold: true,
+          widthRatio: 0.70,
+          yRatio: 0.44,
+        ),
+        onAddBodyText: () => _addStyledText(
+          text: 'Add a little bit of body text',
+          fontSizeRatio: 0.032,
+          bold: false,
+          widthRatio: 0.68,
+          yRatio: 0.54,
+        ),
+        onAddWithFont: (fontFamily) => _addText(fontFamily: fontFamily),
+      ),
+    );
+  }
+
   /// Opens the text style panel, keeping the selection visible above it.
   void _openTextStyleSheet(EditorElement el) {
     unawaited(
