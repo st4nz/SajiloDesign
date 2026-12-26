@@ -328,7 +328,8 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           _SelKind.font => EditorBarAction(
             icon: LucideIcons.caseSensitive,
             label: 'Font',
-            onTap: () => _openQuickFontStrip(el!),
+            active: _fontStripVisible,
+            onTap: _toggleFontStrip,
           ),
           _SelKind.textStyle => EditorBarAction(
             icon: LucideIcons.heading,

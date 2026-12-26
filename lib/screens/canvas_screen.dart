@@ -19,6 +19,7 @@ import '../models/editor_element.dart';
 import '../services/bg_removal_service.dart';
 import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
+import '../services/font_store.dart';
 import '../services/image_palette_service.dart';
 import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
@@ -45,6 +46,7 @@ import 'editor/canvas_overlay_painter.dart';
 import 'editor/canvas_style_copy.dart';
 import 'editor/canvas_widgets.dart';
 import 'editor/color_swatch_strip.dart';
+import 'editor/font_swatch_strip.dart';
 import 'editor/element_view.dart';
 import 'editor/corners_sheet.dart';
 import 'editor/element_action_pill.dart';
@@ -171,6 +173,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   String? _editTextId;
   bool _colorStripVisible = false;
   bool _strokeColorStripVisible = false;
+  bool _fontStripVisible = false;
   EditorElement? _copiedStyle;
   DraggableScrollableController? _elementsSheetController;
   late final AnimationController _sheetInsetAnim;
@@ -353,6 +356,9 @@ class _CanvasScreenState extends State<CanvasScreen>
     double fraction,
     Future<T?> Function() show,
   ) async {
+    if (_fontStripVisible) {
+      setState(() => _fontStripVisible = false);
+    }
     final entry = _SheetInsetEntry(fraction);
     _sheetInsetStack.add(entry);
     CanvasPopupMetrics.popAll();
@@ -403,6 +409,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       _canvasSelected = false;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
+      _fontStripVisible = false;
     });
     _canvasTick.value++;
   }
@@ -418,6 +425,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       _cropId = null;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
+      _fontStripVisible = false;
       _canvasSelected = true;
     });
     _canvasTick.value++;
@@ -428,6 +436,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     _closeElementsPanel();
     _colorStripVisible = false;
     _strokeColorStripVisible = false;
+    _fontStripVisible = false;
     if (_selectedIds.isEmpty && _cropId == null && !_canvasSelected) return;
     setState(() {
       _selectedIds.clear();
@@ -436,6 +445,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       _canvasSelected = false;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
+      _fontStripVisible = false;
     });
     _canvasTick.value++;
   }
@@ -1885,6 +1895,29 @@ class _CanvasScreenState extends State<CanvasScreen>
                                         }),
                                         onExpand: () =>
                                             _pickStrokeColor(_selected!),
+                                      ),
+                                    ),
+                                  if (_fontStripVisible &&
+                                      _selectedIds.length == 1 &&
+                                      _selected != null &&
+                                      _selected!.type == ElementType.text)
+                                    Positioned(
+                                      key: const ValueKey('font-swatch-strip'),
+                                      left: 0,
+                                      right: 0,
+                                      bottom: 0,
+                                      child: FontSwatchStrip(
+                                        currentFamily: _selected!.fontFamily,
+                                        onPick: (fam) {
+                                          if (fam != null && fam.isNotEmpty) {
+                                            unawaited(recordRecentFont(fam));
+                                          }
+                                          _updateElement(
+                                            _selected!,
+                                            () => _selected!.fontFamily = fam,
+                                          );
+                                        },
+                                        onExpand: () => _pickFont(_selected!),
                                       ),
                                     ),
                                   if (_elementsMounted)

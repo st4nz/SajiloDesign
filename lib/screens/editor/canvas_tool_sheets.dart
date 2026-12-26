@@ -36,6 +36,9 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
 
   void _editText(EditorElement el) {
     _applyState(() {
+      _fontStripVisible = false;
+      _colorStripVisible = false;
+      _strokeColorStripVisible = false;
       _editTextId = el.id;
       _editTextToken++;
     });
@@ -43,17 +46,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   }
 
   void _openQuickFontStrip(EditorElement el) {
-    unawaited(
-      _withSheetCanvasInset(
-        _CanvasScreenState._sheetInsetCompact,
-        () => showQuickFontStrip(
-          context,
-          element: el,
-          updateElement: _updateElement,
-          onOpenFullPicker: () => _pickFont(el),
-        ),
-      ),
-    );
+    _toggleFontStrip();
   }
 
   void _openDocumentTextStylesSheet(EditorElement el) {

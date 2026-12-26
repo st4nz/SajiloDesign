@@ -18,6 +18,7 @@ class EditorBarAction {
     required this.label,
     required this.onTap,
     this.highlight = false,
+    this.active = false,
     this.swatchColor,
     this.glyph,
   });
@@ -37,6 +38,9 @@ class EditorBarAction {
 
   /// Marks the entry as the current mode (e.g. the Done button).
   final bool highlight;
+
+  /// Marks an inline action whose strip is currently open (light gray pill).
+  final bool active;
 }
 
 /// Solid flat `#F3F4F7` bottom toolbar for the canvas editor (no heavy
@@ -152,6 +156,7 @@ class _SelectionBar extends StatelessWidget {
                           label: inlineActions[i].label,
                           swatchColor: inlineActions[i].swatchColor,
                           glyph: inlineActions[i].glyph,
+                          active: inlineActions[i].active,
                           onTap: inlineActions[i].onTap,
                         ),
                       ],
@@ -203,6 +208,7 @@ class _SelectionAction extends StatelessWidget {
     required this.swatchColor,
     required this.onTap,
     this.glyph,
+    this.active = false,
   });
 
   final IconData icon;
@@ -210,6 +216,7 @@ class _SelectionAction extends StatelessWidget {
   final Color? swatchColor;
   final Widget? glyph;
   final VoidCallback onTap;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -217,45 +224,53 @@ class _SelectionAction extends StatelessWidget {
       message: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  height: 26,
-                  child: Center(
-                    child: swatchColor != null
-                        ? Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: swatchColor,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.black.withValues(alpha: .15),
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          decoration: active
+              ? BoxDecoration(
+                  color: const Color(0xFFE5E7EB),
+                  borderRadius: BorderRadius.circular(18),
+                )
+              : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: 26,
+                    child: Center(
+                      child: swatchColor != null
+                          ? Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: swatchColor,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.black.withValues(alpha: .15),
+                                ),
                               ),
-                            ),
-                          )
-                        : glyph ?? Icon(icon, size: 24, color: Colors.black),
+                            )
+                          : glyph ?? Icon(icon, size: 24, color: Colors.black),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black,
+                  const SizedBox(height: 5),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -120,6 +120,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _cropId = null;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
+      _fontStripVisible = false;
       _wholeGridId = cells.isEmpty ? null : gridId;
       _selectedIds
         ..clear()
@@ -165,6 +166,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _cropId = null;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
+      _fontStripVisible = false;
       _wholeGridId = gridId;
       _selectedIds
         ..clear()
@@ -375,6 +377,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _cropId = null;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
+      _fontStripVisible = false;
     });
     unawaited(_syncPhotoColors());
   }
@@ -483,6 +486,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
     _applyState(() {
       _colorStripVisible = true;
       _strokeColorStripVisible = false;
+      _fontStripVisible = false;
     });
   }
 
@@ -491,7 +495,28 @@ extension _CanvasActionsExt on _CanvasScreenState {
     _applyState(() {
       _strokeColorStripVisible = true;
       _colorStripVisible = false;
+      _fontStripVisible = false;
     });
+  }
+
+  /// Same floating strip flow for Font: active font ring, horizontal list, and
+  /// up arrow opening the full searchable font picker.
+  void _toggleFontStrip() {
+    final next = !_fontStripVisible;
+    _applyState(() {
+      _fontStripVisible = next;
+      if (next) {
+        _colorStripVisible = false;
+        _strokeColorStripVisible = false;
+      }
+    });
+    if (next) {
+      unawaited(
+        FontStore.loadAll().then((_) {
+          if (mounted && _fontStripVisible) _applyState(() {});
+        }),
+      );
+    }
   }
 
   /// Makes a picked stroke visible: a zero weight or "No stroke" pattern would
@@ -587,10 +612,19 @@ extension _CanvasActionsExt on _CanvasScreenState {
     }
   }
 
-  Future<void> _pickFont(EditorElement el) => _withSheetCanvasInset(
-    _CanvasScreenState._sheetInsetTall,
-    () => showFontPicker(context, element: el, updateElement: _updateElement),
-  );
+  Future<void> _pickFont(EditorElement el) {
+    if (_fontStripVisible) {
+      _applyState(() => _fontStripVisible = false);
+    }
+    return _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetTall,
+      () => showFontPicker(
+        context,
+        element: el,
+        updateElement: _updateElement,
+      ),
+    );
+  }
 
   /// Applies [change] to [el] as one undoable step. The change runs inside the
   /// history capture, so undo restores the value from before it.
