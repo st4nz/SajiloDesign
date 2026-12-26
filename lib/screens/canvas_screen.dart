@@ -83,7 +83,7 @@ class _SheetInsetEntry {
 
 class _CanvasScreenState extends State<CanvasScreen>
     with TickerProviderStateMixin {
-  static const double _elementsInitialExtent = 0.52;
+  static const double _elementsInitialExtent = 0.48;
   static const double _sheetInsetCompact = 0.30;
   static const double _sheetInsetMedium = 0.44;
   static const double _sheetInsetTall = 0.52;
@@ -1933,7 +1933,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       key: const Key(
                                                         'elements_drag_handle',
                                                       ),
-                                                      height: 28,
+                                                      height: 18,
                                                       width: double.infinity,
                                                       child: Center(
                                                         child: Container(

@@ -405,7 +405,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
               child: Row(
                 children: [
                   if (_view != _ElementsView.home)
