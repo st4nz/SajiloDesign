@@ -523,18 +523,23 @@ void main() {
       );
       await tester.pumpAndSettle();
       // Tap the up arrow in the quick font strip to open the full picker.
+      await tester.ensureVisible(find.byTooltip('More fonts'));
       await tester.tap(find.byTooltip('More fonts'));
       await tester.pumpAndSettle();
+      final fontList = find.descendant(
+        of: find.byType(ListView).last,
+        matching: find.byType(Scrollable),
+      );
       await tester.scrollUntilVisible(
         find.text('Noto Serif Devanagari'),
-        200,
-        scrollable: find.byType(Scrollable).last,
+        60,
+        scrollable: fontList,
       );
       expect(find.text('Noto Serif Devanagari'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Mukta'),
-        -200,
-        scrollable: find.byType(Scrollable).last,
+        -60,
+        scrollable: fontList,
       );
       await tester.ensureVisible(find.text('Mukta'));
       await tester.pumpAndSettle();
@@ -936,10 +941,14 @@ void main() {
     await tester.ensureVisible(posBtn);
     await tester.tap(posBtn);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-tab-2')));
     await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-width')));
     await tester.enterText(find.byKey(const ValueKey('pos-width')), '321');
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-height')));
     await tester.enterText(find.byKey(const ValueKey('pos-height')), '123');
+    await tester.ensureVisible(find.byTooltip('Done').last);
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
@@ -954,9 +963,12 @@ void main() {
     await tester.ensureVisible(posBtn);
     await tester.tap(posBtn);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-tab-2')));
     await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-rotate')));
     await tester.enterText(find.byKey(const ValueKey('pos-rotate')), '90');
+    await tester.ensureVisible(find.byTooltip('Done').last);
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
     final rotated = (await DraftStore.load())
@@ -1153,16 +1165,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Color'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(TextField));
     await tester.enterText(find.byType(TextField), '#112233');
     await tester.pump();
+    await tester.ensureVisible(find.text('Gradient'));
     await tester.tap(find.text('Gradient'));
     await tester.pump();
+    await tester.ensureVisible(find.byTooltip('End'));
     await tester.tap(find.byTooltip('End'));
     await tester.pump();
+    await tester.ensureVisible(find.byType(TextField));
     await tester.enterText(find.byType(TextField), '#445566');
     await tester.pump();
     // The selection bar's Done circle sits behind the sheet, so target the
     // sheet's own Done button (the last match).
+    await tester.ensureVisible(find.byTooltip('Done').last);
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
@@ -1529,6 +1546,16 @@ void main() {
     expect(find.text('Search uploads…'), findsOneWidget);
     expect(find.text('Upload files'), findsOneWidget);
     expect(find.text('Camera'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('No uploads yet'),
+      60,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('No uploads yet'), findsOneWidget);
   });
 

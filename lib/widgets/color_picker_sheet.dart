@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/editor_element.dart';
 import '../services/image_palette_service.dart';
+import 'canvas_popup.dart';
 import 'checkerboard.dart';
 import 'shape_painter.dart';
 
@@ -81,33 +82,22 @@ class ColorPickerSheet extends StatefulWidget {
     VoidCallback? onGestureStart,
     VoidCallback? onGestureEnd,
   }) {
-    return showModalBottomSheet<ColorSelection>(
+    return showCanvasModalPopup<ColorSelection>(
       context: context,
-      isScrollControlled: true,
-      // Keep the canvas fully visible while choosing colors (no dimming).
-      barrierColor: Colors.transparent,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: ColorPickerSheet(
-          initial: initial,
-          initialGradientEnd: initialGradientEnd,
-          initialStyle: initialStyle,
-          allowGradient: allowGradient,
-          allowGradientStyle: allowGradientStyle,
-          title: title,
-          suggestedColors: suggestedColors,
-          documentColors: documentColors,
-          onPickFromCanvas: onPickFromCanvas,
-          onColorChanged: onColorChanged,
-          onGestureStart: onGestureStart,
-          onGestureEnd: onGestureEnd,
-        ),
+      scrollable: false,
+      builder: (context) => ColorPickerSheet(
+        initial: initial,
+        initialGradientEnd: initialGradientEnd,
+        initialStyle: initialStyle,
+        allowGradient: allowGradient,
+        allowGradientStyle: allowGradientStyle,
+        title: title,
+        suggestedColors: suggestedColors,
+        documentColors: documentColors,
+        onPickFromCanvas: onPickFromCanvas,
+        onColorChanged: onColorChanged,
+        onGestureStart: onGestureStart,
+        onGestureEnd: onGestureEnd,
       ),
     );
   }

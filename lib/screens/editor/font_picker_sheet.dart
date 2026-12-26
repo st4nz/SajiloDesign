@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../data/catalog.dart';
 import '../../models/editor_element.dart';
 import '../../services/font_store.dart';
+import '../../widgets/canvas_popup.dart';
 
 const _recentFontsKey = 'recent_fonts_v1';
 const _fontCategories = <String>[
@@ -64,10 +65,8 @@ Future<void> showFontPicker(
   await FontStore.loadAll();
   final recents = await _loadRecentFonts();
   if (!context.mounted) return;
-  final picked = await showModalBottomSheet<String?>(
-    barrierColor: Colors.transparent,
+  final picked = await showCanvasModalPopup<String?>(
     context: context,
-    isScrollControlled: true,
     builder: (context) => _FontPickerSheet(
       element: element,
       recents: recents,
@@ -169,20 +168,12 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
             .toList()
         : const <FontOption>[];
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.78,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+    return SafeArea(
+      top: false,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
                 child: Row(
                   children: [
                     Expanded(
@@ -220,7 +211,7 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                 child: TextField(
                   controller: _searchCtrl,
                   onChanged: (v) => setState(() => _query = v),
@@ -255,7 +246,7 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                 ),
               ),
               SizedBox(
-                height: 40,
+                height: 36,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -272,11 +263,10 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                   },
                 ),
               ),
-              const SizedBox(height: 6),
-              Flexible(
+              const SizedBox(height: 4),
+              Expanded(
                 child: hasMatches
                     ? ListView(
-                        shrinkWrap: true,
                         children: [
                           if (customFonts.isNotEmpty) ...[
                             Padding(
@@ -473,8 +463,6 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                       ),
               ),
             ],
-          ),
-        ),
       ),
     );
   }

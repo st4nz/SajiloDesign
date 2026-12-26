@@ -100,15 +100,10 @@ class _LayersSheetState extends State<LayersSheet> {
   @override
   Widget build(BuildContext context) {
     final elements = widget.elements();
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.6,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -206,7 +201,6 @@ class _LayersSheetState extends State<LayersSheet> {
             ),
           ),
         ],
-      ),
     );
   }
 }

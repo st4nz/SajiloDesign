@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/canvas_popup.dart';
 import '../../widgets/editor_slider.dart';
 import '../../widgets/element_style_helpers.dart';
 
@@ -25,11 +25,9 @@ Future<void> showTransparencySheet(
   int transparencyOf(double opacity) =>
       ((1 - opacity.clamp(0.0, 1.0)) * 100).round();
 
-  return GlassModalSheet.show<void>(
-    barrierColor: Colors.transparent,
+  return showCanvasGlassPopup<void>(
     context: context,
-    detents: const {GlassSheetDetent.fitted},
-    surfaceStyle: GlassSurfaceStyle.solid,
+    scrollable: true,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
       child: StatefulBuilder(

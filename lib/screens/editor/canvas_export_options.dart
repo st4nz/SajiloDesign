@@ -4,10 +4,8 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
   Future<void> _showTemplatesSheet() async {
     await _withSheetCanvasInset(
       _CanvasScreenState._sheetInsetTall,
-      () => showModalBottomSheet<void>(
-        barrierColor: Colors.transparent,
+      () => showCanvasModalPopup<void>(
         context: context,
-        isScrollControlled: true,
         builder: (context) => TemplatesSheet(
           onApply: (t, keepExisting) =>
               _applyTemplate(t, keepExisting: keepExisting),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/canvas_popup.dart';
 
 /// Align and evenly-space panel for a multi-selection. [mutate] applies a
 /// change as one undoable step on the canvas.
@@ -25,11 +25,9 @@ Future<void> showMultiAlignSheet(
   Widget option(String label, void Function(Rect bounds) fn) =>
       OutlinedButton(onPressed: () => apply(fn), child: Text(label));
 
-  await GlassModalSheet.show<void>(
-    barrierColor: Colors.transparent,
+  await showCanvasGlassPopup<void>(
     context: context,
-    detents: const {GlassSheetDetent.fitted},
-    surfaceStyle: GlassSurfaceStyle.solid,
+    scrollable: true,
     builder: (context) => Material(
       type: MaterialType.transparency,
       child: SafeArea(

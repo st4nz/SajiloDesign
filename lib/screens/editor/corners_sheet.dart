@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/canvas_popup.dart';
 import '../../widgets/editor_slider.dart';
 
 /// Shape corner controls: corner rounding (0-100) and a 3-17 side slider
@@ -31,11 +31,9 @@ class CornersSheet extends StatefulWidget {
     required VoidCallback onGestureStart,
     required VoidCallback onGestureEnd,
   }) {
-    return GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
+    return showCanvasGlassPopup<void>(
       context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
+      scrollable: true,
       builder: (_) => CornersSheet(
         element: element,
         onLiveUpdate: onLiveUpdate,

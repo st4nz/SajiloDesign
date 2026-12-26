@@ -98,6 +98,7 @@ void main() {
     expect(back.zIndex, lessThan(front.zIndex));
 
     // Align tab aligns against the canvas edges.
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-tab-1')));
     await tester.tap(find.byKey(const ValueKey('pos-tab-1')));
     await tester.pumpAndSettle();
     for (final label in [
@@ -123,12 +124,15 @@ void main() {
     expect(back.y, 0);
 
     // Advanced tab shows the field grid and applies on Done.
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-tab-2')));
     await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
     await tester.pumpAndSettle();
     for (final label in ['Width', 'Height', 'Ratio', 'X', 'Y', 'Rotate']) {
       expect(find.text(label), findsOneWidget);
     }
+    await tester.ensureVisible(find.byType(TextField).first);
     await tester.enterText(find.byType(TextField).first, '240');
+    await tester.ensureVisible(find.byTooltip('Done').last);
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
     expect(back.width, 240);
@@ -140,17 +144,21 @@ void main() {
   ) async {
     final (back, _) = await pumpCanvas(tester);
     await openPosition(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-tab-2')));
     await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
     await tester.pumpAndSettle();
     expect(back.width, isPositive);
 
     // Lock the ratio, then change the width only.
+    await tester.ensureVisible(find.byTooltip('Lock ratio'));
     await tester.tap(find.byTooltip('Lock ratio'));
     await tester.pumpAndSettle();
     expect(back.lockAspect, isTrue);
 
     final fields = find.byType(TextField);
+    await tester.ensureVisible(fields.at(0));
     await tester.enterText(fields.at(0), '400');
+    await tester.ensureVisible(find.byTooltip('Done').last);
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
@@ -163,11 +171,13 @@ void main() {
   ) async {
     final (back, _) = await pumpCanvas(tester);
     await openPosition(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-tab-2')));
     await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
     await tester.pumpAndSettle();
     expect(back.width, 200);
 
     // Type a new width, then dismiss the sheet instead of pressing Done.
+    await tester.ensureVisible(find.byType(TextField).first);
     await tester.enterText(find.byType(TextField).first, '260');
     Navigator.of(tester.element(find.byKey(const ValueKey('pos-tab-2')))).pop();
     await tester.pumpAndSettle();
@@ -180,12 +190,16 @@ void main() {
     final (back, _) = await pumpCanvas(tester);
     expect(back.id, 'back');
     await openPosition(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-tab-2')));
     await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
     await tester.pumpAndSettle();
     final fields = find.byType(TextField);
     // Text fields read Width, Height, X, Y, Rotate in that order.
+    await tester.ensureVisible(fields.at(2));
     await tester.enterText(fields.at(2), '250');
+    await tester.ensureVisible(fields.at(3));
     await tester.enterText(fields.at(3), '150');
+    await tester.ensureVisible(find.byTooltip('Done').last);
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 

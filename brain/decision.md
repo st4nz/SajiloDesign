@@ -119,6 +119,9 @@ How decisions get made on this project, and the record of ones already made.
 - **2026-12-25 — Split monolithic screens into focused files (`part` + standalone helpers).**
   Keeps `canvas_screen.dart` (1,752 lines), `more_screen.dart` (386), `export_sheet.dart` (757), `element_view.dart` (622), `home_screen.dart` (299), and `color_picker_sheet.dart` (652) readable while introducing zero runtime overhead or abstraction churn.
 
+- **2026-12-26 — Every popup inside `CanvasScreen` matches the exact Elements panel height.**
+  Centralized in `lib/widgets/canvas_popup.dart` (`kCanvasPopupExtent = 0.48`, `CanvasPopupMetrics`, `showCanvasGlassPopup`, `showCanvasModalPopup`) so every canvas tool popup has the exact same pixel height as Elements (`stageHeight * 0.48`, `18px` drag handle, `18px` top radius) and keeps the artboard at one steady scale while users scroll inside each popup. Alternative considered: per-sheet fitted heights (`0.30` / `0.44` / `0.52` / `0.62` / `0.78`) (rejected: inconsistent popup jumping requested to be unified).
+
 - **2026-12-25 — Smaller, lighter bottom nav icons (`iconSize: 21`, Regular strokes).**
   Bold Phosphor glyphs at default `24px` looked too heavy on the main bottom bar; `PhosphorIconsRegular` at `21px` (and `Icons.more_horiz`) matches the light visual weight across all tabs and the `+` button.
 

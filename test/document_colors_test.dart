@@ -35,6 +35,8 @@ void main() {
       expect(find.text('Document colors'), findsOneWidget);
       expect(find.byTooltip('Pick color from canvas'), findsOneWidget);
 
+      await tester.ensureVisible(find.byTooltip('Pick color from canvas'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Pick color from canvas'));
       await tester.pumpAndSettle();
       expect(latest?.color.toARGB32(), sampledColor.toARGB32());

@@ -1,7 +1,9 @@
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
-import 'package:design_maker/widgets/editor_slider.dart';
+import 'package:design_maker/screens/editor/layers_sheet.dart';
+import 'package:design_maker/widgets/canvas_popup.dart';
+import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,15 +17,15 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('contextual sheets hug their content instead of filling', (
+  testWidgets('every canvas popup matches the Elements panel height exactly', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2412);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final draft = Draft(
-      id: 'compact',
-      title: 'Compact',
+      id: 'uniform_popups',
+      title: 'Uniform popups',
       width: 1080,
       height: 1080,
       createdAt: DateTime(2026, 12, 20),
@@ -48,6 +50,24 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    // Measure the Elements panel's resting pixel height first.
+    await tester.tap(find.text('Elements'));
+    await tester.pumpAndSettle();
+    final elementsHeight = tester
+        .getRect(find.byKey(const Key('elements_drag_handle')))
+        .height;
+    expect(elementsHeight, kCanvasPopupHandleHeight);
+    final elementsTop = tester
+        .getRect(find.byKey(const Key('elements_drag_handle')))
+        .top;
+    final bottomBarTop = tester
+        .getRect(find.byType(EditorBottomBar))
+        .top;
+    final expectedHeight = bottomBarTop - elementsTop;
+    await tester.tap(find.text('Elements'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const ValueKey('element-shp1')));
     await tester.pump(kDoubleTapTimeout);
     await tester.pumpAndSettle();
@@ -59,40 +79,34 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    const screenHeight = 804.0;
-    const maxSheetHeight = screenHeight * 0.35;
+    double popupHeight() =>
+        tester.getSize(find.byType(CanvasPopupFrame).last).height;
 
-    // Transparency: one row, so the sheet should sit well below mid-screen.
     await open('Transparency');
-    final transparencyTop = tester.getRect(find.byType(EditorSlider)).top;
-    expect(transparencyTop, greaterThan(screenHeight - maxSheetHeight));
+    expect(popupHeight(), closeTo(expectedHeight, 1.0));
     await tester.tapAt(const Offset(50, 80));
     await tester.pumpAndSettle();
 
-    // Style: pattern row + weight slider.
     await open('Style');
-    final styleTop = tester.getRect(find.text('Stroke weight')).top;
-    expect(styleTop, greaterThan(screenHeight - maxSheetHeight));
+    expect(popupHeight(), closeTo(expectedHeight, 1.0));
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
-    // Corners: two sliders.
     await open('Corners');
-    final cornersTop = tester.getRect(find.text('Corner rounding')).top;
-    expect(cornersTop, greaterThan(screenHeight - screenHeight * 0.42));
+    expect(popupHeight(), closeTo(expectedHeight, 1.0));
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
-    // Nudge: a single compact row of arrows.
     await open('Nudge');
-    final nudgeTop = tester.getRect(find.byTooltip('Up')).top;
-    expect(nudgeTop, greaterThan(screenHeight - maxSheetHeight));
+    expect(popupHeight(), closeTo(expectedHeight, 1.0));
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
-    // Layers with one element should hug too, not take 60% of the screen.
+    // Layers uses showCanvasModalPopup (same exact height, 18px handle).
     await open('Layers');
-    final layersTop = tester.getRect(find.text('Layers').last).top;
-    expect(layersTop, greaterThan(screenHeight - screenHeight * 0.4));
+    final layersHeight = tester
+        .getRect(find.byType(LayersSheet).last)
+        .height;
+    expect(layersHeight + kCanvasPopupHandleHeight, closeTo(expectedHeight, 1.0));
   });
 }

@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../widgets/canvas_popup.dart';
 
 /// Nudge panel: four arrow buttons that move the selection one design pixel
 /// per step. Holding a button keeps moving in that direction smoothly.
@@ -32,11 +33,9 @@ class NudgeSheet extends StatefulWidget {
     required VoidCallback onStart,
     required VoidCallback onEnd,
   }) {
-    return GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
+    return showCanvasGlassPopup<void>(
       context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
+      scrollable: true,
       builder: (_) =>
           NudgeSheet(onStep: onStep, onStart: onStart, onEnd: onEnd),
     );

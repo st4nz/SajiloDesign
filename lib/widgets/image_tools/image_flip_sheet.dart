@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
+import '../canvas_popup.dart';
 
 /// Reusable Flip sheet offering Flip horizontal and Flip vertical toggles.
 class ImageFlipSheet extends StatefulWidget {
@@ -22,11 +22,9 @@ class ImageFlipSheet extends StatefulWidget {
     required EditorElement element,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
+    return showCanvasGlassPopup<void>(
       context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
+      scrollable: true,
       builder: (_) => ImageFlipSheet(element: element, onToggle: onToggle),
     );
   }

@@ -36,12 +36,10 @@ class TemplatesSheetState extends State<TemplatesSheet> {
   Widget build(BuildContext context) {
     final q = _query.text.trim().toLowerCase();
     final filtered = searchTemplates(templates, q, category: _category);
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.68,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Row(
               children: [
                 Expanded(
@@ -168,7 +166,6 @@ class TemplatesSheetState extends State<TemplatesSheet> {
                   ),
           ),
         ],
-      ),
     );
   }
 }

@@ -496,11 +496,9 @@ extension _CanvasSelectionExt on _CanvasScreenState {
   Future<void> _showSelectionMoreSheet() {
     return _withSheetCanvasInset(
       _CanvasScreenState._sheetInsetMedium,
-      () => GlassModalSheet.show<void>(
-        barrierColor: Colors.transparent,
+      () => showCanvasGlassPopup<void>(
         context: context,
-        detents: const {GlassSheetDetent.fitted},
-        surfaceStyle: GlassSurfaceStyle.solid,
+        scrollable: true,
         expandedColor: Colors.white,
         builder: (sheetContext) =>
             SelectionMoreSheet(actions: _selectionSheetActions(sheetContext)),

@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/draft.dart';
 import '../../services/version_store.dart';
+import '../../widgets/canvas_popup.dart';
 import '../../widgets/empty_state_view.dart';
 
 /// Shows the saved versions of draft [draftId]. [onRestore] applies a chosen
@@ -14,19 +15,12 @@ Future<void> showVersionHistorySheet(
 }) async {
   final versions = await VersionStore.load(draftId);
   if (!context.mounted) return;
-  await showModalBottomSheet(
-    barrierColor: Colors.transparent,
+  await showCanvasModalPopup<void>(
     context: context,
-    isScrollControlled: true,
-    builder: (context) => ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.55,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
+    builder: (context) => Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Row(
               children: [
                 Expanded(
@@ -79,7 +73,6 @@ Future<void> showVersionHistorySheet(
                   ),
           ),
         ],
-      ),
     ),
   );
 }

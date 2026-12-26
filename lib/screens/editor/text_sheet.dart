@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/catalog.dart';
 import '../../services/font_store.dart';
+import '../../widgets/canvas_popup.dart';
 import 'font_picker_sheet.dart';
 
 /// Fitted Canva-style Text popup sheet: font search bar on top, a primary
@@ -33,10 +34,8 @@ class TextSheet extends StatefulWidget {
   }) async {
     await FontStore.loadAll();
     if (!context.mounted) return;
-    await showModalBottomSheet<void>(
-      barrierColor: Colors.transparent,
+    await showCanvasModalPopup<void>(
       context: context,
-      isScrollControlled: true,
       builder: (_) => TextSheet(
         onAddTextBox: onAddTextBox,
         onAddHeading: onAddHeading,
@@ -97,20 +96,11 @@ class _TextSheetState extends State<TextSheet> {
             .toList()
         : const <FontOption>[];
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SafeArea(
-        top: false,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.62,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+    return SafeArea(
+      top: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                 child: TextField(
@@ -206,66 +196,66 @@ class _TextSheetState extends State<TextSheet> {
                         ),
                 )
               else
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () => _pickAndClose(widget.onAddTextBox),
-                        icon: const Icon(LucideIcons.type, size: 18),
-                        label: const Text('Add a text box'),
-                      ),
-                      const SizedBox(height: 18),
-                      Text(
-                        'Default text styles',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: () => _pickAndClose(widget.onAddTextBox),
+                          icon: const Icon(LucideIcons.type, size: 18),
+                          label: const Text('Add a text box'),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      _TextStyleCard(
-                        label: 'Add a heading',
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
-                          color: Color(0xFF111214),
+                        const SizedBox(height: 18),
+                        Text(
+                          'Default text styles',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
                         ),
-                        onTap: () => _pickAndClose(widget.onAddHeading),
-                      ),
-                      const SizedBox(height: 8),
-                      _TextStyleCard(
-                        label: 'Add a subheading',
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.2,
-                          color: Color(0xFF111214),
+                        const SizedBox(height: 10),
+                        _TextStyleCard(
+                          label: 'Add a heading',
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.4,
+                            color: Color(0xFF111214),
+                          ),
+                          onTap: () => _pickAndClose(widget.onAddHeading),
                         ),
-                        onTap: () => _pickAndClose(widget.onAddSubheading),
-                      ),
-                      const SizedBox(height: 8),
-                      _TextStyleCard(
-                        label: 'Add a little bit of body text',
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w400,
-                          color: Color(0xFF374151),
+                        const SizedBox(height: 8),
+                        _TextStyleCard(
+                          label: 'Add a subheading',
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.2,
+                            color: Color(0xFF111214),
+                          ),
+                          onTap: () => _pickAndClose(widget.onAddSubheading),
                         ),
-                        onTap: () => _pickAndClose(widget.onAddBodyText),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        _TextStyleCard(
+                          label: 'Add a little bit of body text',
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFF374151),
+                          ),
+                          onTap: () => _pickAndClose(widget.onAddBodyText),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],
-          ),
-        ),
       ),
     );
   }

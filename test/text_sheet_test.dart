@@ -78,6 +78,8 @@ void main() {
     ]) {
       await tester.tap(find.text('Text'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Done'));

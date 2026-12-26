@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/catalog.dart';
 import '../../models/editor_element.dart';
 import '../../services/font_store.dart';
+import '../../widgets/canvas_popup.dart';
 import '../../widgets/editor_slider.dart';
 import '../../widgets/element_style_helpers.dart';
 import 'font_picker_sheet.dart';
@@ -76,11 +76,9 @@ Future<void> showQuickFontStrip(
 }) async {
   await FontStore.loadAll();
   if (!context.mounted) return;
-  final openFull = await GlassModalSheet.show<bool>(
-    barrierColor: Colors.transparent,
+  final openFull = await showCanvasGlassPopup<bool>(
     context: context,
-    detents: const {GlassSheetDetent.fitted},
-    surfaceStyle: GlassSurfaceStyle.solid,
+    scrollable: true,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
       child: StatefulBuilder(
@@ -319,25 +317,19 @@ Future<void> showDocumentTextStylesSheet(
   required EditorElement element,
   required ValueChanged<VoidCallback> onToggle,
 }) {
-  return GlassModalSheet.show<void>(
-    barrierColor: Colors.transparent,
+  return showCanvasGlassPopup<void>(
     context: context,
-    detents: const {GlassSheetDetent.fitted},
-    surfaceStyle: GlassSurfaceStyle.solid,
+    scrollable: true,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
       child: SafeArea(
         top: false,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(sheetContext).size.height * 0.56,
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
                 Text(
                   'Text styles',
                   style: Theme.of(sheetContext).textTheme.titleLarge,
@@ -399,7 +391,6 @@ Future<void> showDocumentTextStylesSheet(
             ),
           ),
         ),
-      ),
     ),
   );
 }
@@ -414,11 +405,9 @@ Future<void> showFontSizeSheet(
   required VoidCallback startGesture,
   required VoidCallback endGesture,
 }) {
-  return GlassModalSheet.show<void>(
-    barrierColor: Colors.transparent,
+  return showCanvasGlassPopup<void>(
     context: context,
-    detents: const {GlassSheetDetent.fitted},
-    surfaceStyle: GlassSurfaceStyle.solid,
+    scrollable: true,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
       child: StatefulBuilder(
@@ -483,11 +472,9 @@ Future<void> showTextFormatSheet(
   required EditorElement element,
   required ValueChanged<VoidCallback> onToggle,
 }) {
-  return GlassModalSheet.show<void>(
-    barrierColor: Colors.transparent,
+  return showCanvasGlassPopup<void>(
     context: context,
-    detents: const {GlassSheetDetent.fitted},
-    surfaceStyle: GlassSurfaceStyle.solid,
+    scrollable: true,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
       child: StatefulBuilder(
@@ -773,11 +760,9 @@ Future<void> showTextAdvancedSheet(
     e.letterSpacing = (tracking.clamp(-200.0, 800.0) / 1000.0) * fs;
   }
 
-  return GlassModalSheet.show<void>(
-    barrierColor: Colors.transparent,
+  return showCanvasGlassPopup<void>(
     context: context,
-    detents: const {GlassSheetDetent.fitted},
-    surfaceStyle: GlassSurfaceStyle.solid,
+    scrollable: true,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
       child: StatefulBuilder(
@@ -803,21 +788,17 @@ Future<void> showTextAdvancedSheet(
 
           return SafeArea(
             top: false,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.56,
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Advanced',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 12),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Advanced',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
                     EditorSlider(
                       label: 'Letter spacing',
                       valueText: tracking.round().toString(),
@@ -950,7 +931,6 @@ Future<void> showTextAdvancedSheet(
                   ],
                 ),
               ),
-            ),
           );
         },
       ),
@@ -1058,11 +1038,9 @@ Future<void> showTextEffectsSheet(
   required VoidCallback startGesture,
   required VoidCallback endGesture,
 }) {
-  return GlassModalSheet.show<void>(
-    barrierColor: Colors.transparent,
+  return showCanvasGlassPopup<void>(
     context: context,
-    detents: const {GlassSheetDetent.fitted},
-    surfaceStyle: GlassSurfaceStyle.solid,
+    scrollable: true,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
       child: StatefulBuilder(
@@ -1071,21 +1049,17 @@ Future<void> showTextEffectsSheet(
               element.textEffect == 'curve' || element.textCurve.abs() >= 1.0;
           return SafeArea(
             top: false,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.56,
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 22),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Effects',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 12),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Effects',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       runSpacing: 10,
@@ -1126,7 +1100,6 @@ Future<void> showTextEffectsSheet(
                   ],
                 ),
               ),
-            ),
           );
         },
       ),

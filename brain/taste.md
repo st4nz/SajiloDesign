@@ -12,9 +12,10 @@ What I like, what I don't, and where the project is heading.
 - One slider design everywhere: label top-left, current value in a rounded
   box at the top-right, track underneath (optional +/- steppers beside the
   track). Reference: the Transparency sheet, implemented as `EditorSlider`.
-- Sheets take only the height their content needs (fitted, `mainAxisSize.min`);
-  never open a tall/full sheet for a couple of controls. Lists hug up to a
-  max-height cap instead of a fixed fraction of the screen.
+- Inside the canvas editor, every popup matches the exact resting height of the
+  Elements panel (`kCanvasPopupExtent = 0.48` of the editor stage height) — no
+  taller, no shorter — and scrolls internally when content exceeds it.
+  Outside the editor, sheets hug their content up to a max-height cap.
 - Local-first, offline-first products.
 - Documentation that is short and true.
 - Canva-style rounded-square pastel preview strips for Home categories and Start designing quick sizes, with labels centered below.

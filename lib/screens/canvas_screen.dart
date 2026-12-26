@@ -23,6 +23,7 @@ import '../services/image_palette_service.dart';
 import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
+import '../widgets/canvas_popup.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/download_complete_sheet.dart';
 import '../widgets/elements_sheet.dart';
@@ -83,10 +84,10 @@ class _SheetInsetEntry {
 
 class _CanvasScreenState extends State<CanvasScreen>
     with TickerProviderStateMixin {
-  static const double _elementsInitialExtent = 0.48;
-  static const double _sheetInsetCompact = 0.30;
-  static const double _sheetInsetMedium = 0.44;
-  static const double _sheetInsetTall = 0.52;
+  static const double _elementsInitialExtent = kCanvasPopupExtent;
+  static const double _sheetInsetCompact = kCanvasPopupExtent;
+  static const double _sheetInsetMedium = kCanvasPopupExtent;
+  static const double _sheetInsetTall = kCanvasPopupExtent;
   // Critically damped spring (zeta ≈ 1.0): fastest glide with zero overshoot,
   // matched to GlassModalSheet's feel (mass 1, stiffness 220, damping 30).
   static const SpringDescription _sheetSpring = SpringDescription(
@@ -250,6 +251,7 @@ class _CanvasScreenState extends State<CanvasScreen>
 
   @override
   void dispose() {
+    CanvasPopupMetrics.unregister(this);
     // Safety net: persist a gesture that was interrupted by leaving.
     if (_gestureOpen && _gestureDirty) _save();
     _pageSwipeAnim.dispose();
@@ -913,6 +915,15 @@ class _CanvasScreenState extends State<CanvasScreen>
                         child: ClipRect(
                           child: LayoutBuilder(
                             builder: (context, outer) {
+                              if ((_selectedIds.isEmpty &&
+                                      !_canvasSelected &&
+                                      _wholeGridId == null) ||
+                                  !CanvasPopupMetrics.hasHeightFor(this)) {
+                                CanvasPopupMetrics.register(
+                                  this,
+                                  outer.maxHeight * _elementsInitialExtent,
+                                );
+                              }
                               final canvasLeft =
                                   (outer.maxWidth - canvasWidth) / 2;
                               final canvasTop =
@@ -1933,7 +1944,8 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       key: const Key(
                                                         'elements_drag_handle',
                                                       ),
-                                                      height: 18,
+                                                      height:
+                                                          kCanvasPopupHandleHeight,
                                                       width: double.infinity,
                                                       child: Center(
                                                         child: Container(

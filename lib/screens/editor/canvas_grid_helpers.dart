@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/canvas_popup.dart';
 import '../../widgets/editor_slider.dart';
 
 const double defaultGridSpacingRatio = 0.014;
@@ -70,44 +71,27 @@ Future<void> showGridSpacingSheet(
       100.0;
   onGestureStart();
   try {
-    await showModalBottomSheet<void>(
+    await showCanvasModalPopup<void>(
       context: context,
-      showDragHandle: false,
-      barrierColor: Colors.transparent,
-      backgroundColor: Colors.transparent,
+      scrollable: true,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          clipBehavior: Clip.antiAlias,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFD1D5DB),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
+        builder: (context, setSheetState) => SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Grid spacing',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF111214),
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Grid spacing',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF111214),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                ),
+                const SizedBox(height: 8),
                   EditorSlider(
                     label: 'Spacing',
                     valueText: '${spacing.round()}',
@@ -125,7 +109,6 @@ Future<void> showGridSpacingSheet(
             ),
           ),
         ),
-      ),
     );
   } finally {
     onGestureEnd();

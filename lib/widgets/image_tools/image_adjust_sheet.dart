@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
+import '../canvas_popup.dart';
 import '../editor_slider.dart';
 
 enum ImageAdjustParam {
@@ -189,11 +189,9 @@ class ImageAdjustSheet extends StatefulWidget {
     required VoidCallback onGestureEnd,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
+    return showCanvasGlassPopup<void>(
       context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
+      scrollable: true,
       builder: (_) => ImageAdjustSheet(
         element: element,
         onLiveUpdate: onLiveUpdate,

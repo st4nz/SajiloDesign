@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/canvas_popup.dart';
 
 /// Reference Position panel: title + checkmark, then three tabs —
 /// Arrange (layer order), Align (canvas alignment), and Advanced
@@ -43,11 +43,9 @@ class PositionSheet extends StatefulWidget {
     required VoidCallback onToFront,
     required VoidCallback onToBack,
   }) {
-    return GlassModalSheet.show<void>(
-      barrierColor: Colors.transparent,
+    return showCanvasGlassPopup<void>(
       context: context,
-      detents: const {GlassSheetDetent.fitted},
-      surfaceStyle: GlassSurfaceStyle.solid,
+      scrollable: true,
       builder: (_) => PositionSheet(
         element: element,
         designWidth: designWidth,

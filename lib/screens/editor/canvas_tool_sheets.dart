@@ -345,10 +345,8 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     unawaited(
       _withSheetCanvasInset(
         _CanvasScreenState._sheetInsetTall,
-        () => showModalBottomSheet<void>(
-          barrierColor: Colors.transparent,
+        () => showCanvasModalPopup<void>(
           context: context,
-          isScrollControlled: true,
           builder: (context) => LayersSheet(
             elements: () => _elements,
             selectedIds: _selectedIds,
@@ -452,10 +450,8 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     unawaited(_loadUploads());
     await _withSheetCanvasInset(
       _CanvasScreenState._sheetInsetTall,
-      () => showModalBottomSheet<void>(
-        barrierColor: Colors.transparent,
+      () => showCanvasModalPopup<void>(
         context: context,
-        isScrollControlled: true,
         builder: (context) => UploadsSheet(
           uploads: _uploads,
           onAdd: _addImagePath,

@@ -91,20 +91,10 @@ class _UploadsSheetState extends State<UploadsSheet> {
   Widget build(BuildContext context) {
     final uploads = _filtered;
     final q = _q;
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.6,
-      ),
-      child: Padding(
-        // Keep the sheet content above the keyboard while searching.
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: TextField(
                 controller: _query,
                 onChanged: (_) => setState(() {}),
@@ -129,60 +119,61 @@ class _UploadsSheetState extends State<UploadsSheet> {
                 ),
               ),
             ),
-            Flexible(
+            Expanded(
               child: uploads.isEmpty && q.isNotEmpty
-                  ? EmptyStateView(
-                      imageAsset: 'assets/empty/search.png',
-                      title: 'No uploads match "${_query.text}"',
-                      compact: true,
+                  ? SingleChildScrollView(
+                      child: EmptyStateView(
+                        imageAsset: 'assets/empty/search.png',
+                        title: 'No uploads match "${_query.text}"',
+                        compact: true,
+                      ),
                     )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
+                  : ListView(
+                      padding: const EdgeInsets.all(16),
                       children: [
-                        Flexible(
-                          child: GridView.builder(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.all(16),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  crossAxisSpacing: 8,
-                                  mainAxisSpacing: 8,
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 8,
+                              ),
+                          // Canva-style: the camera is the first tile.
+                          itemCount: uploads.length + (q.isEmpty ? 1 : 0),
+                          itemBuilder: (context, i) {
+                            final index = q.isEmpty ? i - 1 : i;
+                            if (index < 0) return _cameraTile();
+                            return GestureDetector(
+                              onTap: () {
+                                Navigator.pop(context);
+                                widget.onAdd(uploads[index].path);
+                              },
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: ElementImage(
+                                  path: uploads[index].path,
+                                  fit: BoxFit.cover,
+                                  cacheWidth: 300,
                                 ),
-                            // Canva-style: the camera is the first tile.
-                            itemCount: uploads.length + (q.isEmpty ? 1 : 0),
-                            itemBuilder: (context, i) {
-                              final index = q.isEmpty ? i - 1 : i;
-                              if (index < 0) return _cameraTile();
-                              return GestureDetector(
-                                onTap: () {
-                                  Navigator.pop(context);
-                                  widget.onAdd(uploads[index].path);
-                                },
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: ElementImage(
-                                    path: uploads[index].path,
-                                    fit: BoxFit.cover,
-                                    cacheWidth: 300,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                              ),
+                            );
+                          },
                         ),
                         if (uploads.isEmpty)
-                          const EmptyStateView(
-                            imageAsset: 'assets/empty/uploads.png',
-                            title: 'No uploads yet',
-                            compact: true,
+                          const Padding(
+                            padding: EdgeInsets.only(top: 12),
+                            child: EmptyStateView(
+                              imageAsset: 'assets/empty/uploads.png',
+                              title: 'No uploads yet',
+                              compact: true,
+                            ),
                           ),
                       ],
                     ),
             ),
           ],
-        ),
-      ),
     );
   }
 }
