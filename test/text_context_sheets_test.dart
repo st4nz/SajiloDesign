@@ -169,6 +169,16 @@ void main() {
     await tester.tap(find.byTooltip('Bullet list'));
     await tester.pumpAndSettle();
 
+    // Selected format button is white with black text/border, not black fill.
+    final boldMaterial = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byTooltip('Bold'),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(boldMaterial.color, Colors.white);
     final saved = (await DraftStore.load()).firstWhere(
       (d) => d.id == 'tc_format',
     );

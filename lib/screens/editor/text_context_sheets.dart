@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/catalog.dart';
@@ -472,31 +473,37 @@ Future<void> showTextFormatSheet(
   required EditorElement element,
   required ValueChanged<VoidCallback> onToggle,
 }) {
-  return showCanvasGlassPopup<void>(
+  return GlassModalSheet.show<void>(
     context: context,
-    scrollable: true,
+    barrierColor: Colors.transparent,
+    dismissible: true,
+    detents: const {GlassSheetDetent.fitted},
+    surfaceStyle: GlassSurfaceStyle.solid,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
-      child: StatefulBuilder(
-        builder: (context, setSheet) {
-          void toggle(void Function() fn) {
-            onToggle(fn);
-            setSheet(() {});
-          }
+      child: SingleChildScrollView(
+        child: StatefulBuilder(
+          builder: (context, setSheet) {
+            void toggle(void Function() fn) {
+              onToggle(fn);
+              setSheet(() {});
+            }
 
-          return SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 22),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Format',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 12),
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Text(
+                        'Format',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                   // Line 1: Bold, Italic, Underline, Strikethrough, Case
                   Row(
                     children: [
@@ -680,7 +687,8 @@ Future<void> showTextFormatSheet(
               ),
             ),
           );
-        },
+          },
+        ),
       ),
     ),
   );
@@ -701,11 +709,11 @@ class _FormatButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : const Color(0xFF111214);
+    const fg = Color(0xFF111214);
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: selected ? const Color(0xFF111214) : const Color(0xFFF3F4F6),
+        color: selected ? Colors.white : const Color(0xFFF3F4F6),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -719,12 +727,13 @@ class _FormatButton extends StatelessWidget {
                 color: selected
                     ? const Color(0xFF111214)
                     : const Color(0xFFE5E7EB),
+                width: selected ? 1.5 : 1,
               ),
             ),
             child: IconTheme(
-              data: IconThemeData(color: fg, size: 19),
+              data: const IconThemeData(color: fg, size: 19),
               child: DefaultTextStyle.merge(
-                style: TextStyle(color: fg),
+                style: const TextStyle(color: fg),
                 child: child,
               ),
             ),
