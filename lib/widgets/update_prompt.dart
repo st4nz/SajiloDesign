@@ -48,27 +48,35 @@ List<({String? heading, List<String> items})> parseReleaseNotes(String raw) {
 class UpdatePrompt {
   UpdatePrompt._();
 
+  static bool _showing = false;
+
   /// Checks GitHub Releases for a newer APK. Returns `true` when an update
   /// prompt was shown, or `false` when already up to date / unavailable.
   static Future<bool> checkAndShow(
     BuildContext context, {
     bool manual = false,
   }) async {
-    final update = await UpdateService.check(force: manual);
-    if (update == null || !context.mounted) return false;
+    if (_showing) return false;
+    _showing = true;
+    try {
+      final update = await UpdateService.check(force: manual);
+      if (update == null || !context.mounted) return false;
 
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (_) => _UpdateDialog(update: update),
-    );
-    if (accepted != true) {
-      // "Later": don't nag, but remind again after a day.
-      await UpdateService.snooze(const Duration(hours: 24));
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (_) => _UpdateDialog(update: update),
+      );
+      if (accepted == false) {
+        // "Later": snooze update reminders for 5 hours.
+        await UpdateService.snooze(UpdateService.laterSnooze);
+        return true;
+      }
+      if (accepted != true || !context.mounted) return true;
+      await _downloadAndInstall(context, update);
       return true;
+    } finally {
+      _showing = false;
     }
-    if (!context.mounted) return true;
-    await _downloadAndInstall(context, update);
-    return true;
   }
 
   static Future<void> _downloadAndInstall(

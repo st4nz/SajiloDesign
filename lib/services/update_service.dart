@@ -23,6 +23,22 @@ class AppUpdate {
   final String apkUrl;
   final String apkName;
   final int apkSize;
+
+  Map<String, dynamic> toJson() => {
+    'version': version,
+    'notes': notes,
+    'apkUrl': apkUrl,
+    'apkName': apkName,
+    'apkSize': apkSize,
+  };
+
+  factory AppUpdate.fromJson(Map<String, dynamic> json) => AppUpdate(
+    version: json['version'] as String,
+    notes: json['notes'] as String? ?? '',
+    apkUrl: json['apkUrl'] as String,
+    apkName: json['apkName'] as String? ?? 'update.apk',
+    apkSize: (json['apkSize'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// Checks this repo's GitHub Releases for a newer APK, downloads it to the
@@ -37,12 +53,16 @@ class UpdateService {
   static const _channel = MethodChannel('com.sajilodesign.app/updater');
   static const _lastCheckKey = 'update_last_check';
   static const _snoozeKey = 'update_snooze_until';
+  static const _cachedUpdateKey = 'update_cached_release';
   static const checkInterval = Duration(hours: 1);
+  static const laterSnooze = Duration(hours: 5);
 
   static bool _checking = false;
 
-  /// Returns the newer release, or null when up to date, offline, throttled
-  /// or not running on Android.
+  /// Returns the newer release, or null when up to date, offline, snoozed
+  /// or not running on Android. Network calls are throttled to [checkInterval],
+  /// while a cached newer release is still returned on every app open until
+  /// the user taps "Later" or updates.
   static Future<AppUpdate?> check({bool force = false}) async {
     // dart:io's Platform throws on web, so bail out before touching it.
     if (_checking || kIsWeb || !Platform.isAndroid) return null;
@@ -50,11 +70,13 @@ class UpdateService {
     try {
       if (!force && await isSnoozed()) return null;
       final prefs = await SharedPreferences.getInstance();
+      final info = await PackageInfo.fromPlatform();
       final last = prefs.getInt(_lastCheckKey) ?? 0;
       final now = DateTime.now().millisecondsSinceEpoch;
-      if (!force && now - last < checkInterval.inMilliseconds) return null;
+      if (!force && now - last < checkInterval.inMilliseconds) {
+        return await loadCachedUpdate(currentVersion: info.version);
+      }
 
-      final info = await PackageInfo.fromPlatform();
       final response = await http
           .get(
             Uri.parse('https://api.github.com/repos/$_repo/releases?per_page=20'),
@@ -71,26 +93,75 @@ class UpdateService {
       if (decoded is! List) return null;
       final releases = decoded.whereType<Map<String, dynamic>>().toList();
       final missed = newerReleases(releases, info.version);
-      if (missed.isEmpty) return null;
+      if (missed.isEmpty) {
+        await clearCachedUpdate();
+        return null;
+      }
 
       final latest = missed.first;
       final version = _versionOf(latest);
       final abi = await _channel.invokeMethod<String>('abi') ?? 'arm64-v8a';
       final asset = pickAsset(latest, abi);
-      if (asset == null) return null;
-      return AppUpdate(
+      if (asset == null) {
+        await clearCachedUpdate();
+        return null;
+      }
+      final update = AppUpdate(
         version: version,
         notes: combineReleaseNotes(missed),
         apkUrl: asset['browser_download_url'] as String,
         apkName: asset['name'] as String? ?? 'update.apk',
         apkSize: (asset['size'] as num?)?.toInt() ?? 0,
       );
+      await saveCachedUpdate(update);
+      return update;
     } catch (_) {
       // Offline, rate-limited, running in tests: updates are best effort.
       return null;
     } finally {
       _checking = false;
     }
+  }
+
+  /// Persists the most recently discovered newer release so the app can
+  /// keep prompting on open without re-hitting the GitHub API every time.
+  static Future<void> saveCachedUpdate(AppUpdate update) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_cachedUpdateKey, jsonEncode(update.toJson()));
+  }
+
+  /// Loads the cached update if it is still newer than [currentVersion];
+  /// otherwise clears the stale entry and returns null.
+  static Future<AppUpdate?> loadCachedUpdate({
+    required String currentVersion,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_cachedUpdateKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) {
+        await clearCachedUpdate();
+        return null;
+      }
+      final update = AppUpdate.fromJson(decoded);
+      if (update.version.isEmpty ||
+          update.apkUrl.isEmpty ||
+          !isNewerVersion(update.version, currentVersion)) {
+        await clearCachedUpdate();
+        return null;
+      }
+      return update;
+    } catch (_) {
+      await clearCachedUpdate();
+      return null;
+    }
+  }
+
+  /// Removes any cached update metadata.
+  static Future<void> clearCachedUpdate() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_cachedUpdateKey);
   }
 
   /// Streams the APK into the cache directory, reporting 0..1 progress.

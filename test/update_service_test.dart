@@ -29,8 +29,9 @@ void main() {
 
     test('"Later" suppresses reminders until the snooze expires', () async {
       expect(await UpdateService.isSnoozed(), isFalse);
+      expect(UpdateService.laterSnooze, const Duration(hours: 5));
 
-      await UpdateService.snooze(const Duration(hours: 24));
+      await UpdateService.snooze(UpdateService.laterSnooze);
 
       expect(await UpdateService.isSnoozed(), isTrue);
     });
@@ -39,6 +40,55 @@ void main() {
       await UpdateService.snooze(Duration.zero);
 
       expect(await UpdateService.isSnoozed(), isFalse);
+    });
+  });
+
+  group('cached update', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    const sample = AppUpdate(
+      version: '0.8.0',
+      notes: '### Added\n- New thing',
+      apkUrl: 'https://example.com/app.apk',
+      apkName: 'app-arm64-v8a-release.apk',
+      apkSize: 1234,
+    );
+
+    test('returns cached update while current version is older', () async {
+      await UpdateService.saveCachedUpdate(sample);
+
+      final loaded = await UpdateService.loadCachedUpdate(
+        currentVersion: '0.7.0',
+      );
+      expect(loaded, isNotNull);
+      expect(loaded!.version, sample.version);
+      expect(loaded.notes, sample.notes);
+      expect(loaded.apkUrl, sample.apkUrl);
+      expect(loaded.apkName, sample.apkName);
+      expect(loaded.apkSize, sample.apkSize);
+    });
+
+    test('clears stale cache when installed version catches up', () async {
+      await UpdateService.saveCachedUpdate(sample);
+
+      expect(
+        await UpdateService.loadCachedUpdate(currentVersion: '0.8.0'),
+        isNull,
+      );
+      expect(
+        await UpdateService.loadCachedUpdate(currentVersion: '0.7.0'),
+        isNull,
+      );
+    });
+
+    test('clearCachedUpdate removes the stored release', () async {
+      await UpdateService.saveCachedUpdate(sample);
+      await UpdateService.clearCachedUpdate();
+
+      expect(
+        await UpdateService.loadCachedUpdate(currentVersion: '0.7.0'),
+        isNull,
+      );
     });
   });
 

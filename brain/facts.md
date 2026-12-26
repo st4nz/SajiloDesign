@@ -27,7 +27,8 @@ Durable facts about me and the project. Update when something becomes true.
 - Social brand SVGs: 20 Simple Icons SVGs (~18 KB total) in `assets/social/`, rendered via `flutter_svg: ^2.6.0` in `ShareSheet` (`discord`, `facebook`, `gmail`, `googledrive`, `googlemaps`, `instagram`, `messenger`, `pinterest`, `reddit`, `snapchat`, `spotify`, `telegram`, `threads`, `tiktok`, `viber`, `whatsapp`, `x`, `youtube`, `youtubemusic`, `youtubeshorts`). On Android, `MainActivity.kt` (`com.sajilodesign.app/share`) filters to installed packages declared in `AndroidManifest.xml` `<queries>` and targets direct `ACTION_SEND` intents (falling back cleanly to `share_plus` elsewhere).
 - Distribution: sideloaded APK from GitHub Releases (no Play Store).
 - In-app updater: checks GitHub Releases at startup and when resumed
-  (throttled to once an hour; "Later" snoozes reminders for 24 hours),
+  (network fetches throttled to once an hour, cached newer releases still
+  prompt on every app open; "Later" snoozes reminders for 5 hours),
   downloads the ABI-matched APK to the cache and opens Android's package
   installer.
 
