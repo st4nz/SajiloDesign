@@ -220,36 +220,52 @@ void main() {
     expect(saved.elements.single.textVerticalAlign, 'bottom');
   });
 
-  testWidgets('Effects offers all 11 presets and shows Curve slider', (
-    tester,
-  ) async {
-    await pumpWithSelectedText(tester, 'tc_fx');
-    await openBarAction(tester, 'Effects');
+  testWidgets(
+    'Effects categorizes all 11 presets in tabs and shows Curve slider',
+    (tester) async {
+      await pumpWithSelectedText(tester, 'tc_fx');
+      await openBarAction(tester, 'Effects');
 
-    for (final name in const [
-      'None',
-      'Drop',
-      'Glow',
-      'Echo',
-      'Outline',
-      'Background',
-      'Splice',
-      'Hollow',
-      'Neon',
-      'Curve',
-      'Glitch',
-    ]) {
-      expect(find.text(name), findsOneWidget, reason: name);
-    }
+      for (final tab in const ['Style', 'Shadow', 'Shape']) {
+        expect(find.text(tab), findsOneWidget, reason: tab);
+      }
 
-    await tester.tap(find.text('Curve'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('text-curve-slider')), findsOneWidget);
+      // Style tab opens first.
+      for (final name in const [
+        'None',
+        'Outline',
+        'Hollow',
+        'Splice',
+        'Background',
+        'Glitch',
+      ]) {
+        expect(find.text(name), findsOneWidget, reason: name);
+      }
 
-    await tester.tap(find.text('Glitch'));
-    await tester.pumpAndSettle();
-    final saved = (await DraftStore.load()).firstWhere((d) => d.id == 'tc_fx');
-    expect(saved.elements.single.textEffect, 'glitch');
-    expect(saved.elements.single.copy().textEffect, 'glitch');
-  });
+      await tester.tap(find.text('Glitch'));
+      await tester.pumpAndSettle();
+
+      // Shadow tab holds Drop, Echo, Glow, Neon.
+      await tester.tap(find.byKey(const ValueKey('fx-tab-1')));
+      await tester.pumpAndSettle();
+      for (final name in const ['Drop', 'Echo', 'Glow', 'Neon']) {
+        expect(find.text(name), findsOneWidget, reason: name);
+      }
+
+      // Shape tab holds None, Curve, and the Curve slider.
+      await tester.tap(find.byKey(const ValueKey('fx-tab-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Curve'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('text-curve-slider')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('fx-tab-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Glitch'));
+      await tester.pumpAndSettle();
+      final saved = (await DraftStore.load()).firstWhere((d) => d.id == 'tc_fx');
+      expect(saved.elements.single.textEffect, 'glitch');
+      expect(saved.elements.single.copy().textEffect, 'glitch');
+    },
+  );
 }

@@ -947,20 +947,6 @@ Future<void> showTextAdvancedSheet(
   );
 }
 
-const _textEffectOptions = <(String id, String label)>[
-  ('none', 'None'),
-  ('drop', 'Drop'),
-  ('glow', 'Glow'),
-  ('echo', 'Echo'),
-  ('outline', 'Outline'),
-  ('background', 'Background'),
-  ('splice', 'Splice'),
-  ('hollow', 'Hollow'),
-  ('neon', 'Neon'),
-  ('curve', 'Curve'),
-  ('glitch', 'Glitch'),
-];
-
 void applyTextEffectPreset(EditorElement e, String id) {
   e.textEffect = id;
   switch (id) {
@@ -1037,8 +1023,44 @@ void applyTextEffectPreset(EditorElement e, String id) {
   }
 }
 
-/// Item 8: Text effects sheet with None, Drop, Glow, Echo, Outline, Background,
-/// Splice, Hollow, Neon, Curve (with live Curve slider), and Glitch.
+const _textEffectTabs = <({
+  String label,
+  List<List<(String id, String label)>> rows,
+})>[
+  (
+    label: 'Style',
+    rows: [
+      [('none', 'None'), ('outline', 'Outline'), ('hollow', 'Hollow')],
+      [('splice', 'Splice'), ('background', 'Background'), ('glitch', 'Glitch')],
+    ],
+  ),
+  (
+    label: 'Shadow',
+    rows: [
+      [('drop', 'Drop'), ('echo', 'Echo')],
+      [('glow', 'Glow'), ('neon', 'Neon')],
+    ],
+  ),
+  (
+    label: 'Shape',
+    rows: [
+      [('none', 'None'), ('curve', 'Curve')],
+    ],
+  ),
+];
+
+int _initialEffectTabFor(String effectId) {
+  for (var i = 0; i < _textEffectTabs.length; i++) {
+    for (final row in _textEffectTabs[i].rows) {
+      if (row.any((opt) => opt.$1 == effectId)) return i;
+    }
+  }
+  return 0;
+}
+
+/// Item 8: Compact categorized text effects sheet matching Position's layout:
+/// centered title, balanced white preset grids, and bottom category tabs
+/// (Style, Shadow, Shape).
 Future<void> showTextEffectsSheet(
   BuildContext context, {
   required EditorElement element,
@@ -1047,48 +1069,66 @@ Future<void> showTextEffectsSheet(
   required VoidCallback startGesture,
   required VoidCallback endGesture,
 }) {
-  return showCanvasGlassPopup<void>(
+  var activeTab = _initialEffectTabFor(element.textEffect);
+  return GlassModalSheet.show<void>(
     context: context,
-    scrollable: true,
+    barrierColor: Colors.transparent,
+    dismissible: true,
+    detents: const {GlassSheetDetent.fitted},
+    surfaceStyle: GlassSurfaceStyle.solid,
     builder: (sheetContext) => Material(
       type: MaterialType.transparency,
-      child: StatefulBuilder(
-        builder: (context, setSheet) {
-          final showCurveSlider =
-              element.textEffect == 'curve' || element.textCurve.abs() >= 1.0;
-          return SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Effects',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 10,
-                      children: [
-                        for (final opt in _textEffectOptions)
-                          _EffectTile(
-                            id: opt.$1,
-                            label: opt.$2,
-                            selected: element.textEffect == opt.$1,
-                            onTap: () {
-                              onToggle(
-                                () => applyTextEffectPreset(element, opt.$1),
-                              );
-                              setSheet(() {});
-                            },
-                          ),
-                      ],
+      child: SingleChildScrollView(
+        child: StatefulBuilder(
+          builder: (context, setSheet) {
+            final theme = Theme.of(context);
+            final tab = _textEffectTabs[activeTab];
+            final showCurveSlider =
+                activeTab == 2 &&
+                (element.textEffect == 'curve' || element.textCurve.abs() >= 1.0);
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Center(
+                      child: Text(
+                        'Effects',
+                        style: theme.textTheme.titleLarge,
+                      ),
                     ),
+                    const SizedBox(height: 12),
+                    for (var r = 0; r < tab.rows.length; r++) ...[
+                      if (r > 0) const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          for (var c = 0; c < tab.rows[r].length; c++) ...[
+                            if (c > 0) const SizedBox(width: 10),
+                            Expanded(
+                              child: _EffectTile(
+                                id: tab.rows[r][c].$1,
+                                label: tab.rows[r][c].$2,
+                                selected:
+                                    element.textEffect == tab.rows[r][c].$1,
+                                onTap: () {
+                                  onToggle(
+                                    () => applyTextEffectPreset(
+                                      element,
+                                      tab.rows[r][c].$1,
+                                    ),
+                                  );
+                                  setSheet(() {});
+                                },
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                     if (showCurveSlider) ...[
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                       EditorSlider(
                         label: 'Curve',
                         valueText: element.textCurve.round().toString(),
@@ -1106,11 +1146,57 @@ Future<void> showTextEffectsSheet(
                         onChangeEnd: (_) => endGesture(),
                       ),
                     ],
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        for (final (i, entry) in _textEffectTabs.indexed)
+                          Expanded(
+                            child: Center(
+                              child: GestureDetector(
+                                key: ValueKey('fx-tab-$i'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => setSheet(() => activeTab = i),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: activeTab == i
+                                        ? theme.colorScheme.primary.withValues(
+                                            alpha: .12,
+                                          )
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      entry.label,
+                                      style: TextStyle(
+                                        fontWeight: activeTab == i
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: activeTab == i
+                                            ? theme.colorScheme.primary
+                                            : theme
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-          );
-        },
+            );
+          },
+        ),
       ),
     ),
   );
@@ -1142,63 +1228,60 @@ class _EffectTile extends StatelessWidget {
     if (id != 'curve') {
       applyTextEffectPreset(preview, id);
     }
-    return SizedBox(
-      width: 78,
-      child: Material(
-        color: selected ? const Color(0xFFFEE2E2) : const Color(0xFFF3F4F6),
+    return Material(
+      color: selected ? const Color(0xFFFEE2E2) : Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected
-                    ? const Color(0xFFD62828)
-                    : const Color(0xFFE5E7EB),
-                width: selected ? 1.5 : 1,
-              ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? const Color(0xFFD62828)
+                  : const Color(0xFFE5E7EB),
+              width: selected ? 1.5 : 1,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  height: 30,
-                  child: Center(
-                    child: id == 'curve'
-                        ? const CustomPaint(
-                            size: Size(44, 28),
-                            painter: CurvedTextPainter(
-                              text: 'Ag',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF111214),
-                              ),
-                              curve: 55,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 30,
+                child: Center(
+                  child: id == 'curve'
+                      ? const CustomPaint(
+                          size: Size(44, 28),
+                          painter: CurvedTextPainter(
+                            text: 'Ag',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF111214),
                             ),
-                          )
-                        : Text(
-                            'Ag',
-                            style: buildElementTextStyle(preview, 1.0),
+                            curve: 55,
                           ),
-                  ),
+                        )
+                      : Text(
+                          'Ag',
+                          style: buildElementTextStyle(preview, 1.0),
+                        ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF111214),
-                  ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111214),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
