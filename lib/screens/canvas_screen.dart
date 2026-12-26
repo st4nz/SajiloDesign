@@ -848,7 +848,7 @@ class _CanvasScreenState extends State<CanvasScreen>
           child: child!,
         ),
         child: Scaffold(
-          backgroundColor: const Color(0xFFF1F2F4),
+          backgroundColor: const Color(0xFFF3F4F7),
           resizeToAvoidBottomInset: false,
         body: Column(
           children: [
@@ -1585,7 +1585,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           const IgnorePointer(
                                                             child: ColoredBox(
                                                               color: Color(
-                                                                0x6BF1F2F4,
+                                                                0x6BF3F4F7,
                                                               ),
                                                             ),
                                                           ),
@@ -1603,7 +1603,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           const IgnorePointer(
                                                             child: ColoredBox(
                                                               color: Color(
-                                                                0x6BF1F2F4,
+                                                                0x6BF3F4F7,
                                                               ),
                                                             ),
                                                           ),
@@ -1618,7 +1618,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           const IgnorePointer(
                                                             child: ColoredBox(
                                                               color: Color(
-                                                                0x6BF1F2F4,
+                                                                0x6BF3F4F7,
                                                               ),
                                                             ),
                                                           ),
@@ -1636,7 +1636,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           const IgnorePointer(
                                                             child: ColoredBox(
                                                               color: Color(
-                                                                0x6BF1F2F4,
+                                                                0x6BF3F4F7,
                                                               ),
                                                             ),
                                                           ),

@@ -39,10 +39,10 @@ class EditorBarAction {
   final bool highlight;
 }
 
-/// Solid flat bottom toolbar for the canvas editor (no heavy refraction
-/// shaders). The main tool row uses a pure-white surface; while a canvas
-/// element is selected, renders the floating contextual [actions] pill over
-/// the `#F1F2F4` stage (Canva-style).
+/// Solid flat `#F3F4F7` bottom toolbar for the canvas editor (no heavy
+/// refraction shaders). The main tool row matches the canvas stage; while a
+/// canvas element is selected, renders the floating contextual [actions] pill
+/// over the `#F3F4F7` stage (Canva-style).
 class EditorBottomBar extends StatelessWidget {
   const EditorBottomBar({
     super.key,
@@ -74,7 +74,7 @@ class EditorBottomBar extends StatelessWidget {
       );
     }
     return Container(
-      color: Colors.white,
+      color: const Color(0xFFF3F4F7),
       child: SafeArea(
         top: false,
         child: Padding(
