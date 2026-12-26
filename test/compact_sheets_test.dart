@@ -156,11 +156,16 @@ void main() {
     await open('Corners');
     expect(cornersPanel, findsNothing);
 
+    // Nudge fits all 4 direction buttons in one line above the selection bar.
     await open('Nudge');
-    expect(popupHeight(), closeTo(expectedHeight, 1.0));
-    expect(popupBottom(), greaterThan(selectionBarTop));
-    await tester.tap(find.byTooltip('Done').last);
-    await tester.pumpAndSettle();
+    final nudgePanel = find.byKey(const ValueKey('inline-nudge-panel'));
+    expect(nudgePanel, findsOneWidget);
+    expect(
+      tester.getRect(nudgePanel).bottom,
+      lessThanOrEqualTo(selectionBarTop),
+    );
+    await open('Nudge');
+    expect(nudgePanel, findsNothing);
 
     // Contextual Layers opens as a modal at the same exact Elements height.
     await open('Layers');

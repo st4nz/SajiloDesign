@@ -289,6 +289,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
             onChangeEnd: (_) => _endGesture(),
           ),
         ];
+      case _InlineSliderPanel.nudge:
       case null:
         return null;
     }
@@ -407,22 +408,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   }
 
   void _openNudgeSheet(EditorElement el) {
-    unawaited(
-      _withSheetCanvasInset(
-        _CanvasScreenState._sheetInsetCompact,
-        () => NudgeSheet.show(
-          context,
-          onStart: _startGesture,
-          onStep: (dx, dy) {
-            if (el.locked) return;
-            el.x += dx * NudgeSheet.step;
-            el.y += dy * NudgeSheet.step;
-            _updateElementLive(el);
-          },
-          onEnd: _endGesture,
-        ),
-      ),
-    );
+    _toggleInlineSlider(_InlineSliderPanel.nudge);
   }
 
 

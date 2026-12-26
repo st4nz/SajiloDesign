@@ -2,7 +2,7 @@ part of '../canvas_screen.dart';
 
 /// Contextual tabs that expose only one or two sliders, rendered inline as a
 /// floating pill card directly above the selection bar.
-enum _InlineSliderPanel { fontSize, corners, gridSpacing, transparency }
+enum _InlineSliderPanel { fontSize, corners, gridSpacing, transparency, nudge }
 
 /// One action a selection offers; the bar and the 'More' sheet each render a
 /// filtered subset, so availability is decided in one place.
@@ -453,6 +453,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           _SelKind.nudge => EditorBarAction(
             icon: LucideIcons.move,
             label: 'Nudge',
+            active: _inlineSlider == _InlineSliderPanel.nudge,
             onTap: () => _openNudgeSheet(el!),
           ),
           _SelKind.layers => EditorBarAction(

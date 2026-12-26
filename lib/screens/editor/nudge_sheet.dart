@@ -13,12 +13,16 @@ class NudgeSheet extends StatefulWidget {
     required this.onStep,
     required this.onStart,
     required this.onEnd,
+    this.inline = false,
   });
 
   /// One nudge in unit steps: dx/dy are -1, 0, or 1.
   final void Function(double dx, double dy) onStep;
   final VoidCallback onStart;
   final VoidCallback onEnd;
+
+  /// When true, renders as a compact floating card above the selection bar.
+  final bool inline;
 
   /// Design pixels moved per step.
   static const double step = 1;
@@ -89,8 +93,9 @@ class _NudgeSheetState extends State<NudgeSheet> {
     required String tooltip,
     required double dx,
     required double dy,
+    bool expanded = false,
   }) {
-    return Tooltip(
+    final button = Tooltip(
       message: tooltip,
       // Listener (not GestureDetector) so the first step fires on the touch
       // itself instead of waiting out the tap-down recognizer delay.
@@ -100,22 +105,101 @@ class _NudgeSheetState extends State<NudgeSheet> {
         onPointerUp: (_) => _stop(),
         onPointerCancel: (_) => _stop(),
         child: Container(
-          width: 50,
-          height: 50,
+          width: expanded ? null : 50,
+          height: expanded ? 44 : 50,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            borderRadius: BorderRadius.circular(expanded ? 14 : 16),
+            border: Border.all(
+              color: expanded
+                  ? const Color(0xFFD1D5DB)
+                  : const Color(0xFFE5E7EB),
+            ),
           ),
-          child: Icon(icon, size: 24, color: Colors.black),
+          child: Icon(
+            icon,
+            size: expanded ? 20 : 24,
+            color: const Color(0xFF111214),
+          ),
         ),
       ),
     );
+    return expanded ? Expanded(child: button) : button;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (widget.inline) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .08),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Nudge',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF111214),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _arrow(
+                    icon: LucideIcons.arrowLeft,
+                    tooltip: 'Left',
+                    dx: -1,
+                    dy: 0,
+                    expanded: true,
+                  ),
+                  const SizedBox(width: 10),
+                  _arrow(
+                    icon: LucideIcons.arrowUp,
+                    tooltip: 'Up',
+                    dx: 0,
+                    dy: -1,
+                    expanded: true,
+                  ),
+                  const SizedBox(width: 10),
+                  _arrow(
+                    icon: LucideIcons.arrowDown,
+                    tooltip: 'Down',
+                    dx: 0,
+                    dy: 1,
+                    expanded: true,
+                  ),
+                  const SizedBox(width: 10),
+                  _arrow(
+                    icon: LucideIcons.arrowRight,
+                    tooltip: 'Right',
+                    dx: 1,
+                    dy: 0,
+                    expanded: true,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(

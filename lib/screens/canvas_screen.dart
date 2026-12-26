@@ -1928,7 +1928,28 @@ class _CanvasScreenState extends State<CanvasScreen>
                                         onExpand: () => _pickFont(_selected!),
                                       ),
                                     ),
-                                  if (_inlineSlider != null)
+                                  if (_inlineSlider == _InlineSliderPanel.nudge &&
+                                      _selectedIds.length == 1 &&
+                                      _selected != null)
+                                    Positioned(
+                                      key: const ValueKey('inline-nudge-panel'),
+                                      left: 0,
+                                      right: 0,
+                                      bottom: 0,
+                                      child: NudgeSheet(
+                                        inline: true,
+                                        onStart: _startGesture,
+                                        onStep: (dx, dy) {
+                                          final el = _selected;
+                                          if (el == null || el.locked) return;
+                                          el.x += dx * NudgeSheet.step;
+                                          el.y += dy * NudgeSheet.step;
+                                          _updateElementLive(el);
+                                        },
+                                        onEnd: _endGesture,
+                                      ),
+                                    )
+                                  else if (_inlineSlider != null)
                                     Positioned(
                                       key: const ValueKey('inline-slider-panel'),
                                       left: 0,
