@@ -39,6 +39,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
       _fontStripVisible = false;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
+      _inlineSlider = null;
       _editTextId = el.id;
       _editTextToken++;
     });
@@ -63,19 +64,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   }
 
   void _openFontSizeSheet(EditorElement el) {
-    unawaited(
-      _withSheetCanvasInset(
-        _CanvasScreenState._sheetInsetCompact,
-        () => showFontSizeSheet(
-          context,
-          element: el,
-          mutate: _mutate,
-          liveUpdate: _updateElementLive,
-          startGesture: _startGesture,
-          endGesture: _endGesture,
-        ),
-      ),
-    );
+    _toggleInlineSlider(_InlineSliderPanel.fontSize);
   }
 
   void _openTextFormatSheet(EditorElement el) {
@@ -141,18 +130,141 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   }
 
   void _openCornersSheet(EditorElement el) {
-    unawaited(
-      _withSheetCanvasInset(
-        _CanvasScreenState._sheetInsetCompact,
-        () => CornersSheet.show(
-          context,
-          element: el,
-          onLiveUpdate: () => _updateElementLive(el),
-          onGestureStart: _startGesture,
-          onGestureEnd: _endGesture,
-        ),
-      ),
-    );
+    _toggleInlineSlider(_InlineSliderPanel.corners);
+  }
+
+  /// Builds slider descriptors for the active floating slider panel, or null
+  /// when the current selection no longer matches it.
+  List<InlineSliderSpec>? _buildInlineSliderSpecs() {
+    switch (_inlineSlider) {
+      case _InlineSliderPanel.fontSize:
+        final el = _selected;
+        if (_selectedIds.length != 1 ||
+            el == null ||
+            el.type != ElementType.text) {
+          return null;
+        }
+        final current = el.fontSize.clamp(1.0, 300.0);
+        return [
+          InlineSliderSpec(
+            label: 'Font size',
+            value: current,
+            min: 1,
+            max: 300,
+            valueText: '${current.round()}',
+            sliderKey: const ValueKey('font-size-slider'),
+            decreaseTooltip: 'Decrease font size',
+            increaseTooltip: 'Increase font size',
+            onStep: (delta) => _mutate(
+              () => el.fontSize = (el.fontSize + delta).clamp(1.0, 300.0),
+            ),
+            onChangeStart: (_) => _startGesture(),
+            onChanged: (v) {
+              el.fontSize = v.roundToDouble().clamp(1.0, 300.0);
+              _updateElementLive(el);
+            },
+            onChangeEnd: (_) => _endGesture(),
+          ),
+        ];
+      case _InlineSliderPanel.corners:
+        final el = _selected;
+        if (_selectedIds.length != 1 || el == null) return null;
+        final rounding = el.borderRadius.clamp(0.0, 100.0);
+        final sides = CornersSheet.sidesOf(el);
+        return [
+          InlineSliderSpec(
+            label: 'Corner rounding',
+            value: rounding,
+            min: 0,
+            max: 100,
+            divisions: 100,
+            valueText: '${rounding.round()}',
+            sliderKey: const ValueKey('corner-rounding-slider'),
+            decreaseTooltip: 'Decrease corner rounding',
+            increaseTooltip: 'Increase corner rounding',
+            onStep: (delta) => _mutate(
+              () => el.borderRadius = (el.borderRadius + delta).clamp(0.0, 100.0),
+            ),
+            onChangeStart: (_) => _startGesture(),
+            onChanged: (v) {
+              el.borderRadius = v;
+              _updateElementLive(el);
+            },
+            onChangeEnd: (_) => _endGesture(),
+          ),
+          if (el.type != ElementType.image)
+            InlineSliderSpec(
+              label: 'Sides',
+              caption: CornersSheet.sidesName(sides),
+              value: sides.toDouble(),
+              min: CornersSheet.minSides.toDouble(),
+              max: CornersSheet.maxSides.toDouble(),
+              divisions: CornersSheet.maxSides - CornersSheet.minSides,
+              valueText: '$sides',
+              sliderKey: const ValueKey('sides-slider'),
+              decreaseTooltip: 'Decrease sides',
+              increaseTooltip: 'Increase sides',
+              onStep: (delta) => _mutate(() {
+                el.sides = (sides + delta).clamp(
+                  CornersSheet.minSides,
+                  CornersSheet.maxSides,
+                );
+                el.shape = el.sides == 4
+                    ? ShapeType.rectangle
+                    : ShapeType.polygon;
+              }),
+              onChangeStart: (_) => _startGesture(),
+              onChanged: (v) {
+                el.sides = v.round().clamp(
+                  CornersSheet.minSides,
+                  CornersSheet.maxSides,
+                );
+                el.shape = el.sides == 4
+                    ? ShapeType.rectangle
+                    : ShapeType.polygon;
+                _updateElementLive(el);
+              },
+              onChangeEnd: (_) => _endGesture(),
+            ),
+        ];
+      case _InlineSliderPanel.gridSpacing:
+        final gid = _activeWholeGridId ?? _selected?.gridId;
+        if (gid == null) return null;
+        final members = _gridMembers(gid);
+        if (members.isEmpty) return null;
+        final initialRatio =
+            members.first.gridSpacingRatio ?? defaultGridSpacingRatio;
+        final spacing =
+            (initialRatio.clamp(0.0, maxGridSpacingRatio) /
+                maxGridSpacingRatio) *
+            100.0;
+        return [
+          InlineSliderSpec(
+            label: 'Grid spacing',
+            value: spacing,
+            min: 0,
+            max: 100,
+            defaultValue: 10,
+            valueText: '${spacing.round()}',
+            sliderKey: const ValueKey('grid-spacing-slider'),
+            decreaseTooltip: 'Decrease spacing',
+            increaseTooltip: 'Increase spacing',
+            onStep: (delta) => _mutate(() {
+              final next = (spacing.round() + delta).clamp(0, 100);
+              _applyGridSpacing(gid, (next / 100.0) * maxGridSpacingRatio);
+            }),
+            onChangeStart: (_) => _startGesture(),
+            onChanged: (v) => _updateGesture(
+              () => _applyGridSpacing(gid, (v / 100.0) * maxGridSpacingRatio),
+            ),
+            onChangeEnd: (_) {
+              if (_gestureOpen) _endGesture();
+            },
+          ),
+        ];
+      case null:
+        return null;
+    }
   }
 
   void _openImageAdjustSheet(EditorElement el) {

@@ -121,6 +121,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
+      _inlineSlider = null;
       _wholeGridId = cells.isEmpty ? null : gridId;
       _selectedIds
         ..clear()
@@ -167,6 +168,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
+      _inlineSlider = null;
       _wholeGridId = gridId;
       _selectedIds
         ..clear()
@@ -191,22 +193,9 @@ extension _CanvasActionsExt on _CanvasScreenState {
     _updateGesture(() => _layoutGridInBounds(gridId, newBounds, gapRatio));
   }
 
-  Future<void> _openGridSpacingSheet(String gridId) async {
-    final members = _gridMembers(gridId);
-    if (members.isEmpty) return;
-    await _withSheetCanvasInset(
-      _CanvasScreenState._sheetInsetCompact,
-      () => showGridSpacingSheet(
-        context,
-        initialRatio: members.first.gridSpacingRatio ?? defaultGridSpacingRatio,
-        onChangedRatio: (ratio) =>
-            _updateGesture(() => _applyGridSpacing(gridId, ratio)),
-        onGestureStart: _startGesture,
-        onGestureEnd: () {
-          if (_gestureOpen) _endGesture();
-        },
-      ),
-    );
+  void _openGridSpacingSheet(String gridId) {
+    if (_gridMembers(gridId).isEmpty) return;
+    _toggleInlineSlider(_InlineSliderPanel.gridSpacing);
   }
 
   Future<Directory> _uploadsDir() async {
@@ -378,6 +367,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
+      _inlineSlider = null;
     });
     unawaited(_syncPhotoColors());
   }
@@ -487,6 +477,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _colorStripVisible = true;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
+      _inlineSlider = null;
     });
   }
 
@@ -496,6 +487,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _strokeColorStripVisible = true;
       _colorStripVisible = false;
       _fontStripVisible = false;
+      _inlineSlider = null;
     });
   }
 
@@ -508,6 +500,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       if (next) {
         _colorStripVisible = false;
         _strokeColorStripVisible = false;
+        _inlineSlider = null;
       }
     });
     if (next) {
@@ -517,6 +510,20 @@ extension _CanvasActionsExt on _CanvasScreenState {
         }),
       );
     }
+  }
+
+  /// Toggles a floating inline slider panel directly above the selection bar,
+  /// closing any other inline strip or slider panel.
+  void _toggleInlineSlider(_InlineSliderPanel panel) {
+    final next = _inlineSlider == panel ? null : panel;
+    _applyState(() {
+      _inlineSlider = next;
+      if (next != null) {
+        _colorStripVisible = false;
+        _strokeColorStripVisible = false;
+        _fontStripVisible = false;
+      }
+    });
   }
 
   /// Makes a picked stroke visible: a zero weight or "No stroke" pattern would

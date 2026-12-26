@@ -142,11 +142,13 @@ void main() {
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
+    // Corners has only two sliders, so it opens inline above the selection bar.
     await open('Corners');
-    expect(popupHeight(), closeTo(expectedHeight, 1.0));
-    expect(popupBottom(), greaterThan(selectionBarTop));
-    await tester.tap(find.byTooltip('Done').last);
-    await tester.pumpAndSettle();
+    final cornersPanel = find.byKey(const ValueKey('inline-slider-panel'));
+    expect(cornersPanel, findsOneWidget);
+    expect(tester.getRect(cornersPanel).bottom, lessThanOrEqualTo(selectionBarTop));
+    await open('Corners');
+    expect(cornersPanel, findsNothing);
 
     await open('Nudge');
     expect(popupHeight(), closeTo(expectedHeight, 1.0));

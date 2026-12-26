@@ -47,6 +47,7 @@ import 'editor/canvas_style_copy.dart';
 import 'editor/canvas_widgets.dart';
 import 'editor/color_swatch_strip.dart';
 import 'editor/font_swatch_strip.dart';
+import 'editor/inline_slider_panel.dart';
 import 'editor/element_view.dart';
 import 'editor/corners_sheet.dart';
 import 'editor/element_action_pill.dart';
@@ -174,6 +175,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   bool _colorStripVisible = false;
   bool _strokeColorStripVisible = false;
   bool _fontStripVisible = false;
+  _InlineSliderPanel? _inlineSlider;
   EditorElement? _copiedStyle;
   DraggableScrollableController? _elementsSheetController;
   late final AnimationController _sheetInsetAnim;
@@ -356,8 +358,11 @@ class _CanvasScreenState extends State<CanvasScreen>
     double fraction,
     Future<T?> Function() show,
   ) async {
-    if (_fontStripVisible) {
-      setState(() => _fontStripVisible = false);
+    if (_fontStripVisible || _inlineSlider != null) {
+      setState(() {
+        _fontStripVisible = false;
+        _inlineSlider = null;
+      });
     }
     final entry = _SheetInsetEntry(fraction);
     _sheetInsetStack.add(entry);
@@ -410,6 +415,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
+      _inlineSlider = null;
     });
     _canvasTick.value++;
   }
@@ -426,6 +432,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
+      _inlineSlider = null;
       _canvasSelected = true;
     });
     _canvasTick.value++;
@@ -437,6 +444,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     _colorStripVisible = false;
     _strokeColorStripVisible = false;
     _fontStripVisible = false;
+    _inlineSlider = null;
     if (_selectedIds.isEmpty && _cropId == null && !_canvasSelected) return;
     setState(() {
       _selectedIds.clear();
@@ -446,6 +454,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
+      _inlineSlider = null;
     });
     _canvasTick.value++;
   }
@@ -1918,6 +1927,26 @@ class _CanvasScreenState extends State<CanvasScreen>
                                           );
                                         },
                                         onExpand: () => _pickFont(_selected!),
+                                      ),
+                                    ),
+                                  if (_inlineSlider != null)
+                                    Positioned(
+                                      key: const ValueKey('inline-slider-panel'),
+                                      left: 0,
+                                      right: 0,
+                                      bottom: 0,
+                                      child: ListenableBuilder(
+                                        listenable: _canvasTick,
+                                        builder: (context, _) {
+                                          final specs =
+                                              _buildInlineSliderSpecs();
+                                          if (specs == null) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          return InlineSliderPanel(
+                                            sliders: specs,
+                                          );
+                                        },
                                       ),
                                     ),
                                   if (_elementsMounted)

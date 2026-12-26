@@ -1,5 +1,9 @@
 part of '../canvas_screen.dart';
 
+/// Contextual tabs that expose only one or two sliders, rendered inline as a
+/// floating pill card directly above the selection bar.
+enum _InlineSliderPanel { fontSize, corners, gridSpacing }
+
 /// One action a selection offers; the bar and the 'More' sheet each render a
 /// filtered subset, so availability is decided in one place.
 enum _SelKind {
@@ -339,6 +343,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           _SelKind.fontSize => EditorBarAction(
             icon: LucideIcons.aLargeSmall,
             label: 'Font size',
+            active: _inlineSlider == _InlineSliderPanel.fontSize,
             onTap: () => _openFontSizeSheet(el!),
           ),
           _SelKind.textFormat => EditorBarAction(
@@ -408,11 +413,13 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           _SelKind.corners => EditorBarAction(
             icon: LucideIcons.squareRoundCorner,
             label: 'Corners',
+            active: _inlineSlider == _InlineSliderPanel.corners,
             onTap: () => _openCornersSheet(el!),
           ),
           _SelKind.gridSpacing => EditorBarAction(
             icon: LucideIcons.layoutGrid,
             label: 'Spacing',
+            active: _inlineSlider == _InlineSliderPanel.gridSpacing,
             onTap: () {
               final gid = _activeWholeGridId ?? el?.gridId;
               if (gid != null) _openGridSpacingSheet(gid);
