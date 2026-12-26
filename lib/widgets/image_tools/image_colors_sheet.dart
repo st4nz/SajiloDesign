@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-
-import '../canvas_popup.dart';
 
 /// Compact reusable sheet showing colors extracted from a photo with 1-tap
 /// Copy hex, Set canvas background, and Set image border actions.
@@ -29,15 +28,20 @@ class ImageColorsSheet extends StatefulWidget {
     required ValueChanged<Color> onSetBorder,
     int initialIndex = 0,
   }) {
-    return showCanvasGlassPopup<void>(
+    return GlassModalSheet.show<void>(
       context: context,
-      scrollable: true,
-      builder: (sheetContext) => ImageColorsSheet(
-        colors: colors,
-        initialIndex: initialIndex,
-        onSetBackground: onSetBackground,
-        onSetBorder: onSetBorder,
-        onClose: () => Navigator.of(sheetContext).pop(),
+      barrierColor: Colors.transparent,
+      dismissible: true,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetContext) => SingleChildScrollView(
+        child: ImageColorsSheet(
+          colors: colors,
+          initialIndex: initialIndex,
+          onSetBackground: onSetBackground,
+          onSetBorder: onSetBorder,
+          onClose: () => Navigator.of(sheetContext).pop(),
+        ),
       ),
     );
   }
@@ -69,35 +73,18 @@ class _ImageColorsSheetState extends State<ImageColorsSheet> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  const SizedBox(width: 44),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'Photo colors',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111214),
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Done',
-                    onPressed:
-                        widget.onClose ?? () => Navigator.of(context).pop(),
-                    icon: const Icon(LucideIcons.check),
-                  ),
-                ],
+              Center(
+                child: Text(
+                  'Photo colors',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               if (colors.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),

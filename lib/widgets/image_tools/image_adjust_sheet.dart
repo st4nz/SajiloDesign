@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
-import '../canvas_popup.dart';
 import '../editor_slider.dart';
 
 enum ImageAdjustParam {
@@ -189,15 +189,20 @@ class ImageAdjustSheet extends StatefulWidget {
     required VoidCallback onGestureEnd,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return showCanvasGlassPopup<void>(
+    return GlassModalSheet.show<void>(
       context: context,
-      scrollable: true,
-      builder: (_) => ImageAdjustSheet(
-        element: element,
-        onLiveUpdate: onLiveUpdate,
-        onGestureStart: onGestureStart,
-        onGestureEnd: onGestureEnd,
-        onToggle: onToggle,
+      barrierColor: Colors.transparent,
+      dismissible: true,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (_) => SingleChildScrollView(
+        child: ImageAdjustSheet(
+          element: element,
+          onLiveUpdate: onLiveUpdate,
+          onGestureStart: onGestureStart,
+          onGestureEnd: onGestureEnd,
+          onToggle: onToggle,
+        ),
       ),
     );
   }
@@ -255,6 +260,7 @@ class _ImageAdjustSheetState extends State<ImageAdjustSheet> {
   @override
   Widget build(BuildContext context) {
     final e = widget.element;
+    final theme = Theme.of(context);
     final spec = _adjustSpecs[_active]!;
     final raw = spec.get(e).clamp(spec.min, spec.max);
     final display = _displayValue(spec, raw);
@@ -264,52 +270,43 @@ class _ImageAdjustSheetState extends State<ImageAdjustSheet> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 18),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      widget.onToggle(() => ImageAdjustSheet.resetElement(e));
-                      setState(() {});
-                    },
-                    child: const Text(
-                      'Reset',
-                      style: TextStyle(
-                        color: Color(0xFFD62828),
-                        fontWeight: FontWeight.w600,
-                      ),
+              SizedBox(
+                height: 36,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Center(
+                      child: Text('Adjust', style: theme.textTheme.titleLarge),
                     ),
-                  ),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'Adjust',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111214),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          minimumSize: const Size(0, 34),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () {
+                          widget.onToggle(() => ImageAdjustSheet.resetElement(e));
+                          setState(() {});
+                        },
+                        child: const Text(
+                          'Reset',
+                          style: TextStyle(
+                            color: Color(0xFFD62828),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Done',
-                    onPressed: () {
-                      final close = widget.onClose;
-                      if (close != null) {
-                        close();
-                      } else {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                    icon: const Icon(LucideIcons.check),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(

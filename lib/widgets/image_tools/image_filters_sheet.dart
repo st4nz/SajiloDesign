@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/editor_element.dart';
-import '../canvas_popup.dart';
 import '../element_image.dart';
 import '../element_style_helpers.dart';
 
@@ -25,11 +24,15 @@ class ImageFiltersSheet extends StatefulWidget {
     required EditorElement element,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return showCanvasGlassPopup<void>(
+    return GlassModalSheet.show<void>(
       context: context,
-      scrollable: true,
-      builder: (_) =>
-          ImageFiltersSheet(element: element, onToggle: onToggle),
+      barrierColor: Colors.transparent,
+      dismissible: true,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (_) => SingleChildScrollView(
+        child: ImageFiltersSheet(element: element, onToggle: onToggle),
+      ),
     );
   }
 
@@ -51,46 +54,21 @@ class _ImageFiltersSheetState extends State<ImageFiltersSheet> {
   Widget build(BuildContext context) {
     final e = widget.element;
     final path = e.imagePath;
+    final theme = Theme.of(context);
 
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  const SizedBox(width: 44),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'Filters',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111214),
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Done',
-                    onPressed: () {
-                      final close = widget.onClose;
-                      if (close != null) {
-                        close();
-                      } else {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                    icon: const Icon(LucideIcons.check),
-                  ),
-                ],
+              Center(
+                child: Text('Filters', style: theme.textTheme.titleLarge),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               SizedBox(
                 height: 104,
                 child: ListView.separated(

@@ -291,6 +291,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
           ),
         ];
       case _InlineSliderPanel.nudge:
+      case _InlineSliderPanel.flip:
       case null:
         return null;
     }
@@ -326,16 +327,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   }
 
   void _openImageFlipSheet(EditorElement el) {
-    unawaited(
-      _withSheetCanvasInset(
-        _CanvasScreenState._sheetInsetCompact,
-        () => ImageFlipSheet.show(
-          context,
-          element: el,
-          onToggle: (fn) => _mutate(fn),
-        ),
-      ),
-    );
+    _toggleInlineSlider(_InlineSliderPanel.flip);
   }
 
   void _openImageShadowSheet(EditorElement el) {

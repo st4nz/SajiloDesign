@@ -844,6 +844,18 @@ class _CanvasScreenState extends State<CanvasScreen>
         ),
       );
     }
+    if (_inlineSlider == _InlineSliderPanel.flip &&
+        _selectedIds.length == 1 &&
+        _selected != null) {
+      return KeyedSubtree(
+        key: const ValueKey('inline-flip-panel'),
+        child: ImageFlipSheet(
+          inline: true,
+          element: _selected!,
+          onToggle: (fn) => _mutate(fn),
+        ),
+      );
+    }
     if (_inlineSlider == _InlineSliderPanel.nudge &&
         _selectedIds.length == 1 &&
         _selected != null) {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
-import '../canvas_popup.dart';
 
 /// Reusable Flip sheet offering Flip horizontal and Flip vertical toggles.
 class ImageFlipSheet extends StatefulWidget {
@@ -11,21 +11,31 @@ class ImageFlipSheet extends StatefulWidget {
     required this.element,
     required this.onToggle,
     this.onClose,
+    this.inline = false,
   });
 
   final EditorElement element;
   final ValueChanged<VoidCallback> onToggle;
   final VoidCallback? onClose;
 
+  /// When true, renders as a compact floating card above the selection bar
+  /// matching `NudgeSheet(inline: true)`.
+  final bool inline;
+
   static Future<void> show(
     BuildContext context, {
     required EditorElement element,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return showCanvasGlassPopup<void>(
+    return GlassModalSheet.show<void>(
       context: context,
-      scrollable: true,
-      builder: (_) => ImageFlipSheet(element: element, onToggle: onToggle),
+      barrierColor: Colors.transparent,
+      dismissible: true,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (_) => SingleChildScrollView(
+        child: ImageFlipSheet(element: element, onToggle: onToggle),
+      ),
     );
   }
 
@@ -46,25 +56,39 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
       child: Material(
         color: active
             ? const Color(0xFFD62828).withValues(alpha: 0.10)
-            : const Color(0xFFF3F4F6),
+            : Colors.white,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           key: key,
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: active
+                    ? const Color(0xFFD62828)
+                    : const Color(0xFFD1D5DB),
+                width: active ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 26, color: fg),
-                const SizedBox(height: 6),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: fg,
+                Icon(icon, size: 19, color: fg),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                      color: fg,
+                    ),
                   ),
                 ),
               ],
@@ -75,73 +99,89 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
     );
   }
 
+  Widget _buttonsRow(EditorElement e) {
+    return Row(
+      children: [
+        _flipButton(
+          key: const ValueKey('flip-horizontal-button'),
+          icon: LucideIcons.flipHorizontal2,
+          label: 'Flip horizontal',
+          active: e.flipX,
+          onTap: () {
+            widget.onToggle(() => e.flipX = !e.flipX);
+            setState(() {});
+          },
+        ),
+        const SizedBox(width: 10),
+        _flipButton(
+          key: const ValueKey('flip-vertical-button'),
+          icon: LucideIcons.arrowUpDown,
+          label: 'Flip vertical',
+          active: e.flipY,
+          onTap: () {
+            widget.onToggle(() => e.flipY = !e.flipY);
+            setState(() {});
+          },
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final e = widget.element;
+    final theme = Theme.of(context);
+    if (widget.inline) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .08),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Center(
+                child: Text(
+                  'Flip',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF111214),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _buttonsRow(e),
+            ],
+          ),
+        ),
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  const SizedBox(width: 44),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'Flip',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111214),
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Done',
-                    onPressed: () {
-                      final close = widget.onClose;
-                      if (close != null) {
-                        close();
-                      } else {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                    icon: const Icon(LucideIcons.check),
-                  ),
-                ],
+              Center(
+                child: Text('Flip', style: theme.textTheme.titleLarge),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  _flipButton(
-                    key: const ValueKey('flip-horizontal-button'),
-                    icon: LucideIcons.flipHorizontal2,
-                    label: 'Flip horizontal',
-                    active: e.flipX,
-                    onTap: () {
-                      widget.onToggle(() => e.flipX = !e.flipX);
-                      setState(() {});
-                    },
-                  ),
-                  const SizedBox(width: 12),
-                  _flipButton(
-                    key: const ValueKey('flip-vertical-button'),
-                    icon: LucideIcons.arrowUpDown,
-                    label: 'Flip vertical',
-                    active: e.flipY,
-                    onTap: () {
-                      widget.onToggle(() => e.flipY = !e.flipY);
-                      setState(() {});
-                    },
-                  ),
-                ],
-              ),
+              const SizedBox(height: 12),
+              _buttonsRow(e),
             ],
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
@@ -130,15 +131,20 @@ class ImageShadowSheet extends StatefulWidget {
     required VoidCallback onGestureEnd,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return showCanvasGlassPopup<void>(
+    return GlassModalSheet.show<void>(
       context: context,
-      scrollable: true,
-      builder: (_) => ImageShadowSheet(
-        element: element,
-        onLiveUpdate: onLiveUpdate,
-        onGestureStart: onGestureStart,
-        onGestureEnd: onGestureEnd,
-        onToggle: onToggle,
+      barrierColor: Colors.transparent,
+      dismissible: true,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (_) => SingleChildScrollView(
+        child: ImageShadowSheet(
+          element: element,
+          onLiveUpdate: onLiveUpdate,
+          onGestureStart: onGestureStart,
+          onGestureEnd: onGestureEnd,
+          onToggle: onToggle,
+        ),
       ),
     );
   }
@@ -160,45 +166,20 @@ class _ImageShadowSheetState extends State<ImageShadowSheet> {
   @override
   Widget build(BuildContext context) {
     final e = widget.element;
+    final theme = Theme.of(context);
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  const SizedBox(width: 44),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'Shadow',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111214),
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Done',
-                    onPressed: () {
-                      final close = widget.onClose;
-                      if (close != null) {
-                        close();
-                      } else {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                    icon: const Icon(LucideIcons.check),
-                  ),
-                ],
+              Center(
+                child: Text('Shadow', style: theme.textTheme.titleLarge),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               SizedBox(
                 height: 88,
                 child: ListView.separated(
@@ -286,22 +267,30 @@ class _ImageShadowSheetState extends State<ImageShadowSheet> {
                   },
                 ),
               ),
-              if (e.shadowEnabled) ...[
-                const SizedBox(height: 10),
-                EditorSlider(
-                  label: 'Blur',
-                  valueText: '${e.shadowBlur.round()}',
-                  value: e.shadowBlur.clamp(0.0, 40.0),
-                  min: 0,
-                  max: 40,
-                  onChangeStart: (_) => widget.onGestureStart(),
-                  onChanged: (v) {
-                    setState(() => e.shadowBlur = v);
-                    widget.onLiveUpdate();
-                  },
-                  onChangeEnd: (_) => widget.onGestureEnd(),
-                ),
-              ],
+              SmoothTabView(
+                child: e.shadowEnabled
+                    ? Padding(
+                        key: const ValueKey('shadow-blur-on'),
+                        padding: const EdgeInsets.only(top: 10),
+                        child: EditorSlider(
+                          label: 'Blur',
+                          valueText: '${e.shadowBlur.round()}',
+                          value: e.shadowBlur.clamp(0.0, 40.0),
+                          min: 0,
+                          max: 40,
+                          onChangeStart: (_) => widget.onGestureStart(),
+                          onChanged: (v) {
+                            setState(() => e.shadowBlur = v);
+                            widget.onLiveUpdate();
+                          },
+                          onChangeEnd: (_) => widget.onGestureEnd(),
+                        ),
+                      )
+                    : const SizedBox(
+                        key: ValueKey('shadow-blur-off'),
+                        width: double.infinity,
+                      ),
+              ),
             ],
           ),
         ),
