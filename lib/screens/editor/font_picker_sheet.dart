@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -173,43 +172,16 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text('Font', style: theme.textTheme.titleLarge),
-                    ),
-                    FilledButton.icon(
-                      onPressed: () async {
-                        try {
-                          final imported = await FontStore.importFromPicker();
-                          if (imported == null || !context.mounted) return;
-                          Navigator.pop(context, imported.family);
-                        } catch (e) {
-                          if (!context.mounted) return;
-                          await GlassDialog.show<void>(
-                            context: context,
-                            title: 'Could not import font',
-                            message: '$e',
-                            actions: [
-                              GlassDialogAction(
-                                label: 'OK',
-                                isPrimary: true,
-                                onPressed: () => Navigator.of(context).pop(),
-                              ),
-                            ],
-                          );
-                        }
-                      },
-                      icon: const Icon(
-                        LucideIcons.upload,
-                        size: 16,
-                      ),
-                      label: const Text('Import .ttf'),
-                    ),
-                  ],
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Center(
+              child: Text(
+                'Font',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+            ),
+          ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                 child: TextField(
@@ -319,11 +291,12 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                           ],
                           if (recentOptions.isNotEmpty) ...[
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                               child: Text(
                                 'Recently used',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -357,11 +330,12 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                           ],
                           if (recommendedOptions.isNotEmpty) ...[
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                               child: Text(
                                 'Recommended',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.onSurface,
                                 ),
                               ),
                             ),
