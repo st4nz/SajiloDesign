@@ -82,6 +82,32 @@ class _SheetInsetEntry {
   final double fraction;
 }
 
+class _StagePopupObserver extends NavigatorObserver {
+  _StagePopupObserver(this.onChanged);
+
+  final VoidCallback onChanged;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (previousRoute != null) onChanged();
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onChanged();
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onChanged();
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    onChanged();
+  }
+}
+
 class _CanvasScreenState extends State<CanvasScreen>
     with TickerProviderStateMixin {
   static const double _elementsInitialExtent = kCanvasPopupExtent;
@@ -154,6 +180,9 @@ class _CanvasScreenState extends State<CanvasScreen>
   double _elementsSheetSlideFrom = _elementsInitialExtent;
   final List<_SheetInsetEntry> _sheetInsetStack = [];
   final ValueNotifier<double> _sheetInsetFraction = ValueNotifier<double>(0);
+  final GlobalKey<NavigatorState> _popupNavKey = GlobalKey<NavigatorState>();
+  final ValueNotifier<bool> _hasPopup = ValueNotifier<bool>(false);
+  late final _StagePopupObserver _popupObserver;
 
   /// Sheet fraction below which the elements panel counts as dismissed;
   /// recomputed from the available canvas height on each build.
@@ -162,6 +191,8 @@ class _CanvasScreenState extends State<CanvasScreen>
   @override
   void initState() {
     super.initState();
+    _popupObserver = _StagePopupObserver(_syncHasPopup);
+    CanvasPopupMetrics.attachNavigator(this, _popupNavKey);
     _sheetInsetAnim = AnimationController.unbounded(vsync: this)
       ..addListener(() {
         _sheetInsetFraction.value = _sheetInsetAnim.value
@@ -249,6 +280,27 @@ class _CanvasScreenState extends State<CanvasScreen>
     if (changed && mounted) setState(() {});
   }
 
+  void _syncHasPopup() {
+    void update() {
+      if (!mounted) return;
+      final open = _popupNavKey.currentState?.canPop() ?? false;
+      if (_hasPopup.value != open) _hasPopup.value = open;
+      if (!open &&
+          _activeTool != null &&
+          _activeTool != EditorTool.elements &&
+          _sheetInsetStack.isEmpty) {
+        setState(() => _activeTool = null);
+      }
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => update());
+    } else {
+      update();
+    }
+  }
+
   @override
   void dispose() {
     CanvasPopupMetrics.unregister(this);
@@ -260,6 +312,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     _pageSwipeDx.dispose();
     _sheetInsetAnim.dispose();
     _sheetInsetFraction.dispose();
+    _hasPopup.dispose();
     _elementsSheetController?.dispose();
     super.dispose();
   }
@@ -302,6 +355,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   ) async {
     final entry = _SheetInsetEntry(fraction);
     _sheetInsetStack.add(entry);
+    CanvasPopupMetrics.popAll();
     _animateSheetInset(fraction);
     try {
       return await show();
@@ -341,6 +395,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   /// deselect, which returns the tool row to the bottom bar.
   /// Clears selection (Done in the contextual bar) and closes the color strip.
   void _clearSelection() {
+    CanvasPopupMetrics.popAll();
     setState(() {
       _selectedIds.clear();
       _wholeGridId = null;
@@ -355,6 +410,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   /// Tap on empty space inside the artboard selects the whole canvas page
   /// (Canva-style), exposing page-level background and page actions.
   void _onArtboardTap() {
+    CanvasPopupMetrics.popAll();
     _closeElementsPanel();
     setState(() {
       _selectedIds.clear();
@@ -368,6 +424,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   }
 
   void _onCanvasBackgroundTap() {
+    CanvasPopupMetrics.popAll();
     _closeElementsPanel();
     _colorStripVisible = false;
     _strokeColorStripVisible = false;
@@ -649,6 +706,7 @@ class _CanvasScreenState extends State<CanvasScreen>
 
   Future<void> _handleTool(EditorTool tool) async {
     if (tool == EditorTool.elements) {
+      CanvasPopupMetrics.popAll();
       if (_activeTool == EditorTool.elements) {
         _closeElementsPanel();
       } else {
@@ -656,6 +714,12 @@ class _CanvasScreenState extends State<CanvasScreen>
       }
       return;
     }
+    if (_activeTool == tool && CanvasPopupMetrics.hasActivePopup) {
+      CanvasPopupMetrics.popAll();
+      setState(() => _activeTool = null);
+      return;
+    }
+    CanvasPopupMetrics.popAll();
     if (_activeTool == EditorTool.elements) {
       final opensModal =
           tool == EditorTool.templates ||
@@ -774,9 +838,18 @@ class _CanvasScreenState extends State<CanvasScreen>
     ];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF1F2F4),
-        resizeToAvoidBottomInset: false,
+      child: ValueListenableBuilder<bool>(
+        valueListenable: _hasPopup,
+        builder: (context, hasPopup, child) => PopScope(
+          canPop: !hasPopup,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _popupNavKey.currentState?.maybePop();
+          },
+          child: child!,
+        ),
+        child: Scaffold(
+          backgroundColor: const Color(0xFFF1F2F4),
+          resizeToAvoidBottomInset: false,
         body: Column(
           children: [
             // Full-bleed brand red gradient header matching the Canva editor layout.
@@ -922,6 +995,10 @@ class _CanvasScreenState extends State<CanvasScreen>
                                 CanvasPopupMetrics.register(
                                   this,
                                   outer.maxHeight * _elementsInitialExtent,
+                                  bottomBarHeight: math.max(
+                                    0.0,
+                                    constraints.maxHeight - outer.maxHeight,
+                                  ),
                                 );
                               }
                               final canvasLeft =
@@ -2002,6 +2079,30 @@ class _CanvasScreenState extends State<CanvasScreen>
                                         },
                                       ),
                                     ),
+                                  Positioned.fill(
+                                    key: const ValueKey('canvas-popup-host'),
+                                    child: ValueListenableBuilder<bool>(
+                                      valueListenable: _hasPopup,
+                                      builder: (context, hasPopup, child) =>
+                                          IgnorePointer(
+                                            ignoring: !hasPopup,
+                                            child: child,
+                                          ),
+                                      child: Navigator(
+                                        key: _popupNavKey,
+                                        observers: [_popupObserver],
+                                        onGenerateRoute: (_) =>
+                                            PageRouteBuilder<void>(
+                                              opaque: false,
+                                              transitionDuration: Duration.zero,
+                                              reverseTransitionDuration:
+                                                  Duration.zero,
+                                              pageBuilder: (_, _, _) =>
+                                                  const SizedBox.shrink(),
+                                            ),
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               );
                             },
@@ -2021,6 +2122,7 @@ class _CanvasScreenState extends State<CanvasScreen>
               ),
             ),
           ],
+        ),
         ),
       ),
     );

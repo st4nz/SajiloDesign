@@ -13,31 +13,67 @@ const double kCanvasPopupHandleHeight = 18;
 /// Top corner radius matching the Elements panel.
 const double kCanvasPopupTopRadius = 18;
 
-/// Tracks the live pixel height of the Elements panel inside `CanvasScreen`
-/// so every modal popup opened from the canvas matches its exact size.
+/// Tracks the live pixel height and stage navigator of `CanvasScreen` so every
+/// canvas popup opens docked above `EditorBottomBar` at the exact same height
+/// as the Elements panel.
 class CanvasPopupMetrics {
   CanvasPopupMetrics._();
 
   static Object? _owner;
   static double? _height;
+  static double _bottomBarHeight = 0;
+  static GlobalKey<NavigatorState>? _navigatorKey;
 
   /// Whether [owner] has already recorded an Elements panel height.
   static bool hasHeightFor(Object owner) =>
       identical(_owner, owner) && _height != null;
 
   /// Records the current Elements panel pixel height for [owner].
-  static void register(Object owner, double height) {
+  static void register(
+    Object owner,
+    double height, {
+    double? bottomBarHeight,
+  }) {
     _owner = owner;
     _height = height;
+    if (bottomBarHeight != null) _bottomBarHeight = bottomBarHeight;
   }
 
-  /// Clears the recorded height when [owner] is disposed.
+  /// Registers the nested stage [Navigator] key hosted above `EditorBottomBar`.
+  static void attachNavigator(Object owner, GlobalKey<NavigatorState> key) {
+    _owner = owner;
+    _navigatorKey = key;
+  }
+
+  /// Clears the recorded height and navigator when [owner] is disposed.
   static void unregister(Object owner) {
     if (identical(_owner, owner)) {
       _owner = null;
       _height = null;
+      _bottomBarHeight = 0;
+      _navigatorKey = null;
     }
   }
+
+  /// The mounted stage navigator above `EditorBottomBar`, if inside the editor.
+  static NavigatorState? get navigator {
+    final nav = _navigatorKey?.currentState;
+    return (nav != null && nav.mounted) ? nav : null;
+  }
+
+  /// Whether a canvas popup is currently open in the stage navigator.
+  static bool get hasActivePopup => navigator?.canPop() ?? false;
+
+  /// Dismisses all open popups in the stage navigator.
+  static void popAll() {
+    final nav = navigator;
+    if (nav != null && nav.canPop()) {
+      nav.popUntil((route) => route.isFirst);
+    }
+  }
+
+  /// Pixel height occupied by `EditorBottomBar` below the stage navigator.
+  static double get bottomBarHeight => _bottomBarHeight;
 
   /// Resolves the exact popup pixel height for the current viewport.
   ///
@@ -93,7 +129,9 @@ class CanvasPopupFrame extends StatelessWidget {
   }
 }
 
-/// Shows a `GlassModalSheet` sized identically to the Elements panel.
+/// Shows a canvas popup docked above `EditorBottomBar` matching the Elements
+/// panel size, look, and slide-up behavior. Falls back to `GlassModalSheet`
+/// outside `CanvasScreen` (e.g. standalone widget tests).
 Future<T?> showCanvasGlassPopup<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -102,6 +140,18 @@ Future<T?> showCanvasGlassPopup<T>({
   Color barrierColor = Colors.transparent,
   Color? expandedColor,
 }) {
+  final stageNav = CanvasPopupMetrics.navigator;
+  if (stageNav != null) {
+    return stageNav.push<T>(
+      _CanvasSheetRoute<T>(
+        builder: builder,
+        scrollable: scrollable,
+        dismissible: dismissible,
+        barrierColor: barrierColor,
+        backgroundColor: expandedColor ?? Colors.white,
+      ),
+    );
+  }
   return GlassModalSheet.show<T>(
     barrierColor: barrierColor,
     context: context,
@@ -122,8 +172,9 @@ Future<T?> showCanvasGlassPopup<T>({
   );
 }
 
-/// Shows a Material bottom sheet sized identically to the Elements panel,
-/// with the same `18px` drag handle and `18px` top corner radius.
+/// Shows a canvas popup docked above `EditorBottomBar` with the exact same
+/// height, `18px` drag handle, and `18px` top radius as the Elements panel.
+/// Falls back to a Material bottom sheet outside `CanvasScreen`.
 Future<T?> showCanvasModalPopup<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -131,6 +182,18 @@ Future<T?> showCanvasModalPopup<T>({
   Color barrierColor = Colors.transparent,
   Color backgroundColor = Colors.white,
 }) {
+  final stageNav = CanvasPopupMetrics.navigator;
+  if (stageNav != null) {
+    return stageNav.push<T>(
+      _CanvasSheetRoute<T>(
+        builder: builder,
+        scrollable: scrollable,
+        dismissible: true,
+        barrierColor: barrierColor,
+        backgroundColor: backgroundColor,
+      ),
+    );
+  }
   return showModalBottomSheet<T>(
     barrierColor: barrierColor,
     context: context,
@@ -185,4 +248,191 @@ Future<T?> showCanvasModalPopup<T>({
       );
     },
   );
+}
+
+/// Docked popup route pushed into the stage `Navigator` directly above
+/// `EditorBottomBar` so the bottom nav bar stays visible and interactive.
+class _CanvasSheetRoute<T> extends PopupRoute<T> {
+  _CanvasSheetRoute({
+    required this.builder,
+    required this.scrollable,
+    required this.dismissible,
+    required Color? barrierColor,
+    required this.backgroundColor,
+  }) : barrierColor = barrierColor ?? Colors.transparent;
+
+  final WidgetBuilder builder;
+  final bool scrollable;
+  final bool dismissible;
+  @override
+  final Color barrierColor;
+  final Color backgroundColor;
+
+  @override
+  bool get barrierDismissible => dismissible;
+
+  @override
+  String? get barrierLabel => 'Dismiss';
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 240);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 190);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: _DockedSheetShell(
+        backgroundColor: backgroundColor,
+        dismissible: dismissible,
+        scrollable: scrollable,
+        onDismiss: () {
+          if (isCurrent && navigator != null) {
+            navigator!.maybePop();
+          }
+        },
+        builder: builder,
+      ),
+    );
+  }
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curve = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(0, 1),
+        end: Offset.zero,
+      ).animate(curve),
+      child: child,
+    );
+  }
+}
+
+class _DockedSheetShell extends StatefulWidget {
+  const _DockedSheetShell({
+    required this.backgroundColor,
+    required this.dismissible,
+    required this.scrollable,
+    required this.onDismiss,
+    required this.builder,
+  });
+
+  final Color backgroundColor;
+  final bool dismissible;
+  final bool scrollable;
+  final VoidCallback onDismiss;
+  final WidgetBuilder builder;
+
+  @override
+  State<_DockedSheetShell> createState() => _DockedSheetShellState();
+}
+
+class _DockedSheetShellState extends State<_DockedSheetShell> {
+  double _dragOffset = 0;
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    if (!widget.dismissible) return;
+    final next = (_dragOffset + details.delta.dy).clamp(0.0, double.infinity);
+    if (next != _dragOffset) {
+      setState(() => _dragOffset = next);
+    }
+  }
+
+  void _onDragEnd(DragEndDetails details, double sheetHeight) {
+    if (!widget.dismissible) return;
+    final velocity = details.velocity.pixelsPerSecond.dy;
+    if (velocity > 450 || _dragOffset > sheetHeight * 0.28) {
+      widget.onDismiss();
+    } else if (_dragOffset != 0) {
+      setState(() => _dragOffset = 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final totalHeight = CanvasPopupMetrics.heightFor(context);
+    final keyboardInset = math.max(
+      0.0,
+      MediaQuery.viewInsetsOf(context).bottom -
+          CanvasPopupMetrics.bottomBarHeight,
+    );
+    final sheet = AnimatedContainer(
+      duration: _dragOffset == 0
+          ? const Duration(milliseconds: 160)
+          : Duration.zero,
+      curve: Curves.easeOutCubic,
+      transform: Matrix4.translationValues(0, _dragOffset, 0),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: widget.backgroundColor,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(kCanvasPopupTopRadius),
+          ),
+          border: Border(
+            top: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: CanvasPopupFrame(
+            scrollable: false,
+            child: Column(
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onVerticalDragUpdate: _onDragUpdate,
+                  onVerticalDragEnd: (d) => _onDragEnd(d, totalHeight),
+                  child: SizedBox(
+                    height: kCanvasPopupHandleHeight,
+                    width: double.infinity,
+                    child: Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.outlineVariant,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: true,
+                    child: widget.scrollable
+                        ? SingleChildScrollView(child: widget.builder(context))
+                        : widget.builder(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (keyboardInset <= 0) return sheet;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: sheet,
+    );
+  }
 }

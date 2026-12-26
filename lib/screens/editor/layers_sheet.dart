@@ -89,6 +89,7 @@ class _LayersSheetState extends State<LayersSheet> {
   Future<void> _rename(EditorElement e) async {
     final name = await showDialog<String>(
       barrierColor: Colors.transparent,
+      useRootNavigator: true,
       context: context,
       builder: (context) => _RenameDialog(initial: e.name ?? _labelFor(e)),
     );

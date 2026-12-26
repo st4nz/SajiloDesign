@@ -11,6 +11,7 @@ import 'package:design_maker/screens/editor/bar_action_icons.dart';
 import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/canvas_exporter.dart';
 import 'package:design_maker/services/draft_store.dart';
+import 'package:design_maker/widgets/canvas_popup.dart';
 import 'package:design_maker/widgets/download_complete_sheet.dart';
 import 'package:design_maker/widgets/editor_slider.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
@@ -948,8 +949,12 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('pos-width')), '321');
     await tester.ensureVisible(find.byKey(const ValueKey('pos-height')));
     await tester.enterText(find.byKey(const ValueKey('pos-height')), '123');
-    await tester.ensureVisible(find.byTooltip('Done').last);
-    await tester.tap(find.byTooltip('Done').last);
+    final sheetDone1 = find.descendant(
+      of: find.byType(CanvasPopupFrame),
+      matching: find.byTooltip('Done'),
+    );
+    await tester.ensureVisible(sheetDone1);
+    await tester.tap(sheetDone1);
     await tester.pumpAndSettle();
 
     final applied = (await DraftStore.load())
@@ -968,8 +973,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const ValueKey('pos-rotate')));
     await tester.enterText(find.byKey(const ValueKey('pos-rotate')), '90');
-    await tester.ensureVisible(find.byTooltip('Done').last);
-    await tester.tap(find.byTooltip('Done').last);
+    final sheetDone2 = find.descendant(
+      of: find.byType(CanvasPopupFrame),
+      matching: find.byTooltip('Done'),
+    );
+    await tester.ensureVisible(sheetDone2);
+    await tester.tap(sheetDone2);
     await tester.pumpAndSettle();
     final rotated = (await DraftStore.load())
         .firstWhere((d) => d.id == draftId)
@@ -1177,10 +1186,14 @@ void main() {
     await tester.ensureVisible(find.byType(TextField));
     await tester.enterText(find.byType(TextField), '#445566');
     await tester.pump();
-    // The selection bar's Done circle sits behind the sheet, so target the
-    // sheet's own Done button (the last match).
-    await tester.ensureVisible(find.byTooltip('Done').last);
-    await tester.tap(find.byTooltip('Done').last);
+    // Target the docked sheet's own Done button (the bottom bar's Done sits
+    // visibly below the stage popup).
+    final colorDone = find.descendant(
+      of: find.byType(CanvasPopupFrame),
+      matching: find.byTooltip('Done'),
+    );
+    await tester.ensureVisible(colorDone);
+    await tester.tap(colorDone);
     await tester.pumpAndSettle();
 
     final saved = (await DraftStore.load()).firstWhere((d) => d.id == draftId);
