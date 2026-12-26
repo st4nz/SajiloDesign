@@ -12,12 +12,13 @@ What I like, what I don't, and where the project is heading.
 - One slider design everywhere: label top-left, current value in a rounded
   box at the top-right, track underneath (optional +/- steppers beside the
   track). Reference: the Transparency sheet, implemented as `EditorSlider`.
-- Inside the canvas editor, every popup docks directly above a pure-white
-  `EditorBottomBar` (keeping the bottom bar visible and tappable just like
-  Elements), matches the exact resting height of the Elements panel
-  (`kCanvasPopupExtent = 0.48` of the editor stage height) — no taller, no
-  shorter — and scrolls internally when content exceeds it. Outside the
-  editor, sheets hug their content up to a max-height cap.
+- Inside the canvas editor, main menu popups (`Templates`, `Elements`, `Text`,
+  `Uploads`, main-bar `Layers`) dock directly above a pure-white
+  `EditorBottomBar` so the main bottom bar stays visible and tappable.
+  Contextual popups remain modal over the floating selection bar. Every canvas
+  popup (main and contextual) matches the exact Elements resting height
+  (`kCanvasPopupExtent = 0.48`) and scrolls internally. Outside the editor,
+  sheets hug their content up to a max-height cap.
 - Local-first, offline-first products.
 - Documentation that is short and true.
 - Canva-style rounded-square pastel preview strips for Home categories and Start designing quick sizes, with labels centered below.

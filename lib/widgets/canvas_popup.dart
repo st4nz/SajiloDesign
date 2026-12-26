@@ -129,18 +129,20 @@ class CanvasPopupFrame extends StatelessWidget {
   }
 }
 
-/// Shows a canvas popup docked above `EditorBottomBar` matching the Elements
-/// panel size, look, and slide-up behavior. Falls back to `GlassModalSheet`
-/// outside `CanvasScreen` (e.g. standalone widget tests).
+/// Shows a canvas popup sized identically to the Elements panel. When
+/// [docked] is `true` and inside `CanvasScreen`, opens inline above the main
+/// `EditorBottomBar` so the bottom nav bar stays visible and interactive.
+/// Contextual popups keep [docked] `false` and open as modal sheets.
 Future<T?> showCanvasGlassPopup<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool scrollable = true,
   bool dismissible = true,
+  bool docked = false,
   Color barrierColor = Colors.transparent,
   Color? expandedColor,
 }) {
-  final stageNav = CanvasPopupMetrics.navigator;
+  final stageNav = docked ? CanvasPopupMetrics.navigator : null;
   if (stageNav != null) {
     return stageNav.push<T>(
       _CanvasSheetRoute<T>(
@@ -172,17 +174,19 @@ Future<T?> showCanvasGlassPopup<T>({
   );
 }
 
-/// Shows a canvas popup docked above `EditorBottomBar` with the exact same
-/// height, `18px` drag handle, and `18px` top radius as the Elements panel.
-/// Falls back to a Material bottom sheet outside `CanvasScreen`.
+/// Shows a canvas popup with the exact same height, `18px` drag handle, and
+/// `18px` top radius as the Elements panel. When [docked] is `true` and inside
+/// `CanvasScreen`, opens inline above the main `EditorBottomBar`. Contextual
+/// popups keep [docked] `false` and open as modal bottom sheets.
 Future<T?> showCanvasModalPopup<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool scrollable = false,
+  bool docked = false,
   Color barrierColor = Colors.transparent,
   Color backgroundColor = Colors.white,
 }) {
-  final stageNav = CanvasPopupMetrics.navigator;
+  final stageNav = docked ? CanvasPopupMetrics.navigator : null;
   if (stageNav != null) {
     return stageNav.push<T>(
       _CanvasSheetRoute<T>(

@@ -6,6 +6,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
       _CanvasScreenState._sheetInsetTall,
       () => showCanvasModalPopup<void>(
         context: context,
+        docked: true,
         builder: (context) => TemplatesSheet(
           onApply: (t, keepExisting) =>
               _applyTemplate(t, keepExisting: keepExisting),

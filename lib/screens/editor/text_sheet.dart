@@ -31,11 +31,13 @@ class TextSheet extends StatefulWidget {
     required VoidCallback onAddSubheading,
     required VoidCallback onAddBodyText,
     required ValueChanged<String?> onAddWithFont,
+    bool docked = false,
   }) async {
     await FontStore.loadAll();
     if (!context.mounted) return;
     await showCanvasModalPopup<void>(
       context: context,
+      docked: docked,
       builder: (_) => TextSheet(
         onAddTextBox: onAddTextBox,
         onAddHeading: onAddHeading,

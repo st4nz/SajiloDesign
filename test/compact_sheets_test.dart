@@ -77,6 +77,41 @@ void main() {
     await tester.tap(find.text('Elements'));
     await tester.pumpAndSettle();
 
+    double popupHeight() =>
+        tester.getSize(find.byType(CanvasPopupFrame).last).height;
+
+    double popupBottom() =>
+        tester.getRect(find.byType(CanvasPopupFrame).last).bottom;
+
+    // Main menu popups (Templates, Text, Uploads, Layers) dock directly above
+    // the pure-white main bottom bar and swap cleanly when tapped.
+    await tester.tap(find.text('Templates'));
+    await tester.pumpAndSettle();
+    expect(popupHeight(), closeTo(expectedHeight, 1.0));
+    expect(popupBottom(), closeTo(bottomBarTop, 1.0));
+
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CanvasPopupFrame), findsOneWidget);
+    expect(popupHeight(), closeTo(expectedHeight, 1.0));
+    expect(popupBottom(), closeTo(bottomBarTop, 1.0));
+
+    final mainLayers = find.descendant(
+      of: find.byType(EditorBottomBar),
+      matching: find.text('Layers'),
+    );
+    await tester.ensureVisible(mainLayers);
+    await tester.tap(mainLayers);
+    await tester.pumpAndSettle();
+    expect(find.byType(CanvasPopupFrame), findsOneWidget);
+    expect(popupHeight(), closeTo(expectedHeight, 1.0));
+    expect(popupBottom(), closeTo(bottomBarTop, 1.0));
+
+    // Dismiss main menu popup by tapping Layers again.
+    await tester.tap(mainLayers);
+    await tester.pumpAndSettle();
+    expect(find.byType(CanvasPopupFrame), findsNothing);
+
     await tester.tap(find.byKey(const ValueKey('element-shp1')));
     await tester.pump(kDoubleTapTimeout);
     await tester.pumpAndSettle();
@@ -88,82 +123,44 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    double popupHeight() =>
-        tester.getSize(find.byType(CanvasPopupFrame).last).height;
+    // Contextual menu popups stay modal (covering the contextual bar) while
+    // matching the exact Elements panel height.
+    final screenBottom = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    final selectionBarTop = tester.getRect(find.byType(EditorBottomBar)).top;
 
-    double popupBottom() =>
-        tester.getRect(find.byType(CanvasPopupFrame).last).bottom;
-
-    // Selection bottom bar area also has a pure white background.
-    final selectionBg = tester.widget<ColoredBox>(
-      find.descendant(
-        of: find.byType(EditorBottomBar),
-        matching: find.byType(ColoredBox),
-      ).first,
-    );
-    expect(selectionBg.color, Colors.white);
-
-    // Popups open directly above the visible bottom bar and swap cleanly.
     await open('Transparency');
     expect(popupHeight(), closeTo(expectedHeight, 1.0));
-    expect(
-      popupBottom(),
-      closeTo(tester.getRect(find.byType(EditorBottomBar)).top, 1.0),
-    );
-    // Tap directly on another bottom-bar action while Transparency is open:
-    // proves the bottom bar remains visible and interactive (no modal barrier).
+    expect(popupBottom(), greaterThan(selectionBarTop));
+    await tester.tapAt(const Offset(50, 80));
+    await tester.pumpAndSettle();
+
     await open('Style');
-    expect(find.byType(CanvasPopupFrame), findsOneWidget);
     expect(popupHeight(), closeTo(expectedHeight, 1.0));
-    expect(
-      popupBottom(),
-      closeTo(tester.getRect(find.byType(EditorBottomBar)).top, 1.0),
-    );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CanvasPopupFrame),
-        matching: find.byTooltip('Done'),
-      ),
-    );
+    expect(popupBottom(), greaterThan(selectionBarTop));
+    await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
     await open('Corners');
     expect(popupHeight(), closeTo(expectedHeight, 1.0));
-    expect(
-      popupBottom(),
-      closeTo(tester.getRect(find.byType(EditorBottomBar)).top, 1.0),
-    );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CanvasPopupFrame),
-        matching: find.byTooltip('Done'),
-      ),
-    );
+    expect(popupBottom(), greaterThan(selectionBarTop));
+    await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
     await open('Nudge');
     expect(popupHeight(), closeTo(expectedHeight, 1.0));
-    expect(
-      popupBottom(),
-      closeTo(tester.getRect(find.byType(EditorBottomBar)).top, 1.0),
-    );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CanvasPopupFrame),
-        matching: find.byTooltip('Done'),
-      ),
-    );
+    expect(popupBottom(), greaterThan(selectionBarTop));
+    await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
 
-    // Layers uses showCanvasModalPopup (same exact height, 18px handle).
+    // Contextual Layers opens as a modal at the same exact Elements height.
     await open('Layers');
     final layersHeight = tester
         .getRect(find.byType(LayersSheet).last)
         .height;
     expect(layersHeight + kCanvasPopupHandleHeight, closeTo(expectedHeight, 1.0));
     expect(
-      popupBottom(),
-      closeTo(tester.getRect(find.byType(EditorBottomBar)).top, 1.0),
+      tester.getRect(find.byType(LayersSheet).last).bottom,
+      closeTo(screenBottom, 1.0),
     );
   });
 }

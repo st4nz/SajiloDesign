@@ -6,6 +6,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
       _CanvasScreenState._sheetInsetMedium,
       () => TextSheet.show(
         context,
+        docked: true,
         onAddTextBox: _addText,
         onAddHeading: () => _addStyledText(
           text: 'Add a heading',
@@ -341,12 +342,13 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
     );
   }
 
-  void _showLayersSheet() {
+  void _showLayersSheet({bool docked = false}) {
     unawaited(
       _withSheetCanvasInset(
         _CanvasScreenState._sheetInsetTall,
         () => showCanvasModalPopup<void>(
           context: context,
+          docked: docked,
           builder: (context) => LayersSheet(
             elements: () => _elements,
             selectedIds: _selectedIds,
@@ -452,6 +454,7 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
       _CanvasScreenState._sheetInsetTall,
       () => showCanvasModalPopup<void>(
         context: context,
+        docked: true,
         builder: (context) => UploadsSheet(
           uploads: _uploads,
           onAdd: _addImagePath,

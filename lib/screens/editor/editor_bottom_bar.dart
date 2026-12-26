@@ -39,9 +39,10 @@ class EditorBarAction {
   final bool highlight;
 }
 
-/// Solid flat pure-white bottom toolbar for the canvas editor (no heavy
-/// refraction shaders). Shows the tool row by default, or the element-specific
-/// [actions] while a canvas element is selected (Canva-style).
+/// Solid flat bottom toolbar for the canvas editor (no heavy refraction
+/// shaders). The main tool row uses a pure-white surface; while a canvas
+/// element is selected, renders the floating contextual [actions] pill over
+/// the `#F1F2F4` stage (Canva-style).
 class EditorBottomBar extends StatelessWidget {
   const EditorBottomBar({
     super.key,
@@ -118,11 +119,9 @@ class _SelectionBar extends StatelessWidget {
     final inlineActions = highlighted != null
         ? rowActions
         : rowActions.sublist(0, rowActions.length - 1);
-    return ColoredBox(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 18),
-        child: Stack(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 18),
+      child: Stack(
         children: [
           Container(
             decoration: BoxDecoration(
@@ -191,7 +190,6 @@ class _SelectionBar extends StatelessWidget {
           ),
         ],
       ),
-    ),
     );
   }
 }

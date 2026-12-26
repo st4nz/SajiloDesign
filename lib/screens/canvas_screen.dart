@@ -758,7 +758,7 @@ class _CanvasScreenState extends State<CanvasScreen>
         await _showUploadsSheet();
         break;
       case EditorTool.layers:
-        _showLayersSheet();
+        _showLayersSheet(docked: true);
         break;
     }
   }
