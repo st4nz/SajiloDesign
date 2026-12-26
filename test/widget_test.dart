@@ -948,8 +948,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('pos-width')), '321');
     await tester.ensureVisible(find.byKey(const ValueKey('pos-height')));
     await tester.enterText(find.byKey(const ValueKey('pos-height')), '123');
-    await tester.ensureVisible(find.byTooltip('Done').last);
-    await tester.tap(find.byTooltip('Done').last);
+    Navigator.of(tester.element(find.byKey(const ValueKey('pos-tab-2')))).pop();
     await tester.pumpAndSettle();
 
     final applied = (await DraftStore.load())
@@ -968,8 +967,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const ValueKey('pos-rotate')));
     await tester.enterText(find.byKey(const ValueKey('pos-rotate')), '90');
-    await tester.ensureVisible(find.byTooltip('Done').last);
-    await tester.tap(find.byTooltip('Done').last);
+    Navigator.of(tester.element(find.byKey(const ValueKey('pos-tab-2')))).pop();
     await tester.pumpAndSettle();
     final rotated = (await DraftStore.load())
         .firstWhere((d) => d.id == draftId)

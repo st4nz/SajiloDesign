@@ -1,7 +1,9 @@
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
+import 'package:design_maker/screens/editor/position_sheet.dart';
 import 'package:design_maker/services/draft_store.dart';
+import 'package:design_maker/widgets/canvas_popup.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,8 +78,19 @@ void main() {
     final (back, front) = await pumpCanvas(tester);
     await openPosition(tester);
 
-    // Reference header + the three tabs.
+    // Reference header + the three tabs, no Done tick, fitted to content.
     expect(find.text('Position'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(PositionSheet),
+        matching: find.byTooltip('Done'),
+      ),
+      findsNothing,
+    );
+    final sheetHeight = tester.getSize(find.byType(PositionSheet)).height;
+    final viewHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(sheetHeight, lessThan(viewHeight * kCanvasPopupExtent));
     for (final tab in ['Arrange', 'Align', 'Advanced']) {
       expect(find.text(tab), findsOneWidget);
     }
@@ -132,8 +145,7 @@ void main() {
     }
     await tester.ensureVisible(find.byType(TextField).first);
     await tester.enterText(find.byType(TextField).first, '240');
-    await tester.ensureVisible(find.byTooltip('Done').last);
-    await tester.tap(find.byTooltip('Done').last);
+    Navigator.of(tester.element(find.byKey(const ValueKey('pos-tab-2')))).pop();
     await tester.pumpAndSettle();
     expect(back.width, 240);
     expect(tester.takeException(), isNull);
@@ -158,8 +170,7 @@ void main() {
     final fields = find.byType(TextField);
     await tester.ensureVisible(fields.at(0));
     await tester.enterText(fields.at(0), '400');
-    await tester.ensureVisible(find.byTooltip('Done').last);
-    await tester.tap(find.byTooltip('Done').last);
+    Navigator.of(tester.element(find.byKey(const ValueKey('pos-tab-2')))).pop();
     await tester.pumpAndSettle();
 
     expect(back.width, 400);
@@ -199,8 +210,7 @@ void main() {
     await tester.enterText(fields.at(2), '250');
     await tester.ensureVisible(fields.at(3));
     await tester.enterText(fields.at(3), '150');
-    await tester.ensureVisible(find.byTooltip('Done').last);
-    await tester.tap(find.byTooltip('Done').last);
+    Navigator.of(tester.element(find.byKey(const ValueKey('pos-tab-2')))).pop();
     await tester.pumpAndSettle();
 
     final saved = (await DraftStore.load()).single;

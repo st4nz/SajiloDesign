@@ -2,14 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
-import '../../widgets/canvas_popup.dart';
 
-/// Reference Position panel: title + checkmark, then three tabs —
-/// Arrange (layer order), Align (canvas alignment), and Advanced
-/// (width/height/ratio/x/y/rotate fields).
+/// Position panel: centered title, three tabs — Arrange (layer order), Align
+/// (canvas alignment), and Advanced (width/height/ratio/x/y/rotate fields).
 class PositionSheet extends StatefulWidget {
   const PositionSheet({
     super.key,
@@ -43,18 +42,28 @@ class PositionSheet extends StatefulWidget {
     required VoidCallback onToFront,
     required VoidCallback onToBack,
   }) {
-    return showCanvasGlassPopup<void>(
+    return GlassModalSheet.show<void>(
       context: context,
-      scrollable: true,
-      builder: (_) => PositionSheet(
-        element: element,
-        designWidth: designWidth,
-        designHeight: designHeight,
-        mutate: mutate,
-        onForward: onForward,
-        onBackward: onBackward,
-        onToFront: onToFront,
-        onToBack: onToBack,
+      barrierColor: Colors.transparent,
+      dismissible: true,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: PositionSheet(
+            element: element,
+            designWidth: designWidth,
+            designHeight: designHeight,
+            mutate: mutate,
+            onForward: onForward,
+            onBackward: onBackward,
+            onToFront: onToFront,
+            onToBack: onToBack,
+          ),
+        ),
       ),
     );
   }
@@ -479,32 +488,17 @@ class _PositionSheetState extends State<PositionSheet> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  const SizedBox(width: 44),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        'Position',
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Done',
-                    onPressed: () {
-                      if (_tab == 2) _applyFields();
-                      Navigator.of(context).pop();
-                    },
-                    icon: const Icon(LucideIcons.check),
-                  ),
-                ],
+              Center(
+                child: Text(
+                  'Position',
+                  style: theme.textTheme.titleLarge,
+                ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 12),
               switch (_tab) {
                 0 => _buildArrange(),
                 1 => _buildAlign(),
