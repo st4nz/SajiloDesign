@@ -1,4 +1,6 @@
 import 'package:design_maker/services/bg_removal_service.dart';
+import 'package:design_maker/widgets/image_tools/bg_removal_overlay.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
@@ -52,5 +54,39 @@ void main() {
     expect(out.getPixel(0, 0).a, greaterThan(220));
     expect(out.getPixel(3, 0).a, lessThan(35));
     expect(out.getPixel(0, 0).r, 200);
+  });
+
+  testWidgets('BgRemovalOverlay transitions cleanly from scan to Done reveal', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 240,
+            height: 240,
+            child: BgRemovalOverlay(revealing: false),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Removing background'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 240,
+            height: 240,
+            child: BgRemovalOverlay(revealing: true),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Done'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 600));
   });
 }

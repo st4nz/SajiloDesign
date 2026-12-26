@@ -39,6 +39,7 @@ class ElementView extends StatefulWidget {
     this.origin = Offset.zero,
     this.getZoomScale = _defaultZoomScale,
     this.removingBg = false,
+    this.revealingBg = false,
     this.editToken = 0,
   });
 
@@ -75,6 +76,9 @@ class ElementView extends StatefulWidget {
 
   /// Shows the animated scanning overlay while background removal runs.
   final bool removingBg;
+
+  /// Plays the one-shot reveal sweep right after the cut-out swaps in.
+  final bool revealingBg;
 
   /// Incremented by the editor to trigger inline text editing from the bar.
   final int editToken;
@@ -463,13 +467,14 @@ class ElementViewState extends State<ElementView> {
                         ),
                       ),
                     ),
-                    if (widget.removingBg && e.type == ElementType.image)
+                    if ((widget.removingBg || widget.revealingBg) &&
+                        e.type == ElementType.image)
                       Positioned(
                         left: _pad,
                         top: _pad,
                         width: w,
                         height: h,
-                        child: const BgRemovalOverlay(),
+                        child: BgRemovalOverlay(revealing: widget.revealingBg),
                       ),
                     if (widget.cropping && e.type == ElementType.image)
                       ..._cropOverlay(e, w, h),

@@ -168,6 +168,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   bool _quickDownloading = false;
   bool _exportTransparent = false;
   bool _removingBg = false;
+  bool _removingBgRevealing = false;
   String? _removingBgId;
   int _editTextToken = 0;
   String? _editTextId;
@@ -1627,6 +1628,9 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       cropping: _cropId == e.id,
                                                       removingBg:
                                                           _removingBg &&
+                                                          _removingBgId == e.id,
+                                                      revealingBg:
+                                                          _removingBgRevealing &&
                                                           _removingBgId == e.id,
                                                       editToken:
                                                           _editTextId == e.id

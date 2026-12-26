@@ -248,19 +248,36 @@ extension _CanvasActionsExt on _CanvasScreenState {
   Future<void> _removeBackground(EditorElement el) async {
     final path = el.imagePath;
     if (path == null || path.isEmpty || _removingBg) return;
+    const minScanDuration = Duration(milliseconds: 1800);
+    const revealDuration = Duration(milliseconds: 850);
+    final started = DateTime.now();
     _applyState(() {
       _removingBg = true;
+      _removingBgRevealing = false;
       _removingBgId = el.id;
     });
     try {
       final resultPath = await BgRemovalService.removeBackground(path);
+      final elapsed = DateTime.now().difference(started);
+      if (elapsed < minScanDuration) {
+        await Future<void>.delayed(minScanDuration - elapsed);
+      }
       if (!mounted) return;
       _mutate(() {
         el.imagePath = resultPath;
+        _removingBgRevealing = true;
       });
-      await _loadUploads();
+      await Future.wait<void>([
+        _loadUploads(),
+        Future<void>.delayed(revealDuration),
+      ]);
     } on BgRemovalException catch (e) {
       if (!mounted) return;
+      _applyState(() {
+        _removingBg = false;
+        _removingBgRevealing = false;
+        _removingBgId = null;
+      });
       await GlassDialog.show<void>(
         context: context,
         title: 'Background removal failed',
@@ -277,6 +294,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
       if (mounted) {
         _applyState(() {
           _removingBg = false;
+          _removingBgRevealing = false;
           _removingBgId = null;
         });
       }
