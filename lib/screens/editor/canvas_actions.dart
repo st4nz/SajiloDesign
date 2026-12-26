@@ -121,7 +121,6 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
-      _effectsStripVisible = false;
       _inlineSlider = null;
       _wholeGridId = cells.isEmpty ? null : gridId;
       _selectedIds
@@ -169,7 +168,6 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
-      _effectsStripVisible = false;
       _inlineSlider = null;
       _wholeGridId = gridId;
       _selectedIds
@@ -369,7 +367,6 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
-      _effectsStripVisible = false;
       _inlineSlider = null;
     });
     unawaited(_syncPhotoColors());
@@ -480,7 +477,6 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _colorStripVisible = true;
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
-      _effectsStripVisible = false;
       _inlineSlider = null;
     });
   }
@@ -491,7 +487,6 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _strokeColorStripVisible = true;
       _colorStripVisible = false;
       _fontStripVisible = false;
-      _effectsStripVisible = false;
       _inlineSlider = null;
     });
   }
@@ -505,7 +500,6 @@ extension _CanvasActionsExt on _CanvasScreenState {
       if (next) {
         _colorStripVisible = false;
         _strokeColorStripVisible = false;
-        _effectsStripVisible = false;
         _inlineSlider = null;
       }
     });
@@ -518,21 +512,6 @@ extension _CanvasActionsExt on _CanvasScreenState {
     }
   }
 
-  /// Same floating strip flow for text Effects: active effect ring, horizontal
-  /// list, and up arrow opening the full effects sheet.
-  void _toggleEffectsStrip() {
-    final next = !_effectsStripVisible;
-    _applyState(() {
-      _effectsStripVisible = next;
-      if (next) {
-        _colorStripVisible = false;
-        _strokeColorStripVisible = false;
-        _fontStripVisible = false;
-        _inlineSlider = null;
-      }
-    });
-  }
-
   /// Toggles a floating inline slider panel directly above the selection bar,
   /// closing any other inline strip or slider panel.
   void _toggleInlineSlider(_InlineSliderPanel panel) {
@@ -543,7 +522,6 @@ extension _CanvasActionsExt on _CanvasScreenState {
         _colorStripVisible = false;
         _strokeColorStripVisible = false;
         _fontStripVisible = false;
-        _effectsStripVisible = false;
       }
     });
   }

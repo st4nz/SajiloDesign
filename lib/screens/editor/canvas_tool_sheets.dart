@@ -37,7 +37,6 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
   void _editText(EditorElement el) {
     _applyState(() {
       _fontStripVisible = false;
-      _effectsStripVisible = false;
       _colorStripVisible = false;
       _strokeColorStripVisible = false;
       _inlineSlider = null;
