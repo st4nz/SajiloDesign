@@ -62,7 +62,6 @@ import 'editor/selection_more_sheet.dart';
 import 'editor/templates_sheet.dart';
 import 'editor/text_context_sheets.dart';
 import 'editor/text_sheet.dart';
-import 'editor/transparency_sheet.dart';
 import 'editor/uploads_sheet.dart';
 
 part 'editor/canvas_actions.dart';

@@ -262,6 +262,33 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
             },
           ),
         ];
+      case _InlineSliderPanel.transparency:
+        final el = _selected;
+        if (_selectedIds.length != 1 || el == null) return null;
+        double opacityFor(int t) => (1 - t.clamp(0, 100) / 100).clamp(0.0, 1.0);
+        final pct = ((1 - el.opacity.clamp(0.0, 1.0)) * 100).round();
+        return [
+          InlineSliderSpec(
+            label: 'Transparency',
+            value: pct.toDouble(),
+            min: 0,
+            max: 100,
+            divisions: 100,
+            valueText: '$pct%',
+            sliderKey: const ValueKey('transparency-slider'),
+            decreaseTooltip: 'Less transparent',
+            increaseTooltip: 'More transparent',
+            onStep: (delta) => _mutate(
+              () => el.opacity = opacityFor(pct + delta),
+            ),
+            onChangeStart: (_) => _startGesture(),
+            onChanged: (v) {
+              el.opacity = opacityFor(v.round());
+              _updateElementLive(el);
+            },
+            onChangeEnd: (_) => _endGesture(),
+          ),
+        ];
       case null:
         return null;
     }

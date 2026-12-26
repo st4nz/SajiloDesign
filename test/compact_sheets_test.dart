@@ -130,11 +130,17 @@ void main() {
     final screenBottom = tester.view.physicalSize.height / tester.view.devicePixelRatio;
     final selectionBarTop = tester.getRect(find.byType(EditorBottomBar)).top;
 
+    // Transparency has only one slider (no blend mode), so it opens inline.
     await open('Transparency');
-    expect(popupHeight(), closeTo(expectedHeight, 1.0));
-    expect(popupBottom(), greaterThan(selectionBarTop));
-    await tester.tapAt(const Offset(50, 80));
-    await tester.pumpAndSettle();
+    final transparencyPanel = find.byKey(const ValueKey('inline-slider-panel'));
+    expect(transparencyPanel, findsOneWidget);
+    expect(
+      tester.getRect(transparencyPanel).bottom,
+      lessThanOrEqualTo(selectionBarTop),
+    );
+    expect(find.text('Blend mode'), findsNothing);
+    await open('Transparency');
+    expect(transparencyPanel, findsNothing);
 
     await open('Style');
     expect(popupHeight(), closeTo(expectedHeight, 1.0));

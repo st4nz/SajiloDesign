@@ -2,7 +2,7 @@ part of '../canvas_screen.dart';
 
 /// Contextual tabs that expose only one or two sliders, rendered inline as a
 /// floating pill card directly above the selection bar.
-enum _InlineSliderPanel { fontSize, corners, gridSpacing }
+enum _InlineSliderPanel { fontSize, corners, gridSpacing, transparency }
 
 /// One action a selection offers; the bar and the 'More' sheet each render a
 /// filtered subset, so availability is decided in one place.
@@ -442,7 +442,8 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             icon: LucideIcons.droplet,
             label: 'Transparency',
             glyph: const TransparencyGlyph(),
-            onTap: () => _showTransparencySheet(el!),
+            active: _inlineSlider == _InlineSliderPanel.transparency,
+            onTap: _showTransparencySheet,
           ),
           _SelKind.position => EditorBarAction(
             icon: LucideIcons.layoutPanelTop,
@@ -485,20 +486,10 @@ extension _CanvasSelectionExt on _CanvasScreenState {
     ];
   }
 
-  /// Canva-style transparency sheet for the selected element. The scale runs
-  /// 0 (opaque) to 100 (invisible) with minus/plus steppers either side.
-  Future<void> _showTransparencySheet(EditorElement el) =>
-      _withSheetCanvasInset(
-        _CanvasScreenState._sheetInsetCompact,
-        () => showTransparencySheet(
-          context,
-          element: el,
-          mutate: _mutate,
-          liveUpdate: _updateElementLive,
-          startGesture: _startGesture,
-          endGesture: _endGesture,
-        ),
-      );
+  /// Toggles the floating transparency slider panel directly above the
+  /// selection bar (0 opaque to 100 invisible).
+  void _showTransparencySheet() =>
+      _toggleInlineSlider(_InlineSliderPanel.transparency);
 
   /// 'More' sheet from the selection pill: a labeled action grid.
   Future<void> _showSelectionMoreSheet() {
