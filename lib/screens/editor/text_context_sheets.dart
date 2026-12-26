@@ -938,7 +938,7 @@ Future<void> showTextAdvancedSheet(
   );
 }
 
-const _textEffectOptions = <(String id, String label)>[
+const textEffectOptions = <(String id, String label)>[
   ('none', 'None'),
   ('drop', 'Drop'),
   ('glow', 'Glow'),
@@ -951,6 +951,14 @@ const _textEffectOptions = <(String id, String label)>[
   ('curve', 'Curve'),
   ('glitch', 'Glitch'),
 ];
+
+/// Resolves a readable display label for an element's current [textEffect].
+String textEffectLabelFor(String id) {
+  for (final opt in textEffectOptions) {
+    if (opt.$1 == id) return opt.$2;
+  }
+  return 'None';
+}
 
 void applyTextEffectPreset(EditorElement e, String id) {
   e.textEffect = id;
@@ -1064,7 +1072,7 @@ Future<void> showTextEffectsSheet(
                       spacing: 8,
                       runSpacing: 10,
                       children: [
-                        for (final opt in _textEffectOptions)
+                        for (final opt in textEffectOptions)
                           _EffectTile(
                             id: opt.$1,
                             label: opt.$2,

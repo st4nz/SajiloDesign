@@ -210,36 +210,50 @@ void main() {
     expect(saved.elements.single.textVerticalAlign, 'bottom');
   });
 
-  testWidgets('Effects offers all 11 presets and shows Curve slider', (
-    tester,
-  ) async {
-    await pumpWithSelectedText(tester, 'tc_fx');
-    await openBarAction(tester, 'Effects');
+  testWidgets(
+    'Effects strip scrolls horizontally and up arrow opens all 11 presets',
+    (tester) async {
+      await pumpWithSelectedText(tester, 'tc_fx');
+      await openBarAction(tester, 'Effects');
 
-    for (final name in const [
-      'None',
-      'Drop',
-      'Glow',
-      'Echo',
-      'Outline',
-      'Background',
-      'Splice',
-      'Hollow',
-      'Neon',
-      'Curve',
-      'Glitch',
-    ]) {
-      expect(find.text(name), findsOneWidget, reason: name);
-    }
+      final strip = find.byKey(const ValueKey('effect-swatch-strip'));
+      expect(strip, findsOneWidget);
+      final barTop = tester.getRect(find.byType(EditorBottomBar)).top;
+      expect(tester.getRect(strip).bottom, lessThanOrEqualTo(barTop));
+      expect(find.byTooltip('More effects'), findsOneWidget);
 
-    await tester.tap(find.text('Curve'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('text-curve-slider')), findsOneWidget);
+      await tester.tap(find.descendant(of: strip, matching: find.text('Drop')));
+      await tester.pumpAndSettle();
+      var saved = (await DraftStore.load()).firstWhere((d) => d.id == 'tc_fx');
+      expect(saved.elements.single.textEffect, 'drop');
 
-    await tester.tap(find.text('Glitch'));
-    await tester.pumpAndSettle();
-    final saved = (await DraftStore.load()).firstWhere((d) => d.id == 'tc_fx');
-    expect(saved.elements.single.textEffect, 'glitch');
-    expect(saved.elements.single.copy().textEffect, 'glitch');
-  });
+      await tester.tap(find.byTooltip('More effects'));
+      await tester.pumpAndSettle();
+      for (final name in const [
+        'None',
+        'Drop',
+        'Glow',
+        'Echo',
+        'Outline',
+        'Background',
+        'Splice',
+        'Hollow',
+        'Neon',
+        'Curve',
+        'Glitch',
+      ]) {
+        expect(find.text(name), findsOneWidget, reason: name);
+      }
+
+      await tester.tap(find.text('Curve'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('text-curve-slider')), findsOneWidget);
+
+      await tester.tap(find.text('Glitch'));
+      await tester.pumpAndSettle();
+      saved = (await DraftStore.load()).firstWhere((d) => d.id == 'tc_fx');
+      expect(saved.elements.single.textEffect, 'glitch');
+      expect(saved.elements.single.copy().textEffect, 'glitch');
+    },
+  );
 }

@@ -359,7 +359,8 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           _SelKind.textEffects => EditorBarAction(
             icon: LucideIcons.sparkles,
             label: 'Effects',
-            onTap: () => _openTextEffectsSheet(el!),
+            active: _effectsStripVisible,
+            onTap: _toggleEffectsStrip,
           ),
           _SelKind.replace => EditorBarAction(
             icon: LucideIcons.images,
@@ -584,7 +585,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               label: 'Effects',
               onTap: () {
                 close();
-                _openTextEffectsSheet(el!);
+                _toggleEffectsStrip();
               },
             ),
             _SelKind.replace => MoreAction(

@@ -47,6 +47,7 @@ extension _CanvasPagesExt on _CanvasScreenState {
     _colorStripVisible = false;
     _strokeColorStripVisible = false;
     _fontStripVisible = false;
+    _effectsStripVisible = false;
     _inlineSlider = null;
     _guides = const [];
     _zoom.value = Matrix4.identity();
