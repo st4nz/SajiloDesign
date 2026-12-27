@@ -93,6 +93,8 @@ class SvgExporter {
           _writeText(body, e);
         case ElementType.image:
           _writeImage(body, e);
+        case ElementType.chart:
+          _writeChart(body, e);
       }
       body.writeln('</g>');
     }
@@ -281,6 +283,86 @@ class SvgExporter {
       );
     } catch (_) {
       // Skip unreadable files so vector export still succeeds.
+    }
+  }
+
+  static void _writeChart(StringBuffer body, EditorElement e) {
+    final items = (e.chartData == null || e.chartData!.isEmpty)
+        ? defaultChartData
+        : e.chartData!;
+    if (e.chartType == ChartType.pie) {
+      final total = items.fold<double>(0.0, (s, d) => s + d.value.abs());
+      final safeTotal = total <= 0 ? 1.0 : total;
+      final radius = math.min(e.width, e.height) * 0.42;
+      final cx = e.x + radius + e.width * 0.04;
+      final cy = e.y + e.height / 2;
+      var angle = -math.pi / 2;
+      for (final d in items) {
+        final sweep = (d.value.abs() / safeTotal) * math.pi * 2;
+        final largeArc = sweep > math.pi ? 1 : 0;
+        final x1 = cx + math.cos(angle) * radius;
+        final y1 = cy + math.sin(angle) * radius;
+        final x2 = cx + math.cos(angle + sweep) * radius;
+        final y2 = cy + math.sin(angle + sweep) * radius;
+        body.writeln(
+          '<path d="M ${_fmt(cx)} ${_fmt(cy)} L ${_fmt(x1)} ${_fmt(y1)} '
+          'A ${_fmt(radius)} ${_fmt(radius)} 0 $largeArc 1 ${_fmt(x2)} ${_fmt(y2)} Z" '
+          'fill="${_hex(d.color)}"/>',
+        );
+        angle += sweep;
+      }
+      return;
+    }
+
+    final maxVal = items
+        .map((d) => d.value.abs())
+        .fold<double>(1.0, math.max);
+    if (e.chartType == ChartType.horizontalBar) {
+      final rowH = e.height / items.length;
+      final barH = math.max(4.0, rowH * 0.56);
+      final labelW = e.chartShowLabels ? e.width * 0.24 : 4.0;
+      final areaW = math.max(12.0, e.width - labelW - 24);
+      for (var i = 0; i < items.length; i++) {
+        final d = items[i];
+        final cy = e.y + rowH * i + rowH / 2;
+        final bw = math.max(3.0, areaW * (d.value.abs() / maxVal));
+        if (e.chartShowLabels) {
+          body.writeln(
+            '<text x="${_fmt(e.x + labelW - 6)}" y="${_fmt(cy + 4)}" '
+            'text-anchor="end" font-family="sans-serif" font-size="14" '
+            'fill="${_hex(e.color)}">${_esc(d.label)}</text>',
+          );
+        }
+        body.writeln(
+          '<rect x="${_fmt(e.x + labelW)}" y="${_fmt(cy - barH / 2)}" '
+          'width="${_fmt(bw)}" height="${_fmt(barH)}" rx="4" '
+          'fill="${_hex(d.color)}"/>',
+        );
+      }
+      return;
+    }
+
+    final slotW = e.width / items.length;
+    final barW = slotW * 0.62;
+    final bottomPad = e.chartShowLabels ? 28.0 : 8.0;
+    final topPad = e.chartShowValues ? 22.0 : 8.0;
+    final chartH = math.max(10.0, e.height - topPad - bottomPad);
+    for (var i = 0; i < items.length; i++) {
+      final d = items[i];
+      final cx = e.x + slotW * i + slotW / 2;
+      final bh = math.max(2.0, chartH * (d.value.abs() / maxVal));
+      body.writeln(
+        '<rect x="${_fmt(cx - barW / 2)}" y="${_fmt(e.y + topPad + chartH - bh)}" '
+        'width="${_fmt(barW)}" height="${_fmt(bh)}" rx="4" '
+        'fill="${_hex(d.color)}"/>',
+      );
+      if (e.chartShowLabels) {
+        body.writeln(
+          '<text x="${_fmt(cx)}" y="${_fmt(e.y + topPad + chartH + 18)}" '
+          'text-anchor="middle" font-family="sans-serif" font-size="14" '
+          'fill="${_hex(e.color)}">${_esc(d.label)}</text>',
+        );
+      }
     }
   }
 }

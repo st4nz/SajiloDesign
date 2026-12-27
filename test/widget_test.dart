@@ -92,12 +92,20 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
+    expect(find.text('Brand kit'), findsOneWidget);
     expect(find.text('My fonts'), findsOneWidget);
     expect(find.text('My uploads'), findsOneWidget);
     expect(find.text('Trash'), findsOneWidget);
     expect(find.text('Help & feedback'), findsOneWidget);
     expect(find.text('Privacy policy'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text('About'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('About'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('About'));
     await tester.pumpAndSettle();
     expect(find.text('Check for updates'), findsOneWidget);
@@ -599,6 +607,7 @@ void main() {
       expect(find.text('Presets'), findsOneWidget);
       expect(find.text('Digital'), findsOneWidget);
       expect(find.text('Print'), findsOneWidget);
+      expect(find.text('Crop marks & bleed'), findsOneWidget);
       expect(find.text('Compress PDF'), findsOneWidget);
       expect(
         find.byIcon(LucideIcons.fileText),
@@ -610,7 +619,9 @@ void main() {
       await tester.tap(find.text('Print'));
       await tester.pumpAndSettle();
       expect(find.text('2× · 95%'), findsOneWidget);
-      await tester.tap(find.byType(Switch).first);
+      await tester.ensureVisible(find.byType(Switch).at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Switch).at(1));
       await tester.pumpAndSettle();
       expect(find.text('1× · 45%'), findsOneWidget);
     },

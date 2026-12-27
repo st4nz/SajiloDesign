@@ -15,6 +15,7 @@ enum _InlineSliderPanel {
 /// filtered subset, so availability is decided in one place.
 enum _SelKind {
   editText,
+  editChart,
   color,
   stroke,
   font,
@@ -150,6 +151,22 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         _SelKind.done,
       ];
     }
+    if (el.type == ElementType.chart) {
+      return const [
+        _SelKind.editChart,
+        _SelKind.color,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.position,
+        _SelKind.nudge,
+        _SelKind.lockSize,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
     if (el.type == ElementType.text) {
       return const [
         _SelKind.editText,
@@ -195,6 +212,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
   /// Kinds the contextual bottom bar shows; the rest live in the 'More' sheet.
   static const _barKinds = {
     _SelKind.editText,
+    _SelKind.editChart,
     _SelKind.color,
     _SelKind.stroke,
     _SelKind.font,
@@ -229,6 +247,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
 
   static const _sheetKinds = {
     _SelKind.editText,
+    _SelKind.editChart,
     _SelKind.color,
     _SelKind.font,
     _SelKind.fontSize,
@@ -382,6 +401,11 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             icon: LucideIcons.sparkles,
             label: 'Effects',
             onTap: () => _openTextEffectsSheet(el!),
+          ),
+          _SelKind.editChart => EditorBarAction(
+            icon: LucideIcons.chartColumn,
+            label: 'Edit chart',
+            onTap: () => _openChartEditor(el!),
           ),
           _SelKind.replace => EditorBarAction(
             icon: LucideIcons.images,
@@ -610,6 +634,14 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               onTap: () {
                 close();
                 _openTextEffectsSheet(el!);
+              },
+            ),
+            _SelKind.editChart => MoreAction(
+              icon: LucideIcons.chartColumn,
+              label: 'Edit chart',
+              onTap: () {
+                close();
+                _openChartEditor(el!);
               },
             ),
             _SelKind.replace => MoreAction(

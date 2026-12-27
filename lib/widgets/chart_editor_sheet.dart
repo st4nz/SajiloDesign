@@ -1,0 +1,296 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../models/editor_element.dart';
+import 'chart_painter.dart';
+
+const _chartPalette = <Color>[
+  Color(0xFFD62828),
+  Color(0xFF2563EB),
+  Color(0xFF0F766E),
+  Color(0xFFEA580C),
+  Color(0xFF7C3AED),
+  Color(0xFF0891B2),
+  Color(0xFF16A34A),
+  Color(0xFF475569),
+];
+
+/// Solid modal editor sheet for chart type, labels/values visibility, and
+/// editable data rows.
+class ChartEditorSheet extends StatefulWidget {
+  const ChartEditorSheet({
+    super.key,
+    required this.element,
+    required this.onChanged,
+  });
+
+  final EditorElement element;
+  final VoidCallback onChanged;
+
+  static Future<void> show(
+    BuildContext context, {
+    required EditorElement element,
+    required VoidCallback onChanged,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => ChartEditorSheet(element: element, onChanged: onChanged),
+    );
+  }
+
+  @override
+  State<ChartEditorSheet> createState() => _ChartEditorSheetState();
+}
+
+class _ChartEditorSheetState extends State<ChartEditorSheet> {
+  late ChartType _type = widget.element.chartType;
+  late bool _showLabels = widget.element.chartShowLabels;
+  late bool _showValues = widget.element.chartShowValues;
+  late final List<ChartDatum> _rows =
+      (widget.element.chartData ?? defaultChartData).toList();
+
+  void _commit() {
+    widget.element
+      ..chartType = _type
+      ..chartShowLabels = _showLabels
+      ..chartShowValues = _showValues
+      ..chartData = _rows.toList();
+    widget.onChanged();
+    setState(() {});
+  }
+
+  void _addRow() {
+    final idx = _rows.length;
+    _rows.add(
+      ChartDatum(
+        label: 'Item ${idx + 1}',
+        value: 25,
+        color: _chartPalette[idx % _chartPalette.length],
+      ),
+    );
+    _commit();
+  }
+
+  void _cycleColor(int index) {
+    final current = _rows[index].color.toARGB32();
+    final curIdx = _chartPalette.indexWhere((c) => c.toARGB32() == current);
+    final nextColor = _chartPalette[(curIdx + 1) % _chartPalette.length];
+    _rows[index] = _rows[index].copyWith(color: nextColor);
+    _commit();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Material(
+      color: Colors.white,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20, 10, 20, 20 + bottomInset),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 38,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD1D5DB),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Edit chart',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    height: 110,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8F9FB),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                    ),
+                    child: CustomPaint(
+                      painter: ChartPainter(
+                        chartType: _type,
+                        data: _rows,
+                        showLabels: _showLabels,
+                        showValues: _showValues,
+                        textColor: widget.element.color,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SegmentedButton<ChartType>(
+                    segments: const [
+                      ButtonSegment(
+                        value: ChartType.bar,
+                        icon: Icon(LucideIcons.chartColumn, size: 16),
+                        label: Text('Bar'),
+                      ),
+                      ButtonSegment(
+                        value: ChartType.horizontalBar,
+                        icon: Icon(LucideIcons.chartBar, size: 16),
+                        label: Text('H-Bar'),
+                      ),
+                      ButtonSegment(
+                        value: ChartType.pie,
+                        icon: Icon(LucideIcons.chartPie, size: 16),
+                        label: Text('Pie'),
+                      ),
+                    ],
+                    selected: {_type},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (sel) {
+                      _type = sel.first;
+                      _commit();
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'Labels',
+                            style: TextStyle(fontSize: 13.5),
+                          ),
+                          value: _showLabels,
+                          onChanged: (v) {
+                            _showLabels = v;
+                            _commit();
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'Values',
+                            style: TextStyle(fontSize: 13.5),
+                          ),
+                          value: _showValues,
+                          onChanged: (v) {
+                            _showValues = v;
+                            _commit();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 16),
+                  for (var i = 0; i < _rows.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => _cycleColor(i),
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: _rows[i].color,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.black.withValues(alpha: 0.14),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            flex: 3,
+                            child: TextFormField(
+                              key: ValueKey('chart-label-$i'),
+                              initialValue: _rows[i].label,
+                              decoration: InputDecoration(
+                                isDense: true,
+                                filled: true,
+                                fillColor: const Color(0xFFF3F4F6),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              onChanged: (v) {
+                                _rows[i] = _rows[i].copyWith(label: v);
+                                _commit();
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            flex: 2,
+                            child: TextFormField(
+                              key: ValueKey('chart-val-$i'),
+                              initialValue: _rows[i].value % 1 == 0
+                                  ? _rows[i].value.toInt().toString()
+                                  : _rows[i].value.toString(),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                filled: true,
+                                fillColor: const Color(0xFFF3F4F6),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              onChanged: (v) {
+                                final parsed = double.tryParse(v.trim());
+                                if (parsed == null) return;
+                                _rows[i] = _rows[i].copyWith(
+                                  value: parsed.clamp(0.0, 1e9),
+                                );
+                                _commit();
+                              },
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Remove row',
+                            onPressed: _rows.length <= 2
+                                ? null
+                                : () {
+                                    _rows.removeAt(i);
+                                    _commit();
+                                  },
+                            icon: const Icon(LucideIcons.trash2, size: 17),
+                          ),
+                        ],
+                      ),
+                    ),
+                  OutlinedButton.icon(
+                    onPressed: _rows.length >= 10 ? null : _addRow,
+                    icon: const Icon(LucideIcons.plus, size: 16),
+                    label: const Text('Add row'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

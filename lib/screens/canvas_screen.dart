@@ -28,6 +28,7 @@ import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
 import '../widgets/canvas_popup.dart';
+import '../widgets/chart_editor_sheet.dart';
 import '../widgets/color_picker_sheet.dart';
 import '../widgets/download_complete_sheet.dart';
 import '../widgets/elements_sheet.dart';
@@ -931,6 +932,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       onAddText: _addText,
       onAddEmoji: _addEmoji,
       onSelectMockup: _startMockup,
+      onAddChart: _addChart,
       onAddPhotoPath: (path) {
         final sel = _selected;
         if (sel != null && sel.type == ElementType.image && !sel.locked) {

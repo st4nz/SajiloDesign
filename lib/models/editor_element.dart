@@ -1,6 +1,50 @@
 import 'package:flutter/material.dart';
 
-enum ElementType { text, shape, image }
+enum ElementType { text, shape, image, chart }
+
+/// Visual style for [ElementType.chart] elements.
+enum ChartType { bar, horizontalBar, pie }
+
+/// One labeled slice/bar inside a [ElementType.chart] element.
+class ChartDatum {
+  const ChartDatum({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final double value;
+  final Color color;
+
+  ChartDatum copyWith({String? label, double? value, Color? color}) =>
+      ChartDatum(
+        label: label ?? this.label,
+        value: value ?? this.value,
+        color: color ?? this.color,
+      );
+
+  Map<String, dynamic> toJson() => {
+    'label': label,
+    'value': value,
+    'color': color.toARGB32(),
+  };
+
+  factory ChartDatum.fromJson(Map<String, dynamic> json) => ChartDatum(
+    label: json['label'] as String? ?? 'Item',
+    value: (json['value'] as num?)?.toDouble() ?? 0.0,
+    color: json['color'] == null
+        ? const Color(0xFFD62828)
+        : Color(json['color'] as int),
+  );
+}
+
+const defaultChartData = <ChartDatum>[
+  ChartDatum(label: 'Q1', value: 42, color: Color(0xFFD62828)),
+  ChartDatum(label: 'Q2', value: 68, color: Color(0xFF2563EB)),
+  ChartDatum(label: 'Q3', value: 54, color: Color(0xFF0F766E)),
+  ChartDatum(label: 'Q4', value: 85, color: Color(0xFFEA580C)),
+];
 
 /// How a shape's border is drawn: no border, solid, or a broken pattern.
 enum StrokeStyle { none, solid, longDash, shortDash, dotted }
@@ -116,6 +160,10 @@ class EditorElement {
     this.lockAspect = false,
     this.mockupAsset,
     this.mockupScreen,
+    this.chartType = ChartType.bar,
+    this.chartData,
+    this.chartShowLabels = true,
+    this.chartShowValues = true,
   });
 
   final String id;
@@ -207,6 +255,12 @@ class EditorElement {
 
   /// Screen cut-out in normalized (0..1) scene coordinates.
   Rect? mockupScreen;
+
+  /// Chart configuration used when [type] is [ElementType.chart].
+  ChartType chartType;
+  List<ChartDatum>? chartData;
+  bool chartShowLabels;
+  bool chartShowValues;
 
   /// Deep copy through the JSON form, so a new field can never be forgotten
   /// here (duplicate and undo depend on this being complete).
@@ -308,6 +362,13 @@ class EditorElement {
         mockupScreen!.right,
         mockupScreen!.bottom,
       ],
+    if (type == ElementType.chart || chartData != null) ...{
+      'chartType': chartType.name,
+      if (chartData != null)
+        'chartData': [for (final d in chartData!) d.toJson()],
+      if (!chartShowLabels) 'chartShowLabels': chartShowLabels,
+      if (!chartShowValues) 'chartShowValues': chartShowValues,
+    },
   };
 
   factory EditorElement.fromJson(Map<String, dynamic> json) {
@@ -448,6 +509,18 @@ class EditorElement {
               ((json['mockupScreen'] as List)[3] as num).toDouble(),
             )
           : null,
+      chartType: ChartType.values.firstWhere(
+        (c) => c.name == json['chartType'],
+        orElse: () => ChartType.bar,
+      ),
+      chartData: json['chartData'] is List
+          ? [
+              for (final raw in json['chartData'] as List)
+                if (raw is Map<String, dynamic>) ChartDatum.fromJson(raw),
+            ]
+          : null,
+      chartShowLabels: json['chartShowLabels'] as bool? ?? true,
+      chartShowValues: json['chartShowValues'] as bool? ?? true,
     );
   }
 }

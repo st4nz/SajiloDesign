@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/chart_painter.dart';
 import '../../widgets/element_image.dart';
 import '../../widgets/shape_painter.dart';
 
@@ -49,6 +50,11 @@ class _LayersSheetState extends State<LayersSheet> {
       ElementType.text => e.text.isEmpty ? 'Text' : e.text,
       ElementType.image => 'Image',
       ElementType.shape => e.shape?.name ?? 'Shape',
+      ElementType.chart => switch (e.chartType) {
+        ChartType.bar => 'Bar chart',
+        ChartType.horizontalBar => 'Horizontal bar chart',
+        ChartType.pie => 'Pie chart',
+      },
     };
   }
 
@@ -65,6 +71,18 @@ class _LayersSheetState extends State<LayersSheet> {
       ElementType.shape => CustomPaint(
         size: const Size(size, size),
         painter: EditorShapePainter(e, 1),
+      ),
+      ElementType.chart => Padding(
+        padding: const EdgeInsets.all(4),
+        child: CustomPaint(
+          size: const Size(size - 8, size - 8),
+          painter: ChartPainter(
+            chartType: e.chartType,
+            data: e.chartData ?? defaultChartData,
+            showLabels: false,
+            showValues: false,
+          ),
+        ),
       ),
       ElementType.text => ColoredBox(
         color: Colors.white,

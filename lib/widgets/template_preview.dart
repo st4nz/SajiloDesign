@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../data/catalog.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
+import 'chart_painter.dart';
 import 'element_image.dart';
 import 'element_style_helpers.dart';
 import 'grid_placeholder_painter.dart';
@@ -322,6 +323,17 @@ class _PreviewLayer extends StatelessWidget {
               ),
             ),
           ],
+        );
+      case ElementType.chart:
+        return CustomPaint(
+          painter: ChartPainter(
+            chartType: e.chartType,
+            data: e.chartData ?? defaultChartData,
+            showLabels: e.chartShowLabels,
+            showValues: e.chartShowValues,
+            textColor: e.color,
+            scale: scale,
+          ),
         );
     }
   }

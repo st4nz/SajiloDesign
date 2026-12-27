@@ -533,6 +533,21 @@ extension _ElementViewPartsExt on ElementViewState {
             ),
           ],
         );
+      case ElementType.chart:
+        return SizedBox(
+          width: w,
+          height: h,
+          child: CustomPaint(
+            painter: ChartPainter(
+              chartType: e.chartType,
+              data: e.chartData ?? defaultChartData,
+              showLabels: e.chartShowLabels,
+              showValues: e.chartShowValues,
+              textColor: e.color,
+              scale: widget.scale,
+            ),
+          ),
+        );
     }
   }
 }

@@ -359,6 +359,38 @@ extension _CanvasActionsExt on _CanvasScreenState {
     });
   }
 
+  void _addChart(ChartType chartType) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final cw = w * 0.68;
+    final ch = math.min(h * 0.42, cw * 0.68);
+    final el = EditorElement(
+      id: _newId(),
+      type: ElementType.chart,
+      x: (w - cw) / 2,
+      y: (h - ch) / 2,
+      width: cw,
+      height: ch,
+      color: const Color(0xFF1F2937),
+      chartType: chartType,
+      chartData: defaultChartData.toList(),
+    );
+    _addElement(el);
+  }
+
+  Future<void> _openChartEditor(EditorElement el) async {
+    _pushHistory();
+    await ChartEditorSheet.show(
+      context,
+      element: el,
+      onChanged: () {
+        _canvasTick.value++;
+        _applyState(() {});
+      },
+    );
+    if (mounted) _save();
+  }
+
   void _addEmoji(String emoji) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();

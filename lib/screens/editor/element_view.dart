@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/chart_painter.dart';
 import '../../widgets/element_image.dart';
 import '../../widgets/element_style_helpers.dart';
 import '../../widgets/grid_placeholder_painter.dart';

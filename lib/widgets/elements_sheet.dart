@@ -11,6 +11,7 @@ import '../data/mockups.dart';
 import '../models/editor_element.dart';
 import '../services/photo_search_service.dart';
 import '../services/recent_elements_store.dart';
+import '../widgets/chart_painter.dart';
 import 'element_image.dart';
 import 'elements/element_tiles.dart';
 import 'elements/elements_photos_view.dart';
@@ -62,6 +63,7 @@ class ElementsSheet extends StatefulWidget {
     required this.onAddPhotoPath,
     this.onAddLogoPath,
     this.onSelectMockup,
+    this.onAddChart,
     this.nplLogoAssets,
     this.flagAssets,
     this.premierLeagueAssets,
@@ -83,6 +85,7 @@ class ElementsSheet extends StatefulWidget {
   final ValueChanged<String> onAddPhotoPath;
   final ValueChanged<String>? onAddLogoPath;
   final ValueChanged<MockupScene>? onSelectMockup;
+  final ValueChanged<ChartType>? onAddChart;
   final List<String>? nplLogoAssets;
   final List<String>? flagAssets;
   final List<String>? premierLeagueAssets;
@@ -102,6 +105,7 @@ class ElementsSheet extends StatefulWidget {
     required ValueChanged<String> onAddPhotoPath,
     ValueChanged<String>? onAddLogoPath,
     ValueChanged<MockupScene>? onSelectMockup,
+    ValueChanged<ChartType>? onAddChart,
     List<String>? nplLogoAssets,
     List<String>? flagAssets,
     List<String>? premierLeagueAssets,
@@ -127,6 +131,7 @@ class ElementsSheet extends StatefulWidget {
           onAddPhotoPath: onAddPhotoPath,
           onAddLogoPath: onAddLogoPath,
           onSelectMockup: onSelectMockup,
+          onAddChart: onAddChart,
           nplLogoAssets: nplLogoAssets,
           flagAssets: flagAssets,
           premierLeagueAssets: premierLeagueAssets,
@@ -679,6 +684,63 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
         ),
         const SizedBox(height: 22),
+        if (widget.onAddChart != null) ...[
+          const SectionHeader(title: 'Charts'),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (final (type, label) in const [
+                (ChartType.bar, 'Bar chart'),
+                (ChartType.horizontalBar, 'Horizontal'),
+                (ChartType.pie, 'Pie chart'),
+              ]) ...[
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      if (widget.closeOnSelect) Navigator.of(context).pop();
+                      widget.onAddChart?.call(type);
+                    },
+                    child: Column(
+                      children: [
+                        Container(
+                          height: 76,
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3F4F6),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: SizedBox.expand(
+                            child: CustomPaint(
+                              painter: ChartPainter(
+                                chartType: type,
+                                data: defaultChartData,
+                                showLabels: false,
+                                showValues: false,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (type != ChartType.pie) const SizedBox(width: 10),
+              ],
+            ],
+          ),
+          const SizedBox(height: 22),
+        ],
         if (_nplLogos.isNotEmpty) ...[
           SectionHeader(
             title: 'NPL Logos',
@@ -788,6 +850,13 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final mockups = mockupScenes
         .where((s) => s.name.toLowerCase().contains(lowerQ))
         .toList();
+    final charts = widget.onAddChart == null
+        ? const <(ChartType, String)>[]
+        : const [
+            (ChartType.bar, 'Bar chart'),
+            (ChartType.horizontalBar, 'Horizontal bar chart'),
+            (ChartType.pie, 'Pie chart'),
+          ].where((c) => c.$2.toLowerCase().contains(lowerQ) || lowerQ == 'chart').toList();
 
     return ListView(
       key: const ValueKey('elements_search'),
@@ -906,9 +975,64 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 18),
         ],
+        if (charts.isNotEmpty) ...[
+          SectionHeader(title: 'Charts (${charts.length})'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final (type, label) in charts)
+                SizedBox(
+                  width: 104,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      if (widget.closeOnSelect) Navigator.of(context).pop();
+                      widget.onAddChart?.call(type);
+                    },
+                    child: Column(
+                      children: [
+                        Container(
+                          height: 76,
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3F4F6),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: SizedBox.expand(
+                            child: CustomPaint(
+                              painter: ChartPainter(
+                                chartType: type,
+                                data: defaultChartData,
+                                showLabels: false,
+                                showValues: false,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+        ],
         if (shapes.isEmpty &&
             grids.isEmpty &&
             mockups.isEmpty &&
+            charts.isEmpty &&
             logos.isEmpty &&
             flags.isEmpty &&
             premierLeague.isEmpty &&
