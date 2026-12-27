@@ -22,6 +22,8 @@ import '../services/canvas_exporter.dart';
 import '../services/design_resizer.dart';
 import '../services/draft_store.dart';
 import '../services/svg_exporter.dart';
+import '../services/brand_kit_store.dart';
+import '../services/brand_style_applier.dart';
 import '../services/font_store.dart';
 import '../services/image_palette_service.dart';
 import '../services/recent_elements_store.dart';

@@ -292,9 +292,11 @@ class _MoreScreenState extends State<MoreScreen> {
                 _MenuRow(
                   icon: LucideIcons.palette,
                   label: 'Brand kit',
-                  trailingText: BrandKitStore.current.colors.isNotEmpty
-                      ? '${BrandKitStore.current.colors.length}'
-                      : null,
+                  trailingText: BrandKitStore.kits.length > 1
+                      ? '${BrandKitStore.kits.length} kits'
+                      : (BrandKitStore.current.colors.isNotEmpty
+                            ? '${BrandKitStore.current.colors.length}'
+                            : null),
                   onTap: () => _push(const BrandKitPage()),
                 ),
                 const _RowDivider(),

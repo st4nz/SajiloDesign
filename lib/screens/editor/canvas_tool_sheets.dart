@@ -8,29 +8,67 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
       () => BrandSheet.show(
         context,
         docked: true,
+        hasSelection: _selectedIds.length == 1 && _selected != null,
         onApplyColor: (c) {
+          final el = _selectedIds.length == 1 ? _selected : null;
           _mutate(() {
-            _background = c;
+            if (el != null && el.type != ElementType.image) {
+              el.color = c;
+              el.gradientEndColor = null;
+            } else {
+              _background = c;
+              _backgroundGradientEnd = null;
+            }
+          });
+        },
+        onShuffleColors: (palette, step) {
+          _mutate(() {
+            _background = BrandStyleApplier.shuffleColors(
+              palette: palette,
+              step: step,
+              elements: _elements,
+            );
             _backgroundGradientEnd = null;
           });
         },
-        onAddHeading: (font) => _addStyledText(
-          text: 'Add a heading',
-          fontSizeRatio: 0.075,
-          bold: true,
-          widthRatio: 0.78,
-          yRatio: 0.34,
-          fontFamily: font,
-        ),
-        onAddBody: (font) => _addStyledText(
-          text: 'Add body text',
-          fontSizeRatio: 0.032,
-          bold: false,
-          widthRatio: 0.68,
-          yRatio: 0.52,
-          fontFamily: font,
-        ),
-        onAddLogo: (path) =>
+        onApplyFonts: (kit) {
+          _mutate(() {
+            BrandStyleApplier.applyFonts(kit: kit, elements: _elements);
+          });
+        },
+        onAddTextStyle: (role, spec) {
+          final w = _draft.width.toDouble();
+          final h = _draft.height.toDouble();
+          final scale = math.min(w, h) / 1080.0;
+          final fontSize = (spec.fontSize * (scale > 0 ? scale * 1.45 : 1.0))
+              .clamp(16.0, 180.0);
+          final ew = w * 0.78;
+          final eh = (fontSize * 1.65).clamp(56.0, 280.0);
+          final yRatio = switch (role) {
+            BrandTextRole.title => 0.24,
+            BrandTextRole.heading => 0.34,
+            BrandTextRole.subtitle => 0.42,
+            BrandTextRole.subheading => 0.48,
+            BrandTextRole.body => 0.56,
+            BrandTextRole.caption => 0.68,
+          };
+          _addElement(
+            EditorElement(
+              id: _newId(),
+              type: ElementType.text,
+              x: (w - ew) / 2,
+              y: h * yRatio,
+              width: ew,
+              height: eh,
+              text: 'Add ${role.label.toLowerCase()}',
+              fontSize: fontSize,
+              bold: spec.fontWeight >= 600,
+              fontFamily: spec.family,
+              color: const Color(0xFF111214),
+            ),
+          );
+        },
+        onAddAsset: (path) =>
             _addImagePath(path, imageFit: 'contain', square: true),
       ),
     );
