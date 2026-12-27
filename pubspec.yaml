@@ -74,6 +74,7 @@ flutter:
     - assets/empty/
     - assets/flags/
     - assets/laliga/
+    - assets/mockups/
     - assets/npl_logos/
     - assets/premier_league/
     - assets/sizes/
