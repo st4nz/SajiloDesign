@@ -44,6 +44,7 @@ import '../widgets/share_sheet.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
 import 'editor/bar_action_icons.dart';
+import 'editor/brand_sheet.dart';
 import 'editor/canvas_controller.dart';
 import 'editor/canvas_eyedropper.dart';
 import 'editor/canvas_grid_helpers.dart';
@@ -770,6 +771,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     final opensDocked =
         tool == EditorTool.templates ||
         tool == EditorTool.text ||
+        tool == EditorTool.brand ||
         tool == EditorTool.uploads ||
         tool == EditorTool.layers;
     if (!opensDocked) CanvasPopupMetrics.popAll();
@@ -777,6 +779,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       final opensModal =
           tool == EditorTool.templates ||
           tool == EditorTool.text ||
+          tool == EditorTool.brand ||
           tool == EditorTool.uploads ||
           tool == EditorTool.layers ||
           tool == EditorTool.cameraRoll;
@@ -802,6 +805,9 @@ class _CanvasScreenState extends State<CanvasScreen>
         break;
       case EditorTool.text:
         await _showTextSheet();
+        break;
+      case EditorTool.brand:
+        await _showBrandSheet();
         break;
       case EditorTool.cameraRoll:
         final path = await _pickPhoto();

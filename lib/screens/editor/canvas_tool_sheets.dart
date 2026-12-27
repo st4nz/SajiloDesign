@@ -1,6 +1,41 @@
 part of '../canvas_screen.dart';
 
 extension _CanvasToolSheetsExt on _CanvasScreenState {
+  Future<void> _showBrandSheet() async {
+    await _withSheetCanvasInset(
+      _CanvasScreenState._sheetInsetMedium,
+      docked: true,
+      () => BrandSheet.show(
+        context,
+        docked: true,
+        onApplyColor: (c) {
+          _mutate(() {
+            _background = c;
+            _backgroundGradientEnd = null;
+          });
+        },
+        onAddHeading: (font) => _addStyledText(
+          text: 'Add a heading',
+          fontSizeRatio: 0.075,
+          bold: true,
+          widthRatio: 0.78,
+          yRatio: 0.34,
+          fontFamily: font,
+        ),
+        onAddBody: (font) => _addStyledText(
+          text: 'Add body text',
+          fontSizeRatio: 0.032,
+          bold: false,
+          widthRatio: 0.68,
+          yRatio: 0.52,
+          fontFamily: font,
+        ),
+        onAddLogo: (path) =>
+            _addImagePath(path, imageFit: 'contain', square: true),
+      ),
+    );
+  }
+
   Future<void> _showTextSheet() async {
     await _withSheetCanvasInset(
       _CanvasScreenState._sheetInsetMedium,

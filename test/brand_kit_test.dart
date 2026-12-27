@@ -1,7 +1,10 @@
+import 'package:design_maker/models/draft.dart';
+import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/brand_kit_store.dart';
 import 'package:design_maker/widgets/color_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -49,5 +52,36 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Brand colors'), findsOneWidget);
+  });
+
+  testWidgets('Canvas editor toolbar opens docked Brand sheet', (tester) async {
+    await BrandKitStore.save(
+      const BrandKit(
+        name: 'Studio Kit',
+        colors: [Color(0xFFD62828)],
+      ),
+    );
+    final draft = Draft(
+      id: 'brand_editor_test',
+      title: 'Brand Poster',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 27),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Brand'));
+    await tester.pumpAndSettle();
+    expect(find.text('Studio Kit'), findsOneWidget);
+    expect(find.text('Brand colors'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
