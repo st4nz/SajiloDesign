@@ -252,34 +252,27 @@ extension _ElementViewPartsExt on ElementViewState {
         cacheWidth: _decodeWidth(sw),
       );
     } else {
-      photo = GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          widget.onSelect();
-          widget.onEdit();
-        },
-        child: Container(
-          color: const Color(0xFFE5E7EB),
-          alignment: Alignment.center,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                LucideIcons.plus,
-                size: (sw * 0.16).clamp(16.0, 40.0),
+      photo = Container(
+        color: const Color(0xFFE5E7EB),
+        alignment: Alignment.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              LucideIcons.plus,
+              size: (sw * 0.16).clamp(16.0, 40.0),
+              color: const Color(0xFF475569),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Add photo',
+              style: TextStyle(
+                fontSize: (sw * 0.09).clamp(10.0, 15.0),
+                fontWeight: FontWeight.w600,
                 color: const Color(0xFF475569),
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Add photo',
-                style: TextStyle(
-                  fontSize: (sw * 0.09).clamp(10.0, 15.0),
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF475569),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     }

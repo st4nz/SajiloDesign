@@ -140,25 +140,25 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
   }
 
   /// Adds the mockup scene as an image element with a photo slot in the
-  /// phone screen. Tap the empty screen to pick a photo.
+  /// phone screen, then opens the photo picker straight away.
   void _startMockup(MockupScene scene) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
     final side = math.max(w, h);
-    _addElement(
-      EditorElement(
-        id: _newId(),
-        type: ElementType.image,
-        x: (w - side) / 2,
-        y: (h - side) / 2,
-        width: side,
-        height: side,
-        imagePath: '',
-        imageFit: 'cover',
-        mockupAsset: scene.assetPath,
-        mockupScreen: scene.screen,
-      ),
+    final element = EditorElement(
+      id: _newId(),
+      type: ElementType.image,
+      x: (w - side) / 2,
+      y: (h - side) / 2,
+      width: side,
+      height: side,
+      imagePath: '',
+      imageFit: 'cover',
+      mockupAsset: scene.assetPath,
+      mockupScreen: scene.screen,
     );
+    _addElement(element);
+    unawaited(_replaceImage(element));
   }
 
   void _commitDraftTitle(String next) {

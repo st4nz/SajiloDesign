@@ -1656,8 +1656,19 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                         canvasWidth,
                                                         canvasHeight,
                                                       ),
-                                                      onSelect: () =>
-                                                          _selectElement(e),
+                                                      onSelect: () {
+                                                        _selectElement(e);
+                                                        if (e.mockupAsset !=
+                                                                null &&
+                                                            (e.imagePath ==
+                                                                    null ||
+                                                                e.imagePath!
+                                                                    .isEmpty)) {
+                                                          unawaited(
+                                                            _replaceImage(e),
+                                                          );
+                                                        }
+                                                      },
                                                       onLongPress: () =>
                                                           _selectElement(
                                                             e,
