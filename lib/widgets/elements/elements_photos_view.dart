@@ -167,12 +167,27 @@ class ElementsPhotosView extends StatelessWidget {
                               ),
                             );
                           },
-                          errorBuilder: (_, _, _) => const Center(
-                            child: Icon(
-                              LucideIcons.image,
-                              color: Color(0xFF9CA3AF),
-                            ),
-                          ),
+                          errorBuilder: (_, _, _) =>
+                              photo.thumbnailUrl != photo.imageUrl &&
+                                  photo.imageUrl.isNotEmpty
+                              ? Image.network(
+                                  photo.imageUrl,
+                                  fit: BoxFit.cover,
+                                  alignment: const Alignment(0, -0.35),
+                                  cacheWidth: 640,
+                                  errorBuilder: (_, _, _) => const Center(
+                                    child: Icon(
+                                      LucideIcons.image,
+                                      color: Color(0xFF9CA3AF),
+                                    ),
+                                  ),
+                                )
+                              : const Center(
+                                  child: Icon(
+                                    LucideIcons.image,
+                                    color: Color(0xFF9CA3AF),
+                                  ),
+                                ),
                         ),
                       ),
                     ),

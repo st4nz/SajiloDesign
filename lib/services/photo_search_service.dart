@@ -37,9 +37,15 @@ class PhotoSearchService {
   static const _userAgent =
       'SajiloDesign/0.7 (+https://github.com/st4nz/SajiloDesign)';
   static const _timeout = Duration(seconds: 12);
+  static const _openverseCooldown = Duration(seconds: 60);
   static final _devanagariRe = RegExp(r'[\u0900-\u097F]');
 
+  // Browsers forbid setting User-Agent and may trigger CORS errors if sent.
+  static Map<String, String>? get _requestHeaders =>
+      kIsWeb ? null : const {'User-Agent': _userAgent};
+
   final http.Client _client;
+  DateTime? _openverseCooldownUntil;
 
   /// Releases the underlying HTTP client. Call when the caller owns the
   /// service (i.e. did not inject its own client).
@@ -120,7 +126,7 @@ class PhotoSearchService {
 
     try {
       final res = await _client
-          .get(uri, headers: const {'User-Agent': _userAgent})
+          .get(uri, headers: _requestHeaders)
           .timeout(_timeout);
       if (res.statusCode != 200) return const <RemotePhoto>[];
       return parseWikipediaResponse(res.body);
@@ -148,7 +154,7 @@ class PhotoSearchService {
 
     try {
       final res = await _client
-          .get(uri, headers: const {'User-Agent': _userAgent})
+          .get(uri, headers: _requestHeaders)
           .timeout(_timeout);
       if (res.statusCode != 200) return const <RemotePhoto>[];
       return parseWikimediaResponse(res.body);
@@ -161,6 +167,10 @@ class PhotoSearchService {
     String query, {
     required int limit,
   }) async {
+    final cooldownUntil = _openverseCooldownUntil;
+    if (cooldownUntil != null && DateTime.now().isBefore(cooldownUntil)) {
+      return const <RemotePhoto>[];
+    }
     final uri = Uri.https('api.openverse.org', '/v1/images/', {
       'q': query,
       'page_size': '$limit',
@@ -169,8 +179,12 @@ class PhotoSearchService {
 
     try {
       final res = await _client
-          .get(uri, headers: const {'User-Agent': _userAgent})
+          .get(uri, headers: _requestHeaders)
           .timeout(_timeout);
+      if (res.statusCode == 429) {
+        _openverseCooldownUntil = DateTime.now().add(_openverseCooldown);
+        return const <RemotePhoto>[];
+      }
       if (res.statusCode != 200) return const <RemotePhoto>[];
       return parseOpenverseResponse(res.body);
     } catch (_) {
@@ -286,14 +300,20 @@ class PhotoSearchService {
     for (final item in rawList) {
       if (item is! Map<String, dynamic>) continue;
       final full = (item['url'] as String? ?? '').trim();
-      final thumb = (item['thumbnail'] as String? ?? full).trim();
+      final rawThumb = (item['thumbnail'] as String? ?? '').trim();
       if (full.isEmpty) continue;
+      // Openverse's /thumb/ proxy frequently returns HTTP 424 (Failed
+      // Dependency); use the direct source URL instead.
+      final isBrokenProxy =
+          rawThumb.contains('api.openverse.org/') &&
+          rawThumb.contains('/thumb/');
+      final thumb = (rawThumb.isEmpty || isBrokenProxy) ? full : rawThumb;
       final title = (item['title'] as String? ?? 'Photo').trim();
       results.add(
         RemotePhoto(
           id: 'ov_${item['id'] ?? results.length}',
           title: title.isEmpty ? 'Photo' : title,
-          thumbnailUrl: thumb.isEmpty ? full : thumb,
+          thumbnailUrl: thumb,
           imageUrl: full,
           source: 'Openverse',
           width: (item['width'] as num?)?.toInt(),

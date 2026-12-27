@@ -257,9 +257,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
     if (_view == _ElementsView.photos) {
       _debounce?.cancel();
       final q = value.trim();
-      if (q.length >= 2) {
+      if (q.length >= 3) {
         _debounce = Timer(
-          const Duration(milliseconds: 350),
+          const Duration(milliseconds: 700),
           () => _searchPhotos(q),
         );
       }

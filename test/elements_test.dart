@@ -144,14 +144,23 @@ void main() {
           "thumbnail": "https://example.com/thumb.jpg",
           "width": 1600,
           "height": 1000
+        },
+        {
+          "id": "def",
+          "title": "Proxy fallback",
+          "url": "https://upload.wikimedia.org/direct.jpg",
+          "thumbnail": "https://api.openverse.org/v1/images/def/thumb/?format=json",
+          "width": 1000,
+          "height": 800
         }
       ]
     }
     ''';
       final ov = PhotoSearchService.parseOpenverseResponse(openverseJson);
-      expect(ov.length, 1);
+      expect(ov.length, 2);
       expect(ov.first.title, 'Mountain sunrise');
       expect(ov.first.source, 'Openverse');
+      expect(ov.last.thumbnailUrl, 'https://upload.wikimedia.org/direct.jpg');
 
       const wikipediaJson = '''
     {
