@@ -152,6 +152,51 @@ void main() {
       expect(ov.length, 1);
       expect(ov.first.title, 'Mountain sunrise');
       expect(ov.first.source, 'Openverse');
+
+      const wikipediaJson = '''
+    {
+      "query": {
+        "pages": {
+          "2": {
+            "pageid": 2,
+            "index": 2,
+            "title": "Nepal Communist Party",
+            "thumbnail": {"source": "https://upload.wikimedia.org/flag.png"},
+            "original": {"source": "https://upload.wikimedia.org/flag.svg?utm=1"}
+          },
+          "3": {
+            "pageid": 3,
+            "index": 3,
+            "title": "Narendra Modi",
+            "thumbnail": {"source": "https://upload.wikimedia.org/modi_thumb.jpg"},
+            "original": {"source": "https://upload.wikimedia.org/modi.jpg", "width": 1200, "height": 1500}
+          },
+          "1": {
+            "pageid": 1,
+            "index": 1,
+            "title": "K. P. Sharma Oli",
+            "thumbnail": {"source": "https://upload.wikimedia.org/oli_thumb.jpg"},
+            "original": {"source": "https://upload.wikimedia.org/oli.jpg", "width": 1000, "height": 1300}
+          }
+        }
+      }
+    }
+    ''';
+      final wp = PhotoSearchService.parseWikipediaResponse(wikipediaJson);
+      expect(wp.map((p) => p.title).toList(), [
+        'K. P. Sharma Oli',
+        'Narendra Modi',
+      ]);
+      expect(wp.first.source, 'Wikipedia');
+      expect(wp.first.thumbnailUrl, 'https://upload.wikimedia.org/oli_thumb.jpg');
+      expect(
+        PhotoSearchService.wikipediaHostFor('KP Sharma Oli'),
+        'en.wikipedia.org',
+      );
+      expect(
+        PhotoSearchService.wikipediaHostFor('केपी शर्मा ओली'),
+        'ne.wikipedia.org',
+      );
     },
   );
 

@@ -69,7 +69,7 @@ class ElementsPhotosView extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Free photos via Wikimedia Commons / Openverse. Saved locally when added.',
+          'Free photos via Wikipedia / Openverse. Saved locally when added.',
           style: theme.textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -150,6 +150,8 @@ class ElementsPhotosView extends StatelessWidget {
                         child: Image.network(
                           photo.thumbnailUrl,
                           fit: BoxFit.cover,
+                          // Bias upward so portrait heads aren't cropped.
+                          alignment: const Alignment(0, -0.35),
                           // Grid cells are ~half the phone width; decode for
                           // that instead of the full source image.
                           cacheWidth: 640,

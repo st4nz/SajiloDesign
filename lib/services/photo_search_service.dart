@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
-/// A CC / public-domain photo result from Wikimedia Commons or Openverse.
+/// A CC / public-domain photo result from Wikipedia, Openverse, or Wikimedia
+/// Commons.
 class RemotePhoto {
   const RemotePhoto({
     required this.id,
@@ -26,15 +27,17 @@ class RemotePhoto {
   final int? height;
 }
 
-/// Keyless stock photo search backed by Wikimedia Commons with Openverse
-/// fallback. Selected photos are saved locally into `uploads/` on device so
+/// Keyless photo search combining Wikipedia page portraits (best for people
+/// and public figures like prime ministers) with Openverse, falling back to
+/// Wikimedia Commons. Selected photos are saved locally into `uploads/` so
 /// drafts stay offline-readable.
 class PhotoSearchService {
   PhotoSearchService({http.Client? client}) : _client = client ?? http.Client();
 
   static const _userAgent =
-      'SajiloDesign/0.2 (+https://github.com/st4nz/SajiloDesign)';
+      'SajiloDesign/0.7 (+https://github.com/st4nz/SajiloDesign)';
   static const _timeout = Duration(seconds: 12);
+  static final _devanagariRe = RegExp(r'[\u0900-\u097F]');
 
   final http.Client _client;
 
@@ -42,14 +45,88 @@ class PhotoSearchService {
   /// service (i.e. did not inject its own client).
   void close() => _client.close();
 
+  /// Picks Nepali Wikipedia for Devanagari queries, English otherwise.
+  static String wikipediaHostFor(String query) =>
+      _devanagariRe.hasMatch(query) ? 'ne.wikipedia.org' : 'en.wikipedia.org';
+
   Future<List<RemotePhoto>> search(String query, {int limit = 20}) async {
     final q = query.trim();
     if (q.isEmpty) return const <RemotePhoto>[];
 
-    final commons = await _searchWikimedia(q, limit: limit);
-    if (commons.isNotEmpty) return commons;
+    // Query Wikipedia portraits (top exact matches for public figures) and
+    // Openverse in parallel; Commons serves as a fallback since its search
+    // endpoint frequently returns cirrussearch-too-busy-error.
+    final results = await Future.wait<List<RemotePhoto>>([
+      _searchWikipedia(q, limit: limit, host: wikipediaHostFor(q)),
+      _searchOpenverse(q, limit: limit),
+    ]);
+    final merged = _mergeUnique(results[0], results[1], limit: limit);
+    if (merged.isNotEmpty) return merged;
 
-    return _searchOpenverse(q, limit: limit);
+    return _searchWikimedia(q, limit: limit);
+  }
+
+  static List<RemotePhoto> _mergeUnique(
+    List<RemotePhoto> primary,
+    List<RemotePhoto> secondary, {
+    required int limit,
+  }) {
+    final seen = <String>{};
+    final out = <RemotePhoto>[];
+    for (final list in [primary, secondary]) {
+      for (final p in list) {
+        final key = _canonicalUrl(p.imageUrl);
+        if (!seen.add(key)) continue;
+        out.add(p);
+        if (out.length >= limit) return out;
+      }
+    }
+    return out;
+  }
+
+  static String _canonicalUrl(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return url.toLowerCase();
+    return uri.replace(query: '', fragment: '').toString().toLowerCase();
+  }
+
+  static bool _isSupportedRasterUrl(String url) {
+    final path = (Uri.tryParse(url)?.path ?? url).toLowerCase();
+    return !(path.endsWith('.svg') ||
+        path.endsWith('.tif') ||
+        path.endsWith('.tiff') ||
+        path.endsWith('.pdf') ||
+        path.endsWith('.gif') ||
+        path.endsWith('.webm') ||
+        path.endsWith('.ogv'));
+  }
+
+  Future<List<RemotePhoto>> _searchWikipedia(
+    String query, {
+    required int limit,
+    required String host,
+  }) async {
+    final uri = Uri.https(host, '/w/api.php', {
+      'action': 'query',
+      'generator': 'search',
+      'gsrsearch': query,
+      'gsrlimit': '$limit',
+      'prop': 'pageimages',
+      'piprop': 'thumbnail|original',
+      'pithumbsize': '640',
+      'format': 'json',
+      'origin': '*',
+    });
+
+    try {
+      final res = await _client
+          .get(uri, headers: const {'User-Agent': _userAgent})
+          .timeout(_timeout);
+      if (res.statusCode != 200) return const <RemotePhoto>[];
+      return parseWikipediaResponse(res.body);
+    } catch (_) {
+      return const <RemotePhoto>[];
+    }
   }
 
   Future<List<RemotePhoto>> _searchWikimedia(
@@ -99,6 +176,57 @@ class PhotoSearchService {
     } catch (_) {
       return const <RemotePhoto>[];
     }
+  }
+
+  /// Parses Wikipedia `pageimages` search results ordered by relevance index.
+  static List<RemotePhoto> parseWikipediaResponse(String body) {
+    final json = jsonDecode(body);
+    if (json is! Map<String, dynamic>) return const <RemotePhoto>[];
+    final query = json['query'];
+    if (query is! Map<String, dynamic>) return const <RemotePhoto>[];
+    final pagesMap = query['pages'];
+    if (pagesMap is! Map<String, dynamic>) return const <RemotePhoto>[];
+
+    final pages = pagesMap.values.whereType<Map<String, dynamic>>().toList()
+      ..sort(
+        (a, b) => ((a['index'] as num?)?.toInt() ?? 999999).compareTo(
+          (b['index'] as num?)?.toInt() ?? 999999,
+        ),
+      );
+
+    final results = <RemotePhoto>[];
+    for (final page in pages) {
+      final thumbMap = page['thumbnail'];
+      final origMap = page['original'];
+      final thumb = thumbMap is Map<String, dynamic>
+          ? (thumbMap['source'] as String? ?? '').trim()
+          : '';
+      final full = origMap is Map<String, dynamic>
+          ? (origMap['source'] as String? ?? '').trim()
+          : '';
+      final imageUrl = full.isNotEmpty ? full : thumb;
+      final thumbUrl = thumb.isNotEmpty ? thumb : full;
+      if (imageUrl.isEmpty || thumbUrl.isEmpty) continue;
+      if (!_isSupportedRasterUrl(imageUrl)) continue;
+      final title = (page['title'] as String? ?? 'Photo').trim();
+      final sizeMap = origMap is Map<String, dynamic> ? origMap : thumbMap;
+      results.add(
+        RemotePhoto(
+          id: 'wiki_page_${page['pageid'] ?? results.length}',
+          title: title.isEmpty ? 'Photo' : title,
+          thumbnailUrl: thumbUrl,
+          imageUrl: imageUrl,
+          source: 'Wikipedia',
+          width: sizeMap is Map<String, dynamic>
+              ? (sizeMap['width'] as num?)?.toInt()
+              : null,
+          height: sizeMap is Map<String, dynamic>
+              ? (sizeMap['height'] as num?)?.toInt()
+              : null,
+        ),
+      );
+    }
+    return results;
   }
 
   /// Parses Wikimedia Commons JSON search results into [RemotePhoto] entries.
