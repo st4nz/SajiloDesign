@@ -139,10 +139,9 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     }
   }
 
-  Future<void> _showMockupsSheet() async {
-    final scene = await MockupSheet.show(context);
-    if (scene == null || !mounted) return;
-    await _saveMockup(scene);
+  void _startMockup(MockupScene scene) {
+    _closeElementsPanel();
+    unawaited(_saveMockup(scene));
   }
 
   Future<void> _saveMockup(MockupScene scene) async {
@@ -313,15 +312,6 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                             },
                           ),
                         ],
-                        const Divider(height: 1, color: Color(0xFFF0F1F4)),
-                        OptionActionRow(
-                          icon: LucideIcons.smartphone,
-                          label: 'Mockup',
-                          onTap: () {
-                            Navigator.of(dialogContext).pop();
-                            unawaited(_showMockupsSheet());
-                          },
-                        ),
                         const Divider(height: 1, color: Color(0xFFF0F1F4)),
                         const Padding(
                           padding: EdgeInsets.fromLTRB(14, 10, 14, 4),

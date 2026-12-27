@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/element_catalog.dart';
+import '../../data/mockups.dart';
 import '../../models/editor_element.dart';
 import '../../services/recent_elements_store.dart';
 import '../element_image.dart';
@@ -388,4 +389,57 @@ class GridPreviewPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant GridPreviewPainter oldDelegate) =>
       oldDelegate.cells != cells;
+}
+
+class MockupCard extends StatelessWidget {
+  const MockupCard({super.key, required this.scene, required this.onTap});
+
+  final MockupScene scene;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3F4F6),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: Colors.black.withValues(alpha: 0.06),
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(17),
+                child: Image.asset(
+                  scene.assetPath,
+                  fit: BoxFit.cover,
+                  cacheWidth:
+                      (320 * MediaQuery.devicePixelRatioOf(context))
+                          .round()
+                          .clamp(320, 1024),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            scene.name,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

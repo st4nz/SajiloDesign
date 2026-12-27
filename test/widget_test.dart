@@ -1861,7 +1861,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('View options opens the Mockup picker', (tester) async {
+  testWidgets('Elements opens the Mockup picker', (tester) async {
     final draft = Draft(
       id: 'mockup_picker_test',
       title: 'Mockup Poster',
@@ -1879,12 +1879,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('View options'));
+    await tester.tap(find.text('Elements'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mockup'));
+    final mockupsCategory = find.text('Mockups');
+    await tester.ensureVisible(mockupsCategory);
+    await tester.pumpAndSettle();
+    await tester.tap(mockupsCategory);
     await tester.pumpAndSettle();
 
-    expect(find.text('Place your design in a scene'), findsOneWidget);
     expect(find.text('iPhone 18 Pro Max'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/element_catalog.dart';
 import '../data/flag_names.dart';
+import '../data/mockups.dart';
 import '../models/editor_element.dart';
 import '../services/photo_search_service.dart';
 import '../services/recent_elements_store.dart';
@@ -24,6 +25,7 @@ enum _ElementsView {
   flags,
   premierLeague,
   laliga,
+  mockups,
 }
 
 const _nplLogosPrefix = 'assets/npl_logos/';
@@ -59,6 +61,7 @@ class ElementsSheet extends StatefulWidget {
     required this.onAddEmoji,
     required this.onAddPhotoPath,
     this.onAddLogoPath,
+    this.onSelectMockup,
     this.nplLogoAssets,
     this.flagAssets,
     this.premierLeagueAssets,
@@ -79,6 +82,7 @@ class ElementsSheet extends StatefulWidget {
   final ValueChanged<String> onAddEmoji;
   final ValueChanged<String> onAddPhotoPath;
   final ValueChanged<String>? onAddLogoPath;
+  final ValueChanged<MockupScene>? onSelectMockup;
   final List<String>? nplLogoAssets;
   final List<String>? flagAssets;
   final List<String>? premierLeagueAssets;
@@ -97,6 +101,7 @@ class ElementsSheet extends StatefulWidget {
     required ValueChanged<String> onAddEmoji,
     required ValueChanged<String> onAddPhotoPath,
     ValueChanged<String>? onAddLogoPath,
+    ValueChanged<MockupScene>? onSelectMockup,
     List<String>? nplLogoAssets,
     List<String>? flagAssets,
     List<String>? premierLeagueAssets,
@@ -121,6 +126,7 @@ class ElementsSheet extends StatefulWidget {
           onAddEmoji: onAddEmoji,
           onAddPhotoPath: onAddPhotoPath,
           onAddLogoPath: onAddLogoPath,
+          onSelectMockup: onSelectMockup,
           nplLogoAssets: nplLogoAssets,
           flagAssets: flagAssets,
           premierLeagueAssets: premierLeagueAssets,
@@ -396,6 +402,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
       _ElementsView.flags => 'Search flags…',
       _ElementsView.premierLeague => 'Search Premier League…',
       _ElementsView.laliga => 'Search LaLiga…',
+      _ElementsView.mockups => 'Search mockups…',
     };
 
     return Material(
@@ -556,6 +563,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                         'Paste PNG, JPG, WebP, or SVG files into assets/laliga/ and they will appear here automatically.',
                     noMatchLabel: 'logos',
                   ),
+                  _ElementsView.mockups => _buildMockupsView(theme),
                 },
               ),
             ),
@@ -605,7 +613,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 onTap: () => _openView(_ElementsView.shapes),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: ElementCategoryCard(
                 icon: LucideIcons.image,
@@ -615,7 +623,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 onTap: () => _openView(_ElementsView.photos),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: ElementCategoryCard(
                 icon: LucideIcons.layoutGrid,
@@ -623,6 +631,16 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 accent: const Color(0xFF4338CA),
                 imageAsset: 'assets/elements/grids.jpg',
                 onTap: () => _openView(_ElementsView.grids),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ElementCategoryCard(
+                icon: LucideIcons.smartphone,
+                label: 'Mockups',
+                accent: const Color(0xFF0F766E),
+                imageAsset: 'assets/mockups/iphone18_pro_max.png',
+                onTap: () => _openView(_ElementsView.mockups),
               ),
             ),
           ],
@@ -950,6 +968,67 @@ class _ElementsSheetState extends State<ElementsSheet> {
   bool _matchesFlag(String assetPath, String lowerQuery) {
     return flagDisplayName(assetPath).toLowerCase().contains(lowerQuery) ||
         flagCodeFromPath(assetPath).contains(lowerQuery);
+  }
+
+  Widget _buildMockupsView(ThemeData theme) {
+    final q = _query.trim().toLowerCase();
+    final scenes = mockupScenes
+        .where((s) => q.isEmpty || s.name.toLowerCase().contains(q))
+        .toList();
+    if (scenes.isEmpty) {
+      return ListView(
+        key: const ValueKey('elements_mockups_empty'),
+        controller: widget.scrollController,
+        physics: widget.scrollPhysics,
+        padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
+        children: [
+          const Icon(
+            LucideIcons.smartphone,
+            size: 36,
+            color: Color(0xFF0F766E),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'No mockups match "${_query.trim()}"',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Try another name.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      );
+    }
+    return GridView.builder(
+      key: const ValueKey('elements_mockups'),
+      controller: widget.scrollController,
+      physics: widget.scrollPhysics,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      itemCount: scenes.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.86,
+      ),
+      itemBuilder: (context, i) {
+        final scene = scenes[i];
+        return MockupCard(
+          scene: scene,
+          onTap: () {
+            if (widget.closeOnSelect) Navigator.of(context).pop();
+            widget.onSelectMockup?.call(scene);
+          },
+        );
+      },
+    );
   }
 
   Widget _nplLogoTile(String assetPath) =>
