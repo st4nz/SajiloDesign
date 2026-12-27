@@ -51,7 +51,7 @@ No accounts, no backend, no ads, and no tracking. Your designs stay on your phon
 
 ### Export & Updates
 - Export as **PNG**, **JPG** (quality control + transparent background option for PNG), or single-page **PDF 1.4**.
-- **Mockup** scenes: place the current page inside an iPhone 18 Pro Max photo from Elements → Mockups and save/share the result.
+- **Mockup** overlays: add an iPhone 18 Pro Max scene from Elements → Mockups on top of your design — its transparent screen shows the page underneath, then export.
 - Save directly to the device gallery or share via Android's native share sheet.
 - Built-in **GitHub Releases updater** that downloads the ABI-matched APK and prompts Android's package installer (throttled hourly; snoozable for 24 hours).
 

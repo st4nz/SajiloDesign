@@ -22,7 +22,6 @@ import '../services/canvas_exporter.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
 import '../services/image_palette_service.dart';
-import '../services/mockup_composer.dart';
 import '../services/recent_elements_store.dart';
 import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';

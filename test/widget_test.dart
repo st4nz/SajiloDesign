@@ -1888,6 +1888,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('iPhone 18 Pro Max'), findsOneWidget);
+    final mockupCard = find.text('iPhone 18 Pro Max');
+    await tester.ensureVisible(mockupCard);
+    await tester.pumpAndSettle();
+    await tester.tap(mockupCard);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ElementsSheet), findsNothing);
+    expect(find.byType(ElementActionPill), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

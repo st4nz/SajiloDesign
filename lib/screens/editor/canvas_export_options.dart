@@ -139,52 +139,24 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     }
   }
 
+  /// Adds the mockup scene as a full-canvas overlay element. Its transparent
+  /// screen lets the page underneath show through.
   void _startMockup(MockupScene scene) {
-    _closeElementsPanel();
-    unawaited(_saveMockup(scene));
-  }
-
-  Future<void> _saveMockup(MockupScene scene) async {
-    const options = ExportOptions(format: ExportFormat.png);
-    try {
-      final design = await _renderExport(options);
-      final bytes = await MockupComposer.composePng(
-        designPng: design,
-        mockup: scene,
-      );
-      await CanvasExporter.saveToGallery(
-        title: _draft.title,
-        bytes: bytes,
-        options: options,
-      );
-      if (!mounted) return;
-      await showDownloadCompleteSheet(
-        context,
-        title: _draft.title,
-        bytes: bytes,
-        options: options,
-        previewFallback: DraftPreview(draft: _draft),
-        onShare: () => CanvasExporter.shareBytes(
-          title: _draft.title,
-          bytes: bytes,
-          options: options,
-        ),
-      );
-    } catch (err) {
-      if (!mounted) return;
-      await GlassDialog.show<void>(
-        context: context,
-        title: 'Mockup failed',
-        message: '$err',
-        actions: [
-          GlassDialogAction(
-            label: 'OK',
-            isPrimary: true,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      );
-    }
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.image,
+        x: 0,
+        y: 0,
+        width: w,
+        height: h,
+        imagePath: 'asset:${scene.assetPath}',
+        imageFit: 'cover',
+        color: const Color(0xFFF3F4F6),
+      ),
+    );
   }
 
   void _commitDraftTitle(String next) {
