@@ -139,6 +139,55 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     }
   }
 
+  Future<void> _showMockupsSheet() async {
+    final scene = await MockupSheet.show(context);
+    if (scene == null || !mounted) return;
+    await _saveMockup(scene);
+  }
+
+  Future<void> _saveMockup(MockupScene scene) async {
+    const options = ExportOptions(format: ExportFormat.png);
+    try {
+      final design = await _renderExport(options);
+      final bytes = await MockupComposer.composePng(
+        designPng: design,
+        mockup: scene,
+      );
+      await CanvasExporter.saveToGallery(
+        title: _draft.title,
+        bytes: bytes,
+        options: options,
+      );
+      if (!mounted) return;
+      await showDownloadCompleteSheet(
+        context,
+        title: _draft.title,
+        bytes: bytes,
+        options: options,
+        previewFallback: DraftPreview(draft: _draft),
+        onShare: () => CanvasExporter.shareBytes(
+          title: _draft.title,
+          bytes: bytes,
+          options: options,
+        ),
+      );
+    } catch (err) {
+      if (!mounted) return;
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Mockup failed',
+        message: '$err',
+        actions: [
+          GlassDialogAction(
+            label: 'OK',
+            isPrimary: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    }
+  }
+
   void _commitDraftTitle(String next) {
     final trimmed = next.trim();
     if (trimmed.isEmpty || trimmed == _draft.title || !mounted) return;
@@ -264,6 +313,15 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                             },
                           ),
                         ],
+                        const Divider(height: 1, color: Color(0xFFF0F1F4)),
+                        OptionActionRow(
+                          icon: LucideIcons.smartphone,
+                          label: 'Mockup',
+                          onTap: () {
+                            Navigator.of(dialogContext).pop();
+                            unawaited(_showMockupsSheet());
+                          },
+                        ),
                         const Divider(height: 1, color: Color(0xFFF0F1F4)),
                         const Padding(
                           padding: EdgeInsets.fromLTRB(14, 10, 14, 4),

@@ -1861,6 +1861,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('View options opens the Mockup picker', (tester) async {
+    final draft = Draft(
+      id: 'mockup_picker_test',
+      title: 'Mockup Poster',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 27),
+      updatedAt: DateTime(2026, 12, 27),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('View options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mockup'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Place your design in a scene'), findsOneWidget);
+    expect(find.text('iPhone 18 Pro Max'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'grids insert directly with locked single slots and contextual Spacing',
     (tester) async {
