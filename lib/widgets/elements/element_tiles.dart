@@ -28,95 +28,82 @@ class ElementCategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final asset = imageAsset;
+    final labelWidget = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.labelSmall?.copyWith(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
     if (asset != null) {
       return InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
-        child: SizedBox(
-          width: 72,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 60, maxHeight: 60),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(11.5),
-                        child: Image.asset(
-                          asset,
-                          cacheWidth:
-                              (60 * MediaQuery.devicePixelRatioOf(context))
-                                  .round()
-                                  .clamp(60, 256),
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                        ),
-                      ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AspectRatio(
+                aspectRatio: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.black.withValues(alpha: 0.06),
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(15.5),
+                    child: Image.asset(
+                      asset,
+                      cacheWidth:
+                          (120 * MediaQuery.devicePixelRatioOf(context))
+                              .round()
+                              .clamp(120, 320),
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
                     ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 6),
+              labelWidget,
+            ],
           ),
         ),
       );
     }
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       onTap: onTap,
-      child: SizedBox(
-        width: 72,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 60, maxHeight: 60),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: accent.withValues(alpha: 0.16)),
-                    ),
-                    child: Center(child: Icon(icon, size: 24, color: accent)),
-                  ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: accent.withValues(alpha: 0.16)),
                 ),
+                child: Center(child: Icon(icon, size: 32, color: accent)),
               ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 6),
+            labelWidget,
+          ],
         ),
       ),
     );
@@ -311,21 +298,21 @@ class RecentElementTile extends StatelessWidget {
           (s) => s.name == entry.value,
           orElse: () => ShapeType.rectangle,
         );
-        visual = ShapeIconPreview(shape: shape, size: 32);
+        visual = ShapeIconPreview(shape: shape, size: 44);
       case RecentElementKind.grid:
         final grid = findGridDefinition(entry.value);
         visual = grid == null
-            ? const Icon(LucideIcons.layoutGrid, size: 24)
+            ? const Icon(LucideIcons.layoutGrid, size: 32)
             : Padding(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(8),
                 child: SizedBox.expand(
                   child: CustomPaint(painter: GridPreviewPainter(grid.cells)),
                 ),
               );
       case RecentElementKind.emoji:
-        visual = Text(entry.value, style: const TextStyle(fontSize: 26));
+        visual = Text(entry.value, style: const TextStyle(fontSize: 34));
       case RecentElementKind.text:
-        visual = const Icon(LucideIcons.type, size: 26);
+        visual = const Icon(LucideIcons.type, size: 32);
       case RecentElementKind.photo:
         final isContainAsset =
             entry.value.startsWith('asset:assets/npl_logos/') ||
@@ -334,42 +321,42 @@ class RecentElementTile extends StatelessWidget {
             entry.value.startsWith('asset:assets/flags/');
         visual = isContainAsset
             ? Padding(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(8),
                 child: ElementImage(
                   path: entry.value,
                   fit: BoxFit.contain,
-                  width: 46,
-                  height: 46,
+                  width: 64,
+                  height: 64,
                 ),
               )
             : ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ElementImage(path: entry.value, width: 58, height: 58),
+                borderRadius: BorderRadius.circular(14),
+                child: ElementImage(path: entry.value, width: 80, height: 80),
               );
     }
 
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       onTap: onTap,
       child: SizedBox(
-        width: 64,
+        width: 88,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 58,
-              height: 58,
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
                 color: const Color(0xFFF3F4F6),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(18),
               ),
               alignment: Alignment.center,
               child: visual,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             Text(
               entry.label,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

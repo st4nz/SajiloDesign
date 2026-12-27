@@ -579,11 +579,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
           const SectionHeader(title: 'Recently used'),
           const SizedBox(height: 10),
           SizedBox(
-            height: 82,
+            height: 108,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _recents.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, i) => RecentElementTile(
                 entry: _recents[i],
                 onTap: () => _applyRecent(_recents[i]),
@@ -596,28 +596,34 @@ class _ElementsSheetState extends State<ElementsSheet> {
         const SizedBox(height: 10),
         Row(
           children: [
-            ElementCategoryCard(
-              icon: LucideIcons.shapes,
-              label: 'Shapes',
-              accent: const Color(0xFF7C3AED),
-              imageAsset: 'assets/elements/shapes.jpg',
-              onTap: () => _openView(_ElementsView.shapes),
+            Expanded(
+              child: ElementCategoryCard(
+                icon: LucideIcons.shapes,
+                label: 'Shapes',
+                accent: const Color(0xFF7C3AED),
+                imageAsset: 'assets/elements/shapes.jpg',
+                onTap: () => _openView(_ElementsView.shapes),
+              ),
             ),
-            const SizedBox(width: 10),
-            ElementCategoryCard(
-              icon: LucideIcons.image,
-              label: 'Photos',
-              accent: const Color(0xFF0E7490),
-              imageAsset: 'assets/elements/photos.jpg',
-              onTap: () => _openView(_ElementsView.photos),
+            const SizedBox(width: 12),
+            Expanded(
+              child: ElementCategoryCard(
+                icon: LucideIcons.image,
+                label: 'Photos',
+                accent: const Color(0xFF0E7490),
+                imageAsset: 'assets/elements/photos.jpg',
+                onTap: () => _openView(_ElementsView.photos),
+              ),
             ),
-            const SizedBox(width: 10),
-            ElementCategoryCard(
-              icon: LucideIcons.layoutGrid,
-              label: 'Grids',
-              accent: const Color(0xFF4338CA),
-              imageAsset: 'assets/elements/grids.jpg',
-              onTap: () => _openView(_ElementsView.grids),
+            const SizedBox(width: 12),
+            Expanded(
+              child: ElementCategoryCard(
+                icon: LucideIcons.layoutGrid,
+                label: 'Grids',
+                accent: const Color(0xFF4338CA),
+                imageAsset: 'assets/elements/grids.jpg',
+                onTap: () => _openView(_ElementsView.grids),
+              ),
             ),
           ],
         ),
