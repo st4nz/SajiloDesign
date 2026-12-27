@@ -113,6 +113,7 @@ class _StagePopupObserver extends NavigatorObserver {
 class _CanvasScreenState extends State<CanvasScreen>
     with TickerProviderStateMixin {
   static const double _elementsInitialExtent = kCanvasPopupExtent;
+  static const Duration _elementsSlideDuration = Duration(milliseconds: 260);
   static const double _sheetInsetCompact = kCanvasPopupExtent;
   static const double _sheetInsetMedium = kCanvasPopupExtent;
   static const double _sheetInsetTall = kCanvasPopupExtent;
@@ -322,7 +323,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     super.dispose();
   }
 
-  void _animateSheetInset(double target) {
+  void _animateSheetInset(double target, {Duration? duration}) {
     final clamped = target.clamp(0.0, _elementsInitialExtent).toDouble();
     final current = _sheetInsetFraction.value;
     _sheetInsetTo = clamped;
@@ -337,6 +338,14 @@ class _CanvasScreenState extends State<CanvasScreen>
         _elementsSheetSliding = false;
         setState(() => _elementsMounted = false);
       }
+      return;
+    }
+    if (duration != null) {
+      _sheetInsetAnim.animateTo(
+        clamped,
+        duration: duration,
+        curve: Curves.easeOutCubic,
+      );
       return;
     }
     final velocity = _sheetInsetAnim.isAnimating
@@ -400,7 +409,10 @@ class _CanvasScreenState extends State<CanvasScreen>
       _activeTool = EditorTool.elements;
       _elementsMounted = true;
     });
-    _animateSheetInset(_elementsInitialExtent);
+    _animateSheetInset(
+      _elementsInitialExtent,
+      duration: _elementsSlideDuration,
+    );
   }
 
   /// Tap on empty canvas (Canva behavior): close the elements panel and
@@ -462,8 +474,8 @@ class _CanvasScreenState extends State<CanvasScreen>
 
   void _closeElementsPanel() {
     if (_activeTool != EditorTool.elements) return;
-    // Keep the sheet mounted until the spring finishes sliding it down in
-    // lockstep with the canvas; status listener unmounts it once settled.
+    // Keep the sheet mounted until the slide finishes; the status listener
+    // unmounts it once the panel has fully moved off-stage.
     final currentSize = _elementsSheetController?.isAttached == true
         ? _elementsSheetController!.size
         : _sheetInsetFraction.value;
@@ -472,7 +484,7 @@ class _CanvasScreenState extends State<CanvasScreen>
         .toDouble();
     _elementsSheetSliding = true;
     setState(() => _activeTool = null);
-    _animateSheetInset(0);
+    _animateSheetInset(0, duration: _elementsSlideDuration);
   }
 
   /// Collapse the panel once the user drags it below the open threshold
@@ -760,7 +772,7 @@ class _CanvasScreenState extends State<CanvasScreen>
             .clamp(0.0, _elementsInitialExtent)
             .toDouble();
         _elementsSheetSliding = true;
-        _animateSheetInset(0);
+        _animateSheetInset(0, duration: _elementsSlideDuration);
       }
     }
     setState(() => _activeTool = tool);
@@ -1913,15 +1925,22 @@ class _CanvasScreenState extends State<CanvasScreen>
                                   ),
                                   // Keep the floating selection pill synced to live drags
                                   // without rebuilding the header or bottom toolbar.
-                                  ValueListenableBuilder<int>(
+                                  ListenableBuilder(
                                     key: const ValueKey('selection-pill-slot'),
-                                    valueListenable: _canvasTick,
-                                    builder: (context, _, _) {
+                                    listenable: Listenable.merge([
+                                      _canvasTick,
+                                      _sheetInsetFraction,
+                                    ]),
+                                    builder: (context, _) {
                                       final pillRect = _selectionPillRect(
                                         scale,
                                         canvasWidth,
                                       );
-                                      if (pillRect == null) {
+                                      // Hidden while the canvas is scaled for
+                                      // a sheet, so it never floats out of
+                                      // alignment and fades back in on settle.
+                                      if (pillRect == null ||
+                                          _sheetInsetFraction.value > 0.0005) {
                                         return const SizedBox.shrink();
                                       }
                                       final top = (canvasTop + pillRect.top)
@@ -1939,10 +1958,28 @@ class _CanvasScreenState extends State<CanvasScreen>
                                         key: const ValueKey('selection-pill'),
                                         left: canvasLeft + pillRect.left,
                                         top: top,
-                                        child: ElementActionPill(
-                                          onDuplicate: _duplicateSelected,
-                                          onDelete: _deleteSelected,
-                                          onMore: _showSelectionMoreSheet,
+                                        child: TweenAnimationBuilder<double>(
+                                          key: ValueKey(
+                                            'selection-pill-${_selectedIds.join(',')}',
+                                          ),
+                                          tween: Tween(begin: 0.0, end: 1.0),
+                                          duration: const Duration(
+                                            milliseconds: 180,
+                                          ),
+                                          curve: Curves.easeOutCubic,
+                                          builder: (context, t, child) =>
+                                              Opacity(
+                                                opacity: t,
+                                                child: Transform.scale(
+                                                  scale: 0.92 + 0.08 * t,
+                                                  child: child,
+                                                ),
+                                              ),
+                                          child: ElementActionPill(
+                                            onDuplicate: _duplicateSelected,
+                                            onDelete: _deleteSelected,
+                                            onMore: _showSelectionMoreSheet,
+                                          ),
                                         ),
                                       );
                                     },
