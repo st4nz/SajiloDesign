@@ -12,7 +12,7 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-enum ExportFormat { png, jpg, pdf }
+enum ExportFormat { png, jpg, pdf, svg }
 
 class ExportOptions {
   const ExportOptions({
@@ -20,6 +20,7 @@ class ExportOptions {
     this.scale = 1.0,
     this.quality = 90,
     this.transparentBackground = false,
+    this.cropMarks = false,
     this.pageIndices,
   });
 
@@ -28,6 +29,9 @@ class ExportOptions {
   final int quality;
   final bool transparentBackground;
 
+  /// Adds a print bleed margin and hairline corner crop marks to PDF pages.
+  final bool cropMarks;
+
   /// Zero-based pages to export. Null exports only the currently open page.
   final List<int>? pageIndices;
 
@@ -35,11 +39,13 @@ class ExportOptions {
     ExportFormat.png => 'png',
     ExportFormat.jpg => 'jpg',
     ExportFormat.pdf => 'pdf',
+    ExportFormat.svg => 'svg',
   };
   String get mimeType => switch (format) {
     ExportFormat.png => 'image/png',
     ExportFormat.jpg => 'image/jpeg',
     ExportFormat.pdf => 'application/pdf',
+    ExportFormat.svg => 'image/svg+xml',
   };
 
   int outputWidth(int designWidth) => (designWidth * scale).round();
@@ -119,7 +125,12 @@ class CanvasExporter {
       ),
     );
     if (options.format == ExportFormat.pdf) {
-      return buildSinglePagePdf(jpegBytes, image.width, image.height);
+      return buildSinglePagePdf(
+        jpegBytes,
+        image.width,
+        image.height,
+        cropMarks: options.cropMarks,
+      );
     }
     return jpegBytes;
   }
@@ -170,15 +181,19 @@ class CanvasExporter {
   static Uint8List buildSinglePagePdf(
     Uint8List jpegBytes,
     int widthPx,
-    int heightPx,
-  ) => buildMultiPagePdf([
+    int heightPx, {
+    bool cropMarks = false,
+  }) => buildMultiPagePdf([
     (jpegBytes: jpegBytes, widthPx: widthPx, heightPx: heightPx),
-  ]);
+  ], cropMarks: cropMarks);
 
   /// Builds a valid multi-page PDF 1.4 document from encoded JPEG pages.
+  /// When [cropMarks] is true, adds a 18pt outer margin with hairline corner
+  /// trim marks for professional print cutting.
   static Uint8List buildMultiPagePdf(
-    List<({Uint8List jpegBytes, int widthPx, int heightPx})> pages,
-  ) {
+    List<({Uint8List jpegBytes, int widthPx, int heightPx})> pages, {
+    bool cropMarks = false,
+  }) {
     if (pages.isEmpty) {
       throw ArgumentError('At least one page is required to build a PDF.');
     }
@@ -208,10 +223,42 @@ class CanvasExporter {
       final imgObj = pageObj + 1;
       final contentObj = pageObj + 2;
       // 150 DPI default print mapping so 1080×1350 renders as ~7.2 × 9 inches.
-      final pageW = (page.widthPx * 72.0 / 150.0).toStringAsFixed(2);
-      final pageH = (page.heightPx * 72.0 / 150.0).toStringAsFixed(2);
-      final content = 'q\n$pageW 0 0 $pageH 0 0 cm\n/Im0 Do\nQ\n';
-      final contentBytes = latin1.encode(content);
+      final artW = page.widthPx * 72.0 / 150.0;
+      final artH = page.heightPx * 72.0 / 150.0;
+      final margin = cropMarks ? 18.0 : 0.0;
+      final pageW = (artW + margin * 2).toStringAsFixed(2);
+      final pageH = (artH + margin * 2).toStringAsFixed(2);
+      final aw = artW.toStringAsFixed(2);
+      final ah = artH.toStringAsFixed(2);
+      final m = margin.toStringAsFixed(2);
+      final contentBuf = StringBuffer()
+        ..write('q\n$aw 0 0 $ah $m $m cm\n/Im0 Do\nQ\n');
+      if (cropMarks) {
+        final markLen = 10.0;
+        final gap = 3.0;
+        final x0 = margin;
+        final y0 = margin;
+        final x1 = margin + artW;
+        final y1 = margin + artH;
+        String f(double v) => v.toStringAsFixed(2);
+        contentBuf.write(
+          'q\n0.5 w\n0 0 0 RG\n'
+          // Bottom-left
+          '${f(x0 - gap - markLen)} ${f(y0)} m ${f(x0 - gap)} ${f(y0)} l S\n'
+          '${f(x0)} ${f(y0 - gap - markLen)} m ${f(x0)} ${f(y0 - gap)} l S\n'
+          // Bottom-right
+          '${f(x1 + gap)} ${f(y0)} m ${f(x1 + gap + markLen)} ${f(y0)} l S\n'
+          '${f(x1)} ${f(y0 - gap - markLen)} m ${f(x1)} ${f(y0 - gap)} l S\n'
+          // Top-left
+          '${f(x0 - gap - markLen)} ${f(y1)} m ${f(x0 - gap)} ${f(y1)} l S\n'
+          '${f(x0)} ${f(y1 + gap)} m ${f(x0)} ${f(y1 + gap + markLen)} l S\n'
+          // Top-right
+          '${f(x1 + gap)} ${f(y1)} m ${f(x1 + gap + markLen)} ${f(y1)} l S\n'
+          '${f(x1)} ${f(y1 + gap)} m ${f(x1)} ${f(y1 + gap + markLen)} l S\n'
+          'Q\n',
+        );
+      }
+      final contentBytes = latin1.encode(contentBuf.toString());
 
       offsets.add(out.length);
       writeStr(

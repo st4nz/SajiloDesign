@@ -51,6 +51,7 @@ class _ExportSheetState extends State<ExportSheet> {
   static const _prefsTransparentKey = 'export_transparent_v1';
   static const _prefsPdfPresetKey = 'export_pdf_preset_v1';
   static const _prefsPdfCompressKey = 'export_pdf_compress_v1';
+  static const _prefsPdfCropMarksKey = 'export_pdf_crop_marks_v1';
 
   ExportFormat _format = ExportFormat.png;
   int _scaleIndex = 1; // 1x default
@@ -58,6 +59,7 @@ class _ExportSheetState extends State<ExportSheet> {
   bool _transparent = false;
   _PdfPreset _pdfPreset = _PdfPreset.digital;
   bool _compressPdf = false;
+  bool _cropMarks = false;
   bool _saveSettings = false;
   bool _busy = false;
   late Set<int> _selectedPages = {
@@ -80,7 +82,8 @@ class _ExportSheetState extends State<ExportSheet> {
     setState(() {
       _saveSettings = true;
       final formatIdx = prefs.getInt(_prefsFormatKey) ?? 0;
-      _format = ExportFormat.values[formatIdx.clamp(0, 2)];
+      _format =
+          ExportFormat.values[formatIdx.clamp(0, ExportFormat.values.length - 1)];
       _scaleIndex = (prefs.getInt(_prefsScaleIdxKey) ?? 1).clamp(
         0,
         _scales.length - 1,
@@ -91,6 +94,7 @@ class _ExportSheetState extends State<ExportSheet> {
       final pIdx = prefs.getInt(_prefsPdfPresetKey) ?? 0;
       _pdfPreset = _PdfPreset.values[pIdx.clamp(0, 1)];
       _compressPdf = prefs.getBool(_prefsPdfCompressKey) ?? false;
+      _cropMarks = prefs.getBool(_prefsPdfCropMarksKey) ?? false;
     });
   }
 
@@ -105,6 +109,7 @@ class _ExportSheetState extends State<ExportSheet> {
       prefs.setBool(_prefsTransparentKey, _transparent),
       prefs.setInt(_prefsPdfPresetKey, _pdfPreset.index),
       prefs.setBool(_prefsPdfCompressKey, _compressPdf),
+      prefs.setBool(_prefsPdfCropMarksKey, _cropMarks),
     ]);
   }
 
@@ -120,7 +125,7 @@ class _ExportSheetState extends State<ExportSheet> {
       },
       ExportFormat.pdf =>
         _compressPdf ? 45 : (_pdfPreset == _PdfPreset.print ? 95 : 85),
-      ExportFormat.png => 100,
+      ExportFormat.png || ExportFormat.svg => 100,
     };
     final pageIndices = widget.pageCount <= 1
         ? null
@@ -132,9 +137,12 @@ class _ExportSheetState extends State<ExportSheet> {
         : [_singlePageIndex];
     return ExportOptions(
       format: _format,
-      scale: scale,
+      scale: _format == ExportFormat.svg ? 1.0 : scale,
       quality: quality,
-      transparentBackground: _format == ExportFormat.png && _transparent,
+      transparentBackground:
+          (_format == ExportFormat.png || _format == ExportFormat.svg) &&
+          _transparent,
+      cropMarks: _format == ExportFormat.pdf && _cropMarks,
       pageIndices: pageIndices,
     );
   }
@@ -168,6 +176,11 @@ class _ExportSheetState extends State<ExportSheet> {
       const Color(0xFF111214),
       const Color(0xFFF1F2F4),
     ),
+    ExportFormat.svg => (
+      LucideIcons.fileCode2,
+      const Color(0xFF7C3AED),
+      const Color(0xFFF3E8FF),
+    ),
   };
 
   Future<void> _pickFileType() async {
@@ -190,7 +203,7 @@ class _ExportSheetState extends State<ExportSheet> {
     final options = _options;
     try {
       if (_saveSettings) await _persistSettings();
-      if (_format == ExportFormat.pdf) {
+      if (_format == ExportFormat.pdf || _format == ExportFormat.svg) {
         await widget.onShare(options);
       } else {
         await widget.onDownload(options);
@@ -344,7 +357,8 @@ class _ExportSheetState extends State<ExportSheet> {
                                     color: Color(0xFF111214),
                                   ),
                                 ),
-                                if (_format == ExportFormat.png) ...[
+                                if (_format == ExportFormat.png ||
+                              _format == ExportFormat.svg) ...[
                                   const SizedBox(width: 8),
                                   const _SuggestedBadge(),
                                 ],
@@ -358,7 +372,9 @@ class _ExportSheetState extends State<ExportSheet> {
                                 ExportFormat.jpg =>
                                   'Smaller file, best for sharing',
                                 ExportFormat.pdf =>
-                                  'Single-page document for print',
+                                  'Print-ready document (bleed/crop marks)',
+                                ExportFormat.svg =>
+                                  'Scalable vector XML for web & design',
                               },
                               style: const TextStyle(
                                 fontSize: 12,
@@ -385,7 +401,8 @@ class _ExportSheetState extends State<ExportSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_format != ExportFormat.pdf) ...[
+                    if (_format != ExportFormat.pdf &&
+                        _format != ExportFormat.svg) ...[
                       _SettingsCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -655,7 +672,8 @@ class _ExportSheetState extends State<ExportSheet> {
                       ),
                       child: Column(
                         children: [
-                          if (_format == ExportFormat.png) ...[
+                          if (_format == ExportFormat.png ||
+                              _format == ExportFormat.svg) ...[
                             _ToggleRow(
                               icon: LucideIcons.grid2x2,
                               label: 'Transparent background',
@@ -673,6 +691,21 @@ class _ExportSheetState extends State<ExportSheet> {
                             const Divider(height: 1, color: Color(0xFFEAECEF)),
                           ],
                           if (_format == ExportFormat.pdf) ...[
+                            _ToggleRow(
+                              icon: LucideIcons.crop,
+                              label: 'Crop marks & bleed',
+                              subtitle: 'Add corner trim marks for printing',
+                              value: _cropMarks,
+                              onChanged: _busy
+                                  ? null
+                                  : (v) {
+                                      setState(() => _cropMarks = v);
+                                      if (_saveSettings) {
+                                        unawaited(_persistSettings());
+                                      }
+                                    },
+                            ),
+                            const Divider(height: 1, color: Color(0xFFEAECEF)),
                             _ToggleRow(
                               icon: LucideIcons.minimize2,
                               label: 'Compress PDF',
@@ -732,6 +765,8 @@ class _ExportSheetState extends State<ExportSheet> {
                       : Text(
                           _format == ExportFormat.pdf
                               ? 'Download PDF'
+                              : _format == ExportFormat.svg
+                              ? 'Download SVG'
                               : 'Download',
                           style: const TextStyle(
                             fontSize: 15.5,

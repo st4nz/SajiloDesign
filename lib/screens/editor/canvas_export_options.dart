@@ -32,9 +32,23 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
       _selectedIds.clear();
       _exporting = true;
       _exportTransparent =
-          options.format == ExportFormat.png && options.transparentBackground;
+          (options.format == ExportFormat.png ||
+              options.format == ExportFormat.svg) &&
+          options.transparentBackground;
     });
     try {
+      if (options.format == ExportFormat.svg) {
+        final target = targetPages.first;
+        final page = _pages[target];
+        return SvgExporter.buildSvgBytes(
+          width: _draft.width,
+          height: _draft.height,
+          backgroundColor: page.backgroundColor,
+          backgroundGradientEnd: page.backgroundGradientEnd,
+          elements: page.elements,
+          transparentBackground: options.transparentBackground,
+        );
+      }
       if (options.format == ExportFormat.pdf && targetPages.length > 1) {
         final pdfPages =
             <({Uint8List jpegBytes, int widthPx, int heightPx})>[];
@@ -59,7 +73,10 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
             ),
           );
         }
-        return CanvasExporter.buildMultiPagePdf(pdfPages);
+        return CanvasExporter.buildMultiPagePdf(
+          pdfPages,
+          cropMarks: options.cropMarks,
+        );
       }
 
       if (!mounted) throw StateError('Editor closed during export.');

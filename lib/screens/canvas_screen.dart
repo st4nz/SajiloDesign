@@ -21,6 +21,7 @@ import '../services/bg_removal_service.dart';
 import '../services/canvas_exporter.dart';
 import '../services/design_resizer.dart';
 import '../services/draft_store.dart';
+import '../services/svg_exporter.dart';
 import '../services/font_store.dart';
 import '../services/image_palette_service.dart';
 import '../services/recent_elements_store.dart';

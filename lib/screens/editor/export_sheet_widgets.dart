@@ -235,6 +235,14 @@ class _FileTypePickerSheet extends StatelessWidget {
         Color(0xFFD62828),
         Color(0xFFFDECEC),
       ),
+      (
+        ExportFormat.svg,
+        'SVG',
+        'Scalable vector XML for web & logos',
+        LucideIcons.fileCode2,
+        Color(0xFF7C3AED),
+        Color(0xFFF3E8FF),
+      ),
     ];
 
     return Material(
