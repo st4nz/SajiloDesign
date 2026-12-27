@@ -1,10 +1,14 @@
+import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
+import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/screens/editor/color_swatch_strip.dart';
 import 'package:design_maker/services/brand_kit_store.dart';
+import 'package:design_maker/services/json_file_store.dart';
 import 'package:design_maker/widgets/chart_editor_sheet.dart';
 import 'package:design_maker/widgets/color_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -154,5 +158,48 @@ void main() {
 
     expect(find.byType(ColorPickerSheet), findsOneWidget);
     expect(find.text('Series color'), findsOneWidget);
+  });
+
+  testWidgets('canvas background Color toggles swatch strip like Font', (
+    tester,
+  ) async {
+    JsonFileStore.memoryOverride = {};
+    final draft = Draft(
+      id: 'bg_strip_test',
+      title: 'BG Strip',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 27),
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Tap the empty canvas artboard to select the background page.
+    await tester.tapAt(const Offset(400, 260));
+    await tester.pumpAndSettle();
+
+    // Tapping Color opens the floating strip (pinned active + ↑).
+    await tester.tap(find.byTooltip('Color'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ColorSwatchStrip), findsOneWidget);
+
+    // Tapping Color again toggles the strip closed, matching Font.
+    await tester.tap(find.byTooltip('Color'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ColorSwatchStrip), findsNothing);
+
+    // Reopen and expand via More colors to open the Background picker.
+    await tester.tap(find.byTooltip('Color'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More colors'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ColorPickerSheet), findsOneWidget);
+    expect(find.text('Background'), findsOneWidget);
   });
 }

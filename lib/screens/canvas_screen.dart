@@ -374,8 +374,13 @@ class _CanvasScreenState extends State<CanvasScreen>
     Future<T?> Function() show, {
     bool docked = false,
   }) async {
-    if (_fontStripVisible || _inlineSlider != null) {
+    if (_colorStripVisible ||
+        _strokeColorStripVisible ||
+        _fontStripVisible ||
+        _inlineSlider != null) {
       setState(() {
+        _colorStripVisible = false;
+        _strokeColorStripVisible = false;
         _fontStripVisible = false;
         _inlineSlider = null;
       });
@@ -823,6 +828,25 @@ class _CanvasScreenState extends State<CanvasScreen>
   }
 
   Widget _buildActiveInlineStrip() {
+    if (_colorStripVisible && _selectedIds.isEmpty && _canvasSelected) {
+      return KeyedSubtree(
+        key: const ValueKey('bg-color-swatch-strip'),
+        child: ColorSwatchStrip(
+          current: _background,
+          documentColors: _documentColors,
+          suggestedColors: _canvasPhotoColors,
+          onPick: (c) => _mutate(() {
+            _background = c;
+            _backgroundGradientEnd = null;
+          }),
+          onTransparent: () => _mutate(() {
+            _background = _background.withValues(alpha: 0);
+            _backgroundGradientEnd = null;
+          }),
+          onExpand: _pickBackgroundColor,
+        ),
+      );
+    }
     if (_colorStripVisible && _selectedIds.length == 1 && _selected != null) {
       return KeyedSubtree(
         key: const ValueKey('color-swatch-strip'),

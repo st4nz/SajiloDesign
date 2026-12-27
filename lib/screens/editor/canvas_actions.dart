@@ -526,24 +526,30 @@ extension _CanvasActionsExt on _CanvasScreenState {
     });
   }
 
-  /// Canva flow: Color first shows a quick swatch strip above the bar; the
-  /// full picker opens from the strip's rainbow + / arrow.
+  /// Canva flow matching Font: Color toggles a floating swatch strip above
+  /// the bar; the full picker opens from the strip's rainbow + / up-arrow.
   void _openColorStrip() {
+    final next = !_colorStripVisible;
     _applyState(() {
-      _colorStripVisible = true;
-      _strokeColorStripVisible = false;
-      _fontStripVisible = false;
-      _inlineSlider = null;
+      _colorStripVisible = next;
+      if (next) {
+        _strokeColorStripVisible = false;
+        _fontStripVisible = false;
+        _inlineSlider = null;
+      }
     });
   }
 
-  /// Same swatch-strip flow as Color, but for the shape's stroke color.
+  /// Same toggling swatch-strip flow as Color, but for the shape's stroke color.
   void _openStrokeColorStrip() {
+    final next = !_strokeColorStripVisible;
     _applyState(() {
-      _strokeColorStripVisible = true;
-      _colorStripVisible = false;
-      _fontStripVisible = false;
-      _inlineSlider = null;
+      _strokeColorStripVisible = next;
+      if (next) {
+        _colorStripVisible = false;
+        _fontStripVisible = false;
+        _inlineSlider = null;
+      }
     });
   }
 
@@ -709,6 +715,9 @@ extension _CanvasActionsExt on _CanvasScreenState {
   }
 
   Future<void> _pickBackgroundColor() async {
+    if (_colorStripVisible) {
+      _applyState(() => _colorStripVisible = false);
+    }
     final prevBg = _background;
     final prevEnd = _backgroundGradientEnd;
     final undoDepth = _history.undoDepth;

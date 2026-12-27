@@ -289,7 +289,8 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           icon: LucideIcons.paintbrush,
           label: 'Color',
           swatchColor: _background,
-          onTap: _pickBackgroundColor,
+          active: _colorStripVisible,
+          onTap: _openColorStrip,
         ),
         EditorBarAction(
           icon: LucideIcons.image,
@@ -359,11 +360,13 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             icon: LucideIcons.paintbrush,
             label: 'Color',
             swatchColor: el!.color,
+            active: _colorStripVisible,
             onTap: _openColorStrip,
           ),
           _SelKind.stroke => EditorBarAction(
             icon: LucideIcons.penTool,
             label: 'Stroke color',
+            active: _strokeColorStripVisible,
             glyph: StrokeColorGlyph(
               color: el!.strokeColor,
               visible: el.strokeStyle != StrokeStyle.none && el.strokeWidth > 0,

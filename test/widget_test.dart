@@ -1238,6 +1238,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Color'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More colors'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byType(TextField));
     await tester.enterText(find.byType(TextField), '#112233');
     await tester.pump();
