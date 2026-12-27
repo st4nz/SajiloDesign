@@ -777,6 +777,70 @@ void main() {
     expect(transform.transform.storage[1], isNot(0));
   });
 
+  testWidgets('DraftPreview paints gradient and photo backgrounds', (
+    tester,
+  ) async {
+    Draft draftWith({Color? gradient, String? imagePath}) => Draft(
+      id: 'preview_bg',
+      title: 'Preview bg',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 20),
+      updatedAt: DateTime(2026, 12, 20),
+      backgroundColor: const Color(0xFFFFFFFF),
+      backgroundGradientEnd: gradient,
+      backgroundImagePath: imagePath,
+    );
+
+    BoxDecoration previewDecoration() {
+      final container = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(DraftPreview),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return container.decoration! as BoxDecoration;
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SizedBox(
+          width: 200,
+          height: 200,
+          child: DraftPreview(
+            draft: draftWith(gradient: const Color(0xFF000000)),
+          ),
+        ),
+      ),
+    );
+    final gradientDecoration = previewDecoration();
+    expect(gradientDecoration.gradient, isA<LinearGradient>());
+    expect(
+      (gradientDecoration.gradient! as LinearGradient).colors,
+      [const Color(0xFFFFFFFF), const Color(0xFF000000)],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SizedBox(
+          width: 200,
+          height: 200,
+          child: DraftPreview(
+            draft: draftWith(imagePath: '/tmp/preview_bg.png'),
+          ),
+        ),
+      ),
+    );
+    final imageDecoration = previewDecoration();
+    expect(imageDecoration.image, isNotNull);
+    expect(
+      (imageDecoration.image!.image as FileImage).file.path,
+      '/tmp/preview_bg.png',
+    );
+  });
+
   testWidgets('deleting a text layer while inline editing does not crash', (
     tester,
   ) async {

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -73,6 +75,8 @@ class DraftPreview extends StatelessWidget {
       width: draft.width.toDouble(),
       height: draft.height.toDouble(),
       backgroundColor: draft.backgroundColor,
+      backgroundGradientEnd: draft.backgroundGradientEnd,
+      backgroundImagePath: draft.backgroundImagePath,
       elements: draft.elements,
       borderRadius: borderRadius,
     );
@@ -87,23 +91,47 @@ class DesignPreview extends StatelessWidget {
     required this.height,
     required this.backgroundColor,
     required this.elements,
+    this.backgroundGradientEnd,
+    this.backgroundImagePath,
     this.borderRadius = BorderRadius.zero,
   });
 
   final double width;
   final double height;
   final Color backgroundColor;
+  final Color? backgroundGradientEnd;
+  final String? backgroundImagePath;
   final List<EditorElement> elements;
   final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
     final sorted = [...elements]..sort((a, b) => a.zIndex.compareTo(b.zIndex));
+    final imagePath = backgroundImagePath;
+    final hasImage = imagePath != null && imagePath.isNotEmpty;
+    final gradient = backgroundGradientEnd;
+    final hasGradient = !hasImage && gradient != null;
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: borderRadius,
         child: Container(
-          color: backgroundColor,
+          decoration: BoxDecoration(
+            color: hasGradient ? null : backgroundColor,
+            gradient: hasGradient
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [backgroundColor, gradient],
+                  )
+                : null,
+            image: hasImage
+                ? DecorationImage(
+                    image: FileImage(File(imagePath)),
+                    fit: BoxFit.cover,
+                    onError: (_, _) {},
+                  )
+                : null,
+          ),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final scaleX = constraints.maxWidth / width;

@@ -341,6 +341,8 @@ class _PageCard extends StatelessWidget {
                         width: width,
                         height: height,
                         backgroundColor: page.backgroundColor,
+                        backgroundGradientEnd: page.backgroundGradientEnd,
+                        backgroundImagePath: page.backgroundImagePath,
                         elements: page.elements,
                       ),
                       Positioned(
