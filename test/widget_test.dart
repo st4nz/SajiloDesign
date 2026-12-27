@@ -1896,6 +1896,20 @@ void main() {
 
     expect(find.byType(ElementsSheet), findsNothing);
     expect(find.byType(ElementActionPill), findsOneWidget);
+
+    // Tapping the empty phone screen opens the photo picker.
+    final addPhoto = find.descendant(
+      of: find.byType(ElementView),
+      matching: find.text('Add photo'),
+    );
+    expect(addPhoto, findsOneWidget);
+    await tester.tap(addPhoto);
+    await tester.pump(kDoubleTapTimeout);
+    await tester.pumpAndSettle();
+    expect(find.text('Camera roll'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
     expect(tester.takeException(), isNull);
   });
 

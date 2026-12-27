@@ -114,6 +114,8 @@ class EditorElement {
     this.cropRight = 0.0,
     this.cropBottom = 0.0,
     this.lockAspect = false,
+    this.mockupAsset,
+    this.mockupScreen,
   });
 
   final String id;
@@ -198,6 +200,13 @@ class EditorElement {
   double cropRight;
   double cropBottom;
   bool lockAspect;
+
+  /// When set, this image element is a mockup: [imagePath] fills the screen
+  /// cut-out and [mockupAsset] is drawn on top as the scene overlay.
+  String? mockupAsset;
+
+  /// Screen cut-out in normalized (0..1) scene coordinates.
+  Rect? mockupScreen;
 
   /// Deep copy through the JSON form, so a new field can never be forgotten
   /// here (duplicate and undo depend on this being complete).
@@ -291,6 +300,14 @@ class EditorElement {
     if (cropRight != 0.0) 'cropRight': cropRight,
     if (cropBottom != 0.0) 'cropBottom': cropBottom,
     'lockAspect': lockAspect,
+    if (mockupAsset != null) 'mockupAsset': mockupAsset,
+    if (mockupScreen != null)
+      'mockupScreen': [
+        mockupScreen!.left,
+        mockupScreen!.top,
+        mockupScreen!.right,
+        mockupScreen!.bottom,
+      ],
   };
 
   factory EditorElement.fromJson(Map<String, dynamic> json) {
@@ -420,6 +437,17 @@ class EditorElement {
         0.45,
       ),
       lockAspect: json['lockAspect'] as bool? ?? false,
+      mockupAsset: json['mockupAsset'] as String?,
+      mockupScreen:
+          json['mockupScreen'] is List &&
+              (json['mockupScreen'] as List).length == 4
+          ? Rect.fromLTRB(
+              ((json['mockupScreen'] as List)[0] as num).toDouble(),
+              ((json['mockupScreen'] as List)[1] as num).toDouble(),
+              ((json['mockupScreen'] as List)[2] as num).toDouble(),
+              ((json['mockupScreen'] as List)[3] as num).toDouble(),
+            )
+          : null,
     );
   }
 }

@@ -85,6 +85,21 @@ extension _CanvasSelectionExt on _CanvasScreenState {
     }
     final el = _selected;
     if (el == null) return const [];
+    if (el.mockupAsset != null) {
+      return const [
+        _SelKind.replace,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.position,
+        _SelKind.nudge,
+        _SelKind.lockSize,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
     final isImage = el.type == ElementType.image;
     final isGridSlot = el.gridId != null;
     if (isGridSlot) {
@@ -370,8 +385,10 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           ),
           _SelKind.replace => EditorBarAction(
             icon: LucideIcons.images,
-            label: 'Replace',
-            onTap: () => _replaceImage(el!),
+            label: (el!.imagePath == null || el.imagePath!.isEmpty)
+                ? 'Add photo'
+                : 'Replace',
+            onTap: () => _replaceImage(el),
           ),
           _SelKind.photoColors => throw StateError('Handled separately'),
           _SelKind.adjust => EditorBarAction(
@@ -597,10 +614,12 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             ),
             _SelKind.replace => MoreAction(
               icon: LucideIcons.images,
-              label: 'Replace',
+              label: (el!.imagePath == null || el.imagePath!.isEmpty)
+                  ? 'Add photo'
+                  : 'Replace',
               onTap: () {
                 close();
-                _replaceImage(el!);
+                _replaceImage(el);
               },
             ),
             _SelKind.photoColors => MoreAction(

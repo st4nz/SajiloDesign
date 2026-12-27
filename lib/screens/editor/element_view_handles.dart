@@ -236,6 +236,85 @@ extension _ElementViewPartsExt on ElementViewState {
     );
   }
 
+  Widget _renderMockup(EditorElement e, double w, double h) {
+    final screen =
+        e.mockupScreen ?? const Rect.fromLTRB(0.3423, 0.1519, 0.6572, 0.8477);
+    final left = screen.left * w;
+    final top = screen.top * h;
+    final sw = screen.width * w;
+    final sh = screen.height * h;
+    final hasPhoto = e.imagePath != null && e.imagePath!.isNotEmpty;
+    final Widget photo;
+    if (hasPhoto) {
+      photo = ElementImage(
+        path: e.imagePath,
+        fit: BoxFit.cover,
+        cacheWidth: _decodeWidth(sw),
+      );
+    } else {
+      photo = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          widget.onSelect();
+          widget.onEdit();
+        },
+        child: Container(
+          color: const Color(0xFFE5E7EB),
+          alignment: Alignment.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                LucideIcons.plus,
+                size: (sw * 0.16).clamp(16.0, 40.0),
+                color: const Color(0xFF475569),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Add photo',
+                style: TextStyle(
+                  fontSize: (sw * 0.09).clamp(10.0, 15.0),
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF475569),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return SizedBox(
+      width: w,
+      height: h,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: left,
+            top: top,
+            width: sw,
+            height: sh,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(sw * 0.1),
+              child: photo,
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Image.asset(
+                e.mockupAsset!,
+                fit: BoxFit.fill,
+                width: w,
+                height: h,
+                cacheWidth: _decodeWidth(w),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _cropBadge(EditorElement e) {
     return Positioned(
       left: 0,
@@ -381,6 +460,7 @@ extension _ElementViewPartsExt on ElementViewState {
               );
         return applyElementShadow(shown, e, widget.scale);
       case ElementType.image:
+        if (e.mockupAsset != null) return _renderMockup(e, w, h);
         final isCircle = e.shape == ShapeType.circle;
         final scaledStroke = e.strokeWidth * widget.scale;
         final content = e.imagePath == null

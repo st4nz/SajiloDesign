@@ -230,6 +230,46 @@ class _PreviewLayer extends StatelessWidget {
       case ElementType.shape:
         return CustomPaint(painter: EditorShapePainter(e, scale));
       case ElementType.image:
+        if (e.mockupAsset != null) {
+          final screen =
+              e.mockupScreen ??
+              const Rect.fromLTRB(0.3423, 0.1519, 0.6572, 0.8477);
+          final pw = e.width * scale;
+          final ph = e.height * scale;
+          final cacheWidth =
+              (e.width * scale * MediaQuery.devicePixelRatioOf(context))
+                  .round()
+                  .clamp(32, 2048);
+          final path = e.imagePath;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned(
+                left: screen.left * pw,
+                top: screen.top * ph,
+                width: screen.width * pw,
+                height: screen.height * ph,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(screen.width * pw * 0.1),
+                  child: path != null && path.isNotEmpty
+                      ? ElementImage(
+                          path: path,
+                          fit: BoxFit.cover,
+                          cacheWidth: cacheWidth,
+                        )
+                      : const ColoredBox(color: Color(0xFFE5E7EB)),
+                ),
+              ),
+              Positioned.fill(
+                child: Image.asset(
+                  e.mockupAsset!,
+                  fit: BoxFit.fill,
+                  cacheWidth: cacheWidth,
+                ),
+              ),
+            ],
+          );
+        }
         final isCircle = e.shape == ShapeType.circle;
         final stroke = e.strokeWidth * scale;
         final path = e.imagePath;

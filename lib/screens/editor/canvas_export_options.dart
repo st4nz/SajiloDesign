@@ -139,22 +139,24 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     }
   }
 
-  /// Adds the mockup scene as a full-canvas overlay element. Its transparent
-  /// screen lets the page underneath show through.
+  /// Adds the mockup scene as an image element with a photo slot in the
+  /// phone screen. Tap the empty screen to pick a photo.
   void _startMockup(MockupScene scene) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
+    final side = math.max(w, h);
     _addElement(
       EditorElement(
         id: _newId(),
         type: ElementType.image,
-        x: 0,
-        y: 0,
-        width: w,
-        height: h,
-        imagePath: 'asset:${scene.assetPath}',
+        x: (w - side) / 2,
+        y: (h - side) / 2,
+        width: side,
+        height: side,
+        imagePath: '',
         imageFit: 'cover',
-        color: const Color(0xFFF3F4F6),
+        mockupAsset: scene.assetPath,
+        mockupScreen: scene.screen,
       ),
     );
   }
