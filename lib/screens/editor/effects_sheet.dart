@@ -28,6 +28,8 @@ class EffectsSheet extends StatefulWidget {
     required this.onGestureStart,
     required this.onGestureEnd,
     required this.onToggle,
+    this.documentColors = const [],
+    this.onPickFromCanvas,
   });
 
   final EditorElement element;
@@ -35,6 +37,8 @@ class EffectsSheet extends StatefulWidget {
   final VoidCallback onGestureStart;
   final VoidCallback onGestureEnd;
   final ValueChanged<VoidCallback> onToggle;
+  final List<Color> documentColors;
+  final Future<Color?> Function()? onPickFromCanvas;
 
   static Future<void> show(
     BuildContext context, {
@@ -43,6 +47,8 @@ class EffectsSheet extends StatefulWidget {
     required VoidCallback onGestureStart,
     required VoidCallback onGestureEnd,
     required ValueChanged<VoidCallback> onToggle,
+    List<Color> documentColors = const [],
+    Future<Color?> Function()? onPickFromCanvas,
   }) {
     return showCanvasGlassPopup<void>(
       context: context,
@@ -53,6 +59,8 @@ class EffectsSheet extends StatefulWidget {
         onGestureStart: onGestureStart,
         onGestureEnd: onGestureEnd,
         onToggle: onToggle,
+        documentColors: documentColors,
+        onPickFromCanvas: onPickFromCanvas,
       ),
     );
   }
@@ -197,6 +205,8 @@ class _EffectsSheetState extends State<EffectsSheet> {
                       initial: e.shadowColor,
                       allowGradient: false,
                       title: 'Shadow color',
+                      documentColors: widget.documentColors,
+                      onPickFromCanvas: widget.onPickFromCanvas,
                     );
                     if (picked == null || !mounted) return;
                     widget.onToggle(() => e.shadowColor = picked.color);
@@ -318,6 +328,8 @@ class _EffectsSheetState extends State<EffectsSheet> {
                             initial: e.duotoneColor ?? const Color(0xFFFFB36B),
                             allowGradient: false,
                             title: 'Duotone',
+                            documentColors: widget.documentColors,
+                            onPickFromCanvas: widget.onPickFromCanvas,
                           );
                           if (picked == null || !mounted) return;
                           widget.onToggle(() => e.duotoneColor = picked.color);
@@ -426,6 +438,8 @@ class _EffectsSheetState extends State<EffectsSheet> {
                         initial: e.strokeColor ?? const Color(0xFF111214),
                         allowGradient: false,
                         title: 'Border color',
+                        documentColors: widget.documentColors,
+                        onPickFromCanvas: widget.onPickFromCanvas,
                       );
                       if (picked == null || !mounted) return;
                       widget.onToggle(() {
@@ -437,12 +451,15 @@ class _EffectsSheetState extends State<EffectsSheet> {
                     child: Container(
                       width: 32,
                       height: 32,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
+                      decoration: const BoxDecoration(
+                        gradient: kRainbowSwatchGradient,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.black26),
                       ),
-                      child: const Icon(LucideIcons.plus, size: 16),
+                      child: const Icon(
+                        LucideIcons.plus,
+                        size: 16,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],

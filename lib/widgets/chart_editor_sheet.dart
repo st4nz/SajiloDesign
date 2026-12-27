@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/editor_element.dart';
 import 'chart_painter.dart';
+import 'color_picker_sheet.dart';
 
 const _chartPalette = <Color>[
   Color(0xFFD62828),
@@ -22,21 +23,32 @@ class ChartEditorSheet extends StatefulWidget {
     super.key,
     required this.element,
     required this.onChanged,
+    this.documentColors = const [],
+    this.onPickFromCanvas,
   });
 
   final EditorElement element;
   final VoidCallback onChanged;
+  final List<Color> documentColors;
+  final Future<Color?> Function()? onPickFromCanvas;
 
   static Future<void> show(
     BuildContext context, {
     required EditorElement element,
     required VoidCallback onChanged,
+    List<Color> documentColors = const [],
+    Future<Color?> Function()? onPickFromCanvas,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => ChartEditorSheet(element: element, onChanged: onChanged),
+      builder: (_) => ChartEditorSheet(
+        element: element,
+        onChanged: onChanged,
+        documentColors: documentColors,
+        onPickFromCanvas: onPickFromCanvas,
+      ),
     );
   }
 
@@ -73,11 +85,17 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
     _commit();
   }
 
-  void _cycleColor(int index) {
-    final current = _rows[index].color.toARGB32();
-    final curIdx = _chartPalette.indexWhere((c) => c.toARGB32() == current);
-    final nextColor = _chartPalette[(curIdx + 1) % _chartPalette.length];
-    _rows[index] = _rows[index].copyWith(color: nextColor);
+  Future<void> _pickRowColor(int index) async {
+    final picked = await ColorPickerSheet.show(
+      context,
+      initial: _rows[index].color,
+      allowGradient: false,
+      title: 'Series color',
+      documentColors: widget.documentColors,
+      onPickFromCanvas: widget.onPickFromCanvas,
+    );
+    if (picked == null || !mounted) return;
+    _rows[index] = _rows[index].copyWith(color: picked.color);
     _commit();
   }
 
@@ -202,7 +220,7 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
                       child: Row(
                         children: [
                           GestureDetector(
-                            onTap: () => _cycleColor(i),
+                            onTap: () => _pickRowColor(i),
                             child: Container(
                               width: 28,
                               height: 28,

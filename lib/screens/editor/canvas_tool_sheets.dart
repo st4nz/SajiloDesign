@@ -156,6 +156,8 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
         () => EffectsSheet.show(
           context,
           element: el,
+          documentColors: _documentColors,
+          onPickFromCanvas: _sampleColorFromCanvas,
           onLiveUpdate: () => _updateElementLive(el),
           onGestureStart: _startGesture,
           onGestureEnd: _endGesture,

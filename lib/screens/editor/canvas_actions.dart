@@ -383,6 +383,8 @@ extension _CanvasActionsExt on _CanvasScreenState {
     await ChartEditorSheet.show(
       context,
       element: el,
+      documentColors: _documentColors,
+      onPickFromCanvas: _sampleColorFromCanvas,
       onChanged: () {
         _canvasTick.value++;
         _applyState(() {});
@@ -707,6 +709,10 @@ extension _CanvasActionsExt on _CanvasScreenState {
   }
 
   Future<void> _pickBackgroundColor() async {
+    final prevBg = _background;
+    final prevEnd = _backgroundGradientEnd;
+    final undoDepth = _history.undoDepth;
+
     final picked = await ColorPickerSheet.show(
       context,
       initial: _background,
@@ -715,12 +721,38 @@ extension _CanvasActionsExt on _CanvasScreenState {
       title: 'Background',
       documentColors: _documentColors,
       onPickFromCanvas: _sampleColorFromCanvas,
+      onGestureStart: _startGesture,
+      onGestureEnd: _endGesture,
+      onColorChanged: (sel) {
+        _updateGesture(() {
+          _background = sel.color;
+          _backgroundGradientEnd = sel.gradientEnd;
+        });
+      },
     );
-    if (picked == null || !mounted) return;
-    _mutate(() {
-      _background = picked.color;
-      _backgroundGradientEnd = picked.gradientEnd;
-    });
+    if (_gestureOpen) _endGesture();
+    if (!mounted) return;
+    if (picked == null) {
+      _applyState(() {
+        _background = prevBg;
+        _backgroundGradientEnd = prevEnd;
+      });
+      _history.rollbackTo(undoDepth);
+      _save();
+      return;
+    }
+    if (_history.undoDepth == undoDepth) {
+      _mutate(() {
+        _background = picked.color;
+        _backgroundGradientEnd = picked.gradientEnd;
+      });
+    } else {
+      _applyState(() {
+        _background = picked.color;
+        _backgroundGradientEnd = picked.gradientEnd;
+      });
+      _save();
+    }
   }
 
   void _cycleTextAlign() {

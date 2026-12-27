@@ -27,6 +27,8 @@ class TextStyleSheet extends StatefulWidget {
     required this.onGestureStart,
     required this.onGestureEnd,
     required this.onToggle,
+    this.documentColors = const [],
+    this.onPickFromCanvas,
   });
 
   final EditorElement element;
@@ -34,6 +36,8 @@ class TextStyleSheet extends StatefulWidget {
   final VoidCallback onGestureStart;
   final VoidCallback onGestureEnd;
   final ValueChanged<VoidCallback> onToggle;
+  final List<Color> documentColors;
+  final Future<Color?> Function()? onPickFromCanvas;
 
   static Future<void> show(
     BuildContext context, {
@@ -42,6 +46,8 @@ class TextStyleSheet extends StatefulWidget {
     required VoidCallback onGestureStart,
     required VoidCallback onGestureEnd,
     required ValueChanged<VoidCallback> onToggle,
+    List<Color> documentColors = const [],
+    Future<Color?> Function()? onPickFromCanvas,
   }) {
     return GlassModalSheet.show<void>(
       barrierColor: Colors.transparent,
@@ -54,6 +60,8 @@ class TextStyleSheet extends StatefulWidget {
         onGestureStart: onGestureStart,
         onGestureEnd: onGestureEnd,
         onToggle: onToggle,
+        documentColors: documentColors,
+        onPickFromCanvas: onPickFromCanvas,
       ),
     );
   }
@@ -75,6 +83,8 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
       initial: initial,
       allowGradient: false,
       title: title,
+      documentColors: widget.documentColors,
+      onPickFromCanvas: widget.onPickFromCanvas,
     );
     return picked?.color;
   }
@@ -395,12 +405,15 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                     child: Container(
                       width: 34,
                       height: 34,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
+                      decoration: const BoxDecoration(
+                        gradient: kRainbowSwatchGradient,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.black26),
                       ),
-                      child: const Icon(LucideIcons.plus, size: 16),
+                      child: const Icon(
+                        LucideIcons.plus,
+                        size: 16,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],

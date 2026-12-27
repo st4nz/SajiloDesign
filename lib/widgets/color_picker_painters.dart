@@ -191,7 +191,7 @@ extension on _ColorPickerSheetState {
                   ),
                 ),
                 Positioned(
-                  left: (_alpha * width).clamp(11.0, width - 11) - 11,
+                  left: (_activeAlpha * width).clamp(11.0, width - 11) - 11,
                   top: 2,
                   child: const _DotKnob(size: 22),
                 ),

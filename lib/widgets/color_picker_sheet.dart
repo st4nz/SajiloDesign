@@ -10,6 +10,18 @@ import 'shape_painter.dart';
 
 part 'color_picker_painters.dart';
 
+/// Shared rainbow gradient used by every "open full color picker" `+` button.
+const kRainbowSwatchGradient = SweepGradient(
+  colors: [
+    Color(0xFFE5484D),
+    Color(0xFFF5A524),
+    Color(0xFF46A758),
+    Color(0xFF0090FF),
+    Color(0xFF8E4EC6),
+    Color(0xFFE5484D),
+  ],
+);
+
 /// Result of [ColorPickerSheet]: a solid color or a two-stop gradient
 /// (with an optional gradient style preset).
 class ColorSelection {
@@ -112,8 +124,10 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
   late HSVColor _end = HSVColor.fromColor(
     widget.initialGradientEnd ?? widget.initial,
   );
-  late double _alpha = widget.initial.a;
-  late bool _gradient = widget.initialGradientEnd != null;
+  late double _startAlpha = widget.initial.a;
+  late double _endAlpha = (widget.initialGradientEnd ?? widget.initial).a;
+  late bool _gradient =
+      widget.allowGradient && widget.initialGradientEnd != null;
   late bool _showDetail = !_gradient;
   late GradientStyle _style = widget.initialStyle ?? GradientStyle.fade;
   bool _editingEnd = false;
@@ -121,7 +135,9 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
     text: _hexOf(widget.initial),
   );
 
-  HSVColor get _active => _editingEnd && _gradient ? _end : _start;
+  bool get _onEnd => _editingEnd && _gradient;
+  HSVColor get _active => _onEnd ? _end : _start;
+  double get _activeAlpha => _onEnd ? _endAlpha : _startAlpha;
 
   static String _hexOf(Color c) =>
       '#${c.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
@@ -136,8 +152,8 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
     return parsed == null ? null : Color(0xFF000000 | parsed);
   }
 
-  Color _startColor() => _start.toColor().withValues(alpha: _alpha);
-  Color _endColor() => _end.toColor().withValues(alpha: _alpha);
+  Color _startColor() => _start.toColor().withValues(alpha: _startAlpha);
+  Color _endColor() => _end.toColor().withValues(alpha: _endAlpha);
 
   ColorSelection _selection() => ColorSelection(
     _startColor(),
@@ -150,20 +166,29 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
     _hex.text = _hexOf(_active.toColor());
   }
 
-  void _setActive(HSVColor hsv) {
+  void _setActive(HSVColor hsv, {double? alpha, bool syncHex = true}) {
     setState(() {
-      if (_editingEnd && _gradient) {
+      if (_onEnd) {
         _end = hsv;
+        if (alpha != null) _endAlpha = alpha.clamp(0.0, 1.0);
       } else {
         _start = hsv;
+        if (alpha != null) _startAlpha = alpha.clamp(0.0, 1.0);
       }
-      _hex.text = _hexOf(hsv.toColor());
+      if (syncHex) _hex.text = _hexOf(hsv.toColor());
     });
     widget.onColorChanged?.call(_selection());
   }
 
   void _setAlpha(double a) {
-    setState(() => _alpha = a.clamp(0.0, 1.0));
+    final clamped = a.clamp(0.0, 1.0);
+    setState(() {
+      if (_onEnd) {
+        _endAlpha = clamped;
+      } else {
+        _startAlpha = clamped;
+      }
+    });
     widget.onColorChanged?.call(_selection());
   }
 
@@ -173,14 +198,23 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
   }
 
   /// Applies a typed hex value live (guarded so repeated parses of the same
-  /// color never push duplicate undo steps).
-  void _applyHex(String raw) {
+  /// color never push duplicate undo steps, and keeps the cursor intact while
+  /// typing).
+  void _applyHex(String raw, {bool format = false}) {
     final parsed = _parseHex(raw);
-    if (parsed == null) return;
+    if (parsed == null) {
+      if (format) _syncHex();
+      return;
+    }
     final hsv = HSVColor.fromColor(parsed);
-    if (hsv.toColor().toARGB32() == _active.toColor().toARGB32()) return;
+    final nextAlpha = _activeAlpha <= 0.01 ? 1.0 : null;
+    if (hsv.toColor().toARGB32() == _active.toColor().toARGB32() &&
+        nextAlpha == null) {
+      if (format) _syncHex();
+      return;
+    }
     widget.onGestureStart?.call();
-    _setActive(hsv);
+    _setActive(hsv, alpha: nextAlpha, syncHex: format);
     widget.onGestureEnd?.call();
   }
 
@@ -225,167 +259,142 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
     final active = _active;
     return SafeArea(
       top: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header: centered color name, check to apply. The compact
-            // gradient view (like Canva) shows only the check button.
-            if (_showDetail)
-              Stack(
-                alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Pinned header so the title and Done checkmark stay reachable
+          // while scrolling swatches or editing hex.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: _showDetail
+                ? Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Center(
+                        child: Text(
+                          widget.title ?? _colorName(active.toColor()),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      Positioned(right: 0, child: _checkButton()),
+                    ],
+                  )
+                : Align(
+                    alignment: Alignment.centerRight,
+                    child: _checkButton(),
+                  ),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(
-                    child: Text(
-                      widget.title ?? _colorName(active.toColor()),
-                      style: theme.textTheme.titleMedium,
+                  if (_showDetail) ...[
+                    _svField(active),
+                    const SizedBox(height: 12),
+                    _hueBar(active.hue),
+                    const SizedBox(height: 10),
+                    _alphaBar(),
+                    const SizedBox(height: 12),
+                    _hexRow(),
+                    const SizedBox(height: 12),
+                  ] else
+                    const SizedBox(height: 4),
+                  ValueListenableBuilder<BrandKit>(
+                    valueListenable: BrandKitStore.notifier,
+                    builder: (_, kit, _) => kit.colors.isEmpty
+                        ? const SizedBox.shrink()
+                        : _swatchSection('Brand colors', kit.colors, theme),
+                  ),
+                  if (widget.documentColors.isNotEmpty)
+                    _swatchSection(
+                      'Document colors',
+                      widget.documentColors,
+                      theme,
+                    ),
+                  if ((widget.suggestedColors ??
+                          ImagePaletteService.activeCanvasColors)
+                      .isNotEmpty)
+                    _swatchSection(
+                      'Photo colors',
+                      widget.suggestedColors ??
+                          ImagePaletteService.activeCanvasColors,
+                      theme,
+                    ),
+                  if (widget.allowGradient) _modeToggle(),
+                  if (widget.allowGradient && _gradient) ...[
+                    const SizedBox(height: 16),
+                    Text('Gradient colors', style: theme.textTheme.titleSmall),
+                    const SizedBox(height: 10),
+                    _gradientStops(),
+                    const SizedBox(height: 16),
+                    if (widget.allowGradientStyle) ...[
+                      Text('Style', style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 10),
+                      _gradientStyleRow(),
+                    ],
+                  ],
+                  const SizedBox(height: 6),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _swatchSection(String title, List<Color> colors, ThemeData theme) {
+    final activeRgb =
+        (_onEnd ? _endColor() : _startColor()).toARGB32() & 0xFFFFFF;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 2),
+        Text(title, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final c in colors)
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: GestureDetector(
+                    onTap: () {
+                      widget.onGestureStart?.call();
+                      _setActive(HSVColor.fromColor(c), alpha: c.a);
+                      widget.onGestureEnd?.call();
+                    },
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: c,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color:
+                              (c.toARGB32() & 0xFFFFFF) == activeRgb &&
+                                  _activeAlpha > 0.01
+                              ? Colors.black
+                              : Colors.black.withValues(alpha: 0.16),
+                          width:
+                              (c.toARGB32() & 0xFFFFFF) == activeRgb &&
+                                  _activeAlpha > 0.01
+                              ? 2.5
+                              : 1,
+                        ),
+                      ),
                     ),
                   ),
-                  Positioned(right: 0, child: _checkButton()),
-                ],
-              )
-            else
-              Align(alignment: Alignment.centerRight, child: _checkButton()),
-            if (_showDetail) ...[
-              const SizedBox(height: 10),
-              _svField(active),
-              const SizedBox(height: 12),
-              _hueBar(active.hue),
-              const SizedBox(height: 10),
-              _alphaBar(),
-              const SizedBox(height: 12),
-              _hexRow(),
-              const SizedBox(height: 12),
-            ] else
-              const SizedBox(height: 8),
-            if (BrandKitStore.current.colors.isNotEmpty) ...[
-              const SizedBox(height: 2),
-              Text('Brand colors', style: theme.textTheme.titleSmall),
-              const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final c in BrandKitStore.current.colors)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 10),
-                        child: GestureDetector(
-                          onTap: () {
-                            widget.onGestureStart?.call();
-                            _setActive(HSVColor.fromColor(c));
-                            widget.onGestureEnd?.call();
-                          },
-                          child: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: c,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.black.withValues(alpha: .15),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
                 ),
-              ),
-              const SizedBox(height: 12),
             ],
-            if (widget.documentColors.isNotEmpty) ...[
-              const SizedBox(height: 2),
-              Text('Document colors', style: theme.textTheme.titleSmall),
-              const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final c in widget.documentColors)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 10),
-                        child: GestureDetector(
-                          onTap: () {
-                            widget.onGestureStart?.call();
-                            _setActive(HSVColor.fromColor(c));
-                            widget.onGestureEnd?.call();
-                          },
-                          child: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: c,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.black.withValues(alpha: .15),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if ((widget.suggestedColors ??
-                    ImagePaletteService.activeCanvasColors)
-                .isNotEmpty) ...[
-              const SizedBox(height: 2),
-              Text('Photo colors', style: theme.textTheme.titleSmall),
-              const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final c
-                        in (widget.suggestedColors ??
-                            ImagePaletteService.activeCanvasColors))
-                      Padding(
-                        padding: const EdgeInsets.only(right: 10),
-                        child: GestureDetector(
-                          onTap: () {
-                            widget.onGestureStart?.call();
-                            _setActive(HSVColor.fromColor(c));
-                            widget.onGestureEnd?.call();
-                          },
-                          child: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: c,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.black.withValues(alpha: 0.16),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            _modeToggle(),
-            if (widget.allowGradient && _gradient) ...[
-              const SizedBox(height: 16),
-              Text('Gradient colors', style: theme.textTheme.titleSmall),
-              const SizedBox(height: 10),
-              _gradientStops(),
-              const SizedBox(height: 16),
-              if (widget.allowGradientStyle) ...[
-                Text('Style', style: theme.textTheme.titleSmall),
-                const SizedBox(height: 10),
-                _gradientStyleRow(),
-              ],
-            ],
-            const SizedBox(height: 6),
-          ],
+          ),
         ),
-      ),
+        const SizedBox(height: 12),
+      ],
     );
   }
 
@@ -420,9 +429,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                   width: 26,
                   height: 26,
                   decoration: BoxDecoration(
-                    color: _editingEnd && _gradient
-                        ? _endColor()
-                        : _startColor(),
+                    color: _onEnd ? _endColor() : _startColor(),
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.black26),
                   ),
@@ -442,12 +449,12 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                       border: InputBorder.none,
                     ),
                     onChanged: _applyHex,
-                    onSubmitted: _applyHex,
+                    onSubmitted: (v) => _applyHex(v, format: true),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${(_alpha * 100).round()} %',
+                  '${(_activeAlpha * 100).round()} %',
                   style: const TextStyle(
                     fontFeatures: [FontFeature.tabularFigures()],
                     fontSize: 14,
@@ -467,7 +474,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                 final picked = await widget.onPickFromCanvas!.call();
                 if (picked == null || !mounted) return;
                 widget.onGestureStart?.call();
-                _setActive(HSVColor.fromColor(picked));
+                _setActive(HSVColor.fromColor(picked), alpha: picked.a);
                 widget.onGestureEnd?.call();
               },
               borderRadius: BorderRadius.circular(14),
@@ -619,18 +626,13 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
               height: 46,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: SweepGradient(
-                  colors: [
-                    Color(0xFFE5484D),
-                    Color(0xFFF5A524),
-                    Color(0xFF46A758),
-                    Color(0xFF0090FF),
-                    Color(0xFF8E4EC6),
-                    Color(0xFFE5484D),
-                  ],
-                ),
+                gradient: kRainbowSwatchGradient,
               ),
-              child: const Icon(LucideIcons.plus, color: Colors.white, size: 22),
+              child: const Icon(
+                LucideIcons.plus,
+                color: Colors.white,
+                size: 22,
+              ),
             ),
           ),
         ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../services/brand_kit_store.dart';
 import '../../widgets/checkerboard.dart';
+import '../../widgets/color_picker_sheet.dart';
 
 /// Canva-style quick swatch strip shown above the contextual bar when Color
 /// is tapped: rainbow + (full picker), transparent, current color, presets,
@@ -26,105 +28,127 @@ class ColorSwatchStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .08),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _Swatch(
-                  tooltip: 'New color',
-                  onTap: onExpand,
-                  background: const SweepGradient(
-                    colors: [
-                      Color(0xFFE5484D),
-                      Color(0xFFF5A524),
-                      Color(0xFF46A758),
-                      Color(0xFF0090FF),
-                      Color(0xFF8E4EC6),
-                      Color(0xFFE5484D),
-                    ],
-                  ),
-                  child: const Icon(LucideIcons.plus, color: Colors.white, size: 22),
-                ),
-                _Swatch(
-                  tooltip: 'Transparent',
-                  onTap: onTransparent,
-                  child: CustomPaint(painter: _TransparentPainter()),
-                ),
-                _Swatch(
-                  tooltip: 'Current color',
-                  color: current,
-                  selected: true,
-                  onTap: onExpand,
-                ),
-                for (final c in documentColors)
-                  _Swatch(
-                    tooltip: 'Document color',
-                    color: c,
-                    onTap: () => onPick(c),
-                  ),
-                for (final c in suggestedColors)
-                  if (!documentColors.any((d) => d.toARGB32() == c.toARGB32()))
-                    _Swatch(
-                      tooltip: 'Photo color',
-                      color: c,
-                      onTap: () => onPick(c),
-                    ),
-                _Swatch(
-                  tooltip: 'White',
-                  color: Colors.white,
-                  onTap: () => onPick(Colors.white),
-                ),
-                _Swatch(
-                  tooltip: 'Black',
-                  color: Colors.black,
-                  onTap: () => onPick(Colors.black),
-                ),
-                _Swatch(
-                  tooltip: 'Navy',
-                  color: const Color(0xFF0F172A),
-                  onTap: () => onPick(const Color(0xFF0F172A)),
-                ),
-                _Swatch(
-                  tooltip: 'Gray',
-                  color: const Color(0xFF6B7280),
-                  onTap: () => onPick(const Color(0xFF6B7280)),
-                ),
-                const SizedBox(width: 6),
-                _Swatch(
-                  tooltip: 'More colors',
-                  onTap: onExpand,
-                  border: true,
-                  child: const Icon(
-                    LucideIcons.arrowUp,
-                    color: Colors.black,
-                    size: 20,
-                  ),
+    return ValueListenableBuilder<BrandKit>(
+      valueListenable: BrandKitStore.notifier,
+      builder: (context, kit, _) {
+        final seen = <int>{};
+        List<Color> unique(Iterable<Color> source) {
+          final out = <Color>[];
+          for (final c in source) {
+            final rgb = c.toARGB32() & 0xFFFFFF;
+            if (seen.add(rgb)) out.add(c);
+          }
+          return out;
+        }
+
+        final brand = unique(kit.colors);
+        final doc = unique(documentColors);
+        final photo = unique(suggestedColors);
+        final presets = unique(const [
+          Colors.white,
+          Colors.black,
+          Color(0xFF0F172A),
+          Color(0xFF6B7280),
+        ]);
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .08),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _Swatch(
+                      tooltip: 'New color',
+                      onTap: onExpand,
+                      background: kRainbowSwatchGradient,
+                      child: const Icon(
+                        LucideIcons.plus,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                    _Swatch(
+                      tooltip: 'Transparent',
+                      selected: current.a <= 0.01,
+                      onTap: onTransparent,
+                      child: CustomPaint(painter: _TransparentPainter()),
+                    ),
+                    _Swatch(
+                      tooltip: 'Current color',
+                      color: current,
+                      selected: current.a > 0.01,
+                      onTap: onExpand,
+                    ),
+                    for (final c in brand)
+                      _Swatch(
+                        tooltip: 'Brand color',
+                        color: c,
+                        onTap: () => onPick(c),
+                      ),
+                    for (final c in doc)
+                      _Swatch(
+                        tooltip: 'Document color',
+                        color: c,
+                        onTap: () => onPick(c),
+                      ),
+                    for (final c in photo)
+                      _Swatch(
+                        tooltip: 'Photo color',
+                        color: c,
+                        onTap: () => onPick(c),
+                      ),
+                    for (final c in presets)
+                      _Swatch(
+                        tooltip: _presetName(c),
+                        color: c,
+                        onTap: () => onPick(c),
+                      ),
+                    const SizedBox(width: 6),
+                    _Swatch(
+                      tooltip: 'More colors',
+                      onTap: onExpand,
+                      border: true,
+                      child: const Icon(
+                        LucideIcons.arrowUp,
+                        color: Colors.black,
+                        size: 20,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
+  }
+
+  static String _presetName(Color c) {
+    return switch (c.toARGB32()) {
+      0xFFFFFFFF => 'White',
+      0xFF000000 => 'Black',
+      0xFF0F172A => 'Navy',
+      0xFF6B7280 => 'Gray',
+      _ => 'Color',
+    };
   }
 }
 
