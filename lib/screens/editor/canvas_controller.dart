@@ -1,11 +1,14 @@
 import '../../models/draft.dart';
 
-/// Immutable undo/redo snapshot of all canvas pages plus the active page index.
+/// Immutable undo/redo snapshot of all canvas pages, active page index, and
+/// canvas dimensions (so Resize Design is cleanly undoable).
 class EditorSnapshot {
-  const EditorSnapshot(this.pages, this.pageIndex);
+  const EditorSnapshot(this.pages, this.pageIndex, {this.width, this.height});
 
   final List<CanvasPage> pages;
   final int pageIndex;
+  final int? width;
+  final int? height;
 }
 
 /// Pure, widget-free undo/redo stack for the canvas editor.

@@ -115,6 +115,8 @@ class Draft {
 
   Draft copyWith({
     String? title,
+    int? width,
+    int? height,
     DateTime? updatedAt,
     String? category,
     List<EditorElement>? elements,
@@ -127,8 +129,8 @@ class Draft {
   }) => Draft(
     id: id,
     title: title ?? this.title,
-    width: width,
-    height: height,
+    width: width ?? this.width,
+    height: height ?? this.height,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     category: category ?? this.category,

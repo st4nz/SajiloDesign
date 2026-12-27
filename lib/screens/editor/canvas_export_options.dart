@@ -258,6 +258,40 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                             ],
                           ),
                         ),
+                        const Divider(height: 1, color: Color(0xFFF0F1F4)),
+                        OptionActionRow(
+                          icon: LucideIcons.scaling,
+                          label: 'Resize design',
+                          onTap: () async {
+                            Navigator.of(dialogContext).pop();
+                            final next = await ResizeDesignSheet.show(
+                              context,
+                              currentWidth: _draft.width,
+                              currentHeight: _draft.height,
+                            );
+                            if (next == null || !mounted) return;
+                            if (next.width == _draft.width &&
+                                next.height == _draft.height) {
+                              return;
+                            }
+                            _syncActivePage();
+                            _mutate(() {
+                              final base = Draft.fromPages(_draft, _pages);
+                              final resized = resizeDraft(
+                                base,
+                                newWidth: next.width,
+                                newHeight: next.height,
+                              );
+                              _draft = resized;
+                              _pages = resized.pages
+                                  .map((p) => p.copy())
+                                  .toList();
+                              _loadPageIntoActive(
+                                _pageIndex.clamp(0, _pages.length - 1),
+                              );
+                            });
+                          },
+                        ),
                         if (_elements.isNotEmpty) ...[
                           const Divider(height: 1, color: Color(0xFFF0F1F4)),
                           OptionActionRow(

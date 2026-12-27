@@ -19,6 +19,7 @@ import '../models/draft.dart';
 import '../models/editor_element.dart';
 import '../services/bg_removal_service.dart';
 import '../services/canvas_exporter.dart';
+import '../services/design_resizer.dart';
 import '../services/draft_store.dart';
 import '../services/font_store.dart';
 import '../services/image_palette_service.dart';
@@ -36,6 +37,7 @@ import '../widgets/image_tools/image_flip_sheet.dart';
 import '../widgets/image_tools/image_shadow_sheet.dart';
 import '../widgets/image_tools/pixel_eraser_screen.dart';
 import '../widgets/pages_overview_sheet.dart';
+import '../widgets/resize_design_sheet.dart';
 import '../widgets/share_sheet.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
@@ -602,7 +604,12 @@ class _CanvasScreenState extends State<CanvasScreen>
 
   EditorSnapshot _snapshot() {
     _syncActivePage();
-    return EditorSnapshot(_pages.map((p) => p.copy()).toList(), _pageIndex);
+    return EditorSnapshot(
+      _pages.map((p) => p.copy()).toList(),
+      _pageIndex,
+      width: _draft.width,
+      height: _draft.height,
+    );
   }
 
   void _pushHistory() => _history.push(_snapshot());
@@ -717,6 +724,12 @@ class _CanvasScreenState extends State<CanvasScreen>
 
   void _restore(EditorSnapshot snapshot) {
     setState(() {
+      if (snapshot.width != null && snapshot.height != null) {
+        _draft = _draft.copyWith(
+          width: snapshot.width!,
+          height: snapshot.height!,
+        );
+      }
       _pages = snapshot.pages.map((p) => p.copy()).toList();
       if (_pages.isEmpty) _pages = [CanvasPage()];
       _loadPageIntoActive(snapshot.pageIndex.clamp(0, _pages.length - 1));
