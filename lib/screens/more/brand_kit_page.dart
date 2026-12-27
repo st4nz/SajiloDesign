@@ -338,16 +338,16 @@ class _BrandKitPageState extends State<BrandKitPage> {
   }
 
   Widget _sectionHeader(String title, {Widget? trailing}) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
+    padding: const EdgeInsets.only(bottom: 12),
     child: Row(
       children: [
         Expanded(
           child: Text(
             title,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF475569),
+              color: Color(0xFF111214),
             ),
           ),
         ),
@@ -355,6 +355,23 @@ class _BrandKitPageState extends State<BrandKitPage> {
       ],
     ),
   );
+
+  InputDecoration _flatInputDecoration(String label, String hint) =>
+      InputDecoration(
+        labelText: label,
+        hintText: hint,
+        alignLabelWithHint: true,
+        floatingLabelStyle: const TextStyle(color: Color(0xFF475569)),
+        border: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFFE5E7EB)),
+        ),
+        enabledBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFFE5E7EB)),
+        ),
+        focusedBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFF111214), width: 1.5),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -456,7 +473,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                   ),
                 ),
               BrandOverviewCard(kit: kit),
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
 
               // ── Logos ───────────────────────────────────────────────────────
               _sectionHeader(
@@ -467,40 +484,37 @@ class _BrandKitPageState extends State<BrandKitPage> {
                 ),
               ),
               Wrap(
-                spacing: 12,
-                runSpacing: 12,
+                spacing: 14,
+                runSpacing: 14,
                 children: [
                   for (final logo in kit.logos)
                     InkWell(
                       borderRadius: BorderRadius.circular(14),
                       onTap: () => _showLogoActions(logo),
                       child: SizedBox(
-                        width: 78,
+                        width: 76,
                         child: Column(
                           children: [
-                            Container(
-                              width: 78,
-                              height: 78,
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: const Color(0xFFE5E7EB),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Container(
+                                width: 76,
+                                height: 76,
+                                color: const Color(0xFFF3F4F6),
+                                padding: const EdgeInsets.all(8),
+                                child: ElementImage(
+                                  path: logo.path,
+                                  fit: BoxFit.contain,
                                 ),
                               ),
-                              child: ElementImage(
-                                path: logo.path,
-                                fit: BoxFit.contain,
-                              ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 5),
                             Text(
                               logo.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 11.5,
                                 color: Color(0xFF475569),
                                 fontWeight: FontWeight.w500,
                               ),
@@ -513,26 +527,23 @@ class _BrandKitPageState extends State<BrandKitPage> {
                     borderRadius: BorderRadius.circular(14),
                     onTap: _addLogo,
                     child: SizedBox(
-                      width: 78,
+                      width: 76,
                       child: Column(
                         children: [
                           Container(
-                            width: 78,
-                            height: 78,
+                            width: 76,
+                            height: 76,
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: const Color(0xFFF3F4F6),
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: const Color(0xFFD1D5DB),
-                              ),
                             ),
                             child: Icon(LucideIcons.plus, size: 22, color: ink),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 5),
                           const Text(
                             'Add logo',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 11.5,
                               color: Color(0xFF64748B),
                             ),
                           ),
@@ -542,15 +553,18 @@ class _BrandKitPageState extends State<BrandKitPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 26),
+              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              const SizedBox(height: 24),
 
-              // ── Brand colors (multiple named palettes) ──────────────────────
+              // ── Brand colors (multiple named palettes, borderless) ──────────
               _sectionHeader(
                 'Brand colors',
                 trailing: TextButton.icon(
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    foregroundColor: const Color(0xFF111214),
                   ),
                   onPressed: _addPalette,
                   icon: const Icon(LucideIcons.plus, size: 15),
@@ -558,14 +572,8 @@ class _BrandKitPageState extends State<BrandKitPage> {
                 ),
               ),
               for (final palette in kit.palettes) ...[
-                Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -578,7 +586,8 @@ class _BrandKitPageState extends State<BrandKitPage> {
                                 palette.name,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 13.5,
+                                  fontSize: 13,
+                                  color: Color(0xFF64748B),
                                 ),
                               ),
                             ),
@@ -589,7 +598,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                               visualDensity: VisualDensity.compact,
                               icon: const Icon(
                                 LucideIcons.trash2,
-                                size: 16,
+                                size: 15,
                                 color: Color(0xFF94A3B8),
                               ),
                               onPressed: () =>
@@ -599,8 +608,8 @@ class _BrandKitPageState extends State<BrandKitPage> {
                       ),
                       const SizedBox(height: 10),
                       Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
+                        spacing: 14,
+                        runSpacing: 14,
                         children: [
                           for (final c in palette.colors)
                             GestureDetector(
@@ -622,11 +631,11 @@ class _BrandKitPageState extends State<BrandKitPage> {
                                     decoration: BoxDecoration(
                                       color: c,
                                       shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.14,
-                                        ),
-                                      ),
+                                      border: c.computeLuminance() > 0.9
+                                          ? Border.all(
+                                              color: const Color(0xFFD1D5DB),
+                                            )
+                                          : null,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -680,7 +689,6 @@ class _BrandKitPageState extends State<BrandKitPage> {
                 ),
               ],
               if (kit.colors.isEmpty) ...[
-                const SizedBox(height: 2),
                 const Text(
                   'Starter palettes',
                   style: TextStyle(
@@ -691,53 +699,49 @@ class _BrandKitPageState extends State<BrandKitPage> {
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
-                  height: 62,
+                  height: 52,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: starterBrandPalettes.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 10),
+                    separatorBuilder: (_, _) => const SizedBox(width: 14),
                     itemBuilder: (_, i) {
                       final starter = starterBrandPalettes[i];
                       return InkWell(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(10),
                         onTap: () => BrandKitStore.addColorsBatch(
                           starter.colors,
                           paletteId: kit.palettes.first.id,
                         ),
-                        child: Container(
-                          width: 148,
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE5E7EB)),
-                          ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 starter.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
+                                  color: Color(0xFF111214),
                                 ),
                               ),
+                              const SizedBox(height: 5),
                               Row(
                                 children: [
                                   for (final c in starter.colors)
-                                    Expanded(
-                                      child: Container(
-                                        height: 16,
-                                        margin: const EdgeInsets.only(right: 3),
-                                        decoration: BoxDecoration(
-                                          color: c,
-                                          borderRadius: BorderRadius.circular(
-                                            4,
-                                          ),
-                                        ),
+                                    Container(
+                                      width: 18,
+                                      height: 18,
+                                      margin: const EdgeInsets.only(right: 4),
+                                      decoration: BoxDecoration(
+                                        color: c,
+                                        shape: BoxShape.circle,
+                                        border: c.computeLuminance() > 0.9
+                                            ? Border.all(
+                                                color: const Color(0xFFD1D5DB),
+                                              )
+                                            : null,
                                       ),
                                     ),
                                 ],
@@ -749,71 +753,68 @@ class _BrandKitPageState extends State<BrandKitPage> {
                     },
                   ),
                 ),
+                const SizedBox(height: 6),
               ],
-              const SizedBox(height: 28),
+              const SizedBox(height: 14),
+              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              const SizedBox(height: 24),
 
-              // ── Brand fonts (6-tier hierarchy) ──────────────────────────────
+              // ── Brand fonts (flat hairline rows, no card box) ───────────────
               _sectionHeader('Brand fonts'),
-              Material(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: Color(0xFFE5E7EB)),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    for (var i = 0; i < BrandTextRole.values.length; i++) ...[
-                      if (i > 0) const Divider(height: 1, indent: 16),
-                      () {
-                        final role = BrandTextRole.values[i];
-                        final spec = kit.styleFor(role);
-                        return ListTile(
-                          title: Text(
-                            role.label,
-                            style: TextStyle(
-                              fontFamily: spec.family,
-                              fontWeight: spec.weight,
-                              fontSize: (spec.fontSize * 0.42).clamp(13.0, 22.0),
-                            ),
-                          ),
-                          subtitle: Text(
-                            '${brandFontLabel(spec.family)} · ${spec.fontWeight} · ${spec.fontSize.round()} pt',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                          trailing: const Icon(
-                            LucideIcons.chevronRight,
-                            size: 16,
-                          ),
-                          onTap: () => _editTextStyle(role, kit),
-                        );
-                      }(),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
+              for (var i = 0; i < BrandTextRole.values.length; i++) ...[
+                if (i > 0)
+                  const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                () {
+                  final role = BrandTextRole.values[i];
+                  final spec = kit.styleFor(role);
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      role.label,
+                      style: TextStyle(
+                        fontFamily: spec.family,
+                        fontWeight: spec.weight,
+                        fontSize: (spec.fontSize * 0.44).clamp(14.0, 23.0),
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${brandFontLabel(spec.family)} · ${spec.fontWeight} · ${spec.fontSize.round()} pt',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                    trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                    onTap: () => _editTextStyle(role, kit),
+                  );
+                }(),
+              ],
+              const SizedBox(height: 18),
+              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              const SizedBox(height: 24),
 
               // ── Brand graphics / photos ─────────────────────────────────────
               _sectionHeader('Graphics & watermarks'),
               Wrap(
-                spacing: 12,
-                runSpacing: 12,
+                spacing: 14,
+                runSpacing: 14,
                 children: [
                   for (final path in kit.graphicsPaths)
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Container(
-                          width: 72,
-                          height: 72,
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            width: 72,
+                            height: 72,
+                            color: const Color(0xFFF3F4F6),
+                            padding: const EdgeInsets.all(6),
+                            child: ElementImage(
+                              path: path,
+                              fit: BoxFit.contain,
+                            ),
                           ),
-                          child: ElementImage(path: path, fit: BoxFit.contain),
                         ),
                         Positioned(
                           right: -6,
@@ -821,15 +822,15 @@ class _BrandKitPageState extends State<BrandKitPage> {
                           child: GestureDetector(
                             onTap: () => BrandKitStore.removeGraphic(path),
                             child: Container(
-                              width: 22,
-                              height: 22,
+                              width: 20,
+                              height: 20,
                               decoration: const BoxDecoration(
                                 color: Colors.black,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
                                 LucideIcons.x,
-                                size: 13,
+                                size: 12,
                                 color: Colors.white,
                               ),
                             ),
@@ -844,78 +845,48 @@ class _BrandKitPageState extends State<BrandKitPage> {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: const Color(0xFFF3F4F6),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFD1D5DB)),
                       ),
                       child: Icon(LucideIcons.plus, size: 22, color: ink),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 26),
+              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              const SizedBox(height: 24),
 
-              // ── Brand identity & voice guidelines ───────────────────────────
+              // ── Brand identity & voice guidelines (underline inputs) ────────
               _sectionHeader('Brand voice & guidelines'),
               TextField(
                 controller: _nameCtrl,
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => _saveMeta(),
-                decoration: InputDecoration(
-                  labelText: 'Brand name',
-                  hintText: 'Your brand name',
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
+                decoration: _flatInputDecoration(
+                  'Brand name',
+                  'Your brand name',
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               TextField(
                 controller: _taglineCtrl,
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => _saveMeta(),
-                decoration: InputDecoration(
-                  labelText: 'Tagline',
-                  hintText: 'Short brand slogan',
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
+                decoration: _flatInputDecoration(
+                  'Tagline',
+                  'Short brand slogan',
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               TextField(
                 controller: _guidelinesCtrl,
                 maxLines: 4,
+                minLines: 2,
                 onChanged: (_) => _saveMeta(),
-                decoration: InputDecoration(
-                  labelText: 'Voice & usage notes',
-                  hintText:
-                      'Tone, logo safe zone, when to use dark vs light colors...',
-                  alignLabelWithHint: true,
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                  ),
+                decoration: _flatInputDecoration(
+                  'Voice & usage notes',
+                  'Tone, logo safe zone, when to use dark vs light colors...',
                 ),
               ),
             ],

@@ -24,6 +24,7 @@ What I like, what I don't, and where the project is heading.
 - Documentation that is short and true.
 - Canva-style rounded-square pastel preview strips for Home categories and Start designing quick sizes, with labels centered below.
 - Minimalist, card-free grouped lists on **More** using black icons, black text, and hairline dividers; dedicated full pages for sub-items (except **About** popup sheet).
+- Open, borderless Canva-style layouts (Brand Kit hub, docked Brand panel): separate sections with whitespace and hairline dividers, underline tabs instead of boxy chips, and underline inputs instead of nested bordered cards.
 - One consistent floating white rounded-square `•••` button (`DraftOptionsButton`) and fitted solid bottom sheet across Home, Library, and Trash.
 
 ## I don't like

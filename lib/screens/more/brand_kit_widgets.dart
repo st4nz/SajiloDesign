@@ -22,7 +22,8 @@ String brandFontLabel(String? family) {
   return family;
 }
 
-/// Visual summary hero card at the top of [BrandKitPage].
+/// Clean, borderless brand summary header matching Canva and SajiloDesign's
+/// minimalist More aesthetic.
 class BrandOverviewCard extends StatelessWidget {
   const BrandOverviewCard({super.key, required this.kit});
 
@@ -31,28 +32,83 @@ class BrandOverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stripColors = kit.colors.isEmpty
-        ? const [
-            Color(0xFFE5E7EB),
-            Color(0xFFD1D5DB),
-            Color(0xFFF3F4F6),
-          ]
+        ? const [Color(0xFFE5E7EB), Color(0xFFD1D5DB), Color(0xFFF3F4F6)]
         : kit.colors.take(8).toList();
     final headingStyle = kit.styleFor(BrandTextRole.heading);
     final bodyStyle = kit.styleFor(BrandTextRole.body);
     final primaryLogo = kit.logos.isNotEmpty ? kit.logos.first : null;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: 10,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 6, 0, 14),
+          child: Row(
+            children: [
+              if (primaryLogo != null) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    color: const Color(0xFFF3F4F6),
+                    padding: const EdgeInsets.all(6),
+                    child: ElementImage(
+                      path: primaryLogo.path,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      kit.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: headingStyle.family,
+                        fontSize: 22,
+                        fontWeight: headingStyle.weight,
+                        color: const Color(0xFF111214),
+                        height: 1.15,
+                      ),
+                    ),
+                    if (kit.tagline.trim().isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        kit.tagline.trim(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: bodyStyle.family,
+                          fontSize: 13.5,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    Text(
+                      '${kit.colors.length} colors · ${kit.logos.length} logos · ${kit.graphicsPaths.length} graphics',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF94A3B8),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: SizedBox(
+            height: 8,
             child: Row(
               children: [
                 for (final c in stripColors)
@@ -60,72 +116,8 @@ class BrandOverviewCard extends StatelessWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            child: Row(
-              children: [
-                if (primaryLogo != null) ...[
-                  Container(
-                    width: 54,
-                    height: 54,
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8F9FB),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
-                    ),
-                    child: ElementImage(
-                      path: primaryLogo.path,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        kit.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: headingStyle.family,
-                          fontSize: 20,
-                          fontWeight: headingStyle.weight,
-                          color: const Color(0xFF111214),
-                        ),
-                      ),
-                      if (kit.tagline.trim().isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          kit.tagline.trim(),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: bodyStyle.family,
-                            fontSize: 13,
-                            color: const Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 6),
-                      Text(
-                        '${kit.colors.length} colors · ${kit.logos.length} logos · ${kit.graphicsPaths.length} graphics',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF94A3B8),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -511,31 +503,29 @@ class _BrandTextStyleEditorSheetState
                 ],
               ),
             ),
-            // Live specimen preview
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.fromLTRB(20, 6, 20, 8),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8F9FB),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
-              ),
-              child: Text(
-                '${widget.role.label} · नमस्ते SajiloDesign',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: _family,
-                  fontSize: _fontSize.clamp(14.0, 28.0),
-                  fontWeight: BrandTextStyleSpec(
-                    family: _family,
-                    fontSize: _fontSize,
-                    fontWeight: _fontWeight,
-                  ).weight,
+            // Live specimen preview (flat, borderless)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '${widget.role.label} · नमस्ते SajiloDesign',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: _family,
+                    fontSize: _fontSize.clamp(14.0, 28.0),
+                    fontWeight: BrandTextStyleSpec(
+                      family: _family,
+                      fontSize: _fontSize,
+                      fontWeight: _fontWeight,
+                    ).weight,
+                  ),
                 ),
               ),
             ),
+            const Divider(height: 1, indent: 20, endIndent: 20),
+            const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: EditorSlider(
