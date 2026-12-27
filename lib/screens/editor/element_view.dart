@@ -40,6 +40,7 @@ class ElementView extends StatefulWidget {
     this.getZoomScale = _defaultZoomScale,
     this.removingBg = false,
     this.revealingBg = false,
+    this.exporting = false,
     this.editToken = 0,
   });
 
@@ -79,6 +80,9 @@ class ElementView extends StatefulWidget {
 
   /// Plays the one-shot reveal sweep right after the cut-out swaps in.
   final bool revealingBg;
+
+  /// True inside the off-UI export boundary so empty slots omit prompts.
+  final bool exporting;
 
   /// Incremented by the editor to trigger inline text editing from the bar.
   final int editToken;

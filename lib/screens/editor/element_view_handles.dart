@@ -251,6 +251,8 @@ extension _ElementViewPartsExt on ElementViewState {
         fit: BoxFit.cover,
         cacheWidth: _decodeWidth(sw),
       );
+    } else if (widget.exporting) {
+      photo = const ColoredBox(color: Color(0xFFE5E7EB));
     } else {
       photo = Container(
         color: const Color(0xFFE5E7EB),

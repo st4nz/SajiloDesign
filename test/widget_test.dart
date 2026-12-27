@@ -1918,6 +1918,99 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Elements search finds mockups and locked/exporting mockups behave', (
+    tester,
+  ) async {
+    final lockedMockup = EditorElement(
+      id: 'locked_mockup',
+      type: ElementType.image,
+      x: 0,
+      y: 0,
+      width: 1080,
+      height: 1080,
+      imagePath: '',
+      locked: true,
+      mockupAsset: 'assets/mockups/iphone18_pro_max.png',
+      mockupScreen: const Rect.fromLTRB(0.3423, 0.1519, 0.6572, 0.8477),
+    );
+    final draft = Draft(
+      id: 'mockup_regressions',
+      title: 'Mockup Regressions',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 27),
+      updatedAt: DateTime(2026, 12, 27),
+      elements: [lockedMockup],
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Tapping a locked empty mockup must not open the photo picker.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ElementView),
+        matching: find.text('Add photo'),
+      ),
+    );
+    await tester.pump(kDoubleTapTimeout);
+    await tester.pumpAndSettle();
+    expect(find.text('Camera roll'), findsNothing);
+
+    // Dismiss selection so the main toolbar (Elements) is visible again.
+    await tester.tapAt(const Offset(10, 200));
+    await tester.pumpAndSettle();
+
+    // Global Elements search includes mockup scenes.
+    await tester.tap(find.text('Elements'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), 'iphone');
+    await tester.pumpAndSettle();
+    expect(find.text('Mockups (1)'), findsOneWidget);
+    expect(find.text('iPhone 18 Pro Max'), findsOneWidget);
+
+    // Export rendering omits the "Add photo" prompt on an empty mockup.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Stack(
+            children: [
+              ElementView(
+                element: lockedMockup,
+                scale: 0.3,
+                selected: false,
+                showHandles: false,
+                cropping: false,
+                exporting: true,
+                selectionCount: 0,
+                canvasSize: const Size(324, 324),
+                onSelect: () {},
+                onLongPress: () {},
+                onMoveSelection: (_) {},
+                onChanged: (_) {},
+                onGestureStart: () {},
+                onGestureEnd: () {},
+                onEdit: () {},
+                designSize: const Size(1080, 1080),
+                snapTargets: const [],
+                snapExclude: Rect.zero,
+                onGuides: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Add photo'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'grids insert directly with locked single slots and contextual Spacing',
     (tester) async {

@@ -785,6 +785,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final laliga = _laliga
         .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
         .toList();
+    final mockups = mockupScenes
+        .where((s) => s.name.toLowerCase().contains(lowerQ))
+        .toList();
 
     return ListView(
       key: const ValueKey('elements_search'),
@@ -880,8 +883,32 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 18),
         ],
+        if (mockups.isNotEmpty) ...[
+          SectionHeader(title: 'Mockups (${mockups.length})'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final scene in mockups)
+                SizedBox(
+                  width: 112,
+                  height: 132,
+                  child: MockupCard(
+                    scene: scene,
+                    onTap: () {
+                      if (widget.closeOnSelect) Navigator.of(context).pop();
+                      widget.onSelectMockup?.call(scene);
+                    },
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+        ],
         if (shapes.isEmpty &&
             grids.isEmpty &&
+            mockups.isEmpty &&
             logos.isEmpty &&
             flags.isEmpty &&
             premierLeague.isEmpty &&

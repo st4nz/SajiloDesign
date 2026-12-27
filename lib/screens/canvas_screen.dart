@@ -1658,7 +1658,8 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       ),
                                                       onSelect: () {
                                                         _selectElement(e);
-                                                        if (e.mockupAsset !=
+                                                        if (!e.locked &&
+                                                            e.mockupAsset !=
                                                                 null &&
                                                             (e.imagePath ==
                                                                     null ||
@@ -1893,6 +1894,8 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                                           false,
                                                                       cropping:
                                                                           false,
+                                                                      exporting:
+                                                                          true,
                                                                       selectionCount:
                                                                           0,
                                                                       canvasSize: Size(

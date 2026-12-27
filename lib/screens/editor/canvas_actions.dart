@@ -240,6 +240,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
   }
 
   Future<void> _replaceImage(EditorElement el) async {
+    if (el.locked) return;
     final path = await _pickPhoto();
     if (path == null || !mounted) return;
     _mutate(() {
