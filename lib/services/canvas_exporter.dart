@@ -253,14 +253,24 @@ class CanvasExporter {
   }
 
   /// Saves the encoded image into the device gallery so it shows up in
-  /// Gallery apps (and photo pickers) right away.
+  /// Gallery apps (and photo pickers) right away. No-op on platforms without
+  /// a gallery plugin (web/desktop previews).
   static Future<void> saveToGallery({
     required String title,
     required Uint8List bytes,
     required ExportOptions options,
-  }) {
+  }) async {
+    final hasGallery =
+        !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
+    if (!hasGallery) return;
     final name = buildFileName(title, options).split('.').first;
-    return Gal.putImageBytes(bytes, name: name);
+    try {
+      await Gal.putImageBytes(bytes, name: name);
+    } on MissingPluginException {
+      // Preview harnesses don't always register the `gal` plugin.
+    }
   }
 
   static const _shareChannel = MethodChannel('com.sajilodesign.app/share');

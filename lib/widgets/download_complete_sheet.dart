@@ -1,9 +1,16 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../services/canvas_exporter.dart';
+
+bool get _hasDeviceGallery =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS);
 
 /// Canva-style post-download sheet shown after saving a design via quick
 /// Download or the Export sheet.
@@ -167,9 +174,9 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Saved to your gallery',
-                style: TextStyle(
+              Text(
+                _hasDeviceGallery ? 'Saved to your gallery' : 'Ready to share',
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                   color: Color(0xFF64748B),
