@@ -17,6 +17,7 @@ import 'screens/library_screen.dart';
 import 'screens/more_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/brand_kit_store.dart';
 import 'services/canvas_exporter.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
@@ -241,7 +242,11 @@ ThemeData _buildTheme() {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Future.wait([FontStore.loadAll(), LiquidGlassWidgets.initialize()]);
+  await Future.wait([
+    FontStore.loadAll(),
+    BrandKitStore.load(),
+    LiquidGlassWidgets.initialize(),
+  ]);
   runApp(const DesignMakerApp());
 }
 

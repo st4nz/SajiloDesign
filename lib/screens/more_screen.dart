@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/catalog.dart';
 import '../models/draft.dart';
+import '../services/brand_kit_store.dart';
 import '../services/font_store.dart';
 import '../services/template_suggestions.dart';
 import '../widgets/draft_options_sheet.dart';
@@ -17,6 +18,7 @@ import '../widgets/empty_state_view.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/template_preview.dart';
 import '../widgets/update_prompt.dart';
+import 'more/brand_kit_page.dart';
 
 part 'more/more_headers.dart';
 part 'more/more_pages.dart';
@@ -287,6 +289,15 @@ class _MoreScreenState extends State<MoreScreen> {
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 const _SectionLabel('Assets'),
+                _MenuRow(
+                  icon: LucideIcons.palette,
+                  label: 'Brand kit',
+                  trailingText: BrandKitStore.current.colors.isNotEmpty
+                      ? '${BrandKitStore.current.colors.length}'
+                      : null,
+                  onTap: () => _push(const BrandKitPage()),
+                ),
+                const _RowDivider(),
                 _MenuRow(
                   icon: LucideIcons.caseSensitive,
                   label: 'My fonts',

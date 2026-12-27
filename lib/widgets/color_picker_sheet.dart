@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/editor_element.dart';
+import '../services/brand_kit_store.dart';
 import '../services/image_palette_service.dart';
 import 'canvas_popup.dart';
 import 'checkerboard.dart';
@@ -259,6 +260,41 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
               const SizedBox(height: 12),
             ] else
               const SizedBox(height: 8),
+            if (BrandKitStore.current.colors.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text('Brand colors', style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final c in BrandKitStore.current.colors)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: GestureDetector(
+                          onTap: () {
+                            widget.onGestureStart?.call();
+                            _setActive(HSVColor.fromColor(c));
+                            widget.onGestureEnd?.call();
+                          },
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: c,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.black.withValues(alpha: .15),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             if (widget.documentColors.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text('Document colors', style: theme.textTheme.titleSmall),
