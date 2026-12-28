@@ -172,7 +172,7 @@ class _ExportSheetState extends State<ExportSheet> {
       const Color(0xFFEFF6FF),
     ),
     ExportFormat.jpg => (
-      LucideIcons.image,
+      LucideIcons.fileImage,
       const Color(0xFF111214),
       const Color(0xFFF1F2F4),
     ),
@@ -675,7 +675,7 @@ class _ExportSheetState extends State<ExportSheet> {
                           if (_format == ExportFormat.png ||
                               _format == ExportFormat.svg) ...[
                             _ToggleRow(
-                              icon: LucideIcons.grid2x2,
+                              icon: LucideIcons.opacity,
                               label: 'Transparent background',
                               subtitle: 'Keep background empty (alpha PNG)',
                               value: _transparent,
@@ -707,7 +707,7 @@ class _ExportSheetState extends State<ExportSheet> {
                             ),
                             const Divider(height: 1, color: Color(0xFFEAECEF)),
                             _ToggleRow(
-                              icon: LucideIcons.minimize2,
+                              icon: LucideIcons.fileArchive,
                               label: 'Compress PDF',
                               subtitle: 'Much smaller file · 45%, max 1×',
                               value: _compressPdf,

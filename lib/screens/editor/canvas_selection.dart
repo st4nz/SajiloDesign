@@ -308,7 +308,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             onTap: () => _mutate(() => _backgroundImagePath = null),
           ),
         EditorBarAction(
-          icon: LucideIcons.plus,
+          icon: LucideIcons.squarePlus,
           label: 'Add page',
           onTap: _addPage,
         ),
@@ -411,7 +411,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             onTap: () => _openChartEditor(el!),
           ),
           _SelKind.replace => EditorBarAction(
-            icon: LucideIcons.images,
+            icon: LucideIcons.imageUp,
             label: (el!.imagePath == null || el.imagePath!.isEmpty)
                 ? 'Add photo'
                 : 'Replace',
@@ -429,7 +429,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             onTap: () => _openPixelEraser(el!),
           ),
           _SelKind.filters => EditorBarAction(
-            icon: LucideIcons.aperture,
+            icon: LucideIcons.blend,
             label: 'Filters',
             onTap: () => _openImageFiltersSheet(el!),
           ),
@@ -469,7 +469,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             onTap: () => _openCornersSheet(el!),
           ),
           _SelKind.gridSpacing => EditorBarAction(
-            icon: LucideIcons.layoutGrid,
+            icon: LucideIcons.betweenHorizontalStart,
             label: 'Spacing',
             active: _inlineSlider == _InlineSliderPanel.gridSpacing,
             onTap: () {
@@ -478,7 +478,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             },
           ),
           _SelKind.selectGrid => EditorBarAction(
-            icon: LucideIcons.bringToFront,
+            icon: LucideIcons.layoutGrid,
             label: 'Grid',
             onTap: () {
               final gid = el?.gridId;
@@ -486,12 +486,12 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             },
           ),
           _SelKind.effects => EditorBarAction(
-            icon: LucideIcons.slidersHorizontal,
+            icon: LucideIcons.sparkles,
             label: 'Effects',
             onTap: () => _openEffectsSheet(el!),
           ),
           _SelKind.transparency => EditorBarAction(
-            icon: LucideIcons.droplet,
+            icon: LucideIcons.opacity,
             label: 'Transparency',
             glyph: const TransparencyGlyph(),
             active: _inlineSlider == _InlineSliderPanel.transparency,
@@ -514,17 +514,17 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             onTap: _showLayersSheet,
           ),
           _SelKind.group => EditorBarAction(
-            icon: LucideIcons.layoutGrid,
+            icon: LucideIcons.group,
             label: 'Group',
             onTap: _groupSelection,
           ),
           _SelKind.ungroup => EditorBarAction(
-            icon: LucideIcons.merge,
+            icon: LucideIcons.ungroup,
             label: 'Ungroup',
             onTap: _ungroupSelection,
           ),
           _SelKind.alignMulti => EditorBarAction(
-            icon: LucideIcons.expand,
+            icon: LucideIcons.alignStartVertical,
             label: 'Align',
             onTap: _showMultiAlignSheet,
           ),
@@ -648,7 +648,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.replace => MoreAction(
-              icon: LucideIcons.images,
+              icon: LucideIcons.imageUp,
               label: (el!.imagePath == null || el.imagePath!.isEmpty)
                   ? 'Add photo'
                   : 'Replace',
@@ -682,7 +682,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.filters => MoreAction(
-              icon: LucideIcons.aperture,
+              icon: LucideIcons.blend,
               label: 'Filters',
               onTap: () {
                 close();
@@ -744,7 +744,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.gridSpacing => MoreAction(
-              icon: LucideIcons.layoutGrid,
+              icon: LucideIcons.betweenHorizontalStart,
               label: 'Spacing',
               onTap: () {
                 close();
@@ -761,7 +761,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.effects => MoreAction(
-              icon: LucideIcons.slidersHorizontal,
+              icon: LucideIcons.sparkles,
               label: 'Effects',
               onTap: () {
                 close();
@@ -804,12 +804,12 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.group => MoreAction(
-              icon: LucideIcons.layoutGrid,
+              icon: LucideIcons.group,
               label: 'Group',
               onTap: _groupSelection,
             ),
             _SelKind.ungroup => MoreAction(
-              icon: LucideIcons.merge,
+              icon: LucideIcons.ungroup,
               label: 'Ungroup',
               onTap: _ungroupSelection,
             ),

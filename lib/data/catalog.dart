@@ -288,10 +288,10 @@ List<TemplateItem> searchTemplates(
 
 IconData categoryIcon(String category) => switch (category) {
   'News' => LucideIcons.newspaper,
-  'Sports' => LucideIcons.layoutGrid,
-  'Marriage Invitation' => LucideIcons.sparkles,
-  'Birthdays' => LucideIcons.sticker,
-  'Resume' => LucideIcons.layoutTemplate,
+  'Sports' => LucideIcons.trophy,
+  'Marriage Invitation' => LucideIcons.heart,
+  'Birthdays' => LucideIcons.cake,
+  'Resume' => LucideIcons.fileUser,
   _ => LucideIcons.square,
 };
 

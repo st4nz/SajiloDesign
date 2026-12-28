@@ -98,7 +98,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.whites: _AdjustMeta(
     'Whites',
-    LucideIcons.sun,
+    LucideIcons.sunrise,
     -1,
     1,
     0,
@@ -134,7 +134,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.sharpness: _AdjustMeta(
     'Sharpness',
-    LucideIcons.triangle,
+    LucideIcons.focus,
     0,
     1,
     0,
@@ -143,7 +143,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.clarity: _AdjustMeta(
     'Clarity',
-    LucideIcons.dropletOff,
+    LucideIcons.aperture,
     -1,
     1,
     0,
@@ -152,7 +152,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.vignette: _AdjustMeta(
     'Vignette',
-    LucideIcons.aperture,
+    LucideIcons.eclipse,
     0,
     0.85,
     0,

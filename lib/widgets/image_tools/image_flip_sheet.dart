@@ -115,7 +115,7 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
         const SizedBox(width: 10),
         _flipButton(
           key: const ValueKey('flip-vertical-button'),
-          icon: LucideIcons.arrowUpDown,
+          icon: LucideIcons.flipVertical2,
           label: 'Flip vertical',
           active: e.flipY,
           onTap: () {

@@ -359,7 +359,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const _RowDivider(),
                 _MenuRow(
-                  icon: LucideIcons.shield,
+                  icon: LucideIcons.shieldCheck,
                   label: 'Privacy policy',
                   onTap: () => _push(
                     const _InfoPage(

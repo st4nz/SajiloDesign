@@ -289,12 +289,12 @@ class _PositionSheetState extends State<PositionSheet> {
         const SizedBox(height: 10),
         row(
           _actionButton(
-            icon: LucideIcons.alignCenterVertical,
+            icon: LucideIcons.alignCenterHorizontal,
             label: 'Middle',
             onTap: () => _align(null, (height - el.height) / 2),
           ),
           _actionButton(
-            icon: LucideIcons.alignCenterHorizontal,
+            icon: LucideIcons.alignCenterVertical,
             label: 'Center',
             onTap: () => _align((width - el.width) / 2, null),
           ),

@@ -99,7 +99,7 @@ class ElementsPhotosView extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onRetry,
                       icon: const Icon(
-                        LucideIcons.rotateCw,
+                        LucideIcons.refreshCw,
                         size: 16,
                       ),
                       label: const Text('Retry'),

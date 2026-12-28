@@ -329,7 +329,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                         if (_selectedIds.isNotEmpty) ...[
                           const Divider(height: 1, color: Color(0xFFF0F1F4)),
                           OptionActionRow(
-                            icon: LucideIcons.squareMinus,
+                            icon: LucideIcons.squareX,
                             label: 'Deselect',
                             onTap: () {
                               Navigator.of(dialogContext).pop();

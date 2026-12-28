@@ -656,7 +656,7 @@ class _CustomSizeChip extends StatelessWidget {
               ),
               child: const Center(
                 child: Icon(
-                  LucideIcons.expand,
+                  LucideIcons.scaling,
                   size: 30,
                   color: Color(0xFF6D28D9),
                 ),

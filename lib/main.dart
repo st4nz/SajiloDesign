@@ -496,7 +496,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   },
                 ),
               GlassListTile(
-                leading: const Icon(LucideIcons.expand),
+                leading: const Icon(LucideIcons.scaling),
                 title: const Text('Custom size'),
                 subtitle: const Text('Width × height in px, in, cm, mm'),
                 trailing: GlassListTile.chevron,

@@ -215,7 +215,7 @@ class _FileTypePickerSheet extends StatelessWidget {
         ExportFormat.jpg,
         'JPG',
         'Best for sharing',
-        LucideIcons.image,
+        LucideIcons.fileImage,
         Color(0xFF111214),
         Color(0xFFF1F2F4),
       ),

@@ -416,7 +416,7 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                               trailing:
                                   widget.element.fontFamily == font.family
                                   ? Icon(
-                                      LucideIcons.chevronRight,
+                                      LucideIcons.check,
                                       size: 16,
                                       color: theme.colorScheme.onSurface,
                                     )
