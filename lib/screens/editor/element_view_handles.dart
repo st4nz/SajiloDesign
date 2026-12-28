@@ -7,7 +7,7 @@ extension _ElementViewPartsExt on ElementViewState {
     return Positioned(
       left: 0,
       right: 0,
-      top: ElementViewState._pad + e.height * widget.scale + 6,
+      top: ElementViewState._pad + e.height * widget.scale + 38,
       child: IgnorePointer(
         child: Center(
           child: Transform.rotate(
@@ -157,18 +157,21 @@ extension _ElementViewPartsExt on ElementViewState {
         child: SizedBox(
           width: hit,
           height: hit,
-          child: Center(
-            child: Container(
-              width: isCorner ? 14 : (isVertical ? 22 : 8),
-              height: isCorner ? 14 : (isVertical ? 8 : 22),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.blue),
-                shape: isCorner ? BoxShape.circle : BoxShape.rectangle,
-                borderRadius: isCorner ? null : BorderRadius.circular(4),
-              ),
-            ),
-          ),
+          child: _sizing
+              ? null
+              : Center(
+                  child: Container(
+                    key: ValueKey('element-resize-dot-$id'),
+                    width: isCorner ? 14 : (isVertical ? 22 : 8),
+                    height: isCorner ? 14 : (isVertical ? 8 : 22),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: Colors.blue),
+                      shape: isCorner ? BoxShape.circle : BoxShape.rectangle,
+                      borderRadius: isCorner ? null : BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
         ),
       ),
     );
@@ -177,8 +180,9 @@ extension _ElementViewPartsExt on ElementViewState {
   Widget _rotateHandle(double w) {
     return Positioned(
       left: ElementViewState._pad + w / 2 - 17,
-      top: 0,
+      bottom: 0,
       child: GestureDetector(
+        key: const ValueKey('element-rotate-handle'),
         behavior: HitTestBehavior.opaque,
         dragStartBehavior: DragStartBehavior.down,
         onPanStart: _rotateStart,
@@ -194,22 +198,25 @@ extension _ElementViewPartsExt on ElementViewState {
         child: SizedBox(
           width: 34,
           height: 34,
-          child: Center(
-            child: Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.blue),
-              ),
-              child: const Icon(
-                LucideIcons.rotateCw,
-                size: 13,
-                color: Colors.blue,
-              ),
-            ),
-          ),
+          child: _sizing
+              ? null
+              : Center(
+                  child: Container(
+                    key: const ValueKey('element-rotate-dot'),
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black),
+                    ),
+                    child: const Icon(
+                      LucideIcons.rotateCw,
+                      size: 13,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
         ),
       ),
     );

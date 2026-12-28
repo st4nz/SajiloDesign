@@ -942,6 +942,28 @@ void main() {
             find.byKey(ValueKey('element-resize-${corner.key}')),
           ) +
           corner.value;
+      if (corner.key == 'bottomRight') {
+        final rotateHandle = find.byKey(const ValueKey('element-rotate-handle'));
+        final topCenter = tester.getCenter(
+          find.byKey(const ValueKey('element-resize-topCenter')),
+        );
+        expect(tester.getCenter(rotateHandle).dy, greaterThan(topCenter.dy));
+        final rotateIcon = tester.widget<Icon>(
+          find.descendant(
+            of: find.byKey(const ValueKey('element-rotate-dot')),
+            matching: find.byType(Icon),
+          ),
+        );
+        expect(rotateIcon.color, Colors.black);
+        final rotateBorder =
+            tester
+                    .widget<Container>(
+                      find.byKey(const ValueKey('element-rotate-dot')),
+                    )
+                    .decoration
+                as BoxDecoration;
+        expect(rotateBorder.border?.top.color, Colors.black);
+      }
       final gesture = await tester.startGesture(center);
       // Flutter resets the drag baseline when the recognizer wins the arena,
       // so cross the pan slop first, then apply the real resize.
@@ -950,8 +972,28 @@ void main() {
       await tester.pump();
       expect(find.textContaining('h: '), findsOneWidget);
       expect(find.textContaining('w: '), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('element-resize-dot-topLeft')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('element-resize-dot-topCenter')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('element-rotate-dot')),
+        findsNothing,
+      );
       await gesture.up();
       await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('element-resize-dot-topLeft')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('element-rotate-dot')),
+        findsOneWidget,
+      );
 
       final end = (await storedDraft(draftId)).elements.single;
       final growsW = corner.key.endsWith('Right');
