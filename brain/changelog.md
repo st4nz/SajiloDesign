@@ -9,6 +9,47 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-28
+
+### Added
+
+- **editor:** Scale text font size when resizing from corner handles (3a2c352)
+- **brand:** Upgrade Brand Kit to multi-kit Canva-level system (3b44b61)
+- **editor:** Match Color swatch strip and toggle flow to Font (3ff1375)
+- **editor:** Add docked Brand tool to the canvas bottom bar (c0c69e6)
+- **charts:** Add bar, horizontal bar, and pie chart elements with editor (f4c77c1)
+- **export:** Add PDF print crop marks and SVG vector export (b5bc05a)
+- **brand:** Add local Brand Kit store, editor page, and picker colors (900f5e9)
+- **editor:** Add undoable Resize Design smart reflow (a9bc039)
+- **elements:** Add Wikipedia portrait search ahead of Openverse (547dc22)
+- **mockups:** Add a tap-to-fill photo slot inside the phone screen (1018b3f)
+- **editor:** Insert mockups on the canvas as overlay elements (b445a89)
+- **editor:** Add offline iPhone 18 Pro Max mockup scene (267a6bc)
+
+### Changed
+
+- **editor:** Polish canvas chrome, handles, guides, and shadows to match Canva (d03bb26)
+- **editor:** Move black rotate handle below and hide handle dots while resizing (bfdb178)
+- **brand:** Remove boxy cards for clean borderless Canva layout (ad0a4d7)
+- **elements:** Move mockups into the Elements sheet (bb221d6)
+- **elements:** Enlarge recently used tiles and category cards (99ef49d)
+
+### Fixed
+
+- **editor:** Fix rotated/clamped resize, action pill overlap, and crop chrome (d284852)
+- **color:** Unify color picker behavior, swatches, and live preview (59abd52)
+- **photos:** Bypass Openverse 424 thumb proxy and handle 429 rate limits (865c905)
+- **mockups:** Guard locked taps, omit export prompt, and include in search (1374eb4)
+- **mockups:** Open the photo picker when an empty mockup is added or tapped (38e3245)
+- **export:** Skip gallery save where the plugin is unavailable (aff352d)
+- **previews:** Render gradient and photo backgrounds in draft previews (ccdfe7a)
+- **editor:** Ease Elements panel slide so the selection pill stays aligned (805e584)
+- **editor:** Close Elements sheet after adding so selection bar shows (a8427f0)
+
+### Maintenance
+
+- **assets:** Add mockups asset folder for the upcoming mockup tool (bbec001)
+
 ## [0.7.1] - 2026-12-26
 
 ### Added
@@ -546,6 +587,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.8.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.8.0
 [0.7.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.7.1
 [0.7.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.7.0
 [0.6.2]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.6.2
