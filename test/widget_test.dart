@@ -976,6 +976,11 @@ void main() {
         corner.key.startsWith('top') ? greaterThan(start.y) : start.y,
         reason: corner.key,
       );
+      if (corner.key == 'bottomRight') {
+        expect(end.fontSize, greaterThan(start.fontSize));
+      } else if (corner.key == 'topLeft') {
+        expect(end.fontSize, lessThan(start.fontSize));
+      }
     }
   });
 
@@ -1008,6 +1013,7 @@ void main() {
     expect(resized.width, start.width);
     expect(resized.height, lessThan(start.height));
     expect(resized.y, greaterThan(start.y));
+    expect(resized.fontSize, start.fontSize);
 
     final posBtn = find.descendant(
       of: find.byType(EditorBottomBar),

@@ -98,6 +98,7 @@ class ElementViewState extends State<ElementView> {
   double _startRotation = 0;
   double _startWidth = 0;
   double _startHeight = 0;
+  double _startFontSize = 0;
   double _lastScale = 1;
   double _lastRotation = 0;
   double _dragRawX = 0;

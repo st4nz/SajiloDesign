@@ -88,6 +88,7 @@ extension _ElementViewPartsExt on ElementViewState {
         onPanStart: (_) {
           _startWidth = widget.element.width;
           _startHeight = widget.element.height;
+          _startFontSize = widget.element.fontSize;
           widget.onGestureStart();
           _applyState(() => _sizing = true);
         },
@@ -132,6 +133,16 @@ extension _ElementViewPartsExt on ElementViewState {
             );
             if (align.y < 0) e.y += e.height - height;
             e.height = height;
+          }
+          if (isCorner &&
+              e.type == ElementType.text &&
+              _startWidth > 0 &&
+              _startHeight > 0 &&
+              _startFontSize > 0) {
+            final ratio = math.sqrt(
+              (e.width / _startWidth) * (e.height / _startHeight),
+            );
+            e.fontSize = (_startFontSize * ratio).clamp(4.0, 400.0);
           }
           widget.onChanged(e);
         },
