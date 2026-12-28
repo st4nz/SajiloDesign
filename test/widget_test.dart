@@ -443,11 +443,11 @@ void main() {
 
     // One drag must be exactly one history entry: first undo restores the
     // position, second undo removes the element entirely.
-    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
+    await tester.tap(find.byIcon(LucideIcons.undo2));
     await tester.pumpAndSettle();
     expect((await DraftStore.load()).single.elements.single.x, startX);
 
-    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
+    await tester.tap(find.byIcon(LucideIcons.undo2));
     await tester.pumpAndSettle();
     expect((await DraftStore.load()).single.elements, isEmpty);
   });
@@ -494,7 +494,7 @@ void main() {
     );
 
     // The whole inline session is one undo step.
-    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
+    await tester.tap(find.byIcon(LucideIcons.undo2));
     await tester.pumpAndSettle();
     expect(
       (await DraftStore.load()).single.elements.single.text,
@@ -746,7 +746,7 @@ void main() {
       expect(find.text('Double-tap to edit'), findsNothing);
 
       // Undo still works from the toolbar.
-      await tester.tap(find.byIcon(LucideIcons.rotateCcw));
+      await tester.tap(find.byIcon(LucideIcons.undo2));
       await tester.pumpAndSettle();
       expect(find.text('Double-tap to edit'), findsOneWidget);
     },
@@ -1707,7 +1707,7 @@ void main() {
     // Close the layers sheet, then undo the toggle.
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
+    await tester.tap(find.byIcon(LucideIcons.undo2));
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 20; i++) {

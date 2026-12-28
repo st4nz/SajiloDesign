@@ -135,7 +135,7 @@ void main() {
     );
 
     // A single undo should go straight back to the original color.
-    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
+    await tester.tap(find.byIcon(LucideIcons.undo2));
     await tester.pumpAndSettle();
     expect(
       (await DraftStore.load()).single.elements.single.color.toARGB32(),

@@ -1080,7 +1080,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           IconButton(
                             tooltip: 'Undo',
                             icon: Icon(
-                              LucideIcons.rotateCcw,
+                              LucideIcons.undo2,
                               size: 22,
                               color: !_history.canUndo
                                   ? Colors.white.withValues(alpha: 0.45)
@@ -1091,7 +1091,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           IconButton(
                             tooltip: 'Redo',
                             icon: Icon(
-                              LucideIcons.rotateCw,
+                              LucideIcons.redo2,
                               size: 22,
                               color: !_history.canRedo
                                   ? Colors.white.withValues(alpha: 0.45)

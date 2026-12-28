@@ -130,7 +130,7 @@ void main() {
     // Close the sheet and undo once: the whole hold reverts together.
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
+    await tester.tap(find.byIcon(LucideIcons.undo2));
     await tester.pumpAndSettle();
     final saved = (await DraftStore.load()).single;
     expect(saved.elements.single.x, 200);
