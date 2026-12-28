@@ -39,6 +39,7 @@ class ElementView extends StatefulWidget {
     required this.onGuides,
     this.origin = Offset.zero,
     this.getZoomScale = _defaultZoomScale,
+    this.onTransforming,
     this.removingBg = false,
     this.revealingBg = false,
     this.exporting = false,
@@ -75,6 +76,9 @@ class ElementView extends StatefulWidget {
   /// Reads the live InteractiveViewer zoom scale so drags and resizes track
   /// the pointer 1:1 at every zoom level.
   final double Function() getZoomScale;
+
+  /// Fires true while dragging, resizing, or rotating (not while inline editing).
+  final ValueChanged<bool>? onTransforming;
 
   /// Shows the animated scanning overlay while background removal runs.
   final bool removingBg;
@@ -208,6 +212,7 @@ class ElementViewState extends State<ElementView> {
   void _rotateStart(DragStartDetails details) {
     widget.onSelect();
     widget.onGestureStart();
+    widget.onTransforming?.call(true);
     _rotationSnapped = false;
     setState(() => _rotating = true);
     final center = _elementCenter();
@@ -247,6 +252,7 @@ class ElementViewState extends State<ElementView> {
     // whole-grid or multi-element selection never collapses it.
     if (!widget.selected) widget.onSelect();
     widget.onGestureStart();
+    widget.onTransforming?.call(true);
     _lastScale = 1;
     _lastRotation = 0;
     _dragRawX = e.x;
@@ -335,6 +341,7 @@ class ElementViewState extends State<ElementView> {
 
   void _scaleEnd(ScaleEndDetails details) {
     if (_sizing) setState(() => _sizing = false);
+    widget.onTransforming?.call(false);
     widget.onGuides(const []);
     widget.onGestureEnd();
   }
@@ -465,7 +472,7 @@ class ElementViewState extends State<ElementView> {
                           decoration: BoxDecoration(
                             border: Border.all(
                               color: widget.cropping
-                                  ? Colors.green
+                                  ? const Color(0xFF111214)
                                   : const Color(0xFF2563EB),
                               width: 1.5,
                             ),

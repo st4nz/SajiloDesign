@@ -158,6 +158,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   final CanvasHistoryController _history = CanvasHistoryController();
   bool _gestureOpen = false;
   bool _gestureDirty = false;
+  bool _elementTransforming = false;
   Color _background = const Color(0xFFFFFFFF);
   Color? _backgroundGradientEnd;
   String? _backgroundImagePath;
@@ -1693,6 +1694,15 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       origin: origin,
                                                       getZoomScale:
                                                           _currentZoomScale,
+                                                      onTransforming: (active) {
+                                                        if (_elementTransforming ==
+                                                            active) {
+                                                          return;
+                                                        }
+                                                        _elementTransforming =
+                                                            active;
+                                                        _canvasTick.value++;
+                                                      },
                                                       selected: _selectedIds
                                                           .contains(e.id),
                                                       showHandles:
@@ -2017,10 +2027,12 @@ class _CanvasScreenState extends State<CanvasScreen>
                                         scale,
                                         canvasWidth,
                                       );
-                                      // Hidden while the canvas is scaled for
-                                      // a sheet, so it never floats out of
-                                      // alignment and fades back in on settle.
+                                      // Hidden while transforming or while the
+                                      // canvas is scaled for a sheet, so it
+                                      // never chases the finger or floats out
+                                      // of alignment.
                                       if (pillRect == null ||
+                                          _elementTransforming ||
                                           _sheetInsetFraction.value > 0.0005) {
                                         return const SizedBox.shrink();
                                       }

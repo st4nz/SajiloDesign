@@ -91,6 +91,7 @@ extension _ElementViewPartsExt on ElementViewState {
           _startHeight = widget.element.height;
           _startFontSize = widget.element.fontSize;
           widget.onGestureStart();
+          widget.onTransforming?.call(true);
           _applyState(() => _sizing = true);
         },
         onPanUpdate: (d) {
@@ -98,43 +99,33 @@ extension _ElementViewPartsExt on ElementViewState {
           if (e.locked) return;
           final zoom = widget.getZoomScale();
           final effScale = s * (zoom <= 0 ? 1.0 : zoom);
+          // Flutter already transforms DragUpdateDetails.delta into the rotated
+          // GestureDetector's local axes, so no inverse rotation is needed here.
           final dx = d.delta.dx / effScale;
           final dy = d.delta.dy / effScale;
-          if (align == Alignment.topLeft) {
-            e.width = (e.width - dx).clamp(20.0, 10000.0);
-            e.height = (e.height - dy).clamp(20.0, 10000.0);
-            e.x += dx;
-            e.y += dy;
-          } else if (align == Alignment.topRight) {
-            e.width = (e.width + dx).clamp(20.0, 10000.0);
-            e.height = (e.height - dy).clamp(20.0, 10000.0);
-            e.y += dy;
-          } else if (align == Alignment.bottomLeft) {
-            e.width = (e.width - dx).clamp(20.0, 10000.0);
-            e.height = (e.height + dy).clamp(20.0, 10000.0);
-            e.x += dx;
-          } else if (align == Alignment.topCenter) {
-            e.height = (e.height - dy).clamp(20.0, 10000.0);
-            e.y += dy;
-          } else if (align == Alignment.bottomCenter) {
-            e.height = (e.height + dy).clamp(20.0, 10000.0);
-          } else if (align == Alignment.centerLeft) {
-            e.width = (e.width - dx).clamp(20.0, 10000.0);
-            e.x += dx;
-          } else if (align == Alignment.centerRight) {
-            e.width = (e.width + dx).clamp(20.0, 10000.0);
-          } else {
-            e.width = (e.width + dx).clamp(20.0, 10000.0);
-            e.height = (e.height + dy).clamp(20.0, 10000.0);
-          }
+          final cos = math.cos(e.rotation);
+          final sin = math.sin(e.rotation);
+          final oldW = e.width;
+          final oldH = e.height;
+          var newW = oldW;
+          var newH = oldH;
+          if (align.x < 0) newW = (oldW - dx).clamp(20.0, 10000.0);
+          if (align.x > 0) newW = (oldW + dx).clamp(20.0, 10000.0);
+          if (align.y < 0) newH = (oldH - dy).clamp(20.0, 10000.0);
+          if (align.y > 0) newH = (oldH + dy).clamp(20.0, 10000.0);
           if (isCorner && e.lockAspect && _startHeight > 0 && _startWidth > 0) {
-            final height = (e.width * (_startHeight / _startWidth)).clamp(
-              20.0,
-              10000.0,
-            );
-            if (align.y < 0) e.y += e.height - height;
-            e.height = height;
+            newH = (newW * (_startHeight / _startWidth)).clamp(20.0, 10000.0);
           }
+          // Shift the center in local space by half the actual size change so
+          // clamping at min/max never pushes the element across the canvas.
+          final localShiftX = align.x * (newW - oldW) / 2;
+          final localShiftY = align.y * (newH - oldH) / 2;
+          final newCx = e.x + oldW / 2 + localShiftX * cos - localShiftY * sin;
+          final newCy = e.y + oldH / 2 + localShiftX * sin + localShiftY * cos;
+          e.width = newW;
+          e.height = newH;
+          e.x = newCx - newW / 2;
+          e.y = newCy - newH / 2;
           if (isCorner &&
               e.type == ElementType.text &&
               _startWidth > 0 &&
@@ -149,10 +140,12 @@ extension _ElementViewPartsExt on ElementViewState {
         },
         onPanEnd: (_) {
           _applyState(() => _sizing = false);
+          widget.onTransforming?.call(false);
           widget.onGestureEnd();
         },
         onPanCancel: () {
           _applyState(() => _sizing = false);
+          widget.onTransforming?.call(false);
           widget.onGestureEnd();
         },
         child: SizedBox(
@@ -200,10 +193,12 @@ extension _ElementViewPartsExt on ElementViewState {
         onPanUpdate: _rotateUpdate,
         onPanEnd: (_) {
           if (_rotating) _applyState(() => _rotating = false);
+          widget.onTransforming?.call(false);
           widget.onGestureEnd();
         },
         onPanCancel: () {
           if (_rotating) _applyState(() => _rotating = false);
+          widget.onTransforming?.call(false);
           widget.onGestureEnd();
         },
         child: SizedBox(
@@ -358,7 +353,7 @@ extension _ElementViewPartsExt on ElementViewState {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: Colors.green.shade700,
+                color: Colors.black.withValues(alpha: 0.78),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: const Text(

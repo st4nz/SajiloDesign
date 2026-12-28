@@ -857,20 +857,23 @@ extension _CanvasSelectionExt on _CanvasScreenState {
     Rect? bounds;
     for (final e in _elements) {
       if (!_selectedIds.contains(e.id)) continue;
-      final r = Rect.fromLTWH(
-        e.x * scale,
-        e.y * scale,
-        e.width * scale,
-        e.height * scale,
-      );
+      final cx = (e.x + e.width / 2) * scale;
+      final cy = (e.y + e.height / 2) * scale;
+      final hw = (e.width * scale) / 2;
+      final hh = (e.height * scale) / 2;
+      final cos = math.cos(e.rotation).abs();
+      final sin = math.sin(e.rotation).abs();
+      final rx = hw * cos + hh * sin;
+      final ry = hw * sin + hh * cos;
+      final r = Rect.fromLTRB(cx - rx, cy - ry, cx + rx, cy + ry);
       bounds = bounds == null ? r : bounds.expandToInclude(r);
     }
     if (bounds == null) return null;
     const pillWidth = 150.0;
     const pillHeight = 44.0;
-    // Clear the rotate handle (sits ~36px above the selection box).
-    var top = bounds.top - pillHeight - 44;
-    if (top < 4) top = bounds.bottom + 14;
+    // Rotate handle sits below the box (+8..+30), so clear it only when flipped.
+    var top = bounds.top - pillHeight - 14;
+    if (top < 4) top = bounds.bottom + 42;
     final left = (bounds.center.dx - pillWidth / 2)
         .clamp(4.0, math.max(4.0, canvasWidth - pillWidth - 4))
         .toDouble();

@@ -984,6 +984,7 @@ void main() {
         find.byKey(const ValueKey('element-rotate-dot')),
         findsNothing,
       );
+      expect(find.byType(ElementActionPill), findsNothing);
       await gesture.up();
       await tester.pumpAndSettle();
       expect(
@@ -994,6 +995,7 @@ void main() {
         find.byKey(const ValueKey('element-rotate-dot')),
         findsOneWidget,
       );
+      expect(find.byType(ElementActionPill), findsOneWidget);
 
       final end = (await storedDraft(draftId)).elements.single;
       final growsW = corner.key.endsWith('Right');
@@ -1097,6 +1099,83 @@ void main() {
         .elements
         .single;
     expect(rotated.rotation, closeTo(3.141592653589793 / 2, 0.01));
+
+    // Resize the 90°-rotated right handle downward (along its local +X axis).
+    await tester.ensureVisible(posBtn);
+    await tester.tap(posBtn);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-tab-2')));
+    await tester.tap(find.byKey(const ValueKey('pos-tab-2')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('pos-height')));
+    await tester.enterText(find.byKey(const ValueKey('pos-height')), '240');
+    Navigator.of(tester.element(find.byKey(const ValueKey('pos-tab-2')))).pop();
+    await tester.pumpAndSettle();
+    final beforeRotStretch = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements
+        .single;
+
+    final rightHandle = find.byKey(const ValueKey('element-resize-centerRight'));
+    final rotGesture = await tester.startGesture(tester.getCenter(rightHandle));
+    await rotGesture.moveBy(const Offset(0, 40));
+    await rotGesture.moveBy(const Offset(0, 40));
+    await tester.pump();
+    await rotGesture.up();
+    await tester.pumpAndSettle();
+    final stretchedRotated = (await DraftStore.load())
+        .firstWhere((d) => d.id == draftId)
+        .elements
+        .single;
+    expect(stretchedRotated.width, greaterThan(beforeRotStretch.width));
+    expect(stretchedRotated.height, closeTo(beforeRotStretch.height, 0.5));
+  });
+
+  testWidgets('min-size clamp pins opposite edge without drifting', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'clamp_pin',
+      title: 'Clamp test',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 28),
+      updatedAt: DateTime(2026, 12, 28),
+      elements: [
+        EditorElement(
+          id: 'box1',
+          type: ElementType.shape,
+          shape: ShapeType.rectangle,
+          x: 300,
+          y: 300,
+          width: 240,
+          height: 240,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('element-boundary-box1')));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    final leftHandle = find.byKey(const ValueKey('element-resize-centerLeft'));
+    final gesture = await tester.startGesture(tester.getCenter(leftHandle));
+    await gesture.moveBy(const Offset(40, 0));
+    await gesture.moveBy(const Offset(300, 0));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final box = draft.elements.single;
+    expect(box.width, 20.0);
+    expect(box.x + box.width, closeTo(540.0, 0.5));
   });
 
   testWidgets('long-press multi-selects, groups, and moves together', (
