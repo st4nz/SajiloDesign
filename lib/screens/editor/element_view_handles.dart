@@ -56,6 +56,7 @@ extension _ElementViewPartsExt on ElementViewState {
                   color: Colors.white,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
             ),
@@ -159,19 +160,29 @@ extension _ElementViewPartsExt on ElementViewState {
           height: hit,
           child: _sizing
               ? null
-              : Center(
-                  child: Container(
-                    key: ValueKey('element-resize-dot-$id'),
-                    width: isCorner ? 14 : (isVertical ? 22 : 8),
-                    height: isCorner ? 14 : (isVertical ? 8 : 22),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.blue),
-                      shape: isCorner ? BoxShape.circle : BoxShape.rectangle,
-                      borderRadius: isCorner ? null : BorderRadius.circular(4),
+                : Center(
+                    child: Container(
+                      key: ValueKey('element-resize-dot-$id'),
+                      width: isCorner ? 15 : (isVertical ? 22 : 7),
+                      height: isCorner ? 15 : (isVertical ? 7 : 22),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(
+                          color: const Color(0xFF2563EB),
+                          width: isCorner ? 1.8 : 1.6,
+                        ),
+                        shape: isCorner ? BoxShape.circle : BoxShape.rectangle,
+                        borderRadius: isCorner ? null : BorderRadius.circular(4),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.18),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
         ),
       ),
     );
@@ -208,7 +219,14 @@ extension _ElementViewPartsExt on ElementViewState {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black),
+                      border: Border.all(color: Colors.black, width: 1.4),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.18),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
                     ),
                     child: const Icon(
                       LucideIcons.rotateCw,

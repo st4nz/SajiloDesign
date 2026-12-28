@@ -80,7 +80,7 @@ class EditorBottomBar extends StatelessWidget {
       );
     }
     return Container(
-      color: const Color(0xFFF3F4F7),
+      color: const Color(0xFFECEEF2),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -133,12 +133,16 @@ class _SelectionBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: borderColor, width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: .08),
+                  color: Colors.black.withValues(alpha: 0.10),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
                 ),
               ],
             ),
@@ -147,22 +151,35 @@ class _SelectionBar extends StatelessWidget {
               child: Padding(
                 // Reserve the right end for the Done circle.
                 padding: const EdgeInsets.fromLTRB(10, 6, 70, 6),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < inlineActions.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 6),
-                        _SelectionAction(
-                          icon: inlineActions[i].icon,
-                          label: inlineActions[i].label,
-                          swatchColor: inlineActions[i].swatchColor,
-                          glyph: inlineActions[i].glyph,
-                          active: inlineActions[i].active,
-                          onTap: inlineActions[i].onTap,
-                        ),
-                      ],
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => const LinearGradient(
+                    colors: [
+                      Color(0x00FFFFFF),
+                      Color(0xFFFFFFFF),
+                      Color(0xFFFFFFFF),
+                      Color(0x00FFFFFF),
                     ],
+                    stops: [0.0, 0.04, 0.94, 1.0],
+                  ).createShader(bounds),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < inlineActions.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 6),
+                          _SelectionAction(
+                            icon: inlineActions[i].icon,
+                            label: inlineActions[i].label,
+                            swatchColor: inlineActions[i].swatchColor,
+                            glyph: inlineActions[i].glyph,
+                            active: inlineActions[i].active,
+                            onTap: inlineActions[i].onTap,
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),

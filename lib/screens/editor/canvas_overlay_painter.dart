@@ -22,7 +22,7 @@ class CanvasOverlayPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (grid) {
       final paint = Paint()
-        ..color = Colors.black.withValues(alpha: .08)
+        ..color = Colors.black.withValues(alpha: .06)
         ..strokeWidth = 1;
       const step = 100.0;
       for (var x = step; x < designSize.width; x += step) {
@@ -54,27 +54,50 @@ class CanvasOverlayPainter extends CustomPainter {
       _dashedRect(canvas, rect, paint);
     }
     if (rulers) {
-      const thickness = 16.0;
-      final bg = Paint()..color = Colors.white.withValues(alpha: .85);
+      const thickness = 18.0;
+      final bg = Paint()..color = Colors.white.withValues(alpha: .94);
       canvas.drawRect(Rect.fromLTWH(0, 0, size.width, thickness), bg);
       canvas.drawRect(Rect.fromLTWH(0, 0, thickness, size.height), bg);
+      final edge = Paint()
+        ..color = Colors.black.withValues(alpha: .10)
+        ..strokeWidth = 1;
+      canvas.drawLine(
+        Offset(0, thickness),
+        Offset(size.width, thickness),
+        edge,
+      );
+      canvas.drawLine(
+        Offset(thickness, 0),
+        Offset(thickness, size.height),
+        edge,
+      );
       final tick = Paint()
-        ..color = Colors.black54
+        ..color = const Color(0xFF6B7280)
         ..strokeWidth = 1;
       const step = 50.0;
       for (var x = 0.0; x <= designSize.width; x += step) {
         final px = x * scale;
         final major = x % 200 == 0;
-        canvas.drawLine(Offset(px, thickness), Offset(px, major ? 3 : 9), tick);
-        if (major) _label(canvas, x.round().toString(), Offset(px + 2, 3));
+        canvas.drawLine(
+          Offset(px, thickness),
+          Offset(px, major ? 4 : 11),
+          tick,
+        );
+        if (major && px + 24 < size.width) {
+          _label(canvas, x.round().toString(), Offset(px + 3, 3));
+        }
       }
       for (var y = 0.0; y <= designSize.height; y += step) {
         final py = y * scale;
         final major = y % 200 == 0;
-        canvas.drawLine(Offset(thickness, py), Offset(major ? 3 : 9, py), tick);
-        if (major) {
+        canvas.drawLine(
+          Offset(thickness, py),
+          Offset(major ? 4 : 11, py),
+          tick,
+        );
+        if (major && py + 24 < size.height) {
           canvas.save();
-          canvas.translate(3, py + 2);
+          canvas.translate(3, py + 18);
           canvas.rotate(-math.pi / 2);
           _label(canvas, y.round().toString(), Offset.zero);
           canvas.restore();
@@ -87,7 +110,12 @@ class CanvasOverlayPainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: const TextStyle(fontSize: 7, color: Colors.black54),
+        style: const TextStyle(
+          fontSize: 8,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF4B5563),
+          fontFeatures: [FontFeature.tabularFigures()],
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

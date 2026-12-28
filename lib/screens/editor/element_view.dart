@@ -466,7 +466,7 @@ class ElementViewState extends State<ElementView> {
                             border: Border.all(
                               color: widget.cropping
                                   ? Colors.green
-                                  : Colors.blue,
+                                  : const Color(0xFF2563EB),
                               width: 1.5,
                             ),
                           ),

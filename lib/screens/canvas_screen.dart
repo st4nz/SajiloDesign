@@ -1042,7 +1042,7 @@ class _CanvasScreenState extends State<CanvasScreen>
           child: child!,
         ),
         child: Scaffold(
-          backgroundColor: const Color(0xFFF3F4F7),
+          backgroundColor: const Color(0xFFECEEF2),
           resizeToAvoidBottomInset: false,
         body: Column(
           children: [
@@ -1053,9 +1053,8 @@ class _CanvasScreenState extends State<CanvasScreen>
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFF8F1D1D),
+                    Color(0xFFB91C1C),
                     Color(0xFFD62828),
-                    Color(0xFFEF4444),
                   ],
                 ),
               ),
@@ -1630,13 +1629,27 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                                     .black
                                                                     .withValues(
                                                                       alpha:
-                                                                          0.06,
+                                                                          0.08,
                                                                     ),
-                                                                blurRadius: 12,
+                                                                blurRadius: 24,
                                                                 offset:
                                                                     const Offset(
                                                                       0,
-                                                                      4,
+                                                                      8,
+                                                                    ),
+                                                              ),
+                                                              BoxShadow(
+                                                                color: Colors
+                                                                    .black
+                                                                    .withValues(
+                                                                      alpha:
+                                                                          0.06,
+                                                                    ),
+                                                                blurRadius: 4,
+                                                                offset:
+                                                                    const Offset(
+                                                                      0,
+                                                                      1,
                                                                     ),
                                                               ),
                                                             ],
@@ -1661,7 +1674,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                             color: const Color(
                                                               0xFF2563EB,
                                                             ),
-                                                            width: 2.5,
+                                                            width: 1.8,
                                                           ),
                                                         ),
                                                       ),
@@ -1794,7 +1807,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           const IgnorePointer(
                                                             child: ColoredBox(
                                                               color: Color(
-                                                                0x6BF3F4F7,
+                                                                0x6BECEEF2,
                                                               ),
                                                             ),
                                                           ),
@@ -1812,7 +1825,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           const IgnorePointer(
                                                             child: ColoredBox(
                                                               color: Color(
-                                                                0x6BF3F4F7,
+                                                                0x6BECEEF2,
                                                               ),
                                                             ),
                                                           ),
@@ -1827,7 +1840,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           const IgnorePointer(
                                                             child: ColoredBox(
                                                               color: Color(
-                                                                0x6BF3F4F7,
+                                                                0x6BECEEF2,
                                                               ),
                                                             ),
                                                           ),
@@ -1845,7 +1858,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           const IgnorePointer(
                                                             child: ColoredBox(
                                                               color: Color(
-                                                                0x6BF3F4F7,
+                                                                0x6BECEEF2,
                                                               ),
                                                             ),
                                                           ),
@@ -1866,16 +1879,20 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                             : guide.position *
                                                                   scale),
                                                     child: IgnorePointer(
-                                                      child: Container(
-                                                        width: guide.vertical
-                                                            ? 1
-                                                            : canvasWidth,
-                                                        height: guide.vertical
-                                                            ? canvasHeight
-                                                            : 1,
-                                                        color: const Color(
-                                                          0xFFE11D48,
+                                                      child: CustomPaint(
+                                                        size: Size(
+                                                          guide.vertical
+                                                              ? 1.5
+                                                              : canvasWidth,
+                                                          guide.vertical
+                                                              ? canvasHeight
+                                                              : 1.5,
                                                         ),
+                                                        painter:
+                                                            _DashedGuidePainter(
+                                                              vertical: guide
+                                                                  .vertical,
+                                                            ),
                                                       ),
                                                     ),
                                                   ),
@@ -2322,5 +2339,44 @@ class _CanvasScreenState extends State<CanvasScreen>
       ),
     );
   }
+}
+
+class _DashedGuidePainter extends CustomPainter {
+  const _DashedGuidePainter({required this.vertical});
+
+  final bool vertical;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFE11D48)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+    const dash = 5.0;
+    const gap = 3.5;
+    final length = vertical ? size.height : size.width;
+    var t = 0.0;
+    while (t < length) {
+      final end = math.min(t + dash, length);
+      if (vertical) {
+        canvas.drawLine(
+          Offset(size.width / 2, t),
+          Offset(size.width / 2, end),
+          paint,
+        );
+      } else {
+        canvas.drawLine(
+          Offset(t, size.height / 2),
+          Offset(end, size.height / 2),
+          paint,
+        );
+      }
+      t = end + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedGuidePainter oldDelegate) =>
+      oldDelegate.vertical != vertical;
 }
 

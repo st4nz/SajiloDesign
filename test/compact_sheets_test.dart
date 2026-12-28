@@ -51,16 +51,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Main canvas stage and bottom nav bar both use #F3F4F7.
+    // Main canvas stage and bottom nav bar both use #ECEEF2.
     final canvasScaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(canvasScaffold.backgroundColor, const Color(0xFFF3F4F7));
+    expect(canvasScaffold.backgroundColor, const Color(0xFFECEEF2));
     final barContainer = tester.widget<Container>(
       find.descendant(
         of: find.byType(EditorBottomBar),
         matching: find.byType(Container),
       ).first,
     );
-    expect(barContainer.color, const Color(0xFFF3F4F7));
+    expect(barContainer.color, const Color(0xFFECEEF2));
 
     // Measure the Elements panel's resting pixel height first.
     await tester.tap(find.text('Elements'));
