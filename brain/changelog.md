@@ -9,6 +9,36 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-29
+
+### Added
+
+- **theme:** Adapt canvas editor panels, strips, and popups for dark mode (575e585)
+- **theme:** Add local-only Light/Dark/System mode with Appearance picker (8fc68e8)
+- **editor:** Redesign Find and replace text subview to match reference (f8a1b41)
+- **editor:** Display version history as a relative-time timeline (001179c)
+- **editor:** Add Editing/Viewing mode toggle to canvas More menu (e2894c3)
+- **editor:** Add Star and Help rows to canvas More menu (d988baf)
+- **editor:** Redesign canvas More menu as Canva-style bottom sheet (aced5ae)
+
+### Changed
+
+- **theme:** Match Canva near-black canvas stage and seamless bottom bar (282ce55)
+- **editor:** Use Save to favorites heart row instead of Star (651ed32)
+- **editor:** Show filled Tabler icons on active bottom bar tool (8904eb0)
+- **editor:** Use white pill behind active bottom bar icon (16e81b1)
+- **icons:** Replace lucide_icons_flutter with tabler_icons_plus (7ca8565)
+- **icons:** Swap mismatched and duplicate Lucide icons for accurate matches (7fbe7e1)
+- **editor:** Use undo2 and redo2 icons to match pixel eraser (debd9c1)
+
+### Fixed
+
+- **theme:** Use dark frosted surface for bottom dock in dark mode (bcd0d4d)
+- **theme:** Use theme surface for Camera roll tiles in dark mode (fd89cd7)
+- **theme:** Use dark stage veil around artboard in dark mode (eaed269)
+- **theme:** Use theme surface for docked Elements sheet and photo tiles (c10733f)
+- **editor:** Remove draft title from canvas top bar (4aa15cb)
+
 ## [0.8.0] - 2026-12-28
 
 ### Added
@@ -587,6 +617,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.9.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.0
 [0.8.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.8.0
 [0.7.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.7.1
 [0.7.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.7.0
