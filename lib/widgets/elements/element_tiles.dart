@@ -333,12 +333,10 @@ class RecentElementTile extends StatelessWidget {
             ? const Icon(TablerIcons.deviceMobile, size: 32)
             : ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.asset(
-                  scene.assetPath,
+                child: SizedBox(
                   width: 80,
                   height: 80,
-                  fit: BoxFit.cover,
-                  cacheWidth: 240,
+                  child: MockupPreview(scene: scene, fit: BoxFit.cover),
                 ),
               );
     }
@@ -398,6 +396,88 @@ class GridPreviewPainter extends CustomPainter {
       oldDelegate.cells != cells;
 }
 
+/// Renders a [MockupScene] with Canva's sky/cloud/hills placeholder warped
+/// cleanly behind its transparent screen cut-out.
+class MockupPreview extends StatelessWidget {
+  const MockupPreview({
+    super.key,
+    required this.scene,
+    this.fit = BoxFit.contain,
+  });
+
+  final MockupScene scene;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    final quad = scene.screenQuad;
+    final hasQuad = quad != null && quad.length == 4;
+    final cacheWidth = (200 * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(180, 512);
+
+    return FittedBox(
+      fit: fit,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: 200 * scene.aspectRatio,
+        height: 200,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final w = constraints.maxWidth;
+            final h = constraints.maxHeight;
+            final qSize = hasQuad ? mockupQuadSize(quad, w, h) : null;
+            final matrix = hasQuad
+                ? mockupQuadMatrix(quad, w, h, qSize!.width, qSize.height)
+                : null;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                if (matrix != null)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    width: qSize!.width,
+                    height: qSize.height,
+                    child: Transform(
+                      alignment: Alignment.topLeft,
+                      transform: matrix,
+                      child: const CustomPaint(
+                        painter: CanvaPlaceholderPainter(),
+                      ),
+                    ),
+                  )
+                else
+                  Positioned(
+                    left: scene.screen.left * w,
+                    top: scene.screen.top * h,
+                    width: scene.screen.width * w,
+                    height: scene.screen.height * h,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        scene.screen.width * w * 0.1,
+                      ),
+                      child: const CustomPaint(
+                        painter: CanvaPlaceholderPainter(),
+                      ),
+                    ),
+                  ),
+                Positioned.fill(
+                  child: Image.asset(
+                    scene.assetPath,
+                    fit: BoxFit.fill,
+                    cacheWidth: cacheWidth,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
 class MockupCard extends StatelessWidget {
   const MockupCard({super.key, required this.scene, required this.onTap});
 
@@ -424,14 +504,7 @@ class MockupCard extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(13),
-                child: Image.asset(
-                  scene.assetPath,
-                  fit: BoxFit.cover,
-                  cacheWidth:
-                      (180 * MediaQuery.devicePixelRatioOf(context))
-                          .round()
-                          .clamp(180, 512),
-                ),
+                child: MockupPreview(scene: scene, fit: BoxFit.cover),
               ),
             ),
           ),

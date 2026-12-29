@@ -775,6 +775,15 @@ void main() {
       expect(find.text('Recently used'), findsOneWidget);
       expect(find.text('Smartphone'), findsOneWidget);
       expect(find.text('Laptop'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('elements_mockups')),
+          matching: find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is CanvaPlaceholderPainter,
+          ),
+        ),
+        findsNWidgets(5),
+      );
 
       await tester.enterText(find.byType(EditableText), 'laptop');
       await tester.pumpAndSettle();

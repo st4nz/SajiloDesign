@@ -1372,8 +1372,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
               separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (context, i) {
                 final scene = items[i];
+                final cardWidth = (96 * scene.aspectRatio).clamp(76.0, 132.0);
                 return SizedBox(
-                  width: 96,
+                  width: cardWidth,
                   child: MockupCard(
                     scene: scene,
                     onTap: () => _recordAndClose(
