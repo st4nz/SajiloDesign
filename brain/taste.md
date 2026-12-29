@@ -28,6 +28,7 @@ What I like, what I don't, and where the project is heading.
 - One consistent floating white rounded-square `•••` button (`DraftOptionsButton`) and fitted solid bottom sheet across Home, Library, and Trash.
 - Whenever giving a mockup generation prompt, always include the exact filename and folder path (`assets/mockups/<name>.png`) up front.
 - Mockup prompt format: specify exact device model + real-world scale/proportions, natural camera framing matching the reference aspect ratio (`3:4` or `4:3`), RGBA PNG with true 100% transparent alpha screen cutout (`alpha = 0`, no white/color fill, no checkerboard, no glare/icons, bezels/notch/fingers opaque), and realistic studio lighting/props. Always compress saved mockups to WebP (`alpha_q=100`) and fit 4-corner `screenQuad` perspective coordinates.
+- Browse category icon style (`assets/elements/<name>.png`): 1:1 square, RGBA PNG with true 100% transparent background (`alpha = 0`, no fill, no checkerboard), centered ~75% frame, minimal 3D glossy Canva-style rounded squircle card with subtle inner glow and depth stacked in front of a slightly rotated translucent pastel back squircle peeking top-right, floating clean 3D emblem inside, no text/watermark. Always compress saved icons to `384×384` WebP (`q=85`, `alpha_q=100`) and display borderless with `BoxFit.contain` and `onSurface` labels.
 
 ## I don't like
 
