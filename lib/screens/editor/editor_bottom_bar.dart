@@ -313,7 +313,6 @@ class _BottomTool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     const color = Colors.black;
     return InkWell(
       onTap: onTap,
@@ -328,10 +327,8 @@ class _BottomTool extends StatelessWidget {
               curve: Curves.easeOutCubic,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                color: selected
-                    ? theme.colorScheme.primary.withValues(alpha: .10)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                color: selected ? Colors.white : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
               ),
               child: Icon(icon, size: 22, color: color),
             ),
