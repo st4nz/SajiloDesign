@@ -2039,6 +2039,96 @@ void main() {
     expect(find.text('Elements'), findsOneWidget);
   });
 
+  testWidgets('Find and replace text navigates and replaces matches', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'find_replace_test',
+      title: 'Copy Test',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 29),
+      updatedAt: DateTime(2026, 12, 29),
+      elements: [
+        EditorElement(
+          id: 't1',
+          type: ElementType.text,
+          x: 80,
+          y: 80,
+          width: 400,
+          height: 100,
+          text: 'Hello world',
+        ),
+        EditorElement(
+          id: 't2',
+          type: ElementType.text,
+          x: 80,
+          y: 260,
+          width: 400,
+          height: 100,
+          text: 'Hello again',
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(home: CanvasScreen(draft: draft)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('View options'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Find and replace text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Find and replace text'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Find and replace text'), findsOneWidget);
+    expect(find.text('Find'), findsOneWidget);
+    expect(find.text('Replace with'), findsOneWidget);
+    expect(find.text('Replace all'), findsOneWidget);
+    expect(find.text('Replace'), findsOneWidget);
+    expect(find.byTooltip('Previous match'), findsOneWidget);
+    expect(find.byTooltip('Next match'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byTooltip('Back'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Close'), findsOneWidget);
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'Hello');
+    await tester.enterText(fields.at(1), 'Hi');
+    await tester.pumpAndSettle();
+
+    // Advance to the second match and replace only it.
+    await tester.tap(find.byTooltip('Next match'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hello world'), findsOneWidget);
+    expect(find.text('Hi again'), findsOneWidget);
+
+    // Replace remaining match with Replace all, then close via X.
+    await tester.tap(find.text('Replace all'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hi world'), findsOneWidget);
+    expect(find.text('Hi again'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Find and replace text'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Elements opens the Mockup picker', (tester) async {
     final draft = Draft(
       id: 'mockup_picker_test',

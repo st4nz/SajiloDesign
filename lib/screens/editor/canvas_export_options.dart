@@ -283,12 +283,14 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     });
   }
 
-  int _countTextMatches(String query) {
-    if (query.isEmpty) return 0;
+  List<({int pageIndex, String elementId, int start, int end})>
+  _findTextMatches(String query) {
+    if (query.isEmpty) return const [];
     _syncActivePage();
     final lower = query.toLowerCase();
-    var count = 0;
-    for (final page in _pages) {
+    final matches = <({int pageIndex, String elementId, int start, int end})>[];
+    for (var pageIdx = 0; pageIdx < _pages.length; pageIdx++) {
+      final page = _pages[pageIdx];
       for (final el in page.elements) {
         if (el.type != ElementType.text) continue;
         final text = el.text.toLowerCase();
@@ -296,12 +298,63 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
         while (true) {
           final idx = text.indexOf(lower, start);
           if (idx == -1) break;
-          count++;
+          matches.add((
+            pageIndex: pageIdx,
+            elementId: el.id,
+            start: idx,
+            end: idx + lower.length,
+          ));
           start = idx + lower.length;
         }
       }
     }
-    return count;
+    return matches;
+  }
+
+  void _focusTextMatch(
+    ({int pageIndex, String elementId, int start, int end}) match,
+  ) {
+    _applyState(() {
+      if (_pageIndex != match.pageIndex) {
+        _loadPageIntoActive(match.pageIndex);
+      }
+      if (!_viewingMode) {
+        _canvasSelected = false;
+        _selectedIds
+          ..clear()
+          ..add(match.elementId);
+      }
+    });
+    _canvasTick.value++;
+  }
+
+  bool _replaceSingleTextMatch(
+    ({int pageIndex, String elementId, int start, int end}) match,
+    String replace,
+  ) {
+    _syncActivePage();
+    var replaced = false;
+    _mutate(() {
+      final nextPages = _pages.map((p) => p.copy()).toList();
+      if (match.pageIndex >= nextPages.length) return;
+      final page = nextPages[match.pageIndex];
+      final idx = page.elements.indexWhere((e) => e.id == match.elementId);
+      if (idx == -1) return;
+      final el = page.elements[idx];
+      if (el.type != ElementType.text) return;
+      if (match.start < 0 || match.end > el.text.length) return;
+      el.text = el.text.replaceRange(match.start, match.end, replace);
+      _pages = nextPages;
+      _loadPageIntoActive(match.pageIndex);
+      if (!_viewingMode) {
+        _canvasSelected = false;
+        _selectedIds
+          ..clear()
+          ..add(match.elementId);
+      }
+      replaced = true;
+    });
+    return replaced;
   }
 
   int _replaceAllText(String find, String replace) {
@@ -332,9 +385,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
   Future<void> _showViewOptionsSheet() async {
     final media = MediaQuery.of(context);
     var subview = 0; // 0 = main, 1 = guides, 2 = find/replace, 3 = help, 4 = mode
-    final findCtrl = TextEditingController();
-    final replaceCtrl = TextEditingController();
-    String? findStatus;
+    var activeMatchIndex = 0;
     String saveStatus = _saveFailed ? 'Save failed' : 'All changes saved';
 
     await showModalBottomSheet<void>(
@@ -347,10 +398,11 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (sheetContext) => ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: media.size.height * 0.88),
-        child: StatefulBuilder(
-          builder: (context, setSheetState) {
+      builder: (sheetContext) => _FindReplaceControllerScope(
+        builder: (context, findCtrl, replaceCtrl) => ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: media.size.height * 0.88),
+          child: StatefulBuilder(
+            builder: (context, setSheetState) {
             void toggle(VoidCallback fn) {
               _applyState(fn);
               _canvasTick.value++;
@@ -468,7 +520,47 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
               );
             } else if (subview == 2) {
               final query = findCtrl.text;
-              final matches = _countTextMatches(query);
+              final matches = _findTextMatches(query);
+              final hasMatches = matches.isNotEmpty;
+              final clampedIndex = hasMatches
+                  ? activeMatchIndex.clamp(0, matches.length - 1)
+                  : 0;
+              final primary = Theme.of(context).colorScheme.primary;
+              const fieldBorder = BorderSide(
+                color: Color(0xFFD1D5DB),
+                width: 1.2,
+              );
+              final fieldDecoration = InputDecoration(
+                filled: true,
+                fillColor: Colors.white,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 13,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: fieldBorder,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: fieldBorder,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: primary, width: 1.5),
+                ),
+              );
+
+              void stepMatch(int delta) {
+                if (!hasMatches) return;
+                final nextIndex = (clampedIndex + delta + matches.length) %
+                    matches.length;
+                activeMatchIndex = nextIndex;
+                _focusTextMatch(matches[nextIndex]);
+                setSheetState(() {});
+              }
+
               content = Padding(
                 padding: EdgeInsets.only(
                   bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -478,60 +570,241 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     handle(),
-                    subHeader('Find and replace text'),
-                    divider,
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                      child: SizedBox(
+                        height: 44,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            const Text(
+                              'Find and replace text',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF111214),
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: IconButton(
+                                tooltip: 'Back',
+                                icon: const Icon(
+                                  TablerIcons.arrowLeft,
+                                  size: 22,
+                                  color: Color(0xFF111214),
+                                ),
+                                onPressed: () =>
+                                    setSheetState(() => subview = 0),
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: IconButton(
+                                tooltip: 'Close',
+                                icon: const Icon(
+                                  TablerIcons.x,
+                                  size: 22,
+                                  color: Color(0xFF111214),
+                                ),
+                                onPressed: () =>
+                                    Navigator.of(sheetContext).pop(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 16, 20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          TextField(
-                            controller: findCtrl,
-                            autofocus: true,
-                            decoration: const InputDecoration(
-                              hintText: 'Find text',
-                              prefixIcon: Icon(TablerIcons.search, size: 18),
+                          const Text(
+                            'Find',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF111214),
                             ),
-                            onChanged: (_) => setSheetState(() {
-                              findStatus = null;
-                            }),
                           ),
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: replaceCtrl,
-                            decoration: const InputDecoration(
-                              hintText: 'Replace with',
-                            ),
-                            onChanged: (_) => setSheetState(() {
-                              findStatus = null;
-                            }),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            findStatus ??
-                                (query.isEmpty
-                                    ? 'Searches text across all pages.'
-                                    : '$matches ${matches == 1 ? 'match' : 'matches'} found'),
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              color: Color(0xFF64748B),
-                            ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: findCtrl,
+                                  autofocus: true,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    color: Color(0xFF111214),
+                                  ),
+                                  decoration: fieldDecoration,
+                                  onChanged: (value) {
+                                    final nextMatches = _findTextMatches(value);
+                                    activeMatchIndex = 0;
+                                    if (nextMatches.isNotEmpty) {
+                                      _focusTextMatch(nextMatches.first);
+                                    }
+                                    setSheetState(() {});
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              IconButton(
+                                tooltip: 'Previous match',
+                                icon: const Icon(
+                                  TablerIcons.chevronLeft,
+                                  size: 20,
+                                ),
+                                color: const Color(0xFF111214),
+                                disabledColor: const Color(0xFF9CA3AF),
+                                visualDensity: VisualDensity.compact,
+                                onPressed: hasMatches
+                                    ? () => stepMatch(-1)
+                                    : null,
+                              ),
+                              IconButton(
+                                tooltip: 'Next match',
+                                icon: const Icon(
+                                  TablerIcons.chevronRight,
+                                  size: 20,
+                                ),
+                                color: const Color(0xFF111214),
+                                disabledColor: const Color(0xFF9CA3AF),
+                                visualDensity: VisualDensity.compact,
+                                onPressed: hasMatches
+                                    ? () => stepMatch(1)
+                                    : null,
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 16),
-                          FilledButton(
-                            onPressed: matches == 0
-                                ? null
-                                : () {
-                                    final count = _replaceAllText(
-                                      query,
-                                      replaceCtrl.text,
-                                    );
-                                    setSheetState(() {
-                                      findStatus =
-                                          'Replaced $count ${count == 1 ? 'match' : 'matches'}.';
-                                    });
-                                  },
-                            child: const Text('Replace all'),
+                          const Padding(
+                            padding: EdgeInsets.only(right: 4),
+                            child: Text(
+                              'Replace with',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF111214),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: TextField(
+                              controller: replaceCtrl,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                color: Color(0xFF111214),
+                              ),
+                              decoration: fieldDecoration,
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size.fromHeight(48),
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: const Color(0xFF111214),
+                                      disabledForegroundColor: const Color(
+                                        0xFF94A3B8,
+                                      ),
+                                      side: BorderSide(
+                                        color: hasMatches
+                                            ? const Color(0xFFD1D5DB)
+                                            : const Color(0xFFE5E7EB),
+                                        width: 1.2,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      textStyle: const TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    onPressed: hasMatches
+                                        ? () {
+                                            _replaceAllText(
+                                              query,
+                                              replaceCtrl.text,
+                                            );
+                                            activeMatchIndex = 0;
+                                            setSheetState(() {});
+                                          }
+                                        : null,
+                                    child: const Text('Replace all'),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: FilledButton(
+                                    style: FilledButton.styleFrom(
+                                      minimumSize: const Size.fromHeight(48),
+                                      elevation: 0,
+                                      backgroundColor: primary,
+                                      foregroundColor: Colors.white,
+                                      disabledBackgroundColor: const Color(
+                                        0xFFF1F2F4,
+                                      ),
+                                      disabledForegroundColor: const Color(
+                                        0xFF94A3B8,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      textStyle: const TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    onPressed: hasMatches
+                                        ? () {
+                                            final replacement =
+                                                replaceCtrl.text;
+                                            final current =
+                                                matches[clampedIndex];
+                                            final selfMatches = RegExp(
+                                              RegExp.escape(query),
+                                              caseSensitive: false,
+                                            ).allMatches(replacement).length;
+                                            if (_replaceSingleTextMatch(
+                                              current,
+                                              replacement,
+                                            )) {
+                                              final remaining =
+                                                  _findTextMatches(query);
+                                              if (remaining.isNotEmpty) {
+                                                activeMatchIndex =
+                                                    (clampedIndex +
+                                                        selfMatches) %
+                                                    remaining.length;
+                                                _focusTextMatch(
+                                                  remaining[activeMatchIndex],
+                                                );
+                                              } else {
+                                                activeMatchIndex = 0;
+                                              }
+                                            }
+                                            setSheetState(() {});
+                                          }
+                                        : null,
+                                    child: const Text('Replace'),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -863,11 +1136,43 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
             );
           },
         ),
+        ),
       ),
     );
-    findCtrl.dispose();
-    replaceCtrl.dispose();
   }
+}
+
+/// Owns the Find/Replace text controllers for the lifetime of the modal route
+/// so they are disposed only after the exit animation unmounts the sheet.
+class _FindReplaceControllerScope extends StatefulWidget {
+  const _FindReplaceControllerScope({required this.builder});
+
+  final Widget Function(
+    BuildContext context,
+    TextEditingController findCtrl,
+    TextEditingController replaceCtrl,
+  ) builder;
+
+  @override
+  State<_FindReplaceControllerScope> createState() =>
+      _FindReplaceControllerScopeState();
+}
+
+class _FindReplaceControllerScopeState
+    extends State<_FindReplaceControllerScope> {
+  final _findCtrl = TextEditingController();
+  final _replaceCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _findCtrl.dispose();
+    _replaceCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, _findCtrl, _replaceCtrl);
 }
 
 /// One row inside the Canva-style canvas More bottom sheet.
