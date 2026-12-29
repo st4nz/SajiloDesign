@@ -1989,6 +1989,8 @@ void main() {
 
     expect(find.text('My Poster'), findsOneWidget);
     expect(find.text('Your drafts • 1080px × 1350px'), findsOneWidget);
+    expect(find.text('Mode'), findsOneWidget);
+    expect(find.text('Editing'), findsOneWidget);
     expect(find.text('Create new design'), findsOneWidget);
     expect(find.text('Upload files'), findsOneWidget);
     expect(find.text('Make a copy'), findsOneWidget);
@@ -2002,10 +2004,14 @@ void main() {
     expect(find.text('Find and replace text'), findsOneWidget);
     expect(find.text('Help'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Save to favorites'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save to favorites'));
     await tester.pumpAndSettle();
     expect(find.text('Saved to favorites'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Rulers and guides'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Rulers and guides'));
     await tester.pumpAndSettle();
     expect(find.text('Rulers'), findsOneWidget);
@@ -2016,6 +2022,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CustomPaint), findsAtLeastNWidgets(1));
     expect(tester.takeException(), isNull);
+
+    // Switch into Viewing mode and verify bottom Edit pill returns to Editing.
+    await tester.tap(find.byTooltip('Back').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Mode'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mode'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Viewing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Viewing'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Elements'), findsOneWidget);
   });
 
   testWidgets('Elements opens the Mockup picker', (tester) async {

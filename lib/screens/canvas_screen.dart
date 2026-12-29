@@ -177,6 +177,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   final ValueNotifier<int> _canvasTick = ValueNotifier<int>(0);
   List<Rect> _cachedSnapTargets = const [];
   bool _exporting = false;
+  bool _viewingMode = false;
   bool _quickDownloading = false;
   bool _exportTransparent = false;
   bool _removingBg = false;
@@ -449,9 +450,34 @@ class _CanvasScreenState extends State<CanvasScreen>
     _canvasTick.value++;
   }
 
+  void _setViewingMode(bool viewing) {
+    if (_viewingMode == viewing) return;
+    if (viewing) {
+      CanvasPopupMetrics.popAll();
+      _closeElementsPanel();
+    }
+    setState(() {
+      _viewingMode = viewing;
+      if (viewing) {
+        _selectedIds.clear();
+        _wholeGridId = null;
+        _cropId = null;
+        _editTextId = null;
+        _canvasSelected = false;
+        _colorStripVisible = false;
+        _strokeColorStripVisible = false;
+        _fontStripVisible = false;
+        _inlineSlider = null;
+        _activeTool = null;
+      }
+    });
+    _canvasTick.value++;
+  }
+
   /// Tap on empty space inside the artboard selects the whole canvas page
   /// (Canva-style), exposing page-level background and page actions.
   void _onArtboardTap() {
+    if (_viewingMode) return;
     CanvasPopupMetrics.popAll();
     _closeElementsPanel();
     setState(() {
@@ -1078,7 +1104,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           ),
                           onPressed: () => Navigator.of(context).maybePop(),
                         ),
-                        if (!_history.isEmpty) ...[
+                        if (!_history.isEmpty && !_viewingMode) ...[
                           IconButton(
                             tooltip: 'Undo',
                             icon: Icon(
@@ -1666,6 +1692,12 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                   ),
                                                 // Live elements live in the full-stage Stack so they
                                                 // can move freely outside the frame and stay grabbable.
+                                                Positioned.fill(
+                                                  child: IgnorePointer(
+                                                    ignoring: _viewingMode,
+                                                    child: Stack(
+                                                      clipBehavior: Clip.none,
+                                                      children: [
                                                 for (final e in sortedElements)
                                                   if (e.visible)
                                                     ElementView(
@@ -1686,9 +1718,11 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                             active;
                                                         _canvasTick.value++;
                                                       },
-                                                      selected: _selectedIds
-                                                          .contains(e.id),
+                                                      selected: !_viewingMode &&
+                                                          _selectedIds
+                                                              .contains(e.id),
                                                       showHandles:
+                                                          !_viewingMode &&
                                                           _selectedIds.length ==
                                                               1 &&
                                                           _cropId == null &&
@@ -1759,6 +1793,10 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                         _canvasTick.value++;
                                                       },
                                                     ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
                                                 // Whole-grid bounding box + resize handles so users can
                                                 // shrink or scale every cell of a grid together.
                                                 if (!_exporting &&
@@ -2316,13 +2354,79 @@ class _CanvasScreenState extends State<CanvasScreen>
                           ),
                         ),
                       ),
-                      EditorBottomBar(
-                        activeTool: _selectedIds.isEmpty && !_canvasSelected
-                            ? _activeTool
-                            : null,
-                        actions: _selectionBarItems(),
-                        onTool: (tool) => _handleTool(tool),
-                      ),
+                      if (_viewingMode)
+                        SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 18, top: 8),
+                            child: Center(
+                              child: Material(
+                                color: Colors.white,
+                                elevation: 4,
+                                shadowColor: Colors.black.withValues(
+                                  alpha: 0.14,
+                                ),
+                                borderRadius: BorderRadius.circular(999),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        TablerIcons.eye,
+                                        size: 17,
+                                        color: Color(0xFF475569),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      const Text(
+                                        'Viewing',
+                                        style: TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      const SizedBox(
+                                        width: 1,
+                                        height: 16,
+                                        child: ColoredBox(
+                                          color: Color(0xFFE2E8F0),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      GestureDetector(
+                                        onTap: () => _setViewingMode(false),
+                                        behavior: HitTestBehavior.opaque,
+                                        child: const Text(
+                                          'Edit',
+                                          style: TextStyle(
+                                            fontFamily: 'Poppins',
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xFF111214),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        EditorBottomBar(
+                          activeTool: _selectedIds.isEmpty && !_canvasSelected
+                              ? _activeTool
+                              : null,
+                          actions: _selectionBarItems(),
+                          onTool: (tool) => _handleTool(tool),
+                        ),
                     ],
                   );
                 },

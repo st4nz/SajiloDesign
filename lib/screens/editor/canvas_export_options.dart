@@ -331,7 +331,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
 
   Future<void> _showViewOptionsSheet() async {
     final media = MediaQuery.of(context);
-    var subview = 0; // 0 = main menu, 1 = rulers & guides, 2 = find & replace, 3 = help
+    var subview = 0; // 0 = main, 1 = guides, 2 = find/replace, 3 = help, 4 = mode
     final findCtrl = TextEditingController();
     final replaceCtrl = TextEditingController();
     String? findStatus;
@@ -610,6 +610,38 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                   ),
                 ],
               );
+            } else if (subview == 4) {
+              content = Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  handle(),
+                  subHeader('Mode'),
+                  divider,
+                  const SizedBox(height: 6),
+                  _ModeOptionRow(
+                    icon: TablerIcons.pencil,
+                    title: 'Editing',
+                    subtitle: 'Add, move, and edit elements',
+                    selected: !_viewingMode,
+                    onTap: () {
+                      _setViewingMode(false);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
+                  _ModeOptionRow(
+                    icon: TablerIcons.eye,
+                    title: 'Viewing',
+                    subtitle: 'Read-only preview without accidental edits',
+                    selected: _viewingMode,
+                    onTap: () {
+                      _setViewingMode(true);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              );
             } else {
               content = Column(
                 mainAxisSize: MainAxisSize.min,
@@ -667,6 +699,16 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                       ],
                     ),
                   ),
+                  divider,
+                  const SizedBox(height: 4),
+                  _MoreMenuRow(
+                    icon: _viewingMode ? TablerIcons.eye : TablerIcons.pencil,
+                    label: 'Mode',
+                    trailingText: _viewingMode ? 'Viewing' : 'Editing',
+                    showChevron: true,
+                    onTap: () => setSheetState(() => subview = 4),
+                  ),
+                  const SizedBox(height: 4),
                   divider,
                   const SizedBox(height: 6),
                   _MoreMenuRow(
@@ -881,6 +923,68 @@ class _MoreMenuRow extends StatelessWidget {
               const Icon(
                 TablerIcons.chevronRight,
                 size: 18,
+                color: Color(0xFF111214),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Selectable mode row inside the canvas More menu's Mode subview.
+class _ModeOptionRow extends StatelessWidget {
+  const _ModeOptionRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: const Color(0xFF111214)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                      color: const Color(0xFF111214),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (selected)
+              const Icon(
+                TablerIcons.check,
+                size: 20,
                 color: Color(0xFF111214),
               ),
           ],
