@@ -34,8 +34,9 @@ class ElementCategoryCard extends StatelessWidget {
       child: Text(
         label,
         textAlign: TextAlign.center,
-        style: theme.textTheme.labelSmall?.copyWith(
-          fontSize: 12.5,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onSurface,
+          fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
         maxLines: 1,
@@ -47,32 +48,22 @@ class ElementCategoryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: theme.colorScheme.outlineVariant,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15.5),
-                    child: Image.asset(
-                      asset,
-                      cacheWidth:
-                          (120 * MediaQuery.devicePixelRatioOf(context))
-                              .round()
-                              .clamp(120, 320),
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
-                    ),
-                  ),
+              SizedBox(
+                width: 82,
+                height: 82,
+                child: Image.asset(
+                  asset,
+                  cacheWidth:
+                      (96 * MediaQuery.devicePixelRatioOf(context))
+                          .round()
+                          .clamp(120, 384),
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
                 ),
               ),
               const SizedBox(height: 6),

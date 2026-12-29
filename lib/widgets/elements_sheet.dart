@@ -27,6 +27,8 @@ enum _ElementsView {
   premierLeague,
   laliga,
   mockups,
+  frames,
+  charts,
 }
 
 const _nplLogosPrefix = 'assets/npl_logos/';
@@ -466,6 +468,8 @@ class _ElementsSheetState extends State<ElementsSheet> {
       _ElementsView.premierLeague => 'Search Premier League…',
       _ElementsView.laliga => 'Search LaLiga…',
       _ElementsView.mockups => 'Search mockups…',
+      _ElementsView.frames => 'Search frames…',
+      _ElementsView.charts => 'Search charts…',
     };
 
     return Material(
@@ -588,6 +592,8 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     },
                   ),
                   _ElementsView.grids => _buildGridsView(theme),
+                  _ElementsView.frames => _buildFramesView(theme),
+                  _ElementsView.charts => _buildChartsView(theme),
                   _ElementsView.nplLogos => _buildAssetGridView(
                     theme,
                     viewKey: 'elements_npl_logos',
@@ -675,108 +681,75 @@ class _ElementsSheetState extends State<ElementsSheet> {
           const SizedBox(height: 20),
         ],
         const SectionHeader(title: 'Browse categories'),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: ElementCategoryCard(
                 icon: TablerIcons.category2,
                 label: 'Shapes',
-                accent: const Color(0xFF7C3AED),
-                imageAsset: 'assets/elements/shapes.jpg',
+                accent: const Color(0xFF06B6D4),
+                imageAsset: 'assets/elements/shapes.webp',
                 onTap: () => _openView(_ElementsView.shapes),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: ElementCategoryCard(
                 icon: TablerIcons.photo,
                 label: 'Photos',
-                accent: const Color(0xFF0E7490),
-                imageAsset: 'assets/elements/photos.jpg',
+                accent: const Color(0xFF2563EB),
+                imageAsset: 'assets/elements/photos.webp',
                 onTap: () => _openView(_ElementsView.photos),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: ElementCategoryCard(
                 icon: TablerIcons.layoutGrid,
                 label: 'Grids',
-                accent: const Color(0xFF4338CA),
-                imageAsset: 'assets/elements/grids.jpg',
+                accent: const Color(0xFFC026D3),
+                imageAsset: 'assets/elements/grids.webp',
                 onTap: () => _openView(_ElementsView.grids),
               ),
             ),
-            const SizedBox(width: 10),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
             Expanded(
               child: ElementCategoryCard(
                 icon: TablerIcons.deviceMobile,
                 label: 'Mockups',
-                accent: const Color(0xFF0F766E),
-                imageAsset: 'assets/mockups/iphone18_pro_max.webp',
+                accent: const Color(0xFF0D9488),
+                imageAsset: 'assets/elements/mockups.webp',
                 onTap: () => _openView(_ElementsView.mockups),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ElementCategoryCard(
+                icon: TablerIcons.frame,
+                label: 'Frames',
+                accent: const Color(0xFF16A34A),
+                imageAsset: 'assets/elements/frames.webp',
+                onTap: () => _openView(_ElementsView.frames),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ElementCategoryCard(
+                icon: TablerIcons.chartBar,
+                label: 'Charts',
+                accent: const Color(0xFF0891B2),
+                imageAsset: 'assets/elements/charts.webp',
+                onTap: () => _openView(_ElementsView.charts),
               ),
             ),
           ],
         ),
         const SizedBox(height: 22),
-        if (widget.onAddChart != null) ...[
-          const SectionHeader(title: 'Charts'),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              for (final (type, label) in const [
-                (ChartType.bar, 'Bar chart'),
-                (ChartType.horizontalBar, 'Horizontal'),
-                (ChartType.pie, 'Pie chart'),
-              ]) ...[
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () {
-                      if (widget.closeOnSelect) Navigator.of(context).pop();
-                      widget.onAddChart?.call(type);
-                    },
-                    child: Column(
-                      children: [
-                        Container(
-                          height: 76,
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: SizedBox.expand(
-                            child: CustomPaint(
-                              painter: ChartPainter(
-                                chartType: type,
-                                data: defaultChartData,
-                                showLabels: false,
-                                showValues: false,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          label,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (type != ChartType.pie) const SizedBox(width: 10),
-              ],
-            ],
-          ),
-          const SizedBox(height: 22),
-        ],
         if (_nplLogos.isNotEmpty) ...[
           SectionHeader(
             title: 'NPL Logos',
@@ -1153,6 +1126,127 @@ class _ElementsSheetState extends State<ElementsSheet> {
             ),
             const SizedBox(height: 18),
           ],
+      ],
+    );
+  }
+
+  Widget _buildFramesView(ThemeData theme) {
+    return ListView(
+      key: const ValueKey('elements_frames'),
+      controller: widget.scrollController,
+      physics: widget.scrollPhysics,
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      children: [
+        Icon(
+          TablerIcons.frame,
+          size: 44,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Frames coming soon',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Use Grids for photo layouts or Shapes for vector cutouts.',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildChartsView(ThemeData theme) {
+    final q = _query.trim().toLowerCase();
+    final items = const [
+      (ChartType.bar, 'Bar chart'),
+      (ChartType.horizontalBar, 'Horizontal'),
+      (ChartType.pie, 'Pie chart'),
+    ].where((entry) => q.isEmpty || entry.$2.toLowerCase().contains(q)).toList();
+
+    return ListView(
+      key: const ValueKey('elements_charts'),
+      controller: widget.scrollController,
+      physics: widget.scrollPhysics,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        if (widget.onAddChart == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: Text(
+              'Charts are available inside the canvas editor.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          )
+        else if (items.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: Text(
+              'No charts match "${_query.trim()}"',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          )
+        else
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: items.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 10,
+              childAspectRatio: 0.9,
+            ),
+            itemBuilder: (context, i) {
+              final (type, label) = items[i];
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () {
+                  if (widget.closeOnSelect) Navigator.of(context).pop();
+                  widget.onAddChart?.call(type);
+                },
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: SizedBox.expand(
+                          child: CustomPaint(
+                            painter: ChartPainter(
+                              chartType: type,
+                              data: defaultChartData,
+                              showLabels: false,
+                              showValues: false,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
       ],
     );
   }

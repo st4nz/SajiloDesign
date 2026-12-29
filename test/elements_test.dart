@@ -114,9 +114,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Home only shows the Shapes and Grids category tiles (no inline strips).
+      // Home only shows the Browse categories tiles (no inline Strips).
       expect(find.text('Shapes'), findsOneWidget);
       expect(find.text('Grids'), findsOneWidget);
+      expect(find.text('Mockups'), findsOneWidget);
+      expect(find.text('Frames'), findsOneWidget);
+      expect(find.text('Charts'), findsOneWidget);
 
       await tester.tap(find.text('Shapes'));
       await tester.pumpAndSettle();
@@ -679,7 +682,7 @@ void main() {
       await RecentElementsStore.record(
         const RecentElementEntry(
           kind: RecentElementKind.photo,
-          value: 'asset:assets/elements/photos.jpg',
+          value: 'asset:assets/elements/photos.webp',
           label: 'Mountain',
         ),
       );
