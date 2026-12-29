@@ -161,18 +161,21 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
   void _startMockup(MockupScene scene) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    final side = math.max(w, h);
+    final ar = scene.aspectRatio;
+    final ew = (w / h > ar) ? w : h * ar;
+    final eh = ew / ar;
     final element = EditorElement(
       id: _newId(),
       type: ElementType.image,
-      x: (w - side) / 2,
-      y: (h - side) / 2,
-      width: side,
-      height: side,
+      x: (w - ew) / 2,
+      y: (h - eh) / 2,
+      width: ew,
+      height: eh,
       imagePath: '',
       imageFit: 'cover',
       mockupAsset: scene.assetPath,
       mockupScreen: scene.screen,
+      mockupQuad: scene.screenQuad,
     );
     _addElement(element);
     unawaited(_replaceImage(element));

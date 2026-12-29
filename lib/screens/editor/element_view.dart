@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
+import '../../data/mockups.dart';
 import '../../models/editor_element.dart';
 import '../../widgets/chart_painter.dart';
 import '../../widgets/element_image.dart';

@@ -2239,8 +2239,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), 'iphone');
     await tester.pumpAndSettle();
-    expect(find.text('Mockups (1)'), findsOneWidget);
+    expect(find.text('Mockups (2)'), findsOneWidget);
     expect(find.text('iPhone 18 Pro Max'), findsOneWidget);
+    expect(find.text('iPhone 16 Pro Desk'), findsOneWidget);
 
     // Export rendering omits the "Add photo" prompt on an empty mockup.
     await tester.pumpWidget(

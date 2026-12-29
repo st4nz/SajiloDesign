@@ -160,6 +160,7 @@ class EditorElement {
     this.lockAspect = false,
     this.mockupAsset,
     this.mockupScreen,
+    this.mockupQuad,
     this.chartType = ChartType.bar,
     this.chartData,
     this.chartShowLabels = true,
@@ -255,6 +256,10 @@ class EditorElement {
 
   /// Screen cut-out in normalized (0..1) scene coordinates.
   Rect? mockupScreen;
+
+  /// Optional 4-corner perspective quad `[TL, TR, BR, BL]` in normalized
+  /// (0..1) scene coordinates for tilted mockup screens.
+  List<Offset>? mockupQuad;
 
   /// Chart configuration used when [type] is [ElementType.chart].
   ChartType chartType;
@@ -361,6 +366,10 @@ class EditorElement {
         mockupScreen!.top,
         mockupScreen!.right,
         mockupScreen!.bottom,
+      ],
+    if (mockupQuad != null && mockupQuad!.length == 4)
+      'mockupQuad': [
+        for (final p in mockupQuad!) ...[p.dx, p.dy],
       ],
     if (type == ElementType.chart || chartData != null) ...{
       'chartType': chartType.name,
@@ -508,6 +517,17 @@ class EditorElement {
               ((json['mockupScreen'] as List)[2] as num).toDouble(),
               ((json['mockupScreen'] as List)[3] as num).toDouble(),
             )
+          : null,
+      mockupQuad:
+          json['mockupQuad'] is List &&
+              (json['mockupQuad'] as List).length == 8
+          ? [
+              for (var i = 0; i < 8; i += 2)
+                Offset(
+                  ((json['mockupQuad'] as List)[i] as num).toDouble(),
+                  ((json['mockupQuad'] as List)[i + 1] as num).toDouble(),
+                ),
+            ]
           : null,
       chartType: ChartType.values.firstWhere(
         (c) => c.name == json['chartType'],

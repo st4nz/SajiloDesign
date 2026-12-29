@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
+import '../data/mockups.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
 import 'chart_painter.dart';
@@ -232,6 +233,7 @@ class _PreviewLayer extends StatelessWidget {
         return CustomPaint(painter: EditorShapePainter(e, scale));
       case ElementType.image:
         if (e.mockupAsset != null) {
+          final quad = e.mockupQuad;
           final screen =
               e.mockupScreen ??
               const Rect.fromLTRB(0.3423, 0.1519, 0.6572, 0.8477);
@@ -242,25 +244,46 @@ class _PreviewLayer extends StatelessWidget {
                   .round()
                   .clamp(32, 2048);
           final path = e.imagePath;
+          final content = path != null && path.isNotEmpty
+              ? ElementImage(
+                  path: path,
+                  fit: BoxFit.cover,
+                  cacheWidth: cacheWidth,
+                )
+              : const ColoredBox(color: Color(0xFFE5E7EB));
+          final hasQuad = quad != null && quad.length == 4;
+          final qSize = hasQuad ? mockupQuadSize(quad, pw, ph) : null;
+          final matrix = hasQuad
+              ? mockupQuadMatrix(quad, pw, ph, qSize!.width, qSize.height)
+              : null;
           return Stack(
             fit: StackFit.expand,
             children: [
-              Positioned(
-                left: screen.left * pw,
-                top: screen.top * ph,
-                width: screen.width * pw,
-                height: screen.height * ph,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(screen.width * pw * 0.1),
-                  child: path != null && path.isNotEmpty
-                      ? ElementImage(
-                          path: path,
-                          fit: BoxFit.cover,
-                          cacheWidth: cacheWidth,
-                        )
-                      : const ColoredBox(color: Color(0xFFE5E7EB)),
+              if (matrix != null)
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  width: qSize!.width,
+                  height: qSize.height,
+                  child: Transform(
+                    alignment: Alignment.topLeft,
+                    transform: matrix,
+                    child: content,
+                  ),
+                )
+              else
+                Positioned(
+                  left: screen.left * pw,
+                  top: screen.top * ph,
+                  width: screen.width * pw,
+                  height: screen.height * ph,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      screen.width * pw * 0.1,
+                    ),
+                    child: content,
+                  ),
                 ),
-              ),
               Positioned.fill(
                 child: Image.asset(
                   e.mockupAsset!,

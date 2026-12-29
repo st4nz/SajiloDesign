@@ -268,12 +268,15 @@ extension _ElementViewPartsExt on ElementViewState {
   }
 
   Widget _renderMockup(EditorElement e, double w, double h) {
+    final quad = e.mockupQuad;
     final screen =
         e.mockupScreen ?? const Rect.fromLTRB(0.3423, 0.1519, 0.6572, 0.8477);
-    final left = screen.left * w;
-    final top = screen.top * h;
-    final sw = screen.width * w;
-    final sh = screen.height * h;
+    final hasQuad = quad != null && quad.length == 4;
+    final qSize = hasQuad ? mockupQuadSize(quad, w, h) : null;
+    final left = hasQuad ? 0.0 : screen.left * w;
+    final top = hasQuad ? 0.0 : screen.top * h;
+    final sw = hasQuad ? qSize!.width : screen.width * w;
+    final sh = hasQuad ? qSize!.height : screen.height * h;
     final hasPhoto = e.imagePath != null && e.imagePath!.isNotEmpty;
     final Widget photo;
     if (hasPhoto) {
@@ -309,13 +312,20 @@ extension _ElementViewPartsExt on ElementViewState {
         ),
       );
     }
-    return SizedBox(
-      width: w,
-      height: h,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
+    final matrix = hasQuad ? mockupQuadMatrix(quad, w, h, sw, sh) : null;
+    final Widget screenLayer = matrix != null
+        ? Positioned(
+            left: 0,
+            top: 0,
+            width: sw,
+            height: sh,
+            child: Transform(
+              alignment: Alignment.topLeft,
+              transform: matrix,
+              child: photo,
+            ),
+          )
+        : Positioned(
             left: left,
             top: top,
             width: sw,
@@ -324,7 +334,14 @@ extension _ElementViewPartsExt on ElementViewState {
               borderRadius: BorderRadius.circular(sw * 0.1),
               child: photo,
             ),
-          ),
+          );
+    return SizedBox(
+      width: w,
+      height: h,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          screenLayer,
           Positioned.fill(
             child: IgnorePointer(
               child: Image.asset(
