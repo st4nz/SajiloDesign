@@ -672,4 +672,75 @@ void main() {
     await tester.pumpAndSettle();
     expect(addedLogo, 'asset:assets/laliga/barcelona.svg');
   });
+
+  testWidgets(
+    'ElementsSheet Photos view shows recents, recommended, and trending feeds',
+    (tester) async {
+      await RecentElementsStore.record(
+        const RecentElementEntry(
+          kind: RecentElementKind.photo,
+          value: 'asset:assets/elements/photos.jpg',
+          label: 'Mountain',
+        ),
+      );
+      await RecentElementsStore.record(
+        const RecentElementEntry(
+          kind: RecentElementKind.photo,
+          value: 'asset:assets/flags/np.svg',
+          label: 'Nepal Flag',
+        ),
+      );
+      final fakeService = _FakePhotosFeedService();
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(
+            home: Scaffold(
+              body: ElementsSheet(
+                closeOnSelect: false,
+                photoService: fakeService,
+                nplLogoAssets: const [],
+                flagAssets: const [],
+                premierLeagueAssets: const [],
+                laligaAssets: const [],
+                onAddShape: (_) {},
+                onAddGrid: (_) {},
+                onAddText: () {},
+                onAddEmoji: (_) {},
+                onAddPhotoPath: (_) {},
+                onPickGallery: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Photos'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recently used'), findsOneWidget);
+      expect(find.text('Mountain'), findsOneWidget);
+      expect(find.text('Nepal Flag'), findsNothing);
+      expect(find.text('Recommended for you'), findsOneWidget);
+      expect(find.text('Trending photos'), findsOneWidget);
+      expect(find.textContaining('Search photos'), findsOneWidget);
+    },
+  );
+}
+
+class _FakePhotosFeedService extends PhotoSearchService {
+  @override
+  Future<List<RemotePhoto>> search(String query, {int limit = 20}) async {
+    return [
+      RemotePhoto(
+        id: 'photo_$query',
+        title: 'Result for $query',
+        thumbnailUrl: '',
+        imageUrl: '',
+        source: 'Test',
+      ),
+    ];
+  }
 }

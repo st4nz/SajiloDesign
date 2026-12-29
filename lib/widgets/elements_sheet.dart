@@ -164,6 +164,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
 
   Timer? _debounce;
   List<RemotePhoto> _photos = const <RemotePhoto>[];
+  List<RemotePhoto> _recommendedPhotos = const <RemotePhoto>[];
+  List<RemotePhoto> _trendingPhotos = const <RemotePhoto>[];
+  bool _loadingPhotoFeeds = false;
   String _lastPhotoQuery = '';
   bool _loadingPhotos = false;
   String? _photoError;
@@ -251,9 +254,53 @@ class _ElementsSheetState extends State<ElementsSheet> {
 
   void _openView(_ElementsView view) {
     setState(() => _view = view);
-    if (view == _ElementsView.photos && _photos.isEmpty && !_loadingPhotos) {
-      final initialQuery = _query.trim().isNotEmpty ? _query.trim() : 'Nepal';
-      _searchPhotos(initialQuery);
+    if (view == _ElementsView.photos) {
+      if (_query.trim().isNotEmpty) {
+        _searchPhotos(_query.trim());
+      } else if (_recommendedPhotos.isEmpty &&
+          _trendingPhotos.isEmpty &&
+          !_loadingPhotoFeeds) {
+        _loadPhotoFeeds();
+      }
+    }
+  }
+
+  List<RecentElementEntry> get _recentPhotos => _recents
+      .where(
+        (r) =>
+            r.kind == RecentElementKind.photo &&
+            !r.value.startsWith('asset:$_nplLogosPrefix') &&
+            !r.value.startsWith('asset:$_premierLeaguePrefix') &&
+            !r.value.startsWith('asset:$_laligaPrefix') &&
+            !r.value.startsWith('asset:$_flagsPrefix'),
+      )
+      .toList();
+
+  Future<void> _loadPhotoFeeds() async {
+    setState(() {
+      _loadingPhotoFeeds = true;
+      _photoError = null;
+    });
+    try {
+      final results = await Future.wait([
+        _photoService.search('Nepal mountains landscape'),
+        _photoService.search('minimal aesthetic background'),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _recommendedPhotos = results[0];
+        _trendingPhotos = results[1];
+        _loadingPhotoFeeds = false;
+        if (_recommendedPhotos.isEmpty && _trendingPhotos.isEmpty) {
+          _photoError = 'No photos found right now. Try searching above.';
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loadingPhotoFeeds = false;
+        _photoError = 'Could not load photos. Check your connection.';
+      });
     }
   }
 
@@ -262,7 +309,18 @@ class _ElementsSheetState extends State<ElementsSheet> {
     if (_view == _ElementsView.photos) {
       _debounce?.cancel();
       final q = value.trim();
-      if (q.length >= 3) {
+      if (q.isEmpty) {
+        setState(() {
+          _photos = const <RemotePhoto>[];
+          _lastPhotoQuery = '';
+          _photoError = null;
+        });
+        if (_recommendedPhotos.isEmpty &&
+            _trendingPhotos.isEmpty &&
+            !_loadingPhotoFeeds) {
+          _loadPhotoFeeds();
+        }
+      } else if (q.length >= 3) {
         _debounce = Timer(
           const Duration(milliseconds: 700),
           () => _searchPhotos(q),
@@ -502,6 +560,12 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     lastQuery: _lastPhotoQuery,
                     error: _photoError,
                     downloadingPhotoId: _downloadingPhotoId,
+                    searchActive: _query.trim().isNotEmpty,
+                    recentPhotos: _recentPhotos,
+                    recommendedPhotos: _recommendedPhotos,
+                    trendingPhotos: _trendingPhotos,
+                    loadingFeeds: _loadingPhotoFeeds,
+                    onSelectRecent: _applyRecent,
                     scrollController: widget.scrollController,
                     scrollPhysics: widget.scrollPhysics,
                     onTopicSelected: (topic) {
@@ -509,9 +573,14 @@ class _ElementsSheetState extends State<ElementsSheet> {
                       _query = topic;
                       _searchPhotos(topic);
                     },
-                    onRetry: () => _searchPhotos(
-                      _lastPhotoQuery.isEmpty ? 'Nepal' : _lastPhotoQuery,
-                    ),
+                    onRetry: () {
+                      final q = _query.trim();
+                      if (q.isNotEmpty) {
+                        _searchPhotos(q);
+                      } else {
+                        _loadPhotoFeeds();
+                      }
+                    },
                     onSelectPhoto: _selectRemotePhoto,
                     onPickGallery: () {
                       if (widget.closeOnSelect) Navigator.of(context).pop();
