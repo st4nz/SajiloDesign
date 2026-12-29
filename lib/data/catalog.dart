@@ -7,13 +7,14 @@ import 'templates/resume_templates.dart';
 import 'templates/news_templates.dart';
 
 class CanvasPreset {
-  const CanvasPreset(this.name, this.width, this.height);
+  const CanvasPreset(this.name, this.width, this.height, {this.displaySize});
 
   final String name;
   final int width;
   final int height;
+  final String? displaySize;
 
-  String get sizeLabel => '$width × $height';
+  String get sizeLabel => displaySize ?? '$width × $height px';
 }
 
 class TemplateItem {
@@ -459,11 +460,11 @@ const editorFonts = <FontOption>[
 ];
 
 const canvasPresets = <CanvasPreset>[
-  CanvasPreset('Instagram post', 1080, 1080),
+  CanvasPreset('Instagram Post', 1080, 1350),
   CanvasPreset('Story / Reel', 1080, 1920),
-  CanvasPreset('Poster (A4)', 1240, 1754),
+  CanvasPreset('Poster', 2480, 3508, displaySize: '42 × 59.4 cm'),
   CanvasPreset('Presentation', 1920, 1080),
-  CanvasPreset('Video thumbnail', 1280, 720),
+  CanvasPreset('YouTube Thumbnail', 1280, 720),
 ];
 
 /// Template categories shown in Home and Templates.

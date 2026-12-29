@@ -24,41 +24,49 @@ void main() {
     expect(CanvasUnit.mm.format(CanvasUnit.mm.fromPx(1080)), '182.9');
   });
 
-  testWidgets('HomeScreen shows IG Post and Custom card at end of strip', (
-    tester,
-  ) async {
-    var customTapped = false;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: HomeScreen(
-            drafts: const [],
-            onUseTemplate: (_) {},
-            onOpenDraft: (_) {},
-            onOpenDrafts: () {},
-            onCreate: () {},
-            onCreatePreset: (_) {},
-            onCreateCustom: () => customTapped = true,
-            onOpenTemplates: () {},
-            onOpenCategory: (_) {},
+  testWidgets(
+    'HomeScreen shows updated Start designing presets and Custom card',
+    (tester) async {
+      var customTapped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: HomeScreen(
+              drafts: const [],
+              onUseTemplate: (_) {},
+              onOpenDraft: (_) {},
+              onOpenDrafts: () {},
+              onCreate: () {},
+              onCreatePreset: (_) {},
+              onCreateCustom: () => customTapped = true,
+              onOpenTemplates: () {},
+              onOpenCategory: (_) {},
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('IG Post'), findsOneWidget);
+      expect(find.text('Instagram Post'), findsOneWidget);
+      expect(find.text('1080 × 1350 px'), findsOneWidget);
+      expect(find.text('Poster'), findsOneWidget);
+      expect(find.text('42 × 59.4 cm'), findsOneWidget);
 
-    final listView = find.descendant(
-      of: find.byType(HomeScreen),
-      matching: find.byWidgetPredicate(
-        (w) => w is ListView && w.scrollDirection == Axis.horizontal,
-      ),
-    );
-    await tester.drag(listView.first, const Offset(-500, 0));
-    await tester.pumpAndSettle();
+      final listView = find.descendant(
+        of: find.byType(HomeScreen),
+        matching: find.byWidgetPredicate(
+          (w) => w is ListView && w.scrollDirection == Axis.horizontal,
+        ),
+      );
+      await tester.drag(listView.first, const Offset(-500, 0));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Custom'), findsOneWidget);
+      expect(find.text('Presentation'), findsOneWidget);
+      expect(find.text('1920 × 1080 px'), findsOneWidget);
+      expect(find.text('YouTube Thumbnail'), findsOneWidget);
+      expect(find.text('1280 × 720 px'), findsOneWidget);
+
+      expect(find.text('Custom'), findsOneWidget);
     expect(find.text('px · in · cm · mm'), findsOneWidget);
 
     await tester.tap(find.text('Custom'));

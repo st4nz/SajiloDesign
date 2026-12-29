@@ -544,12 +544,20 @@ class _QuickSizeChip extends StatelessWidget {
       0 => (
         const Color(0xFFFDF2F8),
         'assets/sizes/instagram_post.jpg',
-        'IG Post',
+        'Instagram Post',
       ),
       1 => (const Color(0xFFFDF2F8), 'assets/sizes/story.jpg', 'Story'),
       2 => (const Color(0xFFFFFBEB), 'assets/sizes/poster.jpg', 'Poster'),
-      3 => (const Color(0xFFEFF6FF), 'assets/sizes/slides.jpg', 'Slides'),
-      _ => (const Color(0xFFF0FDFA), 'assets/sizes/thumbnail.jpg', 'Thumb'),
+      3 => (
+        const Color(0xFFEFF6FF),
+        'assets/sizes/slides.jpg',
+        'Presentation',
+      ),
+      _ => (
+        const Color(0xFFF0FDFA),
+        'assets/sizes/thumbnail.jpg',
+        'YouTube Thumbnail',
+      ),
     };
     final bg = meta.$1;
     final imageAsset = meta.$2;
@@ -558,7 +566,7 @@ class _QuickSizeChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        width: 90,
+        width: 96,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -596,13 +604,13 @@ class _QuickSizeChip extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               shortName,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
-                height: 1.2,
+                height: 1.15,
               ),
             ),
             const SizedBox(height: 1),
