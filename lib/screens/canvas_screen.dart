@@ -1072,7 +1072,7 @@ class _CanvasScreenState extends State<CanvasScreen>
         ),
         child: Scaffold(
           backgroundColor: theme.brightness == Brightness.dark
-              ? const Color(0xFF111216)
+              ? const Color(0xFF0D0E12)
               : const Color(0xFFECEEF2),
           resizeToAvoidBottomInset: false,
         body: Column(

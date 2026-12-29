@@ -22,8 +22,9 @@ class ElementActionPill extends StatelessWidget {
     final ink = scheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF20222A) : Colors.white,
+        color: isDark ? const Color(0xFF1C1E24) : Colors.white,
         borderRadius: BorderRadius.circular(24),
+        border: isDark ? Border.all(color: const Color(0xFF2C2F38)) : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),

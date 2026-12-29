@@ -116,7 +116,7 @@ class EditorBottomBar extends StatelessWidget {
       );
     }
     return Container(
-      color: isDark ? const Color(0xFF18191E) : const Color(0xFFECEEF2),
+      color: isDark ? const Color(0xFF0D0E12) : const Color(0xFFECEEF2),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -164,7 +164,7 @@ class _SelectionBar extends StatelessWidget {
         : rowActions.sublist(0, rowActions.length - 1);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final barBg = isDark ? const Color(0xFF20222A) : Colors.white;
+    final barBg = isDark ? const Color(0xFF1C1E24) : Colors.white;
     final ink = scheme.onSurface;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 18),
@@ -174,6 +174,9 @@ class _SelectionBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: barBg,
               borderRadius: BorderRadius.circular(26),
+              border: isDark
+                  ? Border.all(color: const Color(0xFF2C2F38))
+                  : null,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
@@ -361,8 +364,8 @@ class _BottomTool extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color = isDark ? const Color(0xFFF3F4F6) : Colors.black;
-    final pillColor = isDark ? const Color(0xFF2C2F39) : Colors.white;
+    final color = isDark ? const Color(0xFFE5E7EB) : Colors.black;
+    final pillColor = isDark ? const Color(0xFF23252E) : Colors.white;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),

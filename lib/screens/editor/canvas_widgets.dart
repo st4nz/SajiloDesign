@@ -140,6 +140,7 @@ class PageIndicatorBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final visibleDots = math.min(pageCount, 7);
     final activeDot = pageCount <= 7
         ? currentIndex
@@ -167,8 +168,14 @@ class PageIndicatorBar extends StatelessWidget {
                       height: 6,
                       decoration: BoxDecoration(
                         color: i == activeDot
-                            ? scheme.onSurface.withValues(alpha: 0.78)
-                            : scheme.onSurfaceVariant.withValues(alpha: 0.35),
+                            ? (isDark
+                                  ? const Color(0xFF6B707A)
+                                  : scheme.onSurface.withValues(alpha: 0.78))
+                            : (isDark
+                                  ? const Color(0xFF33363F)
+                                  : scheme.onSurfaceVariant.withValues(
+                                      alpha: 0.35,
+                                    )),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -178,7 +185,9 @@ class PageIndicatorBar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: scheme.onSurfaceVariant,
+                      color: isDark
+                          ? const Color(0xFF8B909A)
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                 ],

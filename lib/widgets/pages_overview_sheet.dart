@@ -44,7 +44,7 @@ class PagesOverviewScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ink = scheme.onSurface;
     return Material(
-      color: isDark ? const Color(0xFF111216) : const Color(0xFFF1F2F4),
+      color: isDark ? const Color(0xFF0D0E12) : const Color(0xFFF1F2F4),
       child: Stack(
         children: [
           Column(
