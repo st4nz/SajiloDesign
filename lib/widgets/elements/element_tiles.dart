@@ -361,6 +361,18 @@ class RecentElementTile extends StatelessWidget {
                   ),
                 ),
               );
+      case RecentElementKind.gradient:
+        final preset = findGradientPreset(entry.value);
+        visual = preset == null
+            ? const Icon(TablerIcons.palette, size: 32)
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(
+                  width: 80,
+                  height: 80,
+                  child: CustomPaint(painter: _GradientTilePainter(preset)),
+                ),
+              );
     }
 
     return InkWell(
@@ -498,6 +510,101 @@ class MockupPreview extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Live gradient swatch tile used in Graphics → Gradients.
+class GradientPresetTile extends StatelessWidget {
+  const GradientPresetTile({
+    super.key,
+    required this.preset,
+    required this.onTap,
+  });
+
+  final GradientPreset preset;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: preset.style == GradientStyle.fade
+                      ? const Color(0xFFE5E7EB)
+                      : null,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: theme.colorScheme.outlineVariant),
+                ),
+                child: SizedBox.expand(
+                  child: CustomPaint(painter: _GradientTilePainter(preset)),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            preset.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GradientTilePainter extends CustomPainter {
+  const _GradientTilePainter(this.preset);
+
+  final GradientPreset preset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    if (preset.style == GradientStyle.fade) {
+      // Subtle checkerboard backdrop for transparent fade overlays.
+      const step = 10.0;
+      final light = Paint()..color = const Color(0xFFF3F4F6);
+      final dark = Paint()..color = const Color(0xFFD1D5DB);
+      for (var y = 0.0; y < size.height; y += step) {
+        for (var x = 0.0; x < size.width; x += step) {
+          final even = ((x ~/ step) + (y ~/ step)).isEven;
+          canvas.drawRect(
+            Rect.fromLTWH(x, y, step, step),
+            even ? light : dark,
+          );
+        }
+      }
+    }
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = buildElementGradient(
+          preset.startColor,
+          preset.endColor,
+          preset.style,
+          rect,
+        ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _GradientTilePainter oldDelegate) =>
+      oldDelegate.preset != preset;
 }
 
 class MockupCard extends StatelessWidget {

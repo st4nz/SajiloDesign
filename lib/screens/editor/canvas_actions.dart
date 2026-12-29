@@ -118,6 +118,29 @@ extension _CanvasActionsExt on _CanvasScreenState {
   }
 
 
+  /// Adds a ready-made gradient rectangle that remains fully editable.
+  void _addGradient(GradientPreset preset) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final base = math.min(w, h);
+    final gw = preset.style == GradientStyle.fade ? w : base * 0.56;
+    final gh = preset.style == GradientStyle.fade ? h * 0.45 : base * 0.56;
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.shape,
+        x: (w - gw) / 2,
+        y: preset.style == GradientStyle.fade ? h - gh : (h - gh) / 2,
+        width: gw,
+        height: gh,
+        shape: ShapeType.rectangle,
+        color: preset.startColor,
+        gradientEndColor: preset.endColor,
+        gradientStyle: preset.style,
+      ),
+    );
+  }
+
   /// Adds [grid] directly with default spacing and Canva-style photo slots
   /// (no pre-insert spacing/radius popup).
   void _addGrid(GridDefinition grid) {

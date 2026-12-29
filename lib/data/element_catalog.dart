@@ -741,6 +741,156 @@ const photoTopicChips = <String>[
   'Sports',
 ];
 
+class GradientPreset {
+  const GradientPreset({
+    required this.id,
+    required this.label,
+    required this.startColor,
+    required this.endColor,
+    required this.style,
+    this.keywords = const <String>[],
+  });
+
+  final String id;
+  final String label;
+  final Color startColor;
+  final Color endColor;
+  final GradientStyle style;
+  final List<String> keywords;
+
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return label.toLowerCase().contains(q) ||
+        id.toLowerCase().contains(q) ||
+        style.name.toLowerCase().contains(q) ||
+        'gradient'.contains(q) ||
+        keywords.any((k) => k.toLowerCase().contains(q));
+  }
+}
+
+const elementGradients = <GradientPreset>[
+  GradientPreset(
+    id: 'sunset',
+    label: 'Sunset',
+    startColor: Color(0xFFFF512F),
+    endColor: Color(0xFFDD2476),
+    style: GradientStyle.diagonal,
+    keywords: ['warm', 'orange', 'pink', 'red'],
+  ),
+  GradientPreset(
+    id: 'ocean',
+    label: 'Ocean',
+    startColor: Color(0xFF2193B0),
+    endColor: Color(0xFF6DD5ED),
+    style: GradientStyle.diagonal,
+    keywords: ['blue', 'cyan', 'aqua', 'cool'],
+  ),
+  GradientPreset(
+    id: 'aurora',
+    label: 'Aurora',
+    startColor: Color(0xFF43E97B),
+    endColor: Color(0xFF38F9D7),
+    style: GradientStyle.diagonalUp,
+    keywords: ['green', 'mint', 'teal', 'fresh'],
+  ),
+  GradientPreset(
+    id: 'purple_haze',
+    label: 'Purple Haze',
+    startColor: Color(0xFF7F00FF),
+    endColor: Color(0xFFE100FF),
+    style: GradientStyle.diagonal,
+    keywords: ['violet', 'magenta', 'neon', 'vibrant'],
+  ),
+  GradientPreset(
+    id: 'warm_gold',
+    label: 'Warm Gold',
+    startColor: Color(0xFFF7971E),
+    endColor: Color(0xFFFFD200),
+    style: GradientStyle.vertical,
+    keywords: ['yellow', 'amber', 'sun', 'bright'],
+  ),
+  GradientPreset(
+    id: 'peach_glow',
+    label: 'Peach Glow',
+    startColor: Color(0xFFFFECD2),
+    endColor: Color(0xFFFCB69F),
+    style: GradientStyle.radial,
+    keywords: ['pastel', 'soft', 'cream', 'pink', 'radial'],
+  ),
+  GradientPreset(
+    id: 'midnight',
+    label: 'Midnight',
+    startColor: Color(0xFF0F2027),
+    endColor: Color(0xFF2C5364),
+    style: GradientStyle.vertical,
+    keywords: ['dark', 'night', 'slate', 'blue'],
+  ),
+  GradientPreset(
+    id: 'neon_pink',
+    label: 'Neon Pink',
+    startColor: Color(0xFFF953C6),
+    endColor: Color(0xFFB91D73),
+    style: GradientStyle.horizontal,
+    keywords: ['magenta', 'bold', 'vibrant', 'pink'],
+  ),
+  GradientPreset(
+    id: 'sky_blue',
+    label: 'Sky Blue',
+    startColor: Color(0xFF56CCF2),
+    endColor: Color(0xFF2F80ED),
+    style: GradientStyle.vertical,
+    keywords: ['blue', 'sky', 'calm', 'cool'],
+  ),
+  GradientPreset(
+    id: 'crimson',
+    label: 'Crimson',
+    startColor: Color(0xFF8E0E00),
+    endColor: Color(0xFFD62828),
+    style: GradientStyle.diagonal,
+    keywords: ['red', 'bold', 'news', 'dark'],
+  ),
+  GradientPreset(
+    id: 'emerald',
+    label: 'Emerald',
+    startColor: Color(0xFF11998E),
+    endColor: Color(0xFF38EF7D),
+    style: GradientStyle.horizontal,
+    keywords: ['green', 'teal', 'nature'],
+  ),
+  GradientPreset(
+    id: 'lavender',
+    label: 'Lavender',
+    startColor: Color(0xFFE0C3FC),
+    endColor: Color(0xFF8EC5FC),
+    style: GradientStyle.diagonalUp,
+    keywords: ['pastel', 'purple', 'soft', 'blue'],
+  ),
+  GradientPreset(
+    id: 'dark_fade',
+    label: 'Dark Fade',
+    startColor: Color(0x00000000),
+    endColor: Color(0xE6000000),
+    style: GradientStyle.fade,
+    keywords: ['scrim', 'overlay', 'black', 'transparent', 'shadow'],
+  ),
+  GradientPreset(
+    id: 'red_fade',
+    label: 'Red Fade',
+    startColor: Color(0x00D62828),
+    endColor: Color(0xE6D62828),
+    style: GradientStyle.fade,
+    keywords: ['scrim', 'overlay', 'news', 'transparent'],
+  ),
+];
+
+GradientPreset? findGradientPreset(String id) {
+  for (final g in elementGradients) {
+    if (g.id == id) return g;
+  }
+  return null;
+}
+
 ShapeDefinition? findShapeDefinition(ShapeType shape) {
   for (final s in elementShapes) {
     if (s.shape == shape) return s;

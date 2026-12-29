@@ -30,6 +30,7 @@ enum _ElementsView {
   premierLeague,
   laliga,
   social,
+  gradients,
   mockups,
   frames,
   charts,
@@ -87,6 +88,7 @@ class ElementsSheet extends StatefulWidget {
     this.onAddLogoPath,
     this.onSelectMockup,
     this.onAddFrame,
+    this.onAddGradient,
     this.onAddChart,
     this.nplLogoAssets,
     this.flagAssets,
@@ -111,6 +113,7 @@ class ElementsSheet extends StatefulWidget {
   final ValueChanged<String>? onAddLogoPath;
   final ValueChanged<MockupScene>? onSelectMockup;
   final ValueChanged<FrameDefinition>? onAddFrame;
+  final ValueChanged<GradientPreset>? onAddGradient;
   final ValueChanged<ChartType>? onAddChart;
   final List<String>? nplLogoAssets;
   final List<String>? flagAssets;
@@ -133,6 +136,7 @@ class ElementsSheet extends StatefulWidget {
     ValueChanged<String>? onAddLogoPath,
     ValueChanged<MockupScene>? onSelectMockup,
     ValueChanged<FrameDefinition>? onAddFrame,
+    ValueChanged<GradientPreset>? onAddGradient,
     ValueChanged<ChartType>? onAddChart,
     List<String>? nplLogoAssets,
     List<String>? flagAssets,
@@ -161,6 +165,7 @@ class ElementsSheet extends StatefulWidget {
           onAddLogoPath: onAddLogoPath,
           onSelectMockup: onSelectMockup,
           onAddFrame: onAddFrame,
+          onAddGradient: onAddGradient,
           onAddChart: onAddChart,
           nplLogoAssets: nplLogoAssets,
           flagAssets: flagAssets,
@@ -471,6 +476,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
         if (frame != null) {
           _recordAndClose(entry, () => widget.onAddFrame?.call(frame));
         }
+      case RecentElementKind.gradient:
+        final preset = findGradientPreset(entry.value);
+        if (preset != null) {
+          _recordAndClose(entry, () => widget.onAddGradient?.call(preset));
+        }
     }
   }
 
@@ -520,6 +530,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
       _ElementsView.premierLeague => 'Search Premier League…',
       _ElementsView.laliga => 'Search LaLiga…',
       _ElementsView.social => 'Search social icons…',
+      _ElementsView.gradients => 'Search gradients…',
       _ElementsView.mockups => 'Search mockups…',
       _ElementsView.frames => 'Search frames…',
       _ElementsView.charts => 'Search charts…',
@@ -548,7 +559,8 @@ class _ElementsSheetState extends State<ElementsSheet> {
                             _view == _ElementsView.flags ||
                             _view == _ElementsView.premierLeague ||
                             _view == _ElementsView.laliga ||
-                            _view == _ElementsView.social;
+                            _view == _ElementsView.social ||
+                            _view == _ElementsView.gradients;
                         _view = backToGraphics
                             ? _ElementsView.graphics
                             : _ElementsView.home;
@@ -718,6 +730,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                         'Paste PNG, JPG, WebP, or SVG files into assets/social/ and they will appear here automatically.',
                     noMatchLabel: 'icons',
                   ),
+                  _ElementsView.gradients => _buildGradientsGridView(theme),
                   _ElementsView.mockups => _buildMockupsView(theme),
                 },
               ),
@@ -861,8 +874,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
         ? _recents
             .where(
               (r) =>
-                  r.kind == RecentElementKind.photo &&
-                  _isGraphicAssetPath(r.value),
+                  (r.kind == RecentElementKind.photo &&
+                      _isGraphicAssetPath(r.value)) ||
+                  r.kind == RecentElementKind.gradient,
             )
             .toList()
         : const <RecentElementEntry>[];
@@ -907,8 +921,12 @@ class _ElementsSheetState extends State<ElementsSheet> {
               formatSocialIconLabel(p).toLowerCase().contains(lowerQ),
         )
         .toList();
+    final gradientMatches = widget.onAddGradient == null
+        ? const <GradientPreset>[]
+        : elementGradients.where((g) => g.matches(q)).toList();
 
     final hasAny =
+        gradientMatches.isNotEmpty ||
         socialMatches.isNotEmpty ||
         nplMatches.isNotEmpty ||
         flagMatches.isNotEmpty ||
@@ -980,6 +998,40 @@ class _ElementsSheetState extends State<ElementsSheet> {
             ),
           )
         else ...[
+          if (gradientMatches.isNotEmpty) ...[
+            SectionHeader(
+              title: 'Gradients',
+              actionLabel: 'See all',
+              onAction: () => _openView(_ElementsView.gradients),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 98,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: gradientMatches.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, i) {
+                  final preset = gradientMatches[i];
+                  return SizedBox(
+                    width: 78,
+                    child: GradientPresetTile(
+                      preset: preset,
+                      onTap: () => _recordAndClose(
+                        RecentElementEntry(
+                          kind: RecentElementKind.gradient,
+                          value: preset.id,
+                          label: preset.label,
+                        ),
+                        () => widget.onAddGradient?.call(preset),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 22),
+          ],
           if (socialMatches.isNotEmpty)
             sectionRow(
               title: 'Social Media',
@@ -1328,6 +1380,61 @@ class _ElementsSheetState extends State<ElementsSheet> {
             const SizedBox(height: 18),
           ],
       ],
+    );
+  }
+
+  Widget _buildGradientsGridView(ThemeData theme) {
+    final q = _query.trim();
+    final items = elementGradients.where((g) => g.matches(q)).toList();
+    if (items.isEmpty) {
+      return ListView(
+        key: const ValueKey('elements_gradients_empty'),
+        controller: widget.scrollController,
+        physics: widget.scrollPhysics,
+        padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+        children: [
+          Icon(
+            TablerIcons.palette,
+            size: 38,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'No gradients match "$q"',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      );
+    }
+    return GridView.builder(
+      key: const ValueKey('elements_gradients'),
+      controller: widget.scrollController,
+      physics: widget.scrollPhysics,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      itemCount: items.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 10,
+        childAspectRatio: 0.88,
+      ),
+      itemBuilder: (context, i) {
+        final preset = items[i];
+        return GradientPresetTile(
+          preset: preset,
+          onTap: () => _recordAndClose(
+            RecentElementEntry(
+              kind: RecentElementKind.gradient,
+              value: preset.id,
+              label: preset.label,
+            ),
+            () => widget.onAddGradient?.call(preset),
+          ),
+        );
+      },
     );
   }
 

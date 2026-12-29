@@ -996,6 +996,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       onAddEmoji: _addEmoji,
       onSelectMockup: _startMockup,
       onAddFrame: _addFrame,
+      onAddGradient: _addGradient,
       onAddChart: _addChart,
       onAddPhotoPath: (path) {
         final sel = _selected;

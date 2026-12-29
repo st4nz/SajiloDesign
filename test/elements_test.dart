@@ -782,6 +782,56 @@ void main() {
     expect(addedIcon, 'asset:assets/social/instagram.svg');
   });
 
+  testWidgets('ElementsSheet Graphics shows Gradients row, searches, and adds', (
+    tester,
+  ) async {
+    GradientPreset? added;
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ElementsSheet(
+              closeOnSelect: false,
+              nplLogoAssets: const [],
+              flagAssets: const [],
+              premierLeagueAssets: const [],
+              laligaAssets: const [],
+              socialAssets: const [],
+              onAddShape: (_) {},
+              onAddGrid: (_) {},
+              onAddGradient: (g) => added = g,
+              onAddText: () {},
+              onAddEmoji: (_) {},
+              onAddPhotoPath: (_) {},
+              onPickGallery: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Graphics'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gradients'), findsOneWidget);
+    expect(find.text('Sunset'), findsOneWidget);
+
+    await tester.tap(find.text('See all').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('elements_gradients')), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), 'sunset');
+    await tester.pumpAndSettle();
+    expect(find.text('Sunset'), findsOneWidget);
+    expect(find.text('Ocean'), findsNothing);
+
+    await tester.tap(find.text('Sunset'));
+    await tester.pumpAndSettle();
+    expect(added?.id, 'sunset');
+  });
+
   testWidgets(
     'ElementsSheet Mockups view shows recents, Smartphone, Laptop, and searches',
     (tester) async {
