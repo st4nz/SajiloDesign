@@ -87,7 +87,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
         width: ew,
         height: eh,
         shape: shape,
-        color: const Color(0xFFD62828),
+        color: Colors.black,
       ),
     );
   }
