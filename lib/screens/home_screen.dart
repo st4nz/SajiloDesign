@@ -10,6 +10,7 @@ import '../data/catalog.dart';
 import '../data/flag_names.dart';
 import '../models/draft.dart';
 import '../services/recent_searches_store.dart';
+import '../services/template_interaction_store.dart';
 import '../services/template_suggestions.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/draft_options_sheet.dart';
@@ -45,6 +46,7 @@ class HomeScreen extends StatefulWidget {
     this.onShareTemplateDraft,
     this.onDeleteDraft,
     this.favoriteTemplateKeys = const {},
+    this.interactions = TemplateInteractions.empty,
     this.onToggleFavoriteTemplate,
   });
 
@@ -59,6 +61,7 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<Draft>? onShareTemplateDraft;
   final ValueChanged<Draft>? onDeleteDraft;
   final Set<String> favoriteTemplateKeys;
+  final TemplateInteractions interactions;
   final ValueChanged<TemplateItem>? onToggleFavoriteTemplate;
   final VoidCallback onOpenDrafts;
   final VoidCallback onCreate;
@@ -295,7 +298,13 @@ class _HomeScreenState extends State<HomeScreen> {
             _filter == _HomeSearchFilter.elements
         ? matchedElements
         : const <_IndexedElement>[];
-    final suggested = TemplateSuggestions.ranked(templates, recentDrafts);
+    final suggested = TemplateSuggestions.ranked(
+      templates,
+      recentDrafts,
+      favoriteKeys: widget.favoriteTemplateKeys,
+      interactions: widget.interactions,
+      recentSearches: _recentSearches,
+    );
     final suggestionReason = TemplateSuggestions.reason(recentDrafts);
 
     return SafeArea(

@@ -1,8 +1,10 @@
 import 'package:design_maker/data/catalog.dart';
 import 'package:design_maker/models/draft.dart';
+import 'package:design_maker/services/template_interaction_store.dart';
 import 'package:design_maker/services/template_suggestions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   final sampleTemplates = [
@@ -216,7 +218,8 @@ void main() {
     expect(fuzzyTextScore('Cricket Match Poster', 'sports poster', extraTerms: ['Sports']), greaterThan(0));
   });
 
-  test('New Year templates rank at the top during New Year season', () {
+  test('smart ranking prioritizes Tamu Lhosar tomorrow then New Year, and uses interactions off-season', () async {
+    SharedPreferences.setMockInitialValues({});
     final drafts = [
       Draft(
         id: 'd_news',
@@ -229,25 +232,55 @@ void main() {
       ),
     ];
 
-    final inSeason = TemplateSuggestions.ranked(
+    // Dec 29: Tamu Lhosar is tomorrow (Dec 30), New Year in 3 days (Jan 1).
+    final dec29 = TemplateSuggestions.ranked(
       templates,
       drafts,
       now: DateTime(2026, 12, 29),
     );
-    expect(inSeason.take(5).every((t) => t.category == 'Festivals'), isTrue);
+    expect(dec29[0].name.toLowerCase(), contains('lhosar'));
+    expect(dec29[1].name.toLowerCase(), contains('lhosar'));
+    expect(dec29[2].name.toLowerCase(), contains('new year'));
+    expect(dec29[3].name.toLowerCase(), contains('new year'));
+    expect(
+      TemplateSuggestions.reason(drafts, now: DateTime(2026, 12, 29)),
+      'Tamu Lhosar is tomorrow · New Year in 3 days',
+    );
 
-    final janSeason = TemplateSuggestions.ranked(
+    // Dec 31: New Year is tomorrow and overtakes Tamu Lhosar (yesterday).
+    final dec31 = TemplateSuggestions.ranked(
       templates,
       drafts,
-      now: DateTime(2027, 1, 5),
+      now: DateTime(2026, 12, 31),
     );
-    expect(janSeason.take(5).every((t) => t.category == 'Festivals'), isTrue);
+    expect(dec31[0].name.toLowerCase(), contains('new year'));
+    expect(dec31[1].name.toLowerCase(), contains('new year'));
+
+    // Jan 1: New Year is today.
+    final jan1 = TemplateSuggestions.ranked(
+      templates,
+      drafts,
+      now: DateTime(2027, 1, 1),
+    );
+    expect(jan1.first.name.toLowerCase(), contains('new year'));
+
+    // Off-season (Jun 15): favorites, uses, and search intent drive ranking.
+    final target = templates.firstWhere((t) => t.category == 'Resume');
+    final recorded = await TemplateInteractionStore.recordUse(
+      target,
+      now: DateTime(2027, 6, 14),
+    );
+    expect(recorded.usesFor(target.key), 1);
+    expect(recorded.categoryUsesFor('Resume'), 1);
 
     final offSeason = TemplateSuggestions.ranked(
       templates,
       drafts,
       now: DateTime(2027, 6, 15),
+      favoriteKeys: {target.key},
+      interactions: recorded,
+      recentSearches: const ['biodata'],
     );
-    expect(offSeason.first.category, 'News');
+    expect(offSeason.first.key, target.key);
   });
 }

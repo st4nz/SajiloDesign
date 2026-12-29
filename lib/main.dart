@@ -22,6 +22,7 @@ import 'services/canvas_exporter.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
 import 'services/template_favorites_store.dart';
+import 'services/template_interaction_store.dart';
 import 'services/template_share_service.dart';
 import 'services/theme_store.dart';
 import 'services/trash_store.dart';
@@ -313,6 +314,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   List<Draft> _userTemplates = const [];
   List<Draft> _trash = const [];
   Set<String> _favoriteTemplateKeys = const {};
+  TemplateInteractions _interactions = TemplateInteractions.empty;
 
   @override
   void initState() {
@@ -321,6 +323,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _loadUserTemplates();
     _loadTrash();
     _loadFavorites();
+    _loadInteractions();
     unawaited(FontStore.loadAll());
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -367,6 +370,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     setState(() => _userTemplates = list);
   }
 
+  Future<void> _loadInteractions() async {
+    final loaded = await TemplateInteractionStore.load();
+    if (!mounted) return;
+    setState(() => _interactions = loaded);
+  }
+
   Future<void> _toggleFavoriteTemplate(TemplateItem template) async {
     final next = await TemplateFavoritesStore.toggle(
       _favoriteTemplateKeys,
@@ -405,6 +414,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
     setState(() => _drafts = [draft, ..._drafts]);
     await DraftStore.upsert(draft);
+    if (template != null) {
+      unawaited(
+        TemplateInteractionStore.recordUse(template).then((next) {
+          if (mounted) setState(() => _interactions = next);
+        }),
+      );
+    }
     if (!mounted) return;
     await Navigator.of(
       context,
@@ -834,6 +850,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             HomeScreen(
               drafts: _drafts,
               favoriteTemplateKeys: _favoriteTemplateKeys,
+              interactions: _interactions,
               onToggleFavoriteTemplate: (template) =>
                   unawaited(_toggleFavoriteTemplate(template)),
               onUseTemplate: (template) => unawaited(
