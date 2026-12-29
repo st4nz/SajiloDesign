@@ -227,6 +227,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
   _ElementsView _view = _ElementsView.home;
   String _query = '';
   String _searchFilterTab = 'All';
+  final Map<String, GlobalKey> _searchTabKeys = {
+    for (final tab in _searchFilterTabs) tab: GlobalKey(),
+  };
   List<RecentElementEntry> _recents = const <RecentElementEntry>[];
   List<String> _nplLogos = const <String>[];
   List<String> _flags = const <String>[];
@@ -1144,8 +1147,8 @@ class _ElementsSheetState extends State<ElementsSheet> {
 
   Widget _buildSearchTabBar(ThemeData theme) {
     return Container(
-      height: 46,
-      margin: const EdgeInsets.only(top: 6, bottom: 10),
+      height: 44,
+      margin: const EdgeInsets.only(top: 6),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
@@ -1157,41 +1160,57 @@ class _ElementsSheetState extends State<ElementsSheet> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: _searchFilterTabs.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 22),
+        separatorBuilder: (_, _) => const SizedBox(width: 18),
         itemBuilder: (context, i) {
           final tab = _searchFilterTabs[i];
           final active = _searchFilterTab == tab;
+          final tabKey = _searchTabKeys[tab]!;
           return GestureDetector(
+            key: tabKey,
             behavior: HitTestBehavior.opaque,
-            onTap: () => setState(() => _searchFilterTab = tab),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Text(
-                    tab,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                      color: active
-                          ? theme.colorScheme.onSurface
-                          : theme.colorScheme.onSurfaceVariant,
+            onTap: () {
+              setState(() => _searchFilterTab = tab);
+              final ctx = tabKey.currentContext;
+              if (ctx != null) {
+                Scrollable.ensureVisible(
+                  ctx,
+                  alignmentPolicy:
+                      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                );
+              }
+            },
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    child: Text(
+                      tab,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                        color: active
+                            ? theme.colorScheme.onSurface
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  height: 2.5,
-                  width: active ? (tab.length * 7.5 + 12).clamp(28.0, 72.0) : 0,
-                  decoration: BoxDecoration(
-                    color: active
-                        ? theme.colorScheme.primary
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(2),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    height: 2.5,
+                    decoration: BoxDecoration(
+                      color: active
+                          ? theme.colorScheme.primary
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -1431,19 +1450,23 @@ class _ElementsSheetState extends State<ElementsSheet> {
         key: ValueKey('elements_search_$_searchFilterTab'),
         controller: widget.scrollController,
         physics: widget.scrollPhysics,
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
         children: switch (_searchFilterTab) {
           'Graphics' => [
             if (graphicTiles.isEmpty)
               emptyTab('graphics')
             else
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final tile in graphicTiles)
-                    SizedBox(width: 96, height: 112, child: tile),
-                ],
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: graphicTiles.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.85,
+                ),
+                itemBuilder: (_, i) => graphicTiles[i],
               ),
           ],
           'Photos' => [
@@ -1547,7 +1570,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
       key: const ValueKey('elements_search'),
       controller: widget.scrollController,
       physics: widget.scrollPhysics,
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
       children: [
         if (graphicTiles.isNotEmpty)
           horizontalSection(
@@ -2153,37 +2176,44 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final label = labelFor(assetPath);
     final value = 'asset:$assetPath';
     final addFn = widget.onAddLogoPath ?? widget.onAddPhotoPath;
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: () => _recordAndClose(
-        RecentElementEntry(
-          kind: RecentElementKind.photo,
-          value: value,
-          label: label,
-        ),
-        () => addFn(value),
+    void handleTap() => _recordAndClose(
+      RecentElementEntry(
+        kind: RecentElementKind.photo,
+        value: value,
+        label: label,
       ),
+      () => addFn(value),
+    );
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: handleTap,
       child: Column(
         children: [
           Expanded(
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Material(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(14),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
                 borderRadius: BorderRadius.circular(14),
-              ),
-              child: ElementImage(
-                path: value,
-                fit: BoxFit.contain,
-                cacheWidth: 240,
+                onTap: handleTap,
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Center(
+                    child: ElementImage(
+                      path: value,
+                      fit: BoxFit.contain,
+                      cacheWidth: 240,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
           Text(
             label,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
