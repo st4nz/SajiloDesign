@@ -651,23 +651,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ],
         ),
         const SizedBox(height: 22),
-        SectionHeader(
-          title: 'Grids',
-          actionLabel: 'See all',
-          onAction: () => _openView(_ElementsView.grids),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 98,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: 5,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (context, i) =>
-                _gridTile(elementGrids[i], width: 76, height: 74),
-          ),
-        ),
-        const SizedBox(height: 22),
         if (widget.onAddChart != null) ...[
           const SectionHeader(title: 'Charts'),
           const SizedBox(height: 10),

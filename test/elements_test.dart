@@ -114,8 +114,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Home only shows the Shapes category tile (no inline Shapes strip).
+      // Home only shows the Shapes and Grids category tiles (no inline strips).
       expect(find.text('Shapes'), findsOneWidget);
+      expect(find.text('Grids'), findsOneWidget);
 
       await tester.tap(find.text('Shapes'));
       await tester.pumpAndSettle();
@@ -452,7 +453,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('NPL Logos'), findsOneWidget);
-    // Tap "See all" next to NPL Logos (3rd See all after Shapes and Grids).
+    // Tap "See all" next to NPL Logos.
     final seeAll = find.text('See all');
     await tester.tap(seeAll.last);
     await tester.pumpAndSettle();
