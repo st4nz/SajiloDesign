@@ -731,6 +731,58 @@ void main() {
       expect(find.textContaining('Search photos'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'ElementsSheet Mockups view shows recents, Smartphone, Laptop, and searches',
+    (tester) async {
+      await RecentElementsStore.record(
+        const RecentElementEntry(
+          kind: RecentElementKind.mockup,
+          value: 'macbook_pro_desk',
+          label: 'MacBook Pro Desk',
+        ),
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(
+            home: Scaffold(
+              body: ElementsSheet(
+                closeOnSelect: false,
+                nplLogoAssets: const [],
+                flagAssets: const [],
+                premierLeagueAssets: const [],
+                laligaAssets: const [],
+                onAddShape: (_) {},
+                onAddGrid: (_) {},
+                onAddText: () {},
+                onAddEmoji: (_) {},
+                onAddPhotoPath: (_) {},
+                onPickGallery: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Mockups'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('elements_mockups')), findsOneWidget);
+      expect(find.text('Search mockups…'), findsOneWidget);
+      expect(find.text('Recently used'), findsOneWidget);
+      expect(find.text('Smartphone'), findsOneWidget);
+      expect(find.text('Laptop'), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText), 'laptop');
+      await tester.pumpAndSettle();
+      expect(find.text('Laptop'), findsOneWidget);
+      expect(find.text('MacBook Pro Desk'), findsOneWidget);
+      expect(find.text('Smartphone'), findsNothing);
+    },
+  );
 }
 
 class _FakePhotosFeedService extends PhotoSearchService {

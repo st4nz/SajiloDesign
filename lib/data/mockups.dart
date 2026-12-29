@@ -8,14 +8,17 @@ class MockupScene {
   const MockupScene({
     required this.id,
     required this.name,
+    required this.category,
     required this.assetPath,
     required this.screen,
     this.screenQuad,
     this.aspectRatio = 1.0,
+    this.keywords = const <String>[],
   });
 
   final String id;
   final String name;
+  final String category;
   final String assetPath;
 
   /// Screen cut-out in normalized (0..1) scene coordinates.
@@ -27,18 +30,35 @@ class MockupScene {
 
   /// Natural `width / height` ratio of [assetPath].
   final double aspectRatio;
+
+  final List<String> keywords;
+
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return name.toLowerCase().contains(q) ||
+        id.toLowerCase().contains(q) ||
+        category.toLowerCase().contains(q) ||
+        keywords.any((k) => k.toLowerCase().contains(q));
+  }
 }
+
+/// Ordered mockup categories shown inside Elements → Mockups.
+const mockupGroups = <String>['Smartphone', 'Laptop'];
 
 const mockupScenes = <MockupScene>[
   MockupScene(
     id: 'iphone18_pro_max',
     name: 'iPhone 18 Pro Max',
+    category: 'Smartphone',
     assetPath: 'assets/mockups/iphone18_pro_max.webp',
     screen: Rect.fromLTRB(0.3423, 0.1519, 0.6572, 0.8477),
+    keywords: ['phone', 'mobile', 'hand', 'ios'],
   ),
   MockupScene(
     id: 'iphone16_pro_desk',
     name: 'iPhone 16 Pro Desk',
+    category: 'Smartphone',
     assetPath: 'assets/mockups/iphone16_pro_desk.webp',
     screen: Rect.fromLTRB(0.3923, 0.3529, 0.5421, 0.5376),
     screenQuad: [
@@ -48,10 +68,12 @@ const mockupScenes = <MockupScene>[
       Offset(0.4407, 0.5376), // BL
     ],
     aspectRatio: 1728 / 2304,
+    keywords: ['phone', 'mobile', 'woman', 'table', 'cafe'],
   ),
   MockupScene(
     id: 'iphone16_pro_office',
     name: 'iPhone 16 Pro Office',
+    category: 'Smartphone',
     assetPath: 'assets/mockups/iphone16_pro_office.webp',
     screen: Rect.fromLTRB(0.4233, 0.2177, 0.6411, 0.6259),
     screenQuad: [
@@ -61,10 +83,12 @@ const mockupScenes = <MockupScene>[
       Offset(0.4233, 0.5704), // BL
     ],
     aspectRatio: 2304 / 1728,
+    keywords: ['phone', 'mobile', 'man', 'desk', 'office', 'keyboard'],
   ),
   MockupScene(
     id: 'macbook_pro_desk',
     name: 'MacBook Pro Desk',
+    category: 'Laptop',
     assetPath: 'assets/mockups/macbook_pro_desk.webp',
     screen: Rect.fromLTRB(0.2982, 0.2239, 0.8039, 0.6925),
     screenQuad: [
@@ -74,6 +98,7 @@ const mockupScenes = <MockupScene>[
       Offset(0.2982, 0.6635), // BL
     ],
     aspectRatio: 2304 / 1728,
+    keywords: ['mac', 'computer', 'notebook', 'desk', 'screen'],
   ),
 ];
 

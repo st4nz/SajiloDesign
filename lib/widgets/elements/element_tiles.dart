@@ -325,6 +325,22 @@ class RecentElementTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 child: ElementImage(path: entry.value, width: 80, height: 80),
               );
+      case RecentElementKind.mockup:
+        final scene = mockupScenes
+            .where((s) => s.id == entry.value)
+            .firstOrNull;
+        visual = scene == null
+            ? const Icon(TablerIcons.deviceMobile, size: 32)
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  scene.assetPath,
+                  width: 80,
+                  height: 80,
+                  fit: BoxFit.cover,
+                  cacheWidth: 240,
+                ),
+              );
     }
 
     return InkWell(
@@ -392,7 +408,7 @@ class MockupCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(14),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -401,32 +417,34 @@ class MockupCard extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: theme.colorScheme.outlineVariant,
                 ),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(17),
+                borderRadius: BorderRadius.circular(13),
                 child: Image.asset(
                   scene.assetPath,
                   fit: BoxFit.cover,
                   cacheWidth:
-                      (320 * MediaQuery.devicePixelRatioOf(context))
+                      (180 * MediaQuery.devicePixelRatioOf(context))
                           .round()
-                          .clamp(320, 1024),
+                          .clamp(180, 512),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 5),
           Text(
             scene.name,
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w600,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],

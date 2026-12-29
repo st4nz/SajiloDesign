@@ -420,6 +420,13 @@ class _ElementsSheetState extends State<ElementsSheet> {
             ? (widget.onAddLogoPath ?? widget.onAddPhotoPath)
             : widget.onAddPhotoPath;
         _recordAndClose(entry, () => addFn(entry.value));
+      case RecentElementKind.mockup:
+        final scene = mockupScenes
+            .where((s) => s.id == entry.value)
+            .firstOrNull;
+        if (scene != null) {
+          _recordAndClose(entry, () => widget.onSelectMockup?.call(scene));
+        }
     }
   }
 
@@ -856,9 +863,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final laliga = _laliga
         .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
         .toList();
-    final mockups = mockupScenes
-        .where((s) => s.name.toLowerCase().contains(lowerQ))
-        .toList();
+    final mockups = mockupScenes.where((s) => s.matches(lowerQ)).toList();
     final charts = widget.onAddChart == null
         ? const <(ChartType, String)>[]
         : const [
@@ -970,14 +975,18 @@ class _ElementsSheetState extends State<ElementsSheet> {
             children: [
               for (final scene in mockups)
                 SizedBox(
-                  width: 112,
-                  height: 132,
+                  width: 96,
+                  height: 118,
                   child: MockupCard(
                     scene: scene,
-                    onTap: () {
-                      if (widget.closeOnSelect) Navigator.of(context).pop();
-                      widget.onSelectMockup?.call(scene);
-                    },
+                    onTap: () => _recordAndClose(
+                      RecentElementEntry(
+                        kind: RecentElementKind.mockup,
+                        value: scene.id,
+                        label: scene.name,
+                      ),
+                      () => widget.onSelectMockup?.call(scene),
+                    ),
                   ),
                 ),
             ],
@@ -1282,11 +1291,23 @@ class _ElementsSheetState extends State<ElementsSheet> {
   }
 
   Widget _buildMockupsView(ThemeData theme) {
-    final q = _query.trim().toLowerCase();
-    final scenes = mockupScenes
-        .where((s) => q.isEmpty || s.name.toLowerCase().contains(q))
-        .toList();
-    if (scenes.isEmpty) {
+    final q = _query.trim();
+    final recentMockups = q.isEmpty
+        ? _recents
+            .where((r) => r.kind == RecentElementKind.mockup)
+            .toList()
+        : const <RecentElementEntry>[];
+    final sections = <(String, List<MockupScene>)>[
+      for (final group in mockupGroups)
+        () {
+          final items = mockupScenes
+              .where((s) => s.category == group && s.matches(q))
+              .toList();
+          return (group, items);
+        }(),
+    ].where((entry) => entry.$2.isNotEmpty).toList();
+
+    if (sections.isEmpty) {
       return ListView(
         key: const ValueKey('elements_mockups_empty'),
         controller: widget.scrollController,
@@ -1300,7 +1321,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 12),
           Text(
-            'No mockups match "${_query.trim()}"',
+            'No mockups match "$q"',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w600,
             ),
@@ -1308,7 +1329,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Try another name.',
+            'Try "smartphone", "laptop", or another name.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -1317,28 +1338,60 @@ class _ElementsSheetState extends State<ElementsSheet> {
         ],
       );
     }
-    return GridView.builder(
+    return ListView(
       key: const ValueKey('elements_mockups'),
       controller: widget.scrollController,
       physics: widget.scrollPhysics,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      itemCount: scenes.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.86,
-      ),
-      itemBuilder: (context, i) {
-        final scene = scenes[i];
-        return MockupCard(
-          scene: scene,
-          onTap: () {
-            if (widget.closeOnSelect) Navigator.of(context).pop();
-            widget.onSelectMockup?.call(scene);
-          },
-        );
-      },
+      children: [
+        if (recentMockups.isNotEmpty) ...[
+          const SectionHeader(title: 'Recently used'),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 108,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: recentMockups.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => RecentElementTile(
+                entry: recentMockups[i],
+                onTap: () => _applyRecent(recentMockups[i]),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+        for (final (group, items) in sections) ...[
+          SectionHeader(title: group),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 118,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, i) {
+                final scene = items[i];
+                return SizedBox(
+                  width: 96,
+                  child: MockupCard(
+                    scene: scene,
+                    onTap: () => _recordAndClose(
+                      RecentElementEntry(
+                        kind: RecentElementKind.mockup,
+                        value: scene.id,
+                        label: scene.name,
+                      ),
+                      () => widget.onSelectMockup?.call(scene),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+      ],
     );
   }
 
