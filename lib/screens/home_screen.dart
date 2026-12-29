@@ -3,6 +3,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
@@ -759,7 +760,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       return _QuickSizeChip(
                         preset: canvasPresets[i],
                         index: i,
-                        onTap: () => onCreatePreset(canvasPresets[i]),
+                        onTap: () => _showStartFromSheet(
+                          context,
+                          preset: canvasPresets[i],
+                          index: i,
+                          onBlankDesign: () => onCreatePreset(canvasPresets[i]),
+                          onUseTemplate: onUseTemplate,
+                        ),
                       );
                     },
                   ),
