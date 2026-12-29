@@ -144,7 +144,9 @@ class ElementsPhotosView extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     Material(
-                      color: const Color(0xFFECEEF2),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
                       child: InkWell(
                         onTap: busy ? null : () => onSelectPhoto(photo),
                         child: Image.network(

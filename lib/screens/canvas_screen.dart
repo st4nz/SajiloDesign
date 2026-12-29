@@ -2159,7 +2159,9 @@ class _CanvasScreenState extends State<CanvasScreen>
                                             ],
                                             builder: (context, scrollController) => Container(
                                               decoration: BoxDecoration(
-                                                color: Colors.white,
+                                                color: theme
+                                                    .colorScheme
+                                                    .surfaceContainer,
                                                 borderRadius:
                                                     const BorderRadius.vertical(
                                                       top: Radius.circular(18),
