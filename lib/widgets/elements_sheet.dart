@@ -652,22 +652,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
         ),
         const SizedBox(height: 22),
         SectionHeader(
-          title: 'Shapes',
-          actionLabel: 'See all',
-          onAction: () => _openView(_ElementsView.shapes),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 84,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: 8,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (context, i) => _shapeTile(elementShapes[i]),
-          ),
-        ),
-        const SizedBox(height: 22),
-        SectionHeader(
           title: 'Grids',
           actionLabel: 'See all',
           onAction: () => _openView(_ElementsView.grids),
@@ -1053,40 +1037,70 @@ class _ElementsSheetState extends State<ElementsSheet> {
 
   Widget _buildShapesView() {
     final q = _query.trim();
+    final recentShapes = q.isEmpty
+        ? _recents
+            .where((r) => r.kind == RecentElementKind.shape)
+            .toList()
+        : const <RecentElementEntry>[];
+    final sections = <(String, List<ShapeDefinition>)>[
+      for (final group in shapeGroups)
+        () {
+          final items = elementShapes
+              .where((s) => s.group == group && s.matches(q))
+              .toList();
+          return (group, items);
+        }(),
+    ].where((entry) => entry.$2.isNotEmpty).toList();
+
     return ListView(
       key: const ValueKey('elements_shapes'),
       controller: widget.scrollController,
       physics: widget.scrollPhysics,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
-        for (final group in shapeGroups) ...[
-          () {
-            final items = elementShapes
-                .where((s) => s.group == group && s.matches(q))
-                .toList();
-            if (items.isEmpty) return const SizedBox.shrink();
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SectionHeader(title: group),
-                const SizedBox(height: 10),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: items.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 0.9,
-                  ),
-                  itemBuilder: (context, i) => _shapeTile(items[i]),
-                ),
-                const SizedBox(height: 20),
-              ],
-            );
-          }(),
+        if (recentShapes.isNotEmpty) ...[
+          const SectionHeader(title: 'Recently used'),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 108,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: recentShapes.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => RecentElementTile(
+                entry: recentShapes[i],
+                onTap: () => _applyRecent(recentShapes[i]),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
         ],
+        if (sections.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+            child: Text(
+              'No shapes match "$q"',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          )
+        else
+          for (final (group, items) in sections) ...[
+            SectionHeader(title: group),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 84,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: items.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, i) => _shapeTile(items[i]),
+              ),
+            ),
+            const SizedBox(height: 18),
+          ],
       ],
     );
   }

@@ -65,14 +65,15 @@ extension _CanvasActionsExt on _CanvasScreenState {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
     final base = math.min(w, h);
-    final isLine =
-        shape == ShapeType.line ||
-        shape == ShapeType.dashedLine ||
-        shape == ShapeType.arrowLine;
+    final isLine = isLineShape(shape);
     final isWide =
         shape == ShapeType.arrowRight ||
         shape == ShapeType.arrowLeft ||
-        shape == ShapeType.doubleArrow;
+        shape == ShapeType.doubleArrow ||
+        shape == ShapeType.flowTerminator ||
+        shape == ShapeType.bannerRibbon ||
+        shape == ShapeType.bannerFlag ||
+        shape == ShapeType.bannerTag;
     final ew = isLine ? w * 0.55 : (isWide ? base * 0.42 : base * 0.34);
     final eh = isLine
         ? math.max(base * 0.05, 36.0)

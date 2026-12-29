@@ -53,6 +53,7 @@ enum StrokeStyle { none, solid, longDash, shortDash, dotted }
 enum GradientStyle { fade, vertical, horizontal, diagonal, diagonalUp, radial }
 
 enum ShapeType {
+  // Existing shapes (order/names preserved for saved drafts).
   rectangle,
   roundedRect,
   circle,
@@ -74,6 +75,78 @@ enum ShapeType {
   arrowLine,
   cross,
   polygon,
+  // Lines
+  dottedLine,
+  doubleArrowLine,
+  elbowLine,
+  // Basic shapes
+  oval,
+  // Polygons
+  heptagon,
+  parallelogram,
+  trapezoid,
+  // Stars
+  star4,
+  star6,
+  star8,
+  sparkle,
+  // Arrows
+  arrowUp,
+  arrowDown,
+  chevronRight,
+  // Flowchart shapes
+  flowProcess,
+  flowDecision,
+  flowTerminator,
+  flowDocument,
+  flowData,
+  flowDatabase,
+  // Speech bubbles
+  speechOval,
+  thoughtBubble,
+  speechSquare,
+  calloutPointer,
+  // Clouds
+  cloud,
+  cloudOutline,
+  cloudFluffy,
+  cloudPuff,
+  // Hearts
+  heartTall,
+  heartWide,
+  heartDouble,
+  // Banners
+  bannerRibbon,
+  bannerFlag,
+  bannerBookmark,
+  bannerTag,
+  // Teardrops
+  teardrop,
+  teardropWide,
+  dropPin,
+  teardropLeaf,
+  // Cogs
+  cog6,
+  cog8,
+  cog12,
+  gearSoft,
+  // Square stars
+  squareStar4,
+  squareStar8,
+  squareStar12,
+  squircleStar,
+  // Organic shapes
+  blob1,
+  blob2,
+  blob3,
+  pebble,
+  kidney,
+  // Abstract shapes
+  arch,
+  semicircle,
+  quarterCircle,
+  crescent,
+  wave,
 }
 
 class EditorElement {

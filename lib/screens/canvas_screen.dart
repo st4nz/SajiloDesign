@@ -43,6 +43,7 @@ import '../widgets/image_tools/image_shadow_sheet.dart';
 import '../widgets/image_tools/pixel_eraser_screen.dart';
 import '../widgets/pages_overview_sheet.dart';
 import '../widgets/resize_design_sheet.dart';
+import '../widgets/shape_painter.dart';
 import '../widgets/share_sheet.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';

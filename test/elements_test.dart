@@ -27,15 +27,113 @@ void main() {
         reason: 'Missing catalog entry for $shape',
       );
     }
-    expect(
-      elementShapes.where((s) => s.matches('arrow')).length,
-      greaterThanOrEqualTo(3),
-    );
+    expect(shapeGroups, const [
+      'Lines',
+      'Basic shapes',
+      'Polygons',
+      'Stars',
+      'Arrows',
+      'Flowchart shapes',
+      'Speech bubbles',
+      'Clouds',
+      'Hearts',
+      'Banners',
+      'Teardrops',
+      'Cogs',
+      'Square stars',
+      'Organic shapes',
+      'Abstract shapes',
+    ]);
+    for (final group in shapeGroups) {
+      expect(
+        elementShapes.where((s) => s.group == group).length,
+        greaterThanOrEqualTo(4),
+        reason: 'Expected at least 4 shapes in $group',
+      );
+    }
+    for (final term in const [
+      'line',
+      'polygon',
+      'star',
+      'arrow',
+      'flowchart',
+      'speech',
+      'cloud',
+      'heart',
+      'banner',
+      'teardrop',
+      'cog',
+      'square star',
+      'organic',
+      'abstract',
+    ]) {
+      expect(
+        elementShapes.any((s) => s.matches(term)),
+        isTrue,
+        reason: 'No shape matched search term "$term"',
+      );
+    }
     expect(
       elementGrids.where((g) => g.matches('collage')).length,
       greaterThanOrEqualTo(3),
     );
   });
+
+  testWidgets(
+    'ElementsSheet moves all shapes under Shapes category with horizontal rows',
+    (tester) async {
+      await RecentElementsStore.record(
+        const RecentElementEntry(
+          kind: RecentElementKind.shape,
+          value: 'heart',
+          label: 'Heart',
+        ),
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(
+            home: Scaffold(
+              body: ElementsSheet(
+                closeOnSelect: false,
+                nplLogoAssets: const [],
+                flagAssets: const [],
+                premierLeagueAssets: const [],
+                laligaAssets: const [],
+                onAddShape: (_) {},
+                onAddGrid: (_) {},
+                onAddText: () {},
+                onAddEmoji: (_) {},
+                onAddPhotoPath: (_) {},
+                onPickGallery: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Home only shows the Shapes category tile (no inline Shapes strip).
+      expect(find.text('Shapes'), findsOneWidget);
+
+      await tester.tap(find.text('Shapes'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('elements_shapes')), findsOneWidget);
+      expect(find.text('Search shapes…'), findsOneWidget);
+      expect(find.text('Recently used'), findsOneWidget);
+      expect(find.text('Lines'), findsOneWidget);
+      expect(find.text('Basic shapes'), findsOneWidget);
+
+      // Search filters across all categories.
+      await tester.enterText(find.byType(EditableText), 'flowchart');
+      await tester.pumpAndSettle();
+      expect(find.text('Flowchart shapes'), findsOneWidget);
+      expect(find.text('Decision'), findsOneWidget);
+      expect(find.text('Basic shapes'), findsNothing);
+    },
+  );
 
   test('GridDefinition builds bounded image slot elements', () {
     var counter = 0;

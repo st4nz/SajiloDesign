@@ -27,138 +27,520 @@ class ShapeDefinition {
 
 /// Ordered shape groups shown inside Elements → Shapes.
 const shapeGroups = <String>[
-  'Basic',
-  'Stars & Badges',
-  'Arrows & Callouts',
   'Lines',
+  'Basic shapes',
+  'Polygons',
+  'Stars',
+  'Arrows',
+  'Flowchart shapes',
+  'Speech bubbles',
+  'Clouds',
+  'Hearts',
+  'Banners',
+  'Teardrops',
+  'Cogs',
+  'Square stars',
+  'Organic shapes',
+  'Abstract shapes',
 ];
 
 const elementShapes = <ShapeDefinition>[
-  ShapeDefinition(
-    shape: ShapeType.rectangle,
-    label: 'Square',
-    group: 'Basic',
-    keywords: ['box', 'rect', 'rectangle', 'frame'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.roundedRect,
-    label: 'Rounded',
-    group: 'Basic',
-    keywords: ['card', 'pill', 'rectangle', 'button'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.circle,
-    label: 'Circle',
-    group: 'Basic',
-    keywords: ['round', 'oval', 'dot', 'ellipse'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.triangle,
-    label: 'Triangle',
-    group: 'Basic',
-    keywords: ['pyramid', 'polygon'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.rightTriangle,
-    label: 'Right tri',
-    group: 'Basic',
-    keywords: ['corner', 'triangle', 'wedge'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.polygon,
-    label: 'Polygon',
-    group: 'Basic',
-    keywords: ['sides', 'n-gon', 'ngon', 'polygon', 'hex'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.diamond,
-    label: 'Diamond',
-    group: 'Basic',
-    keywords: ['rhombus', 'gem'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.pentagon,
-    label: 'Pentagon',
-    group: 'Basic',
-    keywords: ['polygon', '5'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.hexagon,
-    label: 'Hexagon',
-    group: 'Basic',
-    keywords: ['polygon', '6', 'honeycomb'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.octagon,
-    label: 'Octagon',
-    group: 'Basic',
-    keywords: ['polygon', '8', 'stop'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.star,
-    label: 'Star',
-    group: 'Stars & Badges',
-    keywords: ['rating', 'favorite', 'spark'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.burst,
-    label: 'Burst',
-    group: 'Stars & Badges',
-    keywords: ['badge', 'seal', 'sticker', 'sale', 'new'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.heart,
-    label: 'Heart',
-    group: 'Stars & Badges',
-    keywords: ['love', 'like', 'favorite'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.cross,
-    label: 'Plus',
-    group: 'Stars & Badges',
-    keywords: ['cross', 'add', 'medical'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.arrowRight,
-    label: 'Arrow →',
-    group: 'Arrows & Callouts',
-    keywords: ['right', 'next', 'pointer', 'direction'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.arrowLeft,
-    label: 'Arrow ←',
-    group: 'Arrows & Callouts',
-    keywords: ['left', 'back', 'pointer', 'direction'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.doubleArrow,
-    label: 'Arrow ↔',
-    group: 'Arrows & Callouts',
-    keywords: ['both', 'compare', 'swap', 'direction'],
-  ),
-  ShapeDefinition(
-    shape: ShapeType.speechBubble,
-    label: 'Callout',
-    group: 'Arrows & Callouts',
-    keywords: ['speech', 'bubble', 'quote', 'chat', 'talk'],
-  ),
+  // ── Lines ──────────────────────────────────────────────────────────────────
   ShapeDefinition(
     shape: ShapeType.line,
     label: 'Line',
     group: 'Lines',
-    keywords: ['divider', 'rule', 'stroke'],
+    keywords: ['divider', 'rule', 'stroke', 'straight'],
   ),
   ShapeDefinition(
     shape: ShapeType.dashedLine,
     label: 'Dashed',
     group: 'Lines',
-    keywords: ['line', 'divider', 'dotted'],
+    keywords: ['line', 'divider', 'dash', 'rule'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.dottedLine,
+    label: 'Dotted',
+    group: 'Lines',
+    keywords: ['line', 'divider', 'dots', 'rule'],
   ),
   ShapeDefinition(
     shape: ShapeType.arrowLine,
-    label: 'Line →',
+    label: 'Arrow line',
     group: 'Lines',
-    keywords: ['line', 'arrow', 'connector'],
+    keywords: ['line', 'arrow', 'connector', 'right'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.doubleArrowLine,
+    label: 'Double arrow',
+    group: 'Lines',
+    keywords: ['line', 'arrow', 'both', 'connector', 'range'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.elbowLine,
+    label: 'Elbow',
+    group: 'Lines',
+    keywords: ['line', 'connector', 'angle', 'corner', 'flowchart'],
+  ),
+
+  // ── Basic shapes ───────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.rectangle,
+    label: 'Square',
+    group: 'Basic shapes',
+    keywords: ['box', 'rect', 'rectangle', 'frame'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.roundedRect,
+    label: 'Rounded',
+    group: 'Basic shapes',
+    keywords: ['card', 'pill', 'rectangle', 'button'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.circle,
+    label: 'Circle',
+    group: 'Basic shapes',
+    keywords: ['round', 'dot', 'disc'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.oval,
+    label: 'Oval',
+    group: 'Basic shapes',
+    keywords: ['ellipse', 'round', 'egg'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.triangle,
+    label: 'Triangle',
+    group: 'Basic shapes',
+    keywords: ['pyramid', 'delta'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.rightTriangle,
+    label: 'Right tri',
+    group: 'Basic shapes',
+    keywords: ['corner', 'triangle', 'wedge'],
+  ),
+
+  // ── Polygons ───────────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.diamond,
+    label: 'Diamond',
+    group: 'Polygons',
+    keywords: ['rhombus', 'gem', 'polygon'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.pentagon,
+    label: 'Pentagon',
+    group: 'Polygons',
+    keywords: ['polygon', '5', 'five'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.hexagon,
+    label: 'Hexagon',
+    group: 'Polygons',
+    keywords: ['polygon', '6', 'six', 'honeycomb'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.heptagon,
+    label: 'Heptagon',
+    group: 'Polygons',
+    keywords: ['polygon', '7', 'seven'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.octagon,
+    label: 'Octagon',
+    group: 'Polygons',
+    keywords: ['polygon', '8', 'eight', 'stop'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.parallelogram,
+    label: 'Parallelogram',
+    group: 'Polygons',
+    keywords: ['slant', 'skew', 'polygon', 'quad'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.trapezoid,
+    label: 'Trapezoid',
+    group: 'Polygons',
+    keywords: ['trapezium', 'polygon', 'quad'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.polygon,
+    label: 'Polygon',
+    group: 'Polygons',
+    keywords: ['sides', 'n-gon', 'ngon', 'custom'],
+  ),
+
+  // ── Stars ──────────────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.star4,
+    label: '4-point',
+    group: 'Stars',
+    keywords: ['star', 'spark', 'shine', 'four'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.star,
+    label: 'Star',
+    group: 'Stars',
+    keywords: ['5-point', 'rating', 'favorite', 'spark'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.star6,
+    label: '6-point',
+    group: 'Stars',
+    keywords: ['star', 'six', 'hexagram'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.star8,
+    label: '8-point',
+    group: 'Stars',
+    keywords: ['star', 'eight', 'seal'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.burst,
+    label: 'Burst',
+    group: 'Stars',
+    keywords: ['star', 'badge', 'seal', 'sticker', 'sale', 'new'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.sparkle,
+    label: 'Sparkle',
+    group: 'Stars',
+    keywords: ['star', 'magic', 'twinkle', 'glitter', 'ai'],
+  ),
+
+  // ── Arrows ─────────────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.arrowRight,
+    label: 'Arrow →',
+    group: 'Arrows',
+    keywords: ['right', 'next', 'pointer', 'direction'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.arrowLeft,
+    label: 'Arrow ←',
+    group: 'Arrows',
+    keywords: ['left', 'back', 'pointer', 'direction'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.arrowUp,
+    label: 'Arrow ↑',
+    group: 'Arrows',
+    keywords: ['up', 'top', 'north', 'direction'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.arrowDown,
+    label: 'Arrow ↓',
+    group: 'Arrows',
+    keywords: ['down', 'bottom', 'south', 'direction'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.doubleArrow,
+    label: 'Arrow ↔',
+    group: 'Arrows',
+    keywords: ['both', 'compare', 'swap', 'direction'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.chevronRight,
+    label: 'Chevron',
+    group: 'Arrows',
+    keywords: ['arrow', 'next', 'angle', 'step', 'right'],
+  ),
+
+  // ── Flowchart shapes ───────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.flowProcess,
+    label: 'Process',
+    group: 'Flowchart shapes',
+    keywords: ['flowchart', 'step', 'box', 'action', 'rect'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.flowDecision,
+    label: 'Decision',
+    group: 'Flowchart shapes',
+    keywords: ['flowchart', 'diamond', 'branch', 'if', 'condition'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.flowTerminator,
+    label: 'Terminator',
+    group: 'Flowchart shapes',
+    keywords: ['flowchart', 'start', 'end', 'pill', 'stadium'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.flowDocument,
+    label: 'Document',
+    group: 'Flowchart shapes',
+    keywords: ['flowchart', 'page', 'report', 'wave', 'file'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.flowData,
+    label: 'Data',
+    group: 'Flowchart shapes',
+    keywords: ['flowchart', 'input', 'output', 'io', 'parallelogram'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.flowDatabase,
+    label: 'Database',
+    group: 'Flowchart shapes',
+    keywords: ['flowchart', 'cylinder', 'storage', 'db', 'data'],
+  ),
+
+  // ── Speech bubbles ─────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.speechBubble,
+    label: 'Callout',
+    group: 'Speech bubbles',
+    keywords: ['speech', 'bubble', 'quote', 'chat', 'talk'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.speechOval,
+    label: 'Oval chat',
+    group: 'Speech bubbles',
+    keywords: ['speech', 'bubble', 'comic', 'talk', 'round'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.thoughtBubble,
+    label: 'Thought',
+    group: 'Speech bubbles',
+    keywords: ['speech', 'bubble', 'think', 'idea', 'cloud'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.speechSquare,
+    label: 'Box chat',
+    group: 'Speech bubbles',
+    keywords: ['speech', 'bubble', 'square', 'comment', 'message'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.calloutPointer,
+    label: 'Pointer',
+    group: 'Speech bubbles',
+    keywords: ['speech', 'bubble', 'tooltip', 'center', 'callout'],
+  ),
+
+  // ── Clouds ─────────────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.cloud,
+    label: 'Cloud',
+    group: 'Clouds',
+    keywords: ['weather', 'sky', 'soft', 'puff'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.cloudOutline,
+    label: 'Outline',
+    group: 'Clouds',
+    keywords: ['cloud', 'stroke', 'weather', 'sky'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.cloudFluffy,
+    label: 'Fluffy',
+    group: 'Clouds',
+    keywords: ['cloud', 'cumulus', 'weather', 'sky'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.cloudPuff,
+    label: 'Puff',
+    group: 'Clouds',
+    keywords: ['cloud', 'smoke', 'thought', 'soft'],
+  ),
+
+  // ── Hearts ─────────────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.heart,
+    label: 'Heart',
+    group: 'Hearts',
+    keywords: ['love', 'like', 'favorite', 'valentine'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.heartTall,
+    label: 'Slim heart',
+    group: 'Hearts',
+    keywords: ['heart', 'love', 'tall', 'cute'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.heartWide,
+    label: 'Wide heart',
+    group: 'Hearts',
+    keywords: ['heart', 'love', 'chubby', 'bold'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.heartDouble,
+    label: 'Twin hearts',
+    group: 'Hearts',
+    keywords: ['heart', 'love', 'pair', 'two', 'double'],
+  ),
+
+  // ── Banners ────────────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.bannerRibbon,
+    label: 'Ribbon',
+    group: 'Banners',
+    keywords: ['banner', 'label', 'title', 'header', 'notch'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.bannerFlag,
+    label: 'Flag',
+    group: 'Banners',
+    keywords: ['banner', 'pennant', 'tag', 'arrow'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.bannerBookmark,
+    label: 'Bookmark',
+    group: 'Banners',
+    keywords: ['banner', 'ribbon', 'save', 'tag'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.bannerTag,
+    label: 'Tag',
+    group: 'Banners',
+    keywords: ['banner', 'price', 'label', 'sale', 'badge'],
+  ),
+
+  // ── Teardrops ──────────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.teardrop,
+    label: 'Teardrop',
+    group: 'Teardrops',
+    keywords: ['drop', 'water', 'rain', 'liquid'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.teardropWide,
+    label: 'Wide drop',
+    group: 'Teardrops',
+    keywords: ['teardrop', 'drop', 'oil', 'water'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.dropPin,
+    label: 'Map pin',
+    group: 'Teardrops',
+    keywords: ['teardrop', 'location', 'marker', 'pin'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.teardropLeaf,
+    label: 'Leaf drop',
+    group: 'Teardrops',
+    keywords: ['teardrop', 'leaf', 'petal', 'nature'],
+  ),
+
+  // ── Cogs ───────────────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.cog6,
+    label: 'Cog 6',
+    group: 'Cogs',
+    keywords: ['gear', 'settings', 'wheel', 'mechanical'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.cog8,
+    label: 'Cog 8',
+    group: 'Cogs',
+    keywords: ['gear', 'settings', 'wheel', 'mechanical'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.cog12,
+    label: 'Cog 12',
+    group: 'Cogs',
+    keywords: ['gear', 'settings', 'wheel', 'mechanical'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.gearSoft,
+    label: 'Soft gear',
+    group: 'Cogs',
+    keywords: ['cog', 'settings', 'flower', 'badge'],
+  ),
+
+  // ── Square stars ───────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.squareStar4,
+    label: 'Square 4',
+    group: 'Square stars',
+    keywords: ['star', 'diamond', 'frame', 'badge', 'cross'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.squareStar8,
+    label: 'Square 8',
+    group: 'Square stars',
+    keywords: ['star', 'badge', 'seal', 'eight', 'frame'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.squareStar12,
+    label: 'Square 12',
+    group: 'Square stars',
+    keywords: ['star', 'badge', 'seal', 'sticker', 'sale'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.squircleStar,
+    label: 'Squircle',
+    group: 'Square stars',
+    keywords: ['star', 'square', 'soft', 'badge', 'frame'],
+  ),
+
+  // ── Organic shapes ─────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.blob1,
+    label: 'Blob 1',
+    group: 'Organic shapes',
+    keywords: ['organic', 'wave', 'liquid', 'abstract', 'stain'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.blob2,
+    label: 'Blob 2',
+    group: 'Organic shapes',
+    keywords: ['organic', 'splash', 'liquid', 'soft'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.blob3,
+    label: 'Blob 3',
+    group: 'Organic shapes',
+    keywords: ['organic', 'smooth', 'fluid', 'spot'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.pebble,
+    label: 'Pebble',
+    group: 'Organic shapes',
+    keywords: ['organic', 'stone', 'rock', 'smooth'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.kidney,
+    label: 'Bean',
+    group: 'Organic shapes',
+    keywords: ['organic', 'kidney', 'blob', 'curve'],
+  ),
+
+  // ── Abstract shapes ────────────────────────────────────────────────────────
+  ShapeDefinition(
+    shape: ShapeType.arch,
+    label: 'Arch',
+    group: 'Abstract shapes',
+    keywords: ['abstract', 'door', 'window', 'dome', 'portal'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.semicircle,
+    label: 'Half circle',
+    group: 'Abstract shapes',
+    keywords: ['abstract', 'semi', 'half', 'dome'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.quarterCircle,
+    label: 'Quarter',
+    group: 'Abstract shapes',
+    keywords: ['abstract', 'corner', 'sector', 'wedge'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.crescent,
+    label: 'Crescent',
+    group: 'Abstract shapes',
+    keywords: ['abstract', 'moon', 'arc', 'night'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.wave,
+    label: 'Wave',
+    group: 'Abstract shapes',
+    keywords: ['abstract', 'curve', 'ribbon', 'flow'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.cross,
+    label: 'Plus',
+    group: 'Abstract shapes',
+    keywords: ['cross', 'add', 'medical', 'abstract'],
   ),
 ];
 
