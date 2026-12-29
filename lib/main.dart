@@ -22,6 +22,7 @@ import 'services/canvas_exporter.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
 import 'services/template_favorites_store.dart';
+import 'services/template_share_service.dart';
 import 'services/theme_store.dart';
 import 'services/trash_store.dart';
 import 'widgets/camera_roll_sheet.dart';
@@ -575,6 +576,49 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await _loadDrafts();
   }
 
+  Future<void> _shareTemplateDraft(Draft draft) async {
+    try {
+      await TemplateShareService.shareTemplate(draft);
+    } catch (e) {
+      if (!mounted) return;
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Export failed',
+        message: 'Could not export "${draft.title}" as a template. ($e)',
+        actions: [
+          GlassDialogAction(
+            label: 'OK',
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    }
+  }
+
+  Future<void> _importTemplate() async {
+    try {
+      final imported = await TemplateShareService.importFromPicker();
+      if (imported == null || !mounted) return;
+      await DraftStore.upsert(imported);
+      await _loadDrafts();
+      if (!mounted) return;
+      await _openDraft(imported);
+    } catch (e) {
+      if (!mounted) return;
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Import failed',
+        message: 'Please select a valid SajiloDesign template (.json) file.',
+        actions: [
+          GlassDialogAction(
+            label: 'OK',
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    }
+  }
+
   Future<void> _deleteDraft(Draft draft) async {
     final confirmed = await GlassDialog.show<bool>(
       context: context,
@@ -750,6 +794,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   unawaited(_renameDraft(draft, title)),
               onDownloadDraft: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicateDraft: (draft) => unawaited(_duplicateDraft(draft)),
+              onShareTemplateDraft: (draft) =>
+                  unawaited(_shareTemplateDraft(draft)),
               onDeleteDraft: (draft) => unawaited(_deleteDraft(draft)),
               onOpenDrafts: () => setState(() => _tab = 2),
               onCreate: _showCreateSheet,
@@ -814,6 +860,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onRename: (draft, title) => unawaited(_renameDraft(draft, title)),
               onDownload: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicate: (draft) => unawaited(_duplicateDraft(draft)),
+              onShareTemplate: (draft) => unawaited(_shareTemplateDraft(draft)),
+              onImportTemplate: () => unawaited(_importTemplate()),
               onDelete: (draft) => unawaited(_deleteDraft(draft)),
             ),
             MoreScreen(

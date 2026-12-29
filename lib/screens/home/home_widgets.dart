@@ -205,6 +205,7 @@ class _RecentDraftTile extends StatelessWidget {
     this.onRename,
     this.onDownload,
     this.onDuplicate,
+    this.onShareTemplate,
     this.onDelete,
   });
 
@@ -213,6 +214,7 @@ class _RecentDraftTile extends StatelessWidget {
   final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
+  final VoidCallback? onShareTemplate;
   final VoidCallback? onDelete;
 
   @override
@@ -222,6 +224,7 @@ class _RecentDraftTile extends StatelessWidget {
         onRename != null ||
         onDownload != null ||
         onDuplicate != null ||
+        onShareTemplate != null ||
         onDelete != null;
 
     return GestureDetector(
@@ -268,6 +271,7 @@ class _RecentDraftTile extends StatelessWidget {
                             onRename: onRename,
                             onDownload: onDownload,
                             onDuplicate: onDuplicate,
+                            onShareTemplate: onShareTemplate,
                             onDelete: onDelete,
                           ),
                         ),

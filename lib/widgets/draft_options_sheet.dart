@@ -146,6 +146,7 @@ void showDraftOptionsSheet(
   ValueChanged<String>? onRename,
   VoidCallback? onDownload,
   VoidCallback? onDuplicate,
+  VoidCallback? onShareTemplate,
   VoidCallback? onDelete,
 }) {
   GlassModalSheet.show<void>(
@@ -158,6 +159,7 @@ void showDraftOptionsSheet(
       onRename: onRename,
       onDownload: onDownload,
       onDuplicate: onDuplicate,
+      onShareTemplate: onShareTemplate,
       onDelete: onDelete,
     ),
   );
@@ -170,6 +172,7 @@ class _DraftOptionsSheetBody extends StatefulWidget {
     this.onRename,
     this.onDownload,
     this.onDuplicate,
+    this.onShareTemplate,
     this.onDelete,
   });
 
@@ -178,6 +181,7 @@ class _DraftOptionsSheetBody extends StatefulWidget {
   final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
+  final VoidCallback? onShareTemplate;
   final VoidCallback? onDelete;
 
   @override
@@ -361,6 +365,15 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
                   onTap: () {
                     Navigator.of(widget.sheetContext).pop();
                     widget.onDuplicate!();
+                  },
+                ),
+              if (widget.onShareTemplate != null)
+                GlassListTile(
+                  leading: const Icon(TablerIcons.share),
+                  title: const Text('Share as template (JSON)'),
+                  onTap: () {
+                    Navigator.of(widget.sheetContext).pop();
+                    widget.onShareTemplate!();
                   },
                 ),
               if (widget.onDelete != null) ...[

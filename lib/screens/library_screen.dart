@@ -23,6 +23,8 @@ class LibraryScreen extends StatefulWidget {
     this.onRename,
     this.onDownload,
     this.onDuplicate,
+    this.onShareTemplate,
+    this.onImportTemplate,
     this.favoriteTemplateKeys = const {},
     this.onUseTemplate,
     this.onToggleFavoriteTemplate,
@@ -35,6 +37,8 @@ class LibraryScreen extends StatefulWidget {
   final void Function(Draft draft, String newTitle)? onRename;
   final ValueChanged<Draft>? onDownload;
   final ValueChanged<Draft>? onDuplicate;
+  final ValueChanged<Draft>? onShareTemplate;
+  final VoidCallback? onImportTemplate;
   final Set<String> favoriteTemplateKeys;
   final ValueChanged<TemplateItem>? onUseTemplate;
   final ValueChanged<TemplateItem>? onToggleFavoriteTemplate;
@@ -140,7 +144,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
           if (!hasAnyContent)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: _Empty(onCreate: widget.onCreate),
+              child: _Empty(
+                onCreate: widget.onCreate,
+                onImportTemplate: widget.onImportTemplate,
+              ),
             )
           else if (filtered.isEmpty && filteredSaved.isEmpty)
             SliverFillRemaining(
@@ -244,11 +251,32 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   12,
                 ),
                 sliver: SliverToBoxAdapter(
-                  child: Text(
-                    'Recents',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Recents',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (widget.onImportTemplate != null)
+                        TextButton.icon(
+                          onPressed: widget.onImportTemplate,
+                          style: TextButton.styleFrom(
+                            foregroundColor: theme.colorScheme.onSurface,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          icon: const Icon(TablerIcons.fileImport, size: 16),
+                          label: const Text('Import'),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -275,6 +303,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       onDuplicate: widget.onDuplicate == null
                           ? null
                           : () => widget.onDuplicate!(draft),
+                      onShareTemplate: widget.onShareTemplate == null
+                          ? null
+                          : () => widget.onShareTemplate!(draft),
                       onDelete: () => widget.onDelete(draft),
                     );
                   }, childCount: filtered.length),
@@ -578,6 +609,7 @@ class _DraftGridCard extends StatelessWidget {
     this.onRename,
     this.onDownload,
     this.onDuplicate,
+    this.onShareTemplate,
   });
 
   final Draft draft;
@@ -586,6 +618,7 @@ class _DraftGridCard extends StatelessWidget {
   final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
+  final VoidCallback? onShareTemplate;
 
   @override
   Widget build(BuildContext context) {
@@ -618,6 +651,7 @@ class _DraftGridCard extends StatelessWidget {
                       onRename: onRename,
                       onDownload: onDownload,
                       onDuplicate: onDuplicate,
+                      onShareTemplate: onShareTemplate,
                       onDelete: onDelete,
                     ),
                   ),
@@ -644,8 +678,9 @@ class _DraftGridCard extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.onCreate});
+  const _Empty({required this.onCreate, this.onImportTemplate});
   final VoidCallback onCreate;
+  final VoidCallback? onImportTemplate;
 
   @override
   Widget build(BuildContext context) {
@@ -653,10 +688,23 @@ class _Empty extends StatelessWidget {
       imageAsset: 'assets/empty/drafts.png',
       title: 'No drafts yet',
       message: 'Designs you create are saved on this phone\nand show up here.',
-      action: FilledButton.icon(
-        onPressed: onCreate,
-        icon: const Icon(TablerIcons.plus, size: 18),
-        label: const Text('Create a design'),
+      action: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        alignment: WrapAlignment.center,
+        children: [
+          FilledButton.icon(
+            onPressed: onCreate,
+            icon: const Icon(TablerIcons.plus, size: 18),
+            label: const Text('Create a design'),
+          ),
+          if (onImportTemplate != null)
+            OutlinedButton.icon(
+              onPressed: onImportTemplate,
+              icon: const Icon(TablerIcons.fileImport, size: 18),
+              label: const Text('Import template'),
+            ),
+        ],
       ),
     );
   }

@@ -41,6 +41,7 @@ class HomeScreen extends StatefulWidget {
     this.onRenameDraft,
     this.onDownloadDraft,
     this.onDuplicateDraft,
+    this.onShareTemplateDraft,
     this.onDeleteDraft,
     this.favoriteTemplateKeys = const {},
     this.onToggleFavoriteTemplate,
@@ -53,6 +54,7 @@ class HomeScreen extends StatefulWidget {
   final void Function(Draft draft, String newTitle)? onRenameDraft;
   final ValueChanged<Draft>? onDownloadDraft;
   final ValueChanged<Draft>? onDuplicateDraft;
+  final ValueChanged<Draft>? onShareTemplateDraft;
   final ValueChanged<Draft>? onDeleteDraft;
   final Set<String> favoriteTemplateKeys;
   final ValueChanged<TemplateItem>? onToggleFavoriteTemplate;
@@ -206,6 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final onRenameDraft = widget.onRenameDraft;
     final onDownloadDraft = widget.onDownloadDraft;
     final onDuplicateDraft = widget.onDuplicateDraft;
+    final onShareTemplateDraft = widget.onShareTemplateDraft;
     final onDeleteDraft = widget.onDeleteDraft;
     final onOpenDrafts = widget.onOpenDrafts;
     final onCreate = widget.onCreate;
@@ -724,6 +727,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               : null,
                           onDuplicate: onDuplicateDraft != null
                               ? () => onDuplicateDraft(draft)
+                              : null,
+                          onShareTemplate: onShareTemplateDraft != null
+                              ? () => onShareTemplateDraft(draft)
                               : null,
                           onDelete: onDeleteDraft != null
                               ? () => onDeleteDraft(draft)
