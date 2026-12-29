@@ -49,6 +49,19 @@ const mockupScenes = <MockupScene>[
     ],
     aspectRatio: 1728 / 2304,
   ),
+  MockupScene(
+    id: 'iphone16_pro_office',
+    name: 'iPhone 16 Pro Office',
+    assetPath: 'assets/mockups/iphone16_pro_office.webp',
+    screen: Rect.fromLTRB(0.4233, 0.2177, 0.6411, 0.6259),
+    screenQuad: [
+      Offset(0.5177, 0.2177), // TL
+      Offset(0.6411, 0.2629), // TR
+      Offset(0.5454, 0.6259), // BR
+      Offset(0.4233, 0.5704), // BL
+    ],
+    aspectRatio: 2304 / 1728,
+  ),
 ];
 
 /// Returns the natural `(width, height)` in pixels for a normalized 4-corner
