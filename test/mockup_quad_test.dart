@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('mockupQuadMatrix maps rectangle corners onto tilted quads', () {
     for (final entry in [
-      ('iphone16_pro_desk', 1080.0, 1440.0),
-      ('iphone16_pro_office', 1440.0, 1080.0),
+      ('iphone16_pro_desk', 1080.0, 1440.0, 2.1, 2.5),
+      ('iphone16_pro_office', 1440.0, 1080.0, 2.1, 2.5),
+      ('macbook_pro_desk', 1440.0, 1080.0, 0.6, 0.8),
     ]) {
       final scene = mockupScenes.firstWhere((s) => s.id == entry.$1);
       final quad = scene.screenQuad!;
@@ -28,7 +29,7 @@ void main() {
         final expected = Offset(quad[i].dx * w, quad[i].dy * h);
         expect((mapped - expected).distance, lessThan(0.01));
       }
-      expect(size.height / size.width, inInclusiveRange(2.1, 2.5));
+      expect(size.height / size.width, inInclusiveRange(entry.$4, entry.$5));
     }
   });
 

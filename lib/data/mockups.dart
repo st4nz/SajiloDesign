@@ -62,6 +62,19 @@ const mockupScenes = <MockupScene>[
     ],
     aspectRatio: 2304 / 1728,
   ),
+  MockupScene(
+    id: 'macbook_pro_desk',
+    name: 'MacBook Pro Desk',
+    assetPath: 'assets/mockups/macbook_pro_desk.webp',
+    screen: Rect.fromLTRB(0.2982, 0.2239, 0.8039, 0.6925),
+    screenQuad: [
+      Offset(0.3078, 0.2239), // TL
+      Offset(0.8039, 0.2271), // TR
+      Offset(0.7943, 0.6925), // BR
+      Offset(0.2982, 0.6635), // BL
+    ],
+    aspectRatio: 2304 / 1728,
+  ),
 ];
 
 /// Returns the natural `(width, height)` in pixels for a normalized 4-corner
