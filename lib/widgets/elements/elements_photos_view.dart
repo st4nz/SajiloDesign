@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
-import '../../data/element_catalog.dart';
 import '../../services/photo_search_service.dart';
 import '../../services/recent_elements_store.dart';
 import '../section_header.dart';
@@ -145,43 +144,8 @@ class ElementsPhotosView extends StatelessWidget {
     return ListView(
       controller: scrollController,
       physics: scrollPhysics,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
       children: [
-        SizedBox(
-          height: 36,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: photoTopicChips.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, i) {
-              if (i == 0) {
-                return ActionChip(
-                  avatar: const Icon(TablerIcons.libraryPhoto, size: 16),
-                  label: const Text('Gallery'),
-                  onPressed: onPickGallery,
-                );
-              }
-              final topic = photoTopicChips[i - 1];
-              final selected =
-                  searchActive &&
-                  lastQuery.toLowerCase() == topic.toLowerCase();
-              return ChoiceChip(
-                label: Text(topic),
-                selected: selected,
-                showCheckmark: false,
-                onSelected: (_) => onTopicSelected(topic),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Free photos via Wikipedia / Openverse. Saved locally when added.',
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 12),
         if (showFeeds) ...[
           if (recentPhotos.isNotEmpty) ...[
             const SectionHeader(title: 'Recently used'),
