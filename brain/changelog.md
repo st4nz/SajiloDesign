@@ -9,6 +9,50 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-29
+
+### Added
+
+- **home:** Add Start from sheet with Blank design and matching templates (75a012d)
+- **elements:** Match NPL logos on npl, league, and cricket queries (50c3e91)
+- **elements:** Redesign main search bar and tabbed results (301b784)
+- **charts:** Add 19 searchable customizable chart types in 5 categories (bbd318e)
+- **elements:** Replace Gradients with fade and scrim overlays (50bcf7c)
+- **elements:** Add 14 searchable gradient presets inside Graphics (7d978b9)
+- **elements:** Add Social Media icons row inside Graphics (774aefe)
+- **elements:** Add Graphics category with logos and flags rows (606fb87)
+- **frames:** Add Recently used row inside Frames view (ba64298)
+- **elements:** Add Canva-style photo Frames with 4 categories (e1135a2)
+- **mockups:** Render Canva-style placeholder inside mockup previews (4c79ae1)
+- **elements:** Organize Mockups into recents, Smartphone, and Laptop rows (90aa620)
+- **home:** Update Start designing preset names and dimensions (bb8422e)
+- **elements:** Upgrade Browse categories to 3D stacked squircle grid (76d2a3c)
+- **elements:** Add recent, recommended, and trending feeds to Photos (87ef16c)
+- **elements:** Move all shapes under Shapes category with 15 horizontal rows (64253f6)
+- **mockups:** Add compressed MacBook Pro desk mockup (3b30120)
+- **mockups:** Add compressed iPhone 16 Pro office mockup (00a3c72)
+- **mockups:** Add iPhone 16 Pro desk mockup with perspective warp (d6f4cf7)
+
+### Changed
+
+- **home:** Route Start from Templates to Templates screen search filter (1271615)
+- **elements:** Remove photo chips and attribution for cleaner search bar (ba6fab7)
+- **elements:** Remove inline Grids strip from Elements home (4312a4c)
+- **editor:** Default newly inserted shapes to black (fe3875b)
+
+### Fixed
+
+- **elements:** Align Graphics search grid, tab underline, and card highlight (261dd5b)
+- **frames:** Prevent placeholder and laptop lid collapse (a41405b)
+
+### Performance
+
+- **mockups:** Compress mockup overlays to WebP (11.2 MB to 152 KB) (51d66c1)
+
+### Documentation
+
+- **taste:** Save Browse categories 3D icon prompt style (bebe14f)
+
 ## [0.9.0] - 2026-12-29
 
 ### Added
@@ -617,6 +661,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.9.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.1
 [0.9.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.0
 [0.8.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.8.0
 [0.7.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.7.1
