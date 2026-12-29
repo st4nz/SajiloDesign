@@ -25,6 +25,7 @@ import 'services/template_favorites_store.dart';
 import 'services/template_share_service.dart';
 import 'services/theme_store.dart';
 import 'services/trash_store.dart';
+import 'services/user_templates_store.dart';
 import 'widgets/camera_roll_sheet.dart';
 import 'widgets/glass_surface.dart';
 import 'widgets/template_preview.dart';
@@ -309,6 +310,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   String _templatesCategory = 'All';
   String _templatesQuery = '';
   List<Draft> _drafts = const [];
+  List<Draft> _userTemplates = const [];
   List<Draft> _trash = const [];
   Set<String> _favoriteTemplateKeys = const {};
 
@@ -316,6 +318,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _loadDrafts();
+    _loadUserTemplates();
     _loadTrash();
     _loadFavorites();
     unawaited(FontStore.loadAll());
@@ -356,6 +359,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final keys = await TemplateFavoritesStore.load();
     if (!mounted) return;
     setState(() => _favoriteTemplateKeys = keys);
+  }
+
+  Future<void> _loadUserTemplates() async {
+    final list = await UserTemplatesStore.loadAll();
+    if (!mounted) return;
+    setState(() => _userTemplates = list);
   }
 
   Future<void> _toggleFavoriteTemplate(TemplateItem template) async {
@@ -599,10 +608,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     try {
       final imported = await TemplateShareService.importFromPicker();
       if (imported == null || !mounted) return;
-      await DraftStore.upsert(imported);
-      await _loadDrafts();
+      final savedTemplate = await UserTemplatesStore.saveFromDraft(imported);
+      final freshDraft = UserTemplatesStore.instantiateDraft(savedTemplate);
+      await DraftStore.upsert(freshDraft);
+      await Future.wait([_loadUserTemplates(), _loadDrafts()]);
       if (!mounted) return;
-      await _openDraft(imported);
+      await _openDraft(freshDraft);
     } catch (e) {
       if (!mounted) return;
       await GlassDialog.show<void>(
@@ -617,6 +628,52 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         ],
       );
     }
+  }
+
+  Future<void> _saveAsTemplate(Draft draft) async {
+    await UserTemplatesStore.saveFromDraft(draft);
+    await _loadUserTemplates();
+    if (!mounted) return;
+    setState(() => _tab = 2);
+  }
+
+  Future<void> _useUserTemplate(Draft template) async {
+    final draft = UserTemplatesStore.instantiateDraft(template);
+    setState(() => _drafts = [draft, ..._drafts]);
+    await DraftStore.upsert(draft);
+    if (!mounted) return;
+    await _openDraft(draft);
+  }
+
+  Future<void> _renameUserTemplate(Draft template, String nextTitle) async {
+    final renamed = template.copyWith(
+      title: nextTitle,
+      updatedAt: DateTime.now(),
+    );
+    await UserTemplatesStore.upsert(renamed);
+    await _loadUserTemplates();
+  }
+
+  Future<void> _deleteUserTemplate(Draft template) async {
+    final confirmed = await GlassDialog.show<bool>(
+      context: context,
+      title: 'Delete template?',
+      message: 'Remove "${template.title}" from My templates?',
+      actions: [
+        GlassDialogAction(
+          label: 'Cancel',
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        GlassDialogAction(
+          label: 'Delete',
+          isDestructive: true,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    );
+    if (confirmed != true) return;
+    await UserTemplatesStore.delete(template.id);
+    await _loadUserTemplates();
   }
 
   Future<void> _deleteDraft(Draft draft) async {
@@ -794,6 +851,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   unawaited(_renameDraft(draft, title)),
               onDownloadDraft: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicateDraft: (draft) => unawaited(_duplicateDraft(draft)),
+              onSaveAsTemplateDraft: (draft) =>
+                  unawaited(_saveAsTemplate(draft)),
               onShareTemplateDraft: (draft) =>
                   unawaited(_shareTemplateDraft(draft)),
               onDeleteDraft: (draft) => unawaited(_deleteDraft(draft)),
@@ -844,6 +903,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             ),
             LibraryScreen(
               drafts: _drafts,
+              userTemplates: _userTemplates,
+              onUseUserTemplate: (template) =>
+                  unawaited(_useUserTemplate(template)),
+              onRenameUserTemplate: (template, title) =>
+                  unawaited(_renameUserTemplate(template, title)),
+              onDeleteUserTemplate: (template) =>
+                  unawaited(_deleteUserTemplate(template)),
               favoriteTemplateKeys: _favoriteTemplateKeys,
               onToggleFavoriteTemplate: (template) =>
                   unawaited(_toggleFavoriteTemplate(template)),
@@ -860,6 +926,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onRename: (draft, title) => unawaited(_renameDraft(draft, title)),
               onDownload: (draft) => unawaited(_downloadDraft(draft)),
               onDuplicate: (draft) => unawaited(_duplicateDraft(draft)),
+              onSaveAsTemplate: (draft) => unawaited(_saveAsTemplate(draft)),
               onShareTemplate: (draft) => unawaited(_shareTemplateDraft(draft)),
               onImportTemplate: () => unawaited(_importTemplate()),
               onDelete: (draft) => unawaited(_deleteDraft(draft)),

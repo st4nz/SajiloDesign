@@ -205,6 +205,7 @@ class _RecentDraftTile extends StatelessWidget {
     this.onRename,
     this.onDownload,
     this.onDuplicate,
+    this.onSaveAsTemplate,
     this.onShareTemplate,
     this.onDelete,
   });
@@ -214,6 +215,7 @@ class _RecentDraftTile extends StatelessWidget {
   final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
+  final VoidCallback? onSaveAsTemplate;
   final VoidCallback? onShareTemplate;
   final VoidCallback? onDelete;
 
@@ -224,6 +226,7 @@ class _RecentDraftTile extends StatelessWidget {
         onRename != null ||
         onDownload != null ||
         onDuplicate != null ||
+        onSaveAsTemplate != null ||
         onShareTemplate != null ||
         onDelete != null;
 
@@ -271,6 +274,7 @@ class _RecentDraftTile extends StatelessWidget {
                             onRename: onRename,
                             onDownload: onDownload,
                             onDuplicate: onDuplicate,
+                            onSaveAsTemplate: onSaveAsTemplate,
                             onShareTemplate: onShareTemplate,
                             onDelete: onDelete,
                           ),

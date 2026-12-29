@@ -146,6 +146,7 @@ void showDraftOptionsSheet(
   ValueChanged<String>? onRename,
   VoidCallback? onDownload,
   VoidCallback? onDuplicate,
+  VoidCallback? onSaveAsTemplate,
   VoidCallback? onShareTemplate,
   VoidCallback? onDelete,
 }) {
@@ -159,6 +160,7 @@ void showDraftOptionsSheet(
       onRename: onRename,
       onDownload: onDownload,
       onDuplicate: onDuplicate,
+      onSaveAsTemplate: onSaveAsTemplate,
       onShareTemplate: onShareTemplate,
       onDelete: onDelete,
     ),
@@ -172,6 +174,7 @@ class _DraftOptionsSheetBody extends StatefulWidget {
     this.onRename,
     this.onDownload,
     this.onDuplicate,
+    this.onSaveAsTemplate,
     this.onShareTemplate,
     this.onDelete,
   });
@@ -181,6 +184,7 @@ class _DraftOptionsSheetBody extends StatefulWidget {
   final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
+  final VoidCallback? onSaveAsTemplate;
   final VoidCallback? onShareTemplate;
   final VoidCallback? onDelete;
 
@@ -365,6 +369,15 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
                   onTap: () {
                     Navigator.of(widget.sheetContext).pop();
                     widget.onDuplicate!();
+                  },
+                ),
+              if (widget.onSaveAsTemplate != null)
+                GlassListTile(
+                  leading: const Icon(TablerIcons.layoutBoard),
+                  title: const Text('Save as template'),
+                  onTap: () {
+                    Navigator.of(widget.sheetContext).pop();
+                    widget.onSaveAsTemplate!();
                   },
                 ),
               if (widget.onShareTemplate != null)

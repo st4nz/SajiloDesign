@@ -23,8 +23,13 @@ class LibraryScreen extends StatefulWidget {
     this.onRename,
     this.onDownload,
     this.onDuplicate,
+    this.onSaveAsTemplate,
     this.onShareTemplate,
     this.onImportTemplate,
+    this.userTemplates = const [],
+    this.onUseUserTemplate,
+    this.onRenameUserTemplate,
+    this.onDeleteUserTemplate,
     this.favoriteTemplateKeys = const {},
     this.onUseTemplate,
     this.onToggleFavoriteTemplate,
@@ -37,8 +42,13 @@ class LibraryScreen extends StatefulWidget {
   final void Function(Draft draft, String newTitle)? onRename;
   final ValueChanged<Draft>? onDownload;
   final ValueChanged<Draft>? onDuplicate;
+  final ValueChanged<Draft>? onSaveAsTemplate;
   final ValueChanged<Draft>? onShareTemplate;
   final VoidCallback? onImportTemplate;
+  final List<Draft> userTemplates;
+  final ValueChanged<Draft>? onUseUserTemplate;
+  final void Function(Draft template, String newTitle)? onRenameUserTemplate;
+  final ValueChanged<Draft>? onDeleteUserTemplate;
   final Set<String> favoriteTemplateKeys;
   final ValueChanged<TemplateItem>? onUseTemplate;
   final ValueChanged<TemplateItem>? onToggleFavoriteTemplate;
@@ -115,7 +125,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
         .where((t) => widget.favoriteTemplateKeys.contains(t.key))
         .toList();
     final filteredSaved = q.isEmpty ? allSaved : searchTemplates(allSaved, q);
-    final hasAnyContent = recentDrafts.isNotEmpty || allSaved.isNotEmpty;
+    final filteredUserTemplates = q.isEmpty
+        ? widget.userTemplates
+        : widget.userTemplates.where((d) {
+            return d.title.toLowerCase().contains(q) ||
+                d.sizeLabel.contains(q) ||
+                (d.category?.toLowerCase().contains(q) ?? false);
+          }).toList();
+    final hasAnyContent =
+        recentDrafts.isNotEmpty ||
+        allSaved.isNotEmpty ||
+        widget.userTemplates.isNotEmpty;
 
     return SafeArea(
       bottom: false,
@@ -149,7 +169,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 onImportTemplate: widget.onImportTemplate,
               ),
             )
-          else if (filtered.isEmpty && filteredSaved.isEmpty)
+          else if (filtered.isEmpty &&
+              filteredSaved.isEmpty &&
+              filteredUserTemplates.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyStateView(
@@ -160,9 +182,156 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             )
           else ...[
-            if (filteredSaved.isNotEmpty) ...[
+            if (filteredUserTemplates.isNotEmpty) ...[
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                sliver: SliverToBoxAdapter(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'My templates',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (widget.onImportTemplate != null)
+                        TextButton.icon(
+                          onPressed: widget.onImportTemplate,
+                          style: TextButton.styleFrom(
+                            foregroundColor: theme.colorScheme.onSurface,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          icon: const Icon(TablerIcons.fileImport, size: 16),
+                          label: const Text('Import'),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 204,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: filteredUserTemplates.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 14),
+                    itemBuilder: (context, i) {
+                      final template = filteredUserTemplates[i];
+                      return SizedBox(
+                        width: 156,
+                        child: GestureDetector(
+                          onTap: widget.onUseUserTemplate == null
+                              ? null
+                              : () => widget.onUseUserTemplate!(template),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: Colors.black.withValues(
+                                            alpha: .06,
+                                          ),
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: .07,
+                                            ),
+                                            blurRadius: 14,
+                                            offset: const Offset(0, 6),
+                                          ),
+                                        ],
+                                      ),
+                                      child: DraftPreview(
+                                        draft: template,
+                                        borderRadius: BorderRadius.circular(15),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 8,
+                                      right: 8,
+                                      child: DraftOptionsButton(
+                                        onTap: () => showDraftOptionsSheet(
+                                          context,
+                                          draft: template,
+                                          onRename:
+                                              widget.onRenameUserTemplate ==
+                                                  null
+                                              ? null
+                                              : (next) => widget
+                                                    .onRenameUserTemplate!(
+                                                  template,
+                                                  next,
+                                                ),
+                                          onShareTemplate:
+                                              widget.onShareTemplate == null
+                                              ? null
+                                              : () => widget.onShareTemplate!(
+                                                  template,
+                                                ),
+                                          onDelete:
+                                              widget.onDeleteUserTemplate ==
+                                                  null
+                                              ? null
+                                              : () => widget
+                                                    .onDeleteUserTemplate!(
+                                                  template,
+                                                ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                template.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: (filteredSaved.isNotEmpty || filtered.isNotEmpty)
+                      ? 22
+                      : 112,
+                ),
+              ),
+            ],
+            if (filteredSaved.isNotEmpty) ...[
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  filteredUserTemplates.isNotEmpty ? 0 : 10,
+                  20,
+                  12,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: Text(
                     'Saved templates',
@@ -246,7 +415,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
                   20,
-                  filteredSaved.isNotEmpty ? 0 : 10,
+                  (filteredSaved.isNotEmpty || filteredUserTemplates.isNotEmpty)
+                      ? 0
+                      : 10,
                   20,
                   12,
                 ),
@@ -261,7 +432,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           ),
                         ),
                       ),
-                      if (widget.onImportTemplate != null)
+                      if (filteredUserTemplates.isEmpty &&
+                          widget.onImportTemplate != null)
                         TextButton.icon(
                           onPressed: widget.onImportTemplate,
                           style: TextButton.styleFrom(
@@ -303,6 +475,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       onDuplicate: widget.onDuplicate == null
                           ? null
                           : () => widget.onDuplicate!(draft),
+                      onSaveAsTemplate: widget.onSaveAsTemplate == null
+                          ? null
+                          : () => widget.onSaveAsTemplate!(draft),
                       onShareTemplate: widget.onShareTemplate == null
                           ? null
                           : () => widget.onShareTemplate!(draft),
@@ -609,6 +784,7 @@ class _DraftGridCard extends StatelessWidget {
     this.onRename,
     this.onDownload,
     this.onDuplicate,
+    this.onSaveAsTemplate,
     this.onShareTemplate,
   });
 
@@ -618,6 +794,7 @@ class _DraftGridCard extends StatelessWidget {
   final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
+  final VoidCallback? onSaveAsTemplate;
   final VoidCallback? onShareTemplate;
 
   @override
@@ -651,6 +828,7 @@ class _DraftGridCard extends StatelessWidget {
                       onRename: onRename,
                       onDownload: onDownload,
                       onDuplicate: onDuplicate,
+                      onSaveAsTemplate: onSaveAsTemplate,
                       onShareTemplate: onShareTemplate,
                       onDelete: onDelete,
                     ),
