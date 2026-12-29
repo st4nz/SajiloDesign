@@ -727,9 +727,14 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                   ),
                   _MoreMenuRow(
                     icon: _draft.starred
-                        ? TablerIcons.starFilled
-                        : TablerIcons.star,
-                    label: _draft.starred ? 'Starred' : 'Star',
+                        ? TablerIcons.heartFilled
+                        : TablerIcons.heart,
+                    label: _draft.starred
+                        ? 'Saved to favorites'
+                        : 'Save to favorites',
+                    fontWeight: _draft.starred
+                        ? FontWeight.w600
+                        : FontWeight.w400,
                     onTap: () {
                       _applyState(() {
                         _draft = _draft.copyWith(starred: !_draft.starred);
@@ -831,6 +836,7 @@ class _MoreMenuRow extends StatelessWidget {
     required this.onTap,
     this.showChevron = false,
     this.trailingText,
+    this.fontWeight = FontWeight.w400,
   });
 
   final IconData icon;
@@ -838,6 +844,7 @@ class _MoreMenuRow extends StatelessWidget {
   final VoidCallback onTap;
   final bool showChevron;
   final String? trailingText;
+  final FontWeight fontWeight;
 
   @override
   Widget build(BuildContext context) {
@@ -852,10 +859,10 @@ class _MoreMenuRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15.5,
-                  fontWeight: FontWeight.w400,
-                  color: Color(0xFF111214),
+                  fontWeight: fontWeight,
+                  color: const Color(0xFF111214),
                 ),
               ),
             ),
