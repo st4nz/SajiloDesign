@@ -1996,9 +1996,15 @@ void main() {
     expect(find.text('View all pages'), findsOneWidget);
     expect(find.text('Rulers and guides'), findsOneWidget);
     expect(find.text('Save'), findsOneWidget);
+    expect(find.text('Star'), findsOneWidget);
     expect(find.text('Version history'), findsOneWidget);
     expect(find.text('Move to trash'), findsOneWidget);
     expect(find.text('Find and replace text'), findsOneWidget);
+    expect(find.text('Help'), findsOneWidget);
+
+    await tester.tap(find.text('Star'));
+    await tester.pumpAndSettle();
+    expect(find.text('Starred'), findsOneWidget);
 
     await tester.tap(find.text('Rulers and guides'));
     await tester.pumpAndSettle();

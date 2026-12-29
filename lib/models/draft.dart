@@ -59,6 +59,7 @@ class Draft {
     this.backgroundGradientEnd,
     this.backgroundImagePath,
     this.extraPages = const [],
+    this.starred = false,
   }) : updatedAt = updatedAt ?? createdAt;
 
   static const String untitledTitle = 'Untitled Design';
@@ -75,6 +76,7 @@ class Draft {
   final Color? backgroundGradientEnd;
   final String? backgroundImagePath;
   final List<CanvasPage> extraPages;
+  final bool starred;
 
   String get sizeLabel => '$width × $height';
 
@@ -126,6 +128,7 @@ class Draft {
     String? backgroundImagePath,
     bool clearBackgroundImage = false,
     List<CanvasPage>? extraPages,
+    bool? starred,
   }) => Draft(
     id: id,
     title: title ?? this.title,
@@ -143,6 +146,7 @@ class Draft {
         ? null
         : backgroundImagePath ?? this.backgroundImagePath,
     extraPages: extraPages ?? this.extraPages,
+    starred: starred ?? this.starred,
   );
 
   factory Draft.fromJson(Map<String, dynamic> json) {
@@ -173,6 +177,7 @@ class Draft {
           : Color(json['backgroundGradientEnd'] as int),
       backgroundImagePath: json['backgroundImagePath'] as String?,
       extraPages: extraPages,
+      starred: json['starred'] as bool? ?? false,
     );
   }
 
@@ -191,5 +196,6 @@ class Draft {
     if (backgroundImagePath != null) 'backgroundImagePath': backgroundImagePath,
     if (extraPages.isNotEmpty)
       'extraPages': extraPages.map((p) => p.toJson()).toList(),
+    if (starred) 'starred': true,
   };
 }

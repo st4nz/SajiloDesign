@@ -331,7 +331,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
 
   Future<void> _showViewOptionsSheet() async {
     final media = MediaQuery.of(context);
-    var subview = 0; // 0 = main menu, 1 = rulers & guides, 2 = find & replace
+    var subview = 0; // 0 = main menu, 1 = rulers & guides, 2 = find & replace, 3 = help
     final findCtrl = TextEditingController();
     final replaceCtrl = TextEditingController();
     String? findStatus;
@@ -539,6 +539,77 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                   ],
                 ),
               );
+            } else if (subview == 3) {
+              content = Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  handle(),
+                  subHeader('Help'),
+                  divider,
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(20, 16, 20, 22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Quick tips',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF111214),
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Tap any template or size on Home to start designing. Double-tap any text layer to edit it inline, or long-press multiple elements to group them.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.45,
+                            color: Color(0xFF475569),
+                          ),
+                        ),
+                        SizedBox(height: 16),
+                        Text(
+                          'Recovering deleted work',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF111214),
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Deleted designs move to More → Trash instead of disappearing right away. Open a card menu to restore it back to Library.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.45,
+                            color: Color(0xFF475569),
+                          ),
+                        ),
+                        SizedBox(height: 16),
+                        Text(
+                          'Feedback & bugs',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF111214),
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Open an issue or feature request anytime at github.com/st4nz/SajiloDesign/issues.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.45,
+                            color: Color(0xFF475569),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
             } else {
               content = Column(
                 mainAxisSize: MainAxisSize.min,
@@ -655,6 +726,19 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                     },
                   ),
                   _MoreMenuRow(
+                    icon: _draft.starred
+                        ? TablerIcons.starFilled
+                        : TablerIcons.star,
+                    label: _draft.starred ? 'Starred' : 'Star',
+                    onTap: () {
+                      _applyState(() {
+                        _draft = _draft.copyWith(starred: !_draft.starred);
+                      });
+                      _save();
+                      setSheetState(() {});
+                    },
+                  ),
+                  _MoreMenuRow(
                     icon: TablerIcons.download,
                     label: 'Download',
                     onTap: () =>
@@ -711,6 +795,15 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                     icon: TablerIcons.search,
                     label: 'Find and replace text',
                     onTap: () => setSheetState(() => subview = 2),
+                  ),
+                  const SizedBox(height: 6),
+                  divider,
+                  const SizedBox(height: 6),
+                  _MoreMenuRow(
+                    icon: TablerIcons.helpCircle,
+                    label: 'Help',
+                    showChevron: true,
+                    onTap: () => setSheetState(() => subview = 3),
                   ),
                   const SizedBox(height: 16),
                 ],
