@@ -27,6 +27,7 @@ import '../services/brand_style_applier.dart';
 import '../services/font_store.dart';
 import '../services/image_palette_service.dart';
 import '../services/recent_elements_store.dart';
+import '../services/trash_store.dart';
 import '../services/version_store.dart';
 import '../widgets/camera_roll_sheet.dart';
 import '../widgets/canvas_popup.dart';
@@ -71,6 +72,7 @@ import 'editor/templates_sheet.dart';
 import 'editor/text_context_sheets.dart';
 import 'editor/text_sheet.dart';
 import 'editor/uploads_sheet.dart';
+import 'editor/version_history_sheet.dart';
 
 part 'editor/canvas_actions.dart';
 part 'editor/canvas_export_options.dart';

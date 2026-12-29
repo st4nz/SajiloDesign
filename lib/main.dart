@@ -374,7 +374,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: draft)));
-    await _loadDrafts();
+    await Future.wait([_loadDrafts(), _loadTrash()]);
     if (!mounted) return;
     setState(() => _tab = 2); // land on Library after leaving the canvas
   }
@@ -692,7 +692,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: draft)));
-    await _loadDrafts();
+    await Future.wait([_loadDrafts(), _loadTrash()]);
   }
 
   @override

@@ -1988,9 +1988,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('My Poster'), findsOneWidget);
-    expect(find.text('1080 × 1350'), findsOneWidget);
-    expect(find.text('Version history'), findsNothing);
-    expect(find.text('Guides'), findsOneWidget);
+    expect(find.text('Your drafts • 1080px × 1350px'), findsOneWidget);
+    expect(find.text('Create new design'), findsOneWidget);
+    expect(find.text('Upload files'), findsOneWidget);
+    expect(find.text('Make a copy'), findsOneWidget);
+    expect(find.text('Resize'), findsOneWidget);
+    expect(find.text('View all pages'), findsOneWidget);
+    expect(find.text('Rulers and guides'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
+    expect(find.text('Version history'), findsOneWidget);
+    expect(find.text('Move to trash'), findsOneWidget);
+    expect(find.text('Find and replace text'), findsOneWidget);
+
+    await tester.tap(find.text('Rulers and guides'));
+    await tester.pumpAndSettle();
     expect(find.text('Rulers'), findsOneWidget);
     expect(find.text('Grid'), findsOneWidget);
     expect(find.text('Margins'), findsOneWidget);

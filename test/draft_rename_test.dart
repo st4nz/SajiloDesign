@@ -80,7 +80,7 @@ void main() {
     expect(find.byTooltip('Rename design'), findsOneWidget);
   });
 
-  testWidgets('Editor View options menu renames inline without version history', (
+  testWidgets('Editor View options menu renames inline and shows Version history', (
     tester,
   ) async {
     final draft = Draft(
@@ -96,7 +96,7 @@ void main() {
 
     await tester.tap(find.byTooltip('View options'));
     await tester.pumpAndSettle();
-    expect(find.text('Version history'), findsNothing);
+    expect(find.text('Version history'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Rename design'));
     await tester.pumpAndSettle();

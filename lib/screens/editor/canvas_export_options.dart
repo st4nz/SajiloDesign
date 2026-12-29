@@ -187,120 +187,505 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     _save();
   }
 
+  Future<void> _createNewDesignFromMenu() async {
+    final next = await ResizeDesignSheet.show(
+      context,
+      currentWidth: _draft.width,
+      currentHeight: _draft.height,
+    );
+    if (next == null || !mounted) return;
+    final now = DateTime.now();
+    final created = Draft(
+      id: now.microsecondsSinceEpoch.toString(),
+      title: Draft.untitledTitle,
+      width: next.width,
+      height: next.height,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await DraftStore.upsert(created);
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: created)),
+    );
+  }
+
+  Future<void> _duplicateCurrentDraft() async {
+    _syncActivePage();
+    final now = DateTime.now();
+    final base = Draft.fromPages(_draft, _pages, updatedAt: now);
+    final copy = Draft(
+      id: now.microsecondsSinceEpoch.toString(),
+      title: '${base.title} (Copy)',
+      width: base.width,
+      height: base.height,
+      createdAt: now,
+      updatedAt: now,
+      category: base.category,
+      elements: base.elements.map((e) => e.copy()).toList(),
+      backgroundColor: base.backgroundColor,
+      backgroundGradientEnd: base.backgroundGradientEnd,
+      backgroundImagePath: base.backgroundImagePath,
+      extraPages: base.extraPages.map((p) => p.copy()).toList(),
+    );
+    await DraftStore.upsert(copy);
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: copy)),
+    );
+  }
+
+  Future<void> _moveCurrentDraftToTrash() async {
+    final confirmed = await GlassDialog.show<bool>(
+      context: context,
+      title: 'Move to trash?',
+      message: '"${_draft.title}" will be moved to Trash. You can restore it anytime from More → Trash.',
+      actions: [
+        GlassDialogAction(
+          label: 'Cancel',
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        GlassDialogAction(
+          label: 'Move to trash',
+          isPrimary: true,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    );
+    if (confirmed != true || !mounted) return;
+    _syncActivePage();
+    final snapshot = Draft.fromPages(_draft, _pages, updatedAt: DateTime.now());
+    await TrashStore.upsert(snapshot);
+    await DraftStore.remove(snapshot.id);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _showResizeSheet() async {
+    final next = await ResizeDesignSheet.show(
+      context,
+      currentWidth: _draft.width,
+      currentHeight: _draft.height,
+    );
+    if (next == null || !mounted) return;
+    if (next.width == _draft.width && next.height == _draft.height) return;
+    _syncActivePage();
+    _mutate(() {
+      final base = Draft.fromPages(_draft, _pages);
+      final resized = resizeDraft(
+        base,
+        newWidth: next.width,
+        newHeight: next.height,
+      );
+      _draft = resized;
+      _pages = resized.pages.map((p) => p.copy()).toList();
+      _loadPageIntoActive(_pageIndex.clamp(0, _pages.length - 1));
+    });
+  }
+
+  int _countTextMatches(String query) {
+    if (query.isEmpty) return 0;
+    _syncActivePage();
+    final lower = query.toLowerCase();
+    var count = 0;
+    for (final page in _pages) {
+      for (final el in page.elements) {
+        if (el.type != ElementType.text) continue;
+        final text = el.text.toLowerCase();
+        var start = 0;
+        while (true) {
+          final idx = text.indexOf(lower, start);
+          if (idx == -1) break;
+          count++;
+          start = idx + lower.length;
+        }
+      }
+    }
+    return count;
+  }
+
+  int _replaceAllText(String find, String replace) {
+    if (find.isEmpty) return 0;
+    _syncActivePage();
+    final pattern = RegExp(RegExp.escape(find), caseSensitive: false);
+    var replaced = 0;
+    _mutate(() {
+      final nextPages = _pages.map((p) => p.copy()).toList();
+      for (final page in nextPages) {
+        for (final el in page.elements) {
+          if (el.type != ElementType.text) continue;
+          final matches = pattern.allMatches(el.text).length;
+          if (matches > 0) {
+            el.text = el.text.replaceAll(pattern, replace);
+            replaced += matches;
+          }
+        }
+      }
+      if (replaced > 0) {
+        _pages = nextPages;
+        _loadPageIntoActive(_pageIndex.clamp(0, _pages.length - 1));
+      }
+    });
+    return replaced;
+  }
+
   Future<void> _showViewOptionsSheet() async {
     final media = MediaQuery.of(context);
-    final box = _moreButtonKey.currentContext?.findRenderObject() as RenderBox?;
-    final topOffset = box != null
-        ? box.localToGlobal(Offset(0, box.size.height)).dy + 10
-        : media.padding.top + 62;
-    const rightOffset = 12.0;
+    var subview = 0; // 0 = main menu, 1 = rulers & guides, 2 = find & replace
+    final findCtrl = TextEditingController();
+    final replaceCtrl = TextEditingController();
+    String? findStatus;
+    String saveStatus = _saveFailed ? 'Save failed' : 'All changes saved';
 
-    await showGeneralDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Close view options',
-      barrierColor: Colors.transparent,
-      transitionDuration: const Duration(milliseconds: 160),
-      transitionBuilder: (context, anim, _, child) {
-        final curve = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
-        return FadeTransition(
-          opacity: curve,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.92, end: 1.0).animate(curve),
-            alignment: Alignment.topRight,
-            child: child,
-          ),
-        );
-      },
-      pageBuilder: (dialogContext, _, _) => Stack(
-        children: [
-          Positioned(
-            top: topOffset,
-            right: rightOffset,
-            width: 248,
-            child: StatefulBuilder(
-              builder: (context, setMenuState) {
-                void toggle(VoidCallback fn) {
-                  _applyState(fn);
-                  _canvasTick.value++;
-                  setMenuState(() {});
-                }
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: false,
+      backgroundColor: Colors.white,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: media.size.height * 0.88),
+        child: StatefulBuilder(
+          builder: (context, setSheetState) {
+            void toggle(VoidCallback fn) {
+              _applyState(fn);
+              _canvasTick.value++;
+              setSheetState(() {});
+            }
 
-                return Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  elevation: 12,
-                  shadowColor: Colors.black.withValues(alpha: 0.14),
-                  clipBehavior: Clip.antiAlias,
+            void closeAndRun(VoidCallback fn) {
+              Navigator.of(sheetContext).pop();
+              fn();
+            }
+
+            const divider = Divider(
+              height: 1,
+              thickness: 1,
+              color: Color(0xFFECEEF2),
+            );
+
+            Widget handle() => const Center(
+              child: Padding(
+                padding: EdgeInsets.only(top: 10, bottom: 14),
+                child: SizedBox(
+                  width: 38,
+                  height: 4,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      color: Color(0xFFD5D8DE),
+                      borderRadius: BorderRadius.all(Radius.circular(2)),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: _InlineDraftTitle(
-                                  title: _draft.title,
-                                  textStyle: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF111214),
-                                  ),
-                                  iconSize: 13,
-                                  iconColor: const Color(0xFF64748B),
-                                  cursorColor: const Color(0xFF111827),
-                                  selectionColor: const Color(0x26111827),
-                                  onCommit: (next) {
-                                    _commitDraftTitle(next);
-                                    setMenuState(() {});
+                  ),
+                ),
+              ),
+            );
+
+            Widget subHeader(String title) => Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 16, 10),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Back',
+                    icon: const Icon(
+                      TablerIcons.chevronLeft,
+                      size: 22,
+                      color: Color(0xFF111214),
+                    ),
+                    onPressed: () => setSheetState(() => subview = 0),
+                  ),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF111214),
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ],
+              ),
+            );
+
+            Widget content;
+            if (subview == 1) {
+              content = Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  handle(),
+                  subHeader('Rulers and guides'),
+                  divider,
+                  const SizedBox(height: 6),
+                  _MoreSwitchRow(
+                    icon: TablerIcons.ruler,
+                    label: 'Rulers',
+                    value: _showRulers,
+                    onChanged: (v) => toggle(() => _showRulers = v),
+                  ),
+                  _MoreSwitchRow(
+                    icon: TablerIcons.grid3x3,
+                    label: 'Grid',
+                    value: _showGrid,
+                    onChanged: (v) => toggle(() => _showGrid = v),
+                  ),
+                  _MoreSwitchRow(
+                    icon: TablerIcons.scan,
+                    label: 'Margins',
+                    value: _showMargins,
+                    onChanged: (v) => toggle(() => _showMargins = v),
+                  ),
+                  if (_elements.isNotEmpty || _selectedIds.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    divider,
+                    const SizedBox(height: 6),
+                    if (_elements.isNotEmpty)
+                      _MoreMenuRow(
+                        icon: TablerIcons.squareCheck,
+                        label: 'Select all',
+                        onTap: () => closeAndRun(() {
+                          _applyState(() {
+                            _canvasSelected = false;
+                            _selectedIds
+                              ..clear()
+                              ..addAll(_elements.map((e) => e.id));
+                          });
+                          _canvasTick.value++;
+                        }),
+                      ),
+                    if (_selectedIds.isNotEmpty)
+                      _MoreMenuRow(
+                        icon: TablerIcons.squareX,
+                        label: 'Deselect',
+                        onTap: () => closeAndRun(_clearSelection),
+                      ),
+                  ],
+                  const SizedBox(height: 18),
+                ],
+              );
+            } else if (subview == 2) {
+              final query = findCtrl.text;
+              final matches = _countTextMatches(query);
+              content = Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    handle(),
+                    subHeader('Find and replace text'),
+                    divider,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextField(
+                            controller: findCtrl,
+                            autofocus: true,
+                            decoration: const InputDecoration(
+                              hintText: 'Find text',
+                              prefixIcon: Icon(TablerIcons.search, size: 18),
+                            ),
+                            onChanged: (_) => setSheetState(() {
+                              findStatus = null;
+                            }),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: replaceCtrl,
+                            decoration: const InputDecoration(
+                              hintText: 'Replace with',
+                            ),
+                            onChanged: (_) => setSheetState(() {
+                              findStatus = null;
+                            }),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            findStatus ??
+                                (query.isEmpty
+                                    ? 'Searches text across all pages.'
+                                    : '$matches ${matches == 1 ? 'match' : 'matches'} found'),
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: matches == 0
+                                ? null
+                                : () {
+                                    final count = _replaceAllText(
+                                      query,
+                                      replaceCtrl.text,
+                                    );
+                                    setSheetState(() {
+                                      findStatus =
+                                          'Replaced $count ${count == 1 ? 'match' : 'matches'}.';
+                                    });
                                   },
-                                ),
+                            child: const Text('Replace all'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            } else {
+              content = Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  handle(),
+                  // Header: bold inline title + pencil, metadata folder line.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _InlineDraftTitle(
+                          title: _draft.title,
+                          textStyle: const TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                            color: Color(0xFF111214),
+                          ),
+                          iconSize: 19,
+                          iconColor: const Color(0xFF111214),
+                          cursorColor: const Color(0xFF111827),
+                          selectionColor: const Color(0x26111827),
+                          onCommit: (next) {
+                            _commitDraftTitle(next);
+                            setSheetState(() {});
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(top: 1.5),
+                              child: Icon(
+                                TablerIcons.folder,
+                                size: 15,
+                                color: Color(0xFF64748B),
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                _draft.sizeLabel,
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Text(
+                                'Your drafts • ${_draft.width}px × ${_draft.height}px',
                                 style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w400,
+                                  fontSize: 13.5,
+                                  height: 1.35,
                                   color: Color(0xFF64748B),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const Divider(height: 1, color: Color(0xFFF0F1F4)),
-                        OptionActionRow(
-                          icon: TablerIcons.resize,
-                          label: 'Resize design',
-                          onTap: () async {
-                            Navigator.of(dialogContext).pop();
-                            final next = await ResizeDesignSheet.show(
-                              context,
-                              currentWidth: _draft.width,
-                              currentHeight: _draft.height,
-                            );
-                            if (next == null || !mounted) return;
-                            if (next.width == _draft.width &&
-                                next.height == _draft.height) {
-                              return;
-                            }
-                            _syncActivePage();
+                      ],
+                    ),
+                  ),
+                  divider,
+                  const SizedBox(height: 6),
+                  _MoreMenuRow(
+                    icon: TablerIcons.squarePlus,
+                    label: 'Create new design',
+                    onTap: () => closeAndRun(
+                      () => unawaited(_createNewDesignFromMenu()),
+                    ),
+                  ),
+                  _MoreMenuRow(
+                    icon: TablerIcons.cloudUpload,
+                    label: 'Upload files',
+                    onTap: () =>
+                        closeAndRun(() => unawaited(_showUploadsSheet())),
+                  ),
+                  _MoreMenuRow(
+                    icon: TablerIcons.copy,
+                    label: 'Make a copy',
+                    onTap: () =>
+                        closeAndRun(() => unawaited(_duplicateCurrentDraft())),
+                  ),
+                  _MoreMenuRow(
+                    icon: TablerIcons.resize,
+                    label: 'Resize',
+                    onTap: () =>
+                        closeAndRun(() => unawaited(_showResizeSheet())),
+                  ),
+                  const SizedBox(height: 6),
+                  divider,
+                  const SizedBox(height: 6),
+                  _MoreMenuRow(
+                    icon: TablerIcons.layoutGrid,
+                    label: 'View all pages',
+                    onTap: () =>
+                        closeAndRun(() => unawaited(_openPagesOverview())),
+                  ),
+                  _MoreMenuRow(
+                    icon: TablerIcons.hash,
+                    label: 'Rulers and guides',
+                    showChevron: true,
+                    onTap: () => setSheetState(() => subview = 1),
+                  ),
+                  const SizedBox(height: 6),
+                  divider,
+                  const SizedBox(height: 6),
+                  _MoreMenuRow(
+                    icon: TablerIcons.cloudCheck,
+                    label: 'Save',
+                    trailingText: saveStatus,
+                    onTap: () {
+                      _save();
+                      setSheetState(() {
+                        saveStatus = _saveFailed
+                            ? 'Save failed'
+                            : 'All changes saved';
+                      });
+                    },
+                  ),
+                  _MoreMenuRow(
+                    icon: TablerIcons.download,
+                    label: 'Download',
+                    onTap: () =>
+                        closeAndRun(() => unawaited(_showExportSheet())),
+                  ),
+                  _MoreMenuRow(
+                    icon: TablerIcons.share,
+                    label: 'Share',
+                    onTap: () =>
+                        closeAndRun(() => unawaited(_showShareSheet())),
+                  ),
+                  _MoreMenuRow(
+                    icon: TablerIcons.history,
+                    label: 'Version history',
+                    onTap: () => closeAndRun(() {
+                      unawaited(
+                        showVersionHistorySheet(
+                          this.context,
+                          draftId: _draft.id,
+                          onRestore: (restored) {
                             _mutate(() {
-                              final base = Draft.fromPages(_draft, _pages);
-                              final resized = resizeDraft(
-                                base,
-                                newWidth: next.width,
-                                newHeight: next.height,
+                              _draft = Draft.fromPages(
+                                _draft,
+                                restored.pages,
+                                updatedAt: DateTime.now(),
+                              ).copyWith(
+                                title: restored.title,
+                                width: restored.width,
+                                height: restored.height,
                               );
-                              _draft = resized;
-                              _pages = resized.pages
+                              _pages = restored.pages
                                   .map((p) => p.copy())
                                   .toList();
                               _loadPageIntoActive(
@@ -309,74 +694,143 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                             });
                           },
                         ),
-                        if (_elements.isNotEmpty) ...[
-                          const Divider(height: 1, color: Color(0xFFF0F1F4)),
-                          OptionActionRow(
-                            icon: TablerIcons.squareCheck,
-                            label: 'Select all',
-                            onTap: () {
-                              Navigator.of(dialogContext).pop();
-                              _applyState(() {
-                                _canvasSelected = false;
-                                _selectedIds
-                                  ..clear()
-                                  ..addAll(_elements.map((e) => e.id));
-                              });
-                              _canvasTick.value++;
-                            },
-                          ),
-                        ],
-                        if (_selectedIds.isNotEmpty) ...[
-                          const Divider(height: 1, color: Color(0xFFF0F1F4)),
-                          OptionActionRow(
-                            icon: TablerIcons.squareX,
-                            label: 'Deselect',
-                            onTap: () {
-                              Navigator.of(dialogContext).pop();
-                              _clearSelection();
-                            },
-                          ),
-                        ],
-                        const Divider(height: 1, color: Color(0xFFF0F1F4)),
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(14, 10, 14, 4),
-                          child: Text(
-                            'Guides',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w400,
-                              letterSpacing: 0.2,
-                              color: Color(0xFF64748B),
-                            ),
-                          ),
-                        ),
-                        OptionSwitchRow(
-                          icon: TablerIcons.ruler,
-                          label: 'Rulers',
-                          value: _showRulers,
-                          onChanged: (v) => toggle(() => _showRulers = v),
-                        ),
-                        OptionSwitchRow(
-                          icon: TablerIcons.grid3x3,
-                          label: 'Grid',
-                          value: _showGrid,
-                          onChanged: (v) => toggle(() => _showGrid = v),
-                        ),
-                        OptionSwitchRow(
-                          icon: TablerIcons.scan,
-                          label: 'Margins',
-                          value: _showMargins,
-                          onChanged: (v) => toggle(() => _showMargins = v),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
+                      );
+                    }),
+                  ),
+                  _MoreMenuRow(
+                    icon: TablerIcons.trash,
+                    label: 'Move to trash',
+                    onTap: () => closeAndRun(
+                      () => unawaited(_moveCurrentDraftToTrash()),
                     ),
                   ),
-                );
-              },
+                  const SizedBox(height: 6),
+                  divider,
+                  const SizedBox(height: 6),
+                  _MoreMenuRow(
+                    icon: TablerIcons.search,
+                    label: 'Find and replace text',
+                    onTap: () => setSheetState(() => subview = 2),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              );
+            }
+
+            return SafeArea(
+              top: false,
+              child: SingleChildScrollView(child: content),
+            );
+          },
+        ),
+      ),
+    );
+    findCtrl.dispose();
+    replaceCtrl.dispose();
+  }
+}
+
+/// One row inside the Canva-style canvas More bottom sheet.
+class _MoreMenuRow extends StatelessWidget {
+  const _MoreMenuRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.showChevron = false,
+    this.trailingText,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool showChevron;
+  final String? trailingText;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: const Color(0xFF111214)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xFF111214),
+                ),
+              ),
             ),
-          ),
-        ],
+            if (trailingText != null) ...[
+              const SizedBox(width: 10),
+              Text(
+                trailingText!,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xFF64748B),
+                ),
+              ),
+            ],
+            if (showChevron)
+              const Icon(
+                TablerIcons.chevronRight,
+                size: 18,
+                color: Color(0xFF111214),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Switch row matching the spacing and weight of [_MoreMenuRow].
+class _MoreSwitchRow extends StatelessWidget {
+  const _MoreSwitchRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: const Color(0xFF111214)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xFF111214),
+                ),
+              ),
+            ),
+            Switch.adaptive(
+              value: value,
+              activeTrackColor: const Color(0xFF111214),
+              onChanged: onChanged,
+            ),
+          ],
+        ),
       ),
     );
   }
