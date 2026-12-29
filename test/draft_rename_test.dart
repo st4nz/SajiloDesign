@@ -56,7 +56,7 @@ void main() {
     expect(find.text('Election Banner'), findsOneWidget);
   });
 
-  testWidgets('Editor header title renames inline on keyboard submit', (
+  testWidgets('Editor header hides draft title until View options opens', (
     tester,
   ) async {
     final draft = Draft(
@@ -70,16 +70,14 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: CanvasScreen(draft: draft)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Rename design'));
-    await tester.pumpAndSettle();
-    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('News Template 1'), findsNothing);
+    expect(find.byTooltip('Rename design'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'Breaking Update');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.tap(find.byTooltip('View options'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Breaking Update'), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.text('News Template 1'), findsOneWidget);
+    expect(find.byTooltip('Rename design'), findsOneWidget);
   });
 
   testWidgets('Editor View options menu renames inline without version history', (
@@ -100,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Version history'), findsNothing);
 
-    await tester.tap(find.byTooltip('Rename design').last);
+    await tester.tap(find.byTooltip('Rename design'));
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
 
@@ -108,6 +106,6 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    expect(find.text('Final Poster'), findsNWidgets(2));
+    expect(find.text('Final Poster'), findsOneWidget);
   });
 }

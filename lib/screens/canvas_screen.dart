@@ -1100,26 +1100,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                             onPressed: !_history.canRedo ? null : _redoAction,
                           ),
                         ],
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: _InlineDraftTitle(
-                              title: _draft.title,
-                              textStyle: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.2,
-                              ),
-                              iconColor: Colors.white.withValues(alpha: 0.78),
-                              cursorColor: Colors.white,
-                              selectionColor: Colors.white.withValues(
-                                alpha: 0.30,
-                              ),
-                              onCommit: _commitDraftTitle,
-                            ),
-                          ),
-                        ),
+                        const Spacer(),
                         IconButton(
                           key: _moreButtonKey,
                           tooltip: 'View options',
