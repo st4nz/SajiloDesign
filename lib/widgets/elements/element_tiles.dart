@@ -537,7 +537,7 @@ class GradientPresetTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: preset.style == GradientStyle.fade
+                  color: preset.startColor.a < 1.0 || preset.endColor.a < 1.0
                       ? const Color(0xFFE5E7EB)
                       : null,
                   borderRadius: BorderRadius.circular(14),
@@ -575,7 +575,7 @@ class _GradientTilePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    if (preset.style == GradientStyle.fade) {
+    if (preset.startColor.a < 1.0 || preset.endColor.a < 1.0) {
       // Subtle checkerboard backdrop for transparent fade overlays.
       const step = 10.0;
       final light = Paint()..color = const Color(0xFFF3F4F6);

@@ -816,20 +816,21 @@ void main() {
     await tester.tap(find.text('Graphics'));
     await tester.pumpAndSettle();
     expect(find.text('Gradients'), findsOneWidget);
-    expect(find.text('Sunset'), findsOneWidget);
+    expect(find.text('Dark Fade'), findsOneWidget);
+    expect(find.text('Red Fade'), findsOneWidget);
 
     await tester.tap(find.text('See all').first);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('elements_gradients')), findsOneWidget);
 
-    await tester.enterText(find.byType(EditableText), 'sunset');
+    await tester.enterText(find.byType(EditableText), 'red fade');
     await tester.pumpAndSettle();
-    expect(find.text('Sunset'), findsOneWidget);
-    expect(find.text('Ocean'), findsNothing);
+    expect(find.text('Red Fade'), findsOneWidget);
+    expect(find.text('Dark Fade'), findsNothing);
 
-    await tester.tap(find.text('Sunset'));
+    await tester.tap(find.text('Red Fade'));
     await tester.pumpAndSettle();
-    expect(added?.id, 'sunset');
+    expect(added?.id, 'red_fade');
   });
 
   testWidgets(

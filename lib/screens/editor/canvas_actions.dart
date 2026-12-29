@@ -118,19 +118,22 @@ extension _CanvasActionsExt on _CanvasScreenState {
   }
 
 
-  /// Adds a ready-made gradient rectangle that remains fully editable.
+  /// Adds a fade/scrim gradient overlay aligned cleanly to the matching edge.
   void _addGradient(GradientPreset preset) {
     final w = _draft.width.toDouble();
     final h = _draft.height.toDouble();
-    final base = math.min(w, h);
-    final gw = preset.style == GradientStyle.fade ? w : base * 0.56;
-    final gh = preset.style == GradientStyle.fade ? h * 0.45 : base * 0.56;
+    final (double gw, double gh, double gx, double gy) = switch (preset.style) {
+      GradientStyle.fade => (w, h * 0.45, 0.0, h - h * 0.45),
+      GradientStyle.vertical => (w, h * 0.45, 0.0, 0.0),
+      GradientStyle.horizontal => (w * 0.55, h, 0.0, 0.0),
+      _ => (w, h, 0.0, 0.0),
+    };
     _addElement(
       EditorElement(
         id: _newId(),
         type: ElementType.shape,
-        x: (w - gw) / 2,
-        y: preset.style == GradientStyle.fade ? h - gh : (h - gh) / 2,
+        x: gx,
+        y: gy,
         width: gw,
         height: gh,
         shape: ShapeType.rectangle,
