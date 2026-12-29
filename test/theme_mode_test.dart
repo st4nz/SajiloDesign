@@ -5,6 +5,7 @@ import 'package:design_maker/main.dart';
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/theme_store.dart';
+import 'package:design_maker/widgets/camera_roll_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -137,5 +138,45 @@ void main() {
     expect(px(10, 90), const Color(0xFF0D0E12));
     expect(px(10, 500), const Color(0xFF0D0E12));
     expect(px(10, 580), const Color(0xFF0D0E12));
+  });
+
+  testWidgets('CameraRollSheet action tiles use dark surface in dark mode', (
+    tester,
+  ) async {
+    const softDark = Color(0xFF23252C);
+    const inkDark = Color(0xFFF3F4F6);
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          themeMode: ThemeMode.dark,
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            brightness: Brightness.dark,
+            colorScheme: const ColorScheme.dark(
+              surface: Color(0xFF141518),
+              surfaceContainer: Color(0xFF1C1D22),
+              surfaceContainerHighest: softDark,
+              onSurface: inkDark,
+            ),
+          ),
+          home: const Scaffold(body: CameraRollSheet()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final cameraMaterial = tester.widget<Material>(
+      find.ancestor(
+        of: find.text('Camera'),
+        matching: find.byType(Material),
+      ).first,
+    );
+    expect(cameraMaterial.color, softDark);
+    expect(cameraMaterial.color, isNot(inkDark));
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Gallery'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

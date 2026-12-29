@@ -565,9 +565,10 @@ class _ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ink = theme.colorScheme.onSurface;
+    final scheme = theme.colorScheme;
+    final ink = scheme.onSurface;
     return Material(
-      color: const Color(0xFFF3F4F6),
+      color: scheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -637,7 +638,7 @@ class _AssetThumbTileState extends State<_AssetThumbTile> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(10),
         child: Container(
-          color: const Color(0xFFF3F4F6),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
           child: bytes != null
               ? Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true)
               : const SizedBox.shrink(),
