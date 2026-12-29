@@ -159,10 +159,12 @@ class _UpdateDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final sections = parseReleaseNotes(update.notes);
 
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: scheme.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -179,7 +181,7 @@ class _UpdateDialog extends StatelessWidget {
                     'Update available',
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF111214),
+                      color: scheme.onSurface,
                     ),
                   ),
                 ),
@@ -189,15 +191,17 @@ class _UpdateDialog extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFDECEC),
+                    color: scheme.primary.withValues(
+                      alpha: isDark ? 0.2 : 0.1,
+                    ),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     'v${update.version}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFD62828),
+                      color: scheme.primary,
                     ),
                   ),
                 ),
@@ -207,7 +211,7 @@ class _UpdateDialog extends StatelessWidget {
             Text(
               'What\'s new in this release:',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF64748B),
+                color: scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 12),
@@ -217,7 +221,7 @@ class _UpdateDialog extends StatelessWidget {
                   ? Text(
                       'A newer version of SajiloDesign is available.',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFF334155),
+                        color: scheme.onSurfaceVariant,
                       ),
                     )
                   : SingleChildScrollView(
@@ -229,10 +233,10 @@ class _UpdateDialog extends StatelessWidget {
                             if (sections[s].heading != null) ...[
                               Text(
                                 sections[s].heading!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF111214),
+                                  color: scheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -243,14 +247,17 @@ class _UpdateDialog extends StatelessWidget {
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Padding(
-                                      padding: EdgeInsets.only(top: 7, right: 8),
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        top: 7,
+                                        right: 8,
+                                      ),
                                       child: SizedBox(
                                         width: 4,
                                         height: 4,
                                         child: DecoratedBox(
                                           decoration: BoxDecoration(
-                                            color: Color(0xFFD62828),
+                                            color: scheme.primary,
                                             shape: BoxShape.circle,
                                           ),
                                         ),
@@ -259,10 +266,10 @@ class _UpdateDialog extends StatelessWidget {
                                     Expanded(
                                       child: Text(
                                         item,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           height: 1.4,
-                                          color: Color(0xFF334155),
+                                          color: scheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ),
@@ -280,8 +287,8 @@ class _UpdateDialog extends StatelessWidget {
                 Expanded(
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFF1F2F4),
-                      foregroundColor: const Color(0xFF111214),
+                      backgroundColor: scheme.surfaceContainerHighest,
+                      foregroundColor: scheme.onSurface,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(
@@ -299,8 +306,8 @@ class _UpdateDialog extends StatelessWidget {
                 Expanded(
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFD62828),
-                      foregroundColor: Colors.white,
+                      backgroundColor: scheme.primary,
+                      foregroundColor: scheme.onPrimary,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(
