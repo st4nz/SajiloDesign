@@ -49,6 +49,28 @@ const _searchFilterTabs = <String>[
 ];
 
 const _nplLogosPrefix = 'assets/npl_logos/';
+const _nplSearchTerms = <String>[
+  'npl',
+  'npl logos',
+  'nepal premier league',
+  'nepal cricket',
+  'nepal t20',
+  'cricket',
+  't20',
+  'nepal',
+  'franchise',
+  'team logos',
+];
+
+bool _matchesNplGroup(String lowerQ) {
+  if (lowerQ.isEmpty) return true;
+  if (lowerQ.length < 2) return false;
+  return _nplSearchTerms.any(
+    (term) =>
+        lowerQ.contains(term) ||
+        (lowerQ.length >= 3 && term.startsWith(lowerQ)),
+  );
+}
 const _flagsPrefix = 'assets/flags/';
 const _premierLeaguePrefix = 'assets/premier_league/';
 const _laligaPrefix = 'assets/laliga/';
@@ -933,8 +955,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final nplMatches = _nplLogos
         .where(
           (p) =>
-              lowerQ.isEmpty ||
-              'npl logos'.contains(lowerQ) ||
+              _matchesNplGroup(lowerQ) ||
               formatNplLogoLabel(p).toLowerCase().contains(lowerQ),
         )
         .toList();
@@ -1305,7 +1326,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final shapes = elementShapes.where((s) => s.matches(query)).toList();
     final grids = elementGrids.where((g) => g.matches(query)).toList();
     final logos = _nplLogos
-        .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
+        .where(
+          (p) =>
+              _matchesNplGroup(lowerQ) ||
+              formatNplLogoLabel(p).toLowerCase().contains(lowerQ),
+        )
         .toList();
     final flags = _flags.where((p) => _matchesFlag(p, lowerQ)).toList();
     final premierLeague = _premierLeague

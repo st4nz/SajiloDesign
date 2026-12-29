@@ -964,6 +964,57 @@ void main() {
       expect(find.text('Browse categories'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'ElementsSheet main search matches NPL logos for npl and related terms',
+    (tester) async {
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(
+            home: Scaffold(
+              body: ElementsSheet(
+                closeOnSelect: false,
+                photoService: _FakePhotosFeedService(),
+                nplLogoAssets: const [
+                  'assets/npl_logos/biratnagar-kings.webp',
+                  'assets/npl_logos/pokhara-avengers.webp',
+                ],
+                flagAssets: const [],
+                premierLeagueAssets: const [],
+                laligaAssets: const [],
+                socialAssets: const [],
+                onAddShape: (_) {},
+                onAddGrid: (_) {},
+                onAddText: () {},
+                onAddEmoji: (_) {},
+                onAddPhotoPath: (_) {},
+                onPickGallery: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      for (final query in const ['npl', 'Nepal Premier League', 'cricket']) {
+        await tester.enterText(find.byType(EditableText), query);
+        await tester.pump(const Duration(milliseconds: 750));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Biratnagar Kings'),
+          findsOneWidget,
+          reason: 'Expected NPL logos for query "$query"',
+        );
+        expect(
+          find.text('Pokhara Avengers'),
+          findsOneWidget,
+          reason: 'Expected NPL logos for query "$query"',
+        );
+      }
+    },
+  );
 }
 
 class _FakePhotosFeedService extends PhotoSearchService {
