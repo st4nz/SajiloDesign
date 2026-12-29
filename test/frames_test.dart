@@ -98,4 +98,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(added?.id, 'polaroid');
   });
+
+  testWidgets('every frame renders non-zero placeholder bounds', (tester) async {
+    for (final frame in elementFrames) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 120 * frame.aspectRatio,
+                height: 120,
+                child: FrameGraphic(
+                  frame: frame,
+                  child: const CustomPaint(
+                    painter: CanvaPlaceholderPainter(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final painters = tester.widgetList<CustomPaint>(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is CanvaPlaceholderPainter,
+        ),
+      );
+      expect(painters, isNotEmpty, reason: '${frame.id} missing painter');
+      for (final box in tester.renderObjectList<RenderBox>(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is CanvaPlaceholderPainter,
+        ),
+      )) {
+        expect(
+          box.size.width,
+          greaterThan(15),
+          reason: '${frame.id} width collapsed: ${box.size}',
+        );
+        expect(
+          box.size.height,
+          greaterThan(15),
+          reason: '${frame.id} height collapsed: ${box.size}',
+        );
+      }
+    }
+  });
 }

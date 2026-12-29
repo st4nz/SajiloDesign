@@ -267,7 +267,7 @@ class FrameGraphic extends StatelessWidget {
             final bot = (c.maxHeight * 0.2).clamp(6.0, 64.0);
             return Padding(
               padding: EdgeInsets.fromLTRB(pad, pad, pad, bot),
-              child: ClipRect(child: child),
+              child: ClipRect(child: SizedBox.expand(child: child)),
             );
           },
         ),
@@ -282,15 +282,16 @@ class FrameGraphic extends StatelessWidget {
             return Padding(
               padding: EdgeInsets.symmetric(vertical: padY, horizontal: gap / 2),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
                     flex: 4,
-                    child: ClipRect(child: child),
+                    child: ClipRect(child: SizedBox.expand(child: child)),
                   ),
                   SizedBox(width: gap),
                   Expanded(
                     flex: 6,
-                    child: ClipRect(child: child),
+                    child: ClipRect(child: SizedBox.expand(child: child)),
                   ),
                 ],
               ),
@@ -302,9 +303,12 @@ class FrameGraphic extends StatelessWidget {
         builder: (context, c) {
           final gap = (c.maxWidth * 0.035).clamp(1.5, 10.0);
           return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < 3; i++) ...[
-                Expanded(child: ClipRect(child: child)),
+                Expanded(
+                  child: ClipRect(child: SizedBox.expand(child: child)),
+                ),
                 if (i < 2) SizedBox(width: gap),
               ],
             ],
@@ -433,11 +437,13 @@ class FrameGraphic extends StatelessWidget {
           final bezel = (w * 0.03).clamp(1.5, 10.0);
           final baseH = (c.maxHeight * 0.08).clamp(3.0, 16.0);
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: w * 0.08),
                   child: Container(
+                    width: double.infinity,
                     padding: EdgeInsets.fromLTRB(bezel, bezel, bezel, bezel * 1.4),
                     decoration: BoxDecoration(
                       color: const Color(0xFF18191D),
@@ -446,7 +452,7 @@ class FrameGraphic extends StatelessWidget {
                       ),
                       border: Border.all(color: const Color(0xFF6B7280), width: 0.8),
                     ),
-                    child: ClipRect(child: child),
+                    child: ClipRect(child: SizedBox.expand(child: child)),
                   ),
                 ),
               ),
@@ -485,7 +491,7 @@ class FrameGraphic extends StatelessWidget {
               final pad = (math.min(c.maxWidth, c.maxHeight) * 0.09).clamp(3.0, 22.0);
               return Padding(
                 padding: EdgeInsets.all(pad),
-                child: ClipRect(child: child),
+                child: ClipRect(child: SizedBox.expand(child: child)),
               );
             },
           ),

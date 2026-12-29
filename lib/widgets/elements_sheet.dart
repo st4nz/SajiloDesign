@@ -1221,8 +1221,10 @@ class _ElementsSheetState extends State<ElementsSheet> {
                         aspectRatio: frame.aspectRatio,
                         child: FrameGraphic(
                           frame: frame,
-                          child: const CustomPaint(
-                            painter: CanvaPlaceholderPainter(),
+                          child: const SizedBox.expand(
+                            child: CustomPaint(
+                              painter: CanvaPlaceholderPainter(),
+                            ),
                           ),
                         ),
                       ),
