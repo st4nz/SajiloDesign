@@ -178,10 +178,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(EmptyStateView), findsNothing);
-      expect(searchTemplates(templates, '1080×1350').length, 10);
+      expect(searchTemplates(templates, '1080×1350').length, 11);
       expect(find.text('1080×1350'), findsOneWidget);
       final grid1080 = tester.widget<GridView>(find.byType(GridView));
-      expect(grid1080.semanticChildCount, 10);
+      expect(grid1080.semanticChildCount, 11);
 
       await tester.pumpWidget(
         MaterialApp(
