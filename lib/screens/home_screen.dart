@@ -357,24 +357,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 constraints: const BoxConstraints(minHeight: 54),
                 padding: const EdgeInsets.fromLTRB(18, 2, 10, 2),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: theme.colorScheme.surfaceContainer,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
                     color: _searchFocused
-                        ? const Color(0x47111827)
-                        : const Color(0x14111827),
+                        ? theme.colorScheme.onSurface.withValues(alpha: 0.28)
+                        : theme.colorScheme.outlineVariant,
                     width: _searchFocused ? 1.25 : 1.0,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(
-                        0xFF111827,
-                      ).withValues(alpha: _searchFocused ? 0.09 : 0.06),
+                      color: Colors.black.withValues(
+                        alpha: _searchFocused ? 0.09 : 0.06,
+                      ),
                       blurRadius: _searchFocused ? 28 : 22,
                       offset: const Offset(0, 8),
                     ),
                     BoxShadow(
-                      color: const Color(0xFF111827).withValues(alpha: 0.03),
+                      color: Colors.black.withValues(alpha: 0.03),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -386,8 +386,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       TablerIcons.search,
                       size: 20,
                       color: _searchFocused
-                          ? const Color(0xFF111827)
-                          : const Color(0xFF6B7280),
+                          ? theme.colorScheme.onSurface
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -402,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 hints: homeSearchHints,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontSize: 15,
-                                  color: const Color(0xFF6B7280),
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ),
@@ -422,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 FocusScope.of(context).unfocus(),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontSize: 15,
-                              color: const Color(0xFF111827),
+                              color: theme.colorScheme.onSurface,
                             ),
                             decoration: const InputDecoration(
                               filled: false,
@@ -452,14 +452,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           width: 30,
                           height: 30,
                           margin: const EdgeInsets.only(left: 6),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF3F4F6),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surfaceContainerHighest,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             TablerIcons.x,
                             size: 15,
-                            color: Color(0xFF111827),
+                            color: theme.colorScheme.onSurface,
                           ),
                         ),
                       )
@@ -512,8 +512,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: _filter == entry.$1
-                                    ? const Color(0xFF111827)
-                                    : const Color(0xFFF3F4F6),
+                                    ? theme.colorScheme.onSurface
+                                    : theme.colorScheme.surfaceContainerHighest,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -522,8 +522,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                   color: _filter == entry.$1
-                                      ? Colors.white
-                                      : const Color(0xFF111827),
+                                      ? theme.colorScheme.surface
+                                      : theme.colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -616,12 +616,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                       height: 72,
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFF9FAFB),
+                                        color: theme
+                                            .colorScheme
+                                            .surfaceContainerHighest,
                                         borderRadius: BorderRadius.circular(16),
                                         border: Border.all(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.06,
-                                          ),
+                                          color:
+                                              theme.colorScheme.outlineVariant,
                                         ),
                                       ),
                                       child: ElementImage(
@@ -637,7 +638,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       textAlign: TextAlign.center,
                                       style: theme.textTheme.labelSmall
                                           ?.copyWith(
-                                            color: const Color(0xFF111827),
+                                            color: theme.colorScheme.onSurface,
                                             fontWeight: FontWeight.w500,
                                           ),
                                     ),

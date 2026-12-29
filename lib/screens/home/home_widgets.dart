@@ -47,7 +47,9 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
 
             return DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.96 * barAlpha),
+                color: theme.colorScheme.surface.withValues(
+                  alpha: 0.96 * barAlpha,
+                ),
                 border: Border(
                   bottom: BorderSide(
                     color: theme.colorScheme.outlineVariant.withValues(

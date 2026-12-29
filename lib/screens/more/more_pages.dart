@@ -147,10 +147,11 @@ class _FontsPageState extends State<_FontsPage> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.92),
+                        color: theme.colorScheme.surfaceContainerHighest
+                            .withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: Colors.black.withValues(alpha: 0.06),
+                          color: theme.colorScheme.outlineVariant,
                         ),
                       ),
                       child: Row(
@@ -586,10 +587,10 @@ class _TrashPageState extends State<_TrashPage> {
                       width: 48,
                       height: 58,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: theme.colorScheme.surface,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: Colors.black.withValues(alpha: .08),
+                          color: theme.colorScheme.outlineVariant,
                         ),
                       ),
                       child: DraftPreview(

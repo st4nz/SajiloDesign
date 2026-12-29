@@ -107,6 +107,7 @@ class EditorBottomBar extends StatelessWidget {
       ),
     ];
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final selectionItems = actions;
     if (selectionItems != null) {
       return _SelectionBar(
@@ -115,7 +116,7 @@ class EditorBottomBar extends StatelessWidget {
       );
     }
     return Container(
-      color: const Color(0xFFECEEF2),
+      color: isDark ? const Color(0xFF18191E) : const Color(0xFFECEEF2),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -161,22 +162,26 @@ class _SelectionBar extends StatelessWidget {
     final inlineActions = highlighted != null
         ? rowActions
         : rowActions.sublist(0, rowActions.length - 1);
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final barBg = isDark ? const Color(0xFF20222A) : Colors.white;
+    final ink = scheme.onSurface;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 18),
       child: Stack(
         children: [
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: barBg,
               borderRadius: BorderRadius.circular(26),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.10),
+                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
+                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
                   blurRadius: 3,
                   offset: const Offset(0, 1),
                 ),
@@ -229,10 +234,10 @@ class _SelectionBar extends StatelessWidget {
               child: Tooltip(
                 message: done.label,
                 child: Material(
-                  color: Colors.white,
+                  color: barBg,
                   shape: const CircleBorder(),
                   elevation: 3,
-                  shadowColor: Colors.black.withValues(alpha: .2),
+                  shadowColor: Colors.black.withValues(alpha: .28),
                   child: InkWell(
                     onTap: done.onTap,
                     customBorder: const CircleBorder(),
@@ -240,7 +245,7 @@ class _SelectionBar extends StatelessWidget {
                       width: 52,
                       height: 52,
                       child: Center(
-                        child: Icon(done.icon, size: 24, color: Colors.black),
+                        child: Icon(done.icon, size: 24, color: ink),
                       ),
                     ),
                   ),
@@ -275,6 +280,8 @@ class _SelectionAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = scheme.onSurface;
     return Tooltip(
       message: label,
       child: InkWell(
@@ -284,7 +291,9 @@ class _SelectionAction extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
-            color: active ? const Color(0xFFE5E7EB) : Colors.transparent,
+            color: active
+                ? scheme.onSurface.withValues(alpha: 0.12)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(18),
           ),
           child: ConstrainedBox(
@@ -305,11 +314,11 @@ class _SelectionAction extends StatelessWidget {
                                 color: swatchColor,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.black.withValues(alpha: .15),
+                                  color: ink.withValues(alpha: .2),
                                 ),
                               ),
                             )
-                          : glyph ?? Icon(icon, size: 24, color: Colors.black),
+                          : glyph ?? Icon(icon, size: 24, color: ink),
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -317,11 +326,11 @@ class _SelectionAction extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,
-                      color: Colors.black,
+                      color: ink,
                     ),
                   ),
                 ],
@@ -351,7 +360,9 @@ class _BottomTool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const color = Colors.black;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = isDark ? const Color(0xFFF3F4F6) : Colors.black;
+    final pillColor = isDark ? const Color(0xFF2C2F39) : Colors.white;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -365,7 +376,7 @@ class _BottomTool extends StatelessWidget {
               curve: Curves.easeOutCubic,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                color: selected ? Colors.white : Colors.transparent,
+                color: selected ? pillColor : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Icon(selected ? activeIcon : icon, size: 22, color: color),
@@ -374,11 +385,10 @@ class _BottomTool extends StatelessWidget {
             AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 160),
               curve: Curves.easeOutCubic,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 10.5,
                 color: color,
-              ).copyWith(
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),
               child: Text(label),

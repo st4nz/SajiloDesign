@@ -6,12 +6,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 import '../data/catalog.dart';
 import 'template_preview.dart';
 
-const _kInk = Color(0xFF111827);
-const _kMuted = Color(0xFF6B7280);
-const _kBadgeBg = Color(0xFFF3F4F6);
-const _kDivider = Color(0xFFECEEF0);
-
-/// Fitted pure-white bottom sheet for template actions on Home and Templates.
+/// Fitted solid bottom sheet for template actions on Home and Templates.
 void showTemplateOptionsSheet(
   BuildContext context, {
   required TemplateItem template,
@@ -24,7 +19,7 @@ void showTemplateOptionsSheet(
     detents: const {GlassSheetDetent.fitted},
     surfaceStyle: GlassSurfaceStyle.solid,
     expandedColor: Colors.white,
-    expandedDarkColor: Colors.white,
+    expandedDarkColor: const Color(0xFF1C1D22),
     builder: (sheetContext) => _TemplateOptionsSheetBody(
       hostContext: context,
       sheetContext: sheetContext,
@@ -69,10 +64,12 @@ class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final ink = scheme.onSurface;
     final template = widget.template;
 
     return ColoredBox(
-      color: Colors.white,
+      color: scheme.surfaceContainer,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -92,7 +89,7 @@ class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: _kInk,
+                        color: ink,
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.35,
@@ -105,14 +102,14 @@ class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
                         Container(
                           width: 30,
                           height: 30,
-                          decoration: const BoxDecoration(
-                            color: _kBadgeBg,
+                          decoration: BoxDecoration(
+                            color: scheme.surfaceContainerHighest,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             categoryIcon(template.category),
                             size: 15,
-                            color: _kInk,
+                            color: ink,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -122,7 +119,7 @@ class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: _kMuted,
+                              color: scheme.onSurfaceVariant,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w500,
                             ),
@@ -133,7 +130,7 @@ class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
                   ],
                 ),
               ),
-              const Divider(height: 1, thickness: 1, color: _kDivider),
+              Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
               const SizedBox(height: 6),
               if (widget.onToggleFavorite != null)
                 _SheetActionRow(
@@ -145,7 +142,7 @@ class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
                   onTap: _toggleFavorite,
                 ),
               _SheetActionRow(
-                icon: const Icon(TablerIcons.edit, size: 21, color: _kInk),
+                icon: Icon(TablerIcons.edit, size: 21, color: ink),
                 label: 'Customize this template',
                 onTap: () {
                   Navigator.of(widget.sheetContext).pop();
@@ -153,7 +150,7 @@ class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
                 },
               ),
               _SheetActionRow(
-                icon: const Icon(TablerIcons.zoomIn, size: 21, color: _kInk),
+                icon: Icon(TablerIcons.zoomIn, size: 21, color: ink),
                 label: 'Preview template',
                 onTap: () {
                   Navigator.of(widget.sheetContext).pop();
@@ -187,12 +184,13 @@ class _SheetActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        highlightColor: Colors.black.withValues(alpha: 0.03),
-        splashColor: Colors.black.withValues(alpha: 0.05),
+        highlightColor: scheme.onSurface.withValues(alpha: 0.04),
+        splashColor: scheme.onSurface.withValues(alpha: 0.06),
         child: SizedBox(
           height: 54,
           child: Padding(
@@ -211,7 +209,7 @@ class _SheetActionRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: _kInk,
+                      color: scheme.onSurface,
                       fontSize: 15.5,
                       fontWeight: fontWeight,
                       letterSpacing: -0.15,
@@ -227,7 +225,7 @@ class _SheetActionRow extends StatelessWidget {
   }
 }
 
-/// Exact Lucide heart geometry with seamless outline-to-filled black toggle.
+/// Exact Lucide heart geometry with seamless outline-to-filled ink toggle.
 class _HeartToggleIcon extends StatelessWidget {
   const _HeartToggleIcon({required this.filled, this.size = 21});
 
@@ -242,10 +240,13 @@ class _HeartToggleIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = filled ? '#111827' : 'none';
+    final ink = Theme.of(context).colorScheme.onSurface;
+    final hex =
+        '#${(ink.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    final fill = filled ? hex : 'none';
     final svg =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
-        'fill="$fill" stroke="#111827" stroke-width="2" '
+        'fill="$fill" stroke="$hex" stroke-width="2" '
         'stroke-linecap="round" stroke-linejoin="round">'
         '<path d="$_heartPath"/></svg>';
 
@@ -269,9 +270,12 @@ void showTemplatePreviewDialog(
 
   showDialog<void>(
     context: context,
-    builder: (dialogContext) => Dialog(
+    builder: (dialogContext) {
+      final scheme = Theme.of(dialogContext).colorScheme;
+      final ink = scheme.onSurface;
+      return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
-      backgroundColor: Colors.white,
+      backgroundColor: scheme.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
@@ -294,7 +298,7 @@ void showTemplatePreviewDialog(
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            color: _kInk,
+                            color: ink,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -304,7 +308,7 @@ void showTemplatePreviewDialog(
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: _kMuted,
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -313,7 +317,7 @@ void showTemplatePreviewDialog(
                   IconButton(
                     tooltip: 'Close preview',
                     onPressed: () => Navigator.of(dialogContext).pop(),
-                    icon: const Icon(TablerIcons.x, size: 20, color: _kInk),
+                    icon: Icon(TablerIcons.x, size: 20, color: ink),
                   ),
                 ],
               ),
@@ -326,11 +330,11 @@ void showTemplatePreviewDialog(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: Colors.black.withValues(alpha: 0.08),
+                          color: scheme.outlineVariant,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
+                            color: Colors.black.withValues(alpha: 0.14),
                             blurRadius: 18,
                             offset: const Offset(0, 8),
                           ),
@@ -347,8 +351,8 @@ void showTemplatePreviewDialog(
               const SizedBox(height: 16),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: _kInk,
-                  foregroundColor: Colors.white,
+                  backgroundColor: ink,
+                  foregroundColor: scheme.surface,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -365,7 +369,8 @@ void showTemplatePreviewDialog(
           ),
         ),
       ),
-    ),
+    );
+    },
   );
 }
 

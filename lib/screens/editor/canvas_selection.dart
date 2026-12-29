@@ -551,7 +551,6 @@ extension _CanvasSelectionExt on _CanvasScreenState {
       () => showCanvasGlassPopup<void>(
         context: context,
         scrollable: true,
-        expandedColor: Colors.white,
         builder: (sheetContext) =>
             SelectionMoreSheet(actions: _selectionSheetActions(sheetContext)),
       ),

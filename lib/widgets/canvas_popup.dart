@@ -165,6 +165,8 @@ Future<T?> showCanvasGlassPopup<T>({
   Color? expandedColor,
 }) {
   final stageNav = docked ? CanvasPopupMetrics.navigator : null;
+  final resolvedColor =
+      expandedColor ?? Theme.of(context).colorScheme.surfaceContainer;
   if (stageNav != null) {
     return CanvasPopupMetrics.pushOrReplace<T>(
       stageNav,
@@ -172,7 +174,7 @@ Future<T?> showCanvasGlassPopup<T>({
       scrollable: scrollable,
       dismissible: dismissible,
       barrierColor: barrierColor,
-      backgroundColor: expandedColor ?? Colors.white,
+      backgroundColor: resolvedColor,
     );
   }
   return GlassModalSheet.show<T>(
@@ -181,7 +183,8 @@ Future<T?> showCanvasGlassPopup<T>({
     dismissible: dismissible,
     detents: const {GlassSheetDetent.fitted},
     surfaceStyle: GlassSurfaceStyle.solid,
-    expandedColor: expandedColor,
+    expandedColor: resolvedColor,
+    expandedDarkColor: resolvedColor,
     builder: (sheetContext) => Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
@@ -205,8 +208,10 @@ Future<T?> showCanvasModalPopup<T>({
   bool scrollable = false,
   bool docked = false,
   Color barrierColor = Colors.transparent,
-  Color backgroundColor = Colors.white,
+  Color? backgroundColor,
 }) {
+  final resolvedBg =
+      backgroundColor ?? Theme.of(context).colorScheme.surfaceContainer;
   final stageNav = docked ? CanvasPopupMetrics.navigator : null;
   if (stageNav != null) {
     return CanvasPopupMetrics.pushOrReplace<T>(
@@ -215,7 +220,7 @@ Future<T?> showCanvasModalPopup<T>({
       scrollable: scrollable,
       dismissible: true,
       barrierColor: barrierColor,
-      backgroundColor: backgroundColor,
+      backgroundColor: resolvedBg,
     );
   }
   return showModalBottomSheet<T>(
@@ -223,7 +228,7 @@ Future<T?> showCanvasModalPopup<T>({
     context: context,
     isScrollControlled: true,
     showDragHandle: false,
-    backgroundColor: backgroundColor,
+    backgroundColor: resolvedBg,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(kCanvasPopupTopRadius),

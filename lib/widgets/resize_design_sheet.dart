@@ -64,9 +64,10 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Material(
-      color: Colors.white,
+      color: scheme.surfaceContainer,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -83,7 +84,7 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD1D5DB),
+                      color: scheme.outlineVariant,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -91,32 +92,32 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Resize design',
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF111214),
+                          color: scheme.onSurface,
                         ),
                       ),
                     ),
                     Text(
                       '${widget.currentWidth} × ${widget.currentHeight}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
-                        color: Color(0xFF64748B),
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Presets',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF475569),
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -127,8 +128,8 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                       color:
                           preset.width == widget.currentWidth &&
                               preset.height == widget.currentHeight
-                          ? const Color(0xFFF3F4F6)
-                          : const Color(0xFFFAFAFB),
+                          ? scheme.surfaceContainerHighest
+                          : scheme.surface,
                       borderRadius: BorderRadius.circular(12),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(12),
@@ -140,27 +141,27 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 TablerIcons.resize,
                                 size: 18,
-                                color: Color(0xFF334155),
+                                color: scheme.onSurfaceVariant,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
                                   preset.name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF111214),
+                                    color: scheme.onSurface,
                                   ),
                                 ),
                               ),
                               Text(
                                 preset.sizeLabel,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12.5,
-                                  color: Color(0xFF64748B),
+                                  color: scheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -170,12 +171,12 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                     ),
                   ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Custom size (px)',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF475569),
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -191,7 +192,7 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                         decoration: InputDecoration(
                           labelText: 'Width',
                           filled: true,
-                          fillColor: const Color(0xFFF3F4F6),
+                          fillColor: scheme.surfaceContainerHighest,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -199,13 +200,13 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                         ),
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
                         '×',
                         style: TextStyle(
                           fontSize: 18,
-                          color: Color(0xFF64748B),
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -219,7 +220,7 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                         decoration: InputDecoration(
                           labelText: 'Height',
                           filled: true,
-                          fillColor: const Color(0xFFF3F4F6),
+                          fillColor: scheme.surfaceContainerHighest,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -233,17 +234,14 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                   const SizedBox(height: 8),
                   Text(
                     _error!,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFFD62828),
-                    ),
+                    style: TextStyle(fontSize: 12, color: scheme.error),
                   ),
                 ],
                 const SizedBox(height: 14),
                 FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    foregroundColor: Colors.white,
+                    backgroundColor: scheme.onSurface,
+                    foregroundColor: scheme.surface,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

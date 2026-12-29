@@ -388,12 +388,13 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     var activeMatchIndex = 0;
     String saveStatus = _saveFailed ? 'Save failed' : 'All changes saved';
 
+    final sheetBg = Theme.of(context).colorScheme.surfaceContainer;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: false,
-      backgroundColor: Colors.white,
+      backgroundColor: sheetBg,
       barrierColor: Colors.black.withValues(alpha: 0.35),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -403,6 +404,10 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
           constraints: BoxConstraints(maxHeight: media.size.height * 0.88),
           child: StatefulBuilder(
             builder: (context, setSheetState) {
+            final scheme = Theme.of(context).colorScheme;
+            final isDark = Theme.of(context).brightness == Brightness.dark;
+            final ink = scheme.onSurface;
+            final muted = scheme.onSurfaceVariant;
             void toggle(VoidCallback fn) {
               _applyState(fn);
               _canvasTick.value++;
@@ -414,22 +419,24 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
               fn();
             }
 
-            const divider = Divider(
+            final divider = Divider(
               height: 1,
               thickness: 1,
-              color: Color(0xFFECEEF2),
+              color: scheme.outlineVariant,
             );
 
-            Widget handle() => const Center(
+            Widget handle() => Center(
               child: Padding(
-                padding: EdgeInsets.only(top: 10, bottom: 14),
+                padding: const EdgeInsets.only(top: 10, bottom: 14),
                 child: SizedBox(
                   width: 38,
                   height: 4,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Color(0xFFD5D8DE),
-                      borderRadius: BorderRadius.all(Radius.circular(2)),
+                      color: isDark
+                          ? const Color(0xFF454954)
+                          : const Color(0xFFD5D8DE),
+                      borderRadius: const BorderRadius.all(Radius.circular(2)),
                     ),
                   ),
                 ),
@@ -442,19 +449,19 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                 children: [
                   IconButton(
                     tooltip: 'Back',
-                    icon: const Icon(
+                    icon: Icon(
                       TablerIcons.chevronLeft,
                       size: 22,
-                      color: Color(0xFF111214),
+                      color: ink,
                     ),
                     onPressed: () => setSheetState(() => subview = 0),
                   ),
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF111214),
+                      color: ink,
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -525,14 +532,25 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
               final clampedIndex = hasMatches
                   ? activeMatchIndex.clamp(0, matches.length - 1)
                   : 0;
-              final primary = Theme.of(context).colorScheme.primary;
-              const fieldBorder = BorderSide(
-                color: Color(0xFFD1D5DB),
+              final primary = scheme.primary;
+              final fieldBorder = BorderSide(
+                color: isDark
+                    ? const Color(0xFF3A3E48)
+                    : const Color(0xFFD1D5DB),
                 width: 1.2,
               );
+              final fieldFill = isDark
+                  ? const Color(0xFF23252C)
+                  : Colors.white;
+              final disabledBg = isDark
+                  ? const Color(0xFF262932)
+                  : const Color(0xFFF1F2F4);
+              final disabledFg = isDark
+                  ? const Color(0xFF6B7280)
+                  : const Color(0xFF94A3B8);
               final fieldDecoration = InputDecoration(
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: fieldFill,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -577,12 +595,12 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            const Text(
+                            Text(
                               'Find and replace text',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF111214),
+                                color: ink,
                                 letterSpacing: -0.2,
                               ),
                             ),
@@ -590,10 +608,10 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                               alignment: Alignment.centerLeft,
                               child: IconButton(
                                 tooltip: 'Back',
-                                icon: const Icon(
+                                icon: Icon(
                                   TablerIcons.arrowLeft,
                                   size: 22,
-                                  color: Color(0xFF111214),
+                                  color: ink,
                                 ),
                                 onPressed: () =>
                                     setSheetState(() => subview = 0),
@@ -603,10 +621,10 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                               alignment: Alignment.centerRight,
                               child: IconButton(
                                 tooltip: 'Close',
-                                icon: const Icon(
+                                icon: Icon(
                                   TablerIcons.x,
                                   size: 22,
-                                  color: Color(0xFF111214),
+                                  color: ink,
                                 ),
                                 onPressed: () =>
                                     Navigator.of(sheetContext).pop(),
@@ -621,12 +639,12 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Text(
+                          Text(
                             'Find',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF111214),
+                              color: ink,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -636,9 +654,9 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                                 child: TextField(
                                   controller: findCtrl,
                                   autofocus: true,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15,
-                                    color: Color(0xFF111214),
+                                    color: ink,
                                   ),
                                   decoration: fieldDecoration,
                                   onChanged: (value) {
@@ -658,8 +676,8 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                                   TablerIcons.chevronLeft,
                                   size: 20,
                                 ),
-                                color: const Color(0xFF111214),
-                                disabledColor: const Color(0xFF9CA3AF),
+                                color: ink,
+                                disabledColor: disabledFg,
                                 visualDensity: VisualDensity.compact,
                                 onPressed: hasMatches
                                     ? () => stepMatch(-1)
@@ -671,8 +689,8 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                                   TablerIcons.chevronRight,
                                   size: 20,
                                 ),
-                                color: const Color(0xFF111214),
-                                disabledColor: const Color(0xFF9CA3AF),
+                                color: ink,
+                                disabledColor: disabledFg,
                                 visualDensity: VisualDensity.compact,
                                 onPressed: hasMatches
                                     ? () => stepMatch(1)
@@ -681,14 +699,14 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                             ],
                           ),
                           const SizedBox(height: 16),
-                          const Padding(
-                            padding: EdgeInsets.only(right: 4),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
                             child: Text(
                               'Replace with',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF111214),
+                                color: ink,
                               ),
                             ),
                           ),
@@ -697,9 +715,9 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                             padding: const EdgeInsets.only(right: 4),
                             child: TextField(
                               controller: replaceCtrl,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
-                                color: Color(0xFF111214),
+                                color: ink,
                               ),
                               decoration: fieldDecoration,
                             ),
@@ -713,15 +731,15 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                                   child: OutlinedButton(
                                     style: OutlinedButton.styleFrom(
                                       minimumSize: const Size.fromHeight(48),
-                                      backgroundColor: Colors.white,
-                                      foregroundColor: const Color(0xFF111214),
-                                      disabledForegroundColor: const Color(
-                                        0xFF94A3B8,
-                                      ),
+                                      backgroundColor: Colors.transparent,
+                                      foregroundColor: ink,
+                                      disabledForegroundColor: disabledFg,
                                       side: BorderSide(
                                         color: hasMatches
-                                            ? const Color(0xFFD1D5DB)
-                                            : const Color(0xFFE5E7EB),
+                                            ? (isDark
+                                                  ? const Color(0xFF4B5563)
+                                                  : const Color(0xFFD1D5DB))
+                                            : scheme.outlineVariant,
                                         width: 1.2,
                                       ),
                                       shape: RoundedRectangleBorder(
@@ -754,12 +772,8 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                                       elevation: 0,
                                       backgroundColor: primary,
                                       foregroundColor: Colors.white,
-                                      disabledBackgroundColor: const Color(
-                                        0xFFF1F2F4,
-                                      ),
-                                      disabledForegroundColor: const Color(
-                                        0xFF94A3B8,
-                                      ),
+                                      disabledBackgroundColor: disabledBg,
+                                      disabledForegroundColor: disabledFg,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
                                       ),
@@ -820,8 +834,8 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                   handle(),
                   subHeader('Help'),
                   divider,
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(20, 16, 20, 22),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -830,52 +844,52 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF111214),
+                            color: ink,
                           ),
                         ),
-                        SizedBox(height: 6),
+                        const SizedBox(height: 6),
                         Text(
                           'Tap any template or size on Home to start designing. Double-tap any text layer to edit it inline, or long-press multiple elements to group them.',
                           style: TextStyle(
                             fontSize: 14,
                             height: 1.45,
-                            color: Color(0xFF475569),
+                            color: muted,
                           ),
                         ),
-                        SizedBox(height: 16),
+                        const SizedBox(height: 16),
                         Text(
                           'Recovering deleted work',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF111214),
+                            color: ink,
                           ),
                         ),
-                        SizedBox(height: 6),
+                        const SizedBox(height: 6),
                         Text(
                           'Deleted designs move to More → Trash instead of disappearing right away. Open a card menu to restore it back to Library.',
                           style: TextStyle(
                             fontSize: 14,
                             height: 1.45,
-                            color: Color(0xFF475569),
+                            color: muted,
                           ),
                         ),
-                        SizedBox(height: 16),
+                        const SizedBox(height: 16),
                         Text(
                           'Feedback & bugs',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF111214),
+                            color: ink,
                           ),
                         ),
-                        SizedBox(height: 6),
+                        const SizedBox(height: 6),
                         Text(
                           'Open an issue or feature request anytime at github.com/st4nz/SajiloDesign/issues.',
                           style: TextStyle(
                             fontSize: 14,
                             height: 1.45,
-                            color: Color(0xFF475569),
+                            color: muted,
                           ),
                         ),
                       ],
@@ -929,16 +943,16 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                       children: [
                         _InlineDraftTitle(
                           title: _draft.title,
-                          textStyle: const TextStyle(
+                          textStyle: TextStyle(
                             fontSize: 21,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.3,
-                            color: Color(0xFF111214),
+                            color: ink,
                           ),
                           iconSize: 19,
-                          iconColor: const Color(0xFF111214),
-                          cursorColor: const Color(0xFF111827),
-                          selectionColor: const Color(0x26111827),
+                          iconColor: ink,
+                          cursorColor: ink,
+                          selectionColor: ink.withValues(alpha: 0.16),
                           onCommit: (next) {
                             _commitDraftTitle(next);
                             setSheetState(() {});
@@ -948,22 +962,22 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.only(top: 1.5),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 1.5),
                               child: Icon(
                                 TablerIcons.folder,
                                 size: 15,
-                                color: Color(0xFF64748B),
+                                color: muted,
                               ),
                             ),
                             const SizedBox(width: 7),
                             Expanded(
                               child: Text(
                                 'Your drafts • ${_draft.width}px × ${_draft.height}px',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13.5,
                                   height: 1.35,
-                                  color: Color(0xFF64748B),
+                                  color: muted,
                                 ),
                               ),
                             ),
@@ -1195,13 +1209,15 @@ class _MoreMenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = scheme.onSurface;
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: const Color(0xFF111214)),
+            Icon(icon, size: 22, color: ink),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
@@ -1209,7 +1225,7 @@ class _MoreMenuRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: fontWeight,
-                  color: const Color(0xFF111214),
+                  color: ink,
                 ),
               ),
             ),
@@ -1217,18 +1233,18 @@ class _MoreMenuRow extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 trailingText!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF64748B),
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ],
             if (showChevron)
-              const Icon(
+              Icon(
                 TablerIcons.chevronRight,
                 size: 18,
-                color: Color(0xFF111214),
+                color: ink,
               ),
           ],
         ),
@@ -1255,13 +1271,15 @@ class _ModeOptionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = scheme.onSurface;
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: const Color(0xFF111214)),
+            Icon(icon, size: 22, color: ink),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -1272,25 +1290,25 @@ class _ModeOptionRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15.5,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                      color: const Color(0xFF111214),
+                      color: ink,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
-                      color: Color(0xFF64748B),
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
             ),
             if (selected)
-              const Icon(
+              Icon(
                 TablerIcons.check,
                 size: 20,
-                color: Color(0xFF111214),
+                color: ink,
               ),
           ],
         ),
@@ -1315,27 +1333,29 @@ class _MoreSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = scheme.onSurface;
     return InkWell(
       onTap: () => onChanged(!value),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: const Color(0xFF111214)),
+            Icon(icon, size: 22, color: ink),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF111214),
+                  color: ink,
                 ),
               ),
             ),
             Switch.adaptive(
               value: value,
-              activeTrackColor: const Color(0xFF111214),
+              activeTrackColor: scheme.primary,
               onChanged: onChanged,
             ),
           ],

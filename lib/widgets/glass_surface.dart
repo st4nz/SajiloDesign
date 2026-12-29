@@ -10,8 +10,8 @@ const appGlassSettings = LiquidGlassSettings(
   ambientStrength: 0.25,
 );
 
-/// Soft atmospheric light backdrop behind [GlassScaffold] screens so floating
-/// glass chrome refracts subtle crimson/slate light instead of flat white.
+/// Soft atmospheric backdrop behind [GlassScaffold] screens so floating
+/// glass chrome refracts subtle crimson/slate light instead of flat solid fill.
 class GlassBackdrop extends StatelessWidget {
   const GlassBackdrop({super.key, this.child});
 
@@ -19,18 +19,26 @@ class GlassBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFFDF2F2),
-            Color(0xFFF4F5F8),
-            Color(0xFFEFF1F7),
-            Color(0xFFF8F2F3),
-          ],
-          stops: [0.0, 0.35, 0.72, 1.0],
+          colors: isDark
+              ? const [
+                  Color(0xFF1A1214),
+                  Color(0xFF141518),
+                  Color(0xFF101114),
+                  Color(0xFF181214),
+                ]
+              : const [
+                  Color(0xFFFDF2F2),
+                  Color(0xFFF4F5F8),
+                  Color(0xFFEFF1F7),
+                  Color(0xFFF8F2F3),
+                ],
+          stops: const [0.0, 0.35, 0.72, 1.0],
         ),
       ),
       child: child ?? const SizedBox.expand(),

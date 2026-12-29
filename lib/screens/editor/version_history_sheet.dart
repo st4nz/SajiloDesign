@@ -20,20 +20,22 @@ Future<void> showVersionHistorySheet(
   final newestFirst = versions.reversed.toList();
   await showCanvasModalPopup<void>(
     context: context,
-    builder: (context) => Column(
+    builder: (context) {
+      final scheme = Theme.of(context).colorScheme;
+      return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 12, 10),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Version history',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.2,
-                    color: Color(0xFF111214),
+                    color: scheme.onSurface,
                   ),
                 ),
               ),
@@ -48,7 +50,7 @@ Future<void> showVersionHistorySheet(
             ],
           ),
         ),
-        const Divider(height: 1, thickness: 1, color: Color(0xFFECEEF2)),
+        Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
         Expanded(
           child: newestFirst.isEmpty
               ? const EmptyStateView(
@@ -73,7 +75,8 @@ Future<void> showVersionHistorySheet(
                 ),
         ),
       ],
-    ),
+    );
+    },
   );
 }
 
@@ -94,6 +97,16 @@ class _VersionTimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final railColor = scheme.outlineVariant;
+    final haloColor = isDark
+        ? const Color(0xFF4C1D1D)
+        : const Color(0xFFFEE2E2);
+    final badgeTextColor = isDark
+        ? const Color(0xFFFCA5A5)
+        : const Color(0xFFB91C1C);
     final relative = formatVersionRelativeTime(version.savedAt, now: now);
     final exact = _formatExactTime(version.savedAt, now: now);
     final elCount = version.draft.elements.length;
@@ -111,11 +124,11 @@ class _VersionTimelineRow extends StatelessWidget {
                   height: 16,
                   child: isFirst
                       ? null
-                      : const Center(
+                      : Center(
                           child: SizedBox(
                             width: 1.5,
                             height: double.infinity,
-                            child: ColoredBox(color: Color(0xFFE2E8F0)),
+                            child: ColoredBox(color: railColor),
                           ),
                         ),
                 ),
@@ -123,16 +136,16 @@ class _VersionTimelineRow extends StatelessWidget {
                     ? Container(
                         width: 14,
                         height: 14,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFFEE2E2),
+                        decoration: BoxDecoration(
+                          color: haloColor,
                           shape: BoxShape.circle,
                         ),
                         child: Center(
                           child: Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFD62828),
+                            decoration: BoxDecoration(
+                              color: scheme.primary,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -142,10 +155,10 @@ class _VersionTimelineRow extends StatelessWidget {
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: scheme.surfaceContainer,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: const Color(0xFF94A3B8),
+                            color: scheme.onSurfaceVariant,
                             width: 2,
                           ),
                         ),
@@ -153,11 +166,11 @@ class _VersionTimelineRow extends StatelessWidget {
                 Expanded(
                   child: isLast
                       ? const SizedBox.shrink()
-                      : const Center(
+                      : Center(
                           child: SizedBox(
                             width: 1.5,
                             height: double.infinity,
-                            child: ColoredBox(color: Color(0xFFE2E8F0)),
+                            child: ColoredBox(color: railColor),
                           ),
                         ),
                 ),
@@ -188,15 +201,15 @@ class _VersionTimelineRow extends StatelessWidget {
                                 fontWeight: isFirst
                                     ? FontWeight.w600
                                     : FontWeight.w500,
-                                color: const Color(0xFF111214),
+                                color: scheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               '$exact • $elLabel • ${version.draft.sizeLabel}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12.5,
-                                color: Color(0xFF64748B),
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -210,24 +223,24 @@ class _VersionTimelineRow extends StatelessWidget {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFEE2E2),
+                                color: haloColor,
                                 borderRadius: BorderRadius.circular(999),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Latest',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFFB91C1C),
+                                  color: badgeTextColor,
                                 ),
                               ),
                             )
-                          : const Text(
+                          : Text(
                               'Restore',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF475569),
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
                     ],

@@ -37,7 +37,7 @@ class CameraRollSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       showDragHandle: false,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -384,8 +384,9 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
     final ink = theme.colorScheme.onSurface;
     final showWebGalleryTile = !_supportsNativeGallery || _permissionDenied;
 
+    final scheme = theme.colorScheme;
     return Material(
-      color: Colors.white,
+      color: scheme.surfaceContainer,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -396,7 +397,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
             width: 38,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFD1D5DB),
+              color: scheme.outlineVariant,
               borderRadius: BorderRadius.circular(999),
             ),
           ),
@@ -439,9 +440,9 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                 height: 50,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: scheme.surfaceContainer,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFD1D5DB), width: 1),
+                  border: Border.all(color: scheme.outlineVariant, width: 1),
                 ),
                 child: Row(
                   children: [
@@ -477,7 +478,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
+                  color: scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(

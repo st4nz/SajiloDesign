@@ -51,11 +51,17 @@ class EmptyStateView extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
-                          colors: [
-                            Colors.white.withValues(alpha: 0.78),
-                            Colors.white.withValues(alpha: 0.25),
-                            Colors.white.withValues(alpha: 0.0),
-                          ],
+                          colors: theme.brightness == Brightness.dark
+                              ? [
+                                  Colors.white.withValues(alpha: 0.09),
+                                  Colors.white.withValues(alpha: 0.03),
+                                  Colors.white.withValues(alpha: 0.0),
+                                ]
+                              : [
+                                  Colors.white.withValues(alpha: 0.78),
+                                  Colors.white.withValues(alpha: 0.25),
+                                  Colors.white.withValues(alpha: 0.0),
+                                ],
                           stops: const [0.0, 0.55, 1.0],
                         ),
                       ),

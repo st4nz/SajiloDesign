@@ -38,7 +38,7 @@ class CategoryTile extends StatelessWidget {
                 border: Border.all(
                   color: selected
                       ? theme.colorScheme.primary
-                      : Colors.black.withValues(alpha: .06),
+                      : theme.colorScheme.outlineVariant,
                   width: selected ? 2.2 : 1,
                 ),
                 boxShadow: [

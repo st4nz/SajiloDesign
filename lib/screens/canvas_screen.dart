@@ -1071,7 +1071,9 @@ class _CanvasScreenState extends State<CanvasScreen>
           child: child!,
         ),
         child: Scaffold(
-          backgroundColor: const Color(0xFFECEEF2),
+          backgroundColor: theme.brightness == Brightness.dark
+              ? const Color(0xFF111216)
+              : const Color(0xFFECEEF2),
           resizeToAvoidBottomInset: false,
         body: Column(
           children: [
@@ -2361,10 +2363,10 @@ class _CanvasScreenState extends State<CanvasScreen>
                             padding: const EdgeInsets.only(bottom: 18, top: 8),
                             child: Center(
                               child: Material(
-                                color: Colors.white,
+                                color: theme.colorScheme.surfaceContainer,
                                 elevation: 4,
                                 shadowColor: Colors.black.withValues(
-                                  alpha: 0.14,
+                                  alpha: 0.2,
                                 ),
                                 borderRadius: BorderRadius.circular(999),
                                 child: Padding(
@@ -2375,40 +2377,44 @@ class _CanvasScreenState extends State<CanvasScreen>
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         TablerIcons.eye,
                                         size: 17,
-                                        color: Color(0xFF475569),
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
                                       ),
                                       const SizedBox(width: 6),
-                                      const Text(
+                                      Text(
                                         'Viewing',
                                         style: TextStyle(
                                           fontFamily: 'Poppins',
                                           fontSize: 13,
                                           fontWeight: FontWeight.w500,
-                                          color: Color(0xFF475569),
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
                                         ),
                                       ),
                                       const SizedBox(width: 10),
-                                      const SizedBox(
+                                      SizedBox(
                                         width: 1,
                                         height: 16,
                                         child: ColoredBox(
-                                          color: Color(0xFFE2E8F0),
+                                          color:
+                                              theme.colorScheme.outlineVariant,
                                         ),
                                       ),
                                       const SizedBox(width: 10),
                                       GestureDetector(
                                         onTap: () => _setViewingMode(false),
                                         behavior: HitTestBehavior.opaque,
-                                        child: const Text(
+                                        child: Text(
                                           'Edit',
                                           style: TextStyle(
                                             fontFamily: 'Poppins',
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF111214),
+                                            color: theme.colorScheme.onSurface,
                                           ),
                                         ),
                                       ),

@@ -22,36 +22,51 @@ import 'services/canvas_exporter.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
 import 'services/template_favorites_store.dart';
+import 'services/theme_store.dart';
 import 'services/trash_store.dart';
 import 'widgets/camera_roll_sheet.dart';
 import 'widgets/glass_surface.dart';
 import 'widgets/template_preview.dart';
 import 'widgets/update_prompt.dart';
 
-ThemeData _buildTheme() {
+ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
+  final isDark = brightness == Brightness.dark;
   const red = Color(0xFFD62828);
   const brightRed = Color(0xFFEF4444);
-  const surface = Color(0xFFFFFFFF);
-  const softSurface = Color(0xFFF3F4F6);
-  const ink = Color(0xFF111214);
-  const mutedInk = Color(0xFF6B7280);
-  const hairline = Color(0xFFECEEF1);
+  final surface = isDark ? const Color(0xFF141518) : const Color(0xFFFFFFFF);
+  final sheetSurface = isDark
+      ? const Color(0xFF1C1D22)
+      : const Color(0xFFFFFFFF);
+  final softSurface = isDark
+      ? const Color(0xFF23252C)
+      : const Color(0xFFF3F4F6);
+  final ink = isDark ? const Color(0xFFF3F4F6) : const Color(0xFF111214);
+  final mutedInk = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+  final hairline = isDark ? const Color(0xFF2B2E36) : const Color(0xFFECEEF1);
 
-  final scheme = ColorScheme.fromSeed(seedColor: red).copyWith(
-    primary: red,
+  final scheme = ColorScheme.fromSeed(
+    seedColor: red,
+    brightness: brightness,
+  ).copyWith(
+    primary: isDark ? brightRed : red,
     onPrimary: Colors.white,
     secondary: brightRed,
     onSecondary: Colors.white,
-    tertiary: const Color(0xFF8F1D1D),
+    tertiary: isDark ? const Color(0xFFFFB4B4) : const Color(0xFF8F1D1D),
     surface: surface,
     onSurface: ink,
     onSurfaceVariant: mutedInk,
+    surfaceContainer: sheetSurface,
+    surfaceContainerHigh: isDark ? const Color(0xFF262830) : softSurface,
     surfaceContainerHighest: softSurface,
     outlineVariant: hairline,
   );
-  final baseText = ThemeData.light().textTheme;
+  final baseText = (isDark
+          ? ThemeData.dark().textTheme
+          : ThemeData.light().textTheme);
   return ThemeData(
     useMaterial3: true,
+    brightness: brightness,
     fontFamily: 'Poppins',
     // Anything Poppins lacks (Devanagari, emoji) falls back to a bundled
     // Noto face instead of the engine's missing-glyph boxes.
@@ -222,10 +237,12 @@ ThemeData _buildTheme() {
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: Colors.white,
+      backgroundColor: sheetSurface,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      dragHandleColor: const Color(0xFFD5D8DE),
+      dragHandleColor: isDark
+          ? const Color(0xFF454954)
+          : const Color(0xFFD5D8DE),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -245,6 +262,7 @@ void main() async {
   await Future.wait([
     FontStore.loadAll(),
     BrandKitStore.load(),
+    ThemeStore.load(),
     LiquidGlassWidgets.initialize(),
   ]);
   runApp(const DesignMakerApp());
@@ -255,18 +273,24 @@ class DesignMakerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LiquidGlassWidgets.wrap(
-      adaptiveQuality: true,
-      respectSystemAccessibility: true,
-      brightnessResolver: Theme.maybeBrightnessOf,
-      theme: const GlassThemeData.minimal(),
-      child: MaterialApp(
-        title: 'SajiloDesign',
-        debugShowCheckedModeBanner: false,
-        theme: _buildTheme(),
-        themeMode: ThemeMode.light,
-        home: const SplashGate(child: AppShell()),
-      ),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeStore.mode,
+      builder: (context, themeMode, _) {
+        return LiquidGlassWidgets.wrap(
+          adaptiveQuality: true,
+          respectSystemAccessibility: true,
+          brightnessResolver: Theme.maybeBrightnessOf,
+          theme: const GlassThemeData.minimal(),
+          child: MaterialApp(
+            title: 'SajiloDesign',
+            debugShowCheckedModeBanner: false,
+            theme: _buildTheme(brightness: Brightness.light),
+            darkTheme: _buildTheme(brightness: Brightness.dark),
+            themeMode: themeMode,
+            home: const SplashGate(child: AppShell()),
+          ),
+        );
+      },
     );
   }
 }
@@ -920,36 +944,37 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
     });
   }
 
-  Widget _buildFieldLabel(String text) => Padding(
+  Widget _buildFieldLabel(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF6B7280),
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
         letterSpacing: 0.2,
       ),
     ),
   );
 
-  InputDecoration _inputDecoration({String? hintText}) {
+  InputDecoration _inputDecoration(BuildContext context, {String? hintText}) {
+    final scheme = Theme.of(context).colorScheme;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+      borderSide: BorderSide(color: scheme.outlineVariant),
     );
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
+      hintStyle: TextStyle(color: scheme.onSurfaceVariant.withValues(alpha: 0.7)),
       filled: true,
-      fillColor: const Color(0xFFF9FAFB),
+      fillColor: scheme.surfaceContainerHighest,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: border,
       enabledBorder: border,
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF111214), width: 1.2),
+        borderSide: BorderSide(color: scheme.onSurface, width: 1.2),
       ),
     );
   }
@@ -957,6 +982,7 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final rawW = _parsePx(_wCtrl.text, _lastWPx).round();
     final rawH = _parsePx(_hCtrl.text, _lastHPx).round();
     final clampedW = rawW.clamp(CanvasUnit.minPx, CanvasUnit.maxPx);
@@ -969,12 +995,12 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
         : '$clampedW × $clampedH px · ${CanvasUnit.dpi.round()} DPI';
 
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: scheme.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
-        side: const BorderSide(color: Color(0xFFECEEF1)),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
@@ -984,35 +1010,38 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Custom canvas size',
                 style: TextStyle(
                   fontSize: 21,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF111214),
+                  color: scheme.onSurface,
                   letterSpacing: -0.3,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Choose dimensions and unit for your design',
-                style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 24),
-              _buildFieldLabel('Title'),
+              _buildFieldLabel(context, 'Title'),
               TextField(
                 key: const Key('custom_size_title'),
                 controller: _titleCtrl,
-                style: const TextStyle(color: Color(0xFF111214), fontSize: 15),
-                cursorColor: const Color(0xFF111214),
-                decoration: _inputDecoration(hintText: Draft.untitledTitle),
+                style: TextStyle(color: scheme.onSurface, fontSize: 15),
+                cursorColor: scheme.onSurface,
+                decoration: _inputDecoration(
+                  context,
+                  hintText: Draft.untitledTitle,
+                ),
               ),
               const SizedBox(height: 22),
-              _buildFieldLabel('Unit'),
+              _buildFieldLabel(context, 'Unit'),
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
+                  color: scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
@@ -1027,7 +1056,7 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
                               color: _unit == unit
-                                  ? Colors.white
+                                  ? scheme.surface
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(10),
                               boxShadow: _unit == unit
@@ -1051,8 +1080,8 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                                 color: _unit == unit
-                                    ? const Color(0xFF111214)
-                                    : const Color(0xFF6B7280),
+                                    ? scheme.onSurface
+                                    : scheme.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -1069,7 +1098,7 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildFieldLabel('Width (${_unit.label})'),
+                        _buildFieldLabel(context, 'Width (${_unit.label})'),
                         TextField(
                           key: const Key('custom_size_width'),
                           controller: _wCtrl,
@@ -1077,13 +1106,13 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          style: const TextStyle(
-                            color: Color(0xFF111214),
+                          style: TextStyle(
+                            color: scheme.onSurface,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
-                          cursorColor: const Color(0xFF111214),
-                          decoration: _inputDecoration(),
+                          cursorColor: scheme.onSurface,
+                          decoration: _inputDecoration(context),
                           onChanged: (_) => setState(() {
                             _lastWPx = _parsePx(_wCtrl.text, _lastWPx);
                           }),
@@ -1096,7 +1125,7 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildFieldLabel('Height (${_unit.label})'),
+                        _buildFieldLabel(context, 'Height (${_unit.label})'),
                         TextField(
                           key: const Key('custom_size_height'),
                           controller: _hCtrl,
@@ -1104,13 +1133,13 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          style: const TextStyle(
-                            color: Color(0xFF111214),
+                          style: TextStyle(
+                            color: scheme.onSurface,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
-                          cursorColor: const Color(0xFF111214),
-                          decoration: _inputDecoration(),
+                          cursorColor: scheme.onSurface,
+                          decoration: _inputDecoration(context),
                           onChanged: (_) => setState(() {
                             _lastHPx = _parsePx(_hCtrl.text, _lastHPx);
                           }),
@@ -1128,13 +1157,13 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                 ),
                 decoration: BoxDecoration(
                   color: wasClamped
-                      ? theme.colorScheme.error.withValues(alpha: 0.06)
-                      : const Color(0xFFF9FAFB),
+                      ? scheme.error.withValues(alpha: 0.08)
+                      : scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: wasClamped
-                        ? theme.colorScheme.error.withValues(alpha: 0.35)
-                        : const Color(0xFFECEEF1),
+                        ? scheme.error.withValues(alpha: 0.35)
+                        : scheme.outlineVariant,
                   ),
                 ),
                 child: Row(
@@ -1143,8 +1172,8 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                       TablerIcons.ruler,
                       size: 14,
                       color: wasClamped
-                          ? theme.colorScheme.error
-                          : const Color(0xFF6B7280),
+                          ? scheme.error
+                          : scheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -1153,9 +1182,7 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
-                          color: wasClamped
-                              ? theme.colorScheme.error
-                              : const Color(0xFF4B5563),
+                          color: wasClamped ? scheme.error : scheme.onSurface,
                         ),
                       ),
                     ),
@@ -1171,8 +1198,8 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
                         style: TextButton.styleFrom(
-                          backgroundColor: const Color(0xFFF3F4F6),
-                          foregroundColor: const Color(0xFF111214),
+                          backgroundColor: scheme.surfaceContainerHighest,
+                          foregroundColor: scheme.onSurface,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),

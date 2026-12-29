@@ -394,7 +394,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
       child: ClipRect(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.96 * barAlpha),
+            color: theme.colorScheme.surface.withValues(alpha: 0.96 * barAlpha),
             border: Border(
               bottom: BorderSide(
                 color: theme.colorScheme.outlineVariant.withValues(
@@ -431,22 +431,23 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                         key: const ValueKey('templates_search_bar'),
                         padding: const EdgeInsets.fromLTRB(18, 2, 10, 2),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: searchAlpha),
+                          color: theme.colorScheme.surfaceContainer
+                              .withValues(alpha: searchAlpha),
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(
                             color: (searchFocused
-                                    ? const Color(0x47111827)
-                                    : const Color(0x14111827))
+                                    ? theme.colorScheme.onSurface
+                                    : theme.colorScheme.outlineVariant)
                                 .withValues(
                                   alpha:
-                                      (searchFocused ? 0.28 : 0.08) *
+                                      (searchFocused ? 0.28 : 1.0) *
                                       searchAlpha,
                                 ),
                             width: searchFocused ? 1.25 : 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF111827).withValues(
+                              color: Colors.black.withValues(
                                 alpha:
                                     (searchFocused ? 0.09 : 0.06) * searchAlpha,
                               ),
@@ -454,7 +455,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                               offset: const Offset(0, 8),
                             ),
                             BoxShadow(
-                              color: const Color(0xFF111827).withValues(
+                              color: Colors.black.withValues(
                                 alpha: 0.03 * searchAlpha,
                               ),
                               blurRadius: 6,
@@ -468,8 +469,8 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                               TablerIcons.search,
                               size: 20,
                               color: (searchFocused
-                                      ? const Color(0xFF111827)
-                                      : const Color(0xFF6B7280))
+                                      ? theme.colorScheme.onSurface
+                                      : theme.colorScheme.onSurfaceVariant)
                                   .withValues(alpha: searchAlpha),
                             ),
                             const SizedBox(width: 12),
@@ -486,9 +487,12 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               fontSize: 15,
-                                              color: const Color(
-                                                0xFF6B7280,
-                                              ).withValues(alpha: searchAlpha),
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant
+                                                  .withValues(
+                                                    alpha: searchAlpha,
+                                                  ),
                                             ),
                                       ),
                                     ),
@@ -503,9 +507,8 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                                         FocusScope.of(context).unfocus(),
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       fontSize: 15,
-                                      color: const Color(
-                                        0xFF111827,
-                                      ).withValues(alpha: searchAlpha),
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: searchAlpha),
                                     ),
                                     decoration: const InputDecoration(
                                       filled: false,
@@ -530,17 +533,17 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                                   height: 30,
                                   margin: const EdgeInsets.only(left: 6),
                                   decoration: BoxDecoration(
-                                    color: const Color(
-                                      0xFFF3F4F6,
-                                    ).withValues(alpha: searchAlpha),
+                                    color: theme
+                                        .colorScheme
+                                        .surfaceContainerHighest
+                                        .withValues(alpha: searchAlpha),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
                                     TablerIcons.x,
                                     size: 15,
-                                    color: const Color(
-                                      0xFF111827,
-                                    ).withValues(alpha: searchAlpha),
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: searchAlpha),
                                   ),
                                 ),
                               )

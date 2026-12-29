@@ -12,6 +12,7 @@ import '../models/draft.dart';
 import '../services/brand_kit_store.dart';
 import '../services/font_store.dart';
 import '../services/template_suggestions.dart';
+import '../services/theme_store.dart';
 import '../widgets/draft_options_sheet.dart';
 import '../widgets/element_image.dart';
 import '../widgets/empty_state_view.dart';
@@ -103,6 +104,88 @@ class _MoreScreenState extends State<MoreScreen> {
     }
   }
 
+  void _showAppearanceSheet() {
+    GlassModalSheet.show<void>(
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetCtx) {
+        final theme = Theme.of(sheetCtx);
+        final ink = theme.colorScheme.onSurface;
+        final current = ThemeStore.mode.value;
+        const options = [
+          (ThemeMode.light, TablerIcons.sun, 'Light'),
+          (ThemeMode.dark, TablerIcons.moon, 'Dark'),
+          (ThemeMode.system, TablerIcons.deviceMobile, 'System'),
+        ];
+        return Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text('Appearance', style: theme.textTheme.titleLarge),
+                  ),
+                  for (var i = 0; i < options.length; i++) ...[
+                    if (i > 0)
+                      Divider(
+                        height: 1,
+                        thickness: 0.7,
+                        color: theme.colorScheme.outlineVariant,
+                      ),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        ThemeStore.setMode(options[i].$1);
+                        Navigator.of(sheetCtx).pop();
+                        if (mounted) setState(() {});
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                          horizontal: 2,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(options[i].$2, size: 21, color: ink),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                options[i].$3,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: ink,
+                                  fontWeight: current == options[i].$1
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            if (current == options[i].$1)
+                              Icon(
+                                TablerIcons.check,
+                                size: 20,
+                                color: theme.colorScheme.primary,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _showAboutSheet() {
     var checking = false;
     var upToDate = false;
@@ -181,7 +264,7 @@ class _MoreScreenState extends State<MoreScreen> {
                     const SizedBox(height: 20),
                     Divider(
                       height: 1,
-                      color: Colors.black.withValues(alpha: .08),
+                      color: theme.colorScheme.outlineVariant,
                     ),
                     const SizedBox(height: 4),
                     InkWell(
@@ -329,6 +412,20 @@ class _MoreScreenState extends State<MoreScreen> {
                       onDeleteForever: widget.onDeleteForever,
                       onEmptyTrash: widget.onEmptyTrash,
                     ),
+                  ),
+                ),
+                const SizedBox(height: 30),
+
+                const _SectionLabel('Preferences'),
+                ValueListenableBuilder<ThemeMode>(
+                  valueListenable: ThemeStore.mode,
+                  builder: (context, mode, _) => _MenuRow(
+                    icon: mode == ThemeMode.dark
+                        ? TablerIcons.moon
+                        : TablerIcons.sun,
+                    label: 'Appearance',
+                    trailingText: ThemeStore.labelFor(mode),
+                    onTap: _showAppearanceSheet,
                   ),
                 ),
                 const SizedBox(height: 30),

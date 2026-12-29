@@ -37,7 +37,9 @@ class _MoreHeaderDelegate extends SliverPersistentHeaderDelegate {
 
             return DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.96 * barAlpha),
+                color: theme.colorScheme.surface.withValues(
+                  alpha: 0.96 * barAlpha,
+                ),
                 border: Border(
                   bottom: BorderSide(
                     color: theme.colorScheme.outlineVariant.withValues(
@@ -158,7 +160,7 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
       child: ClipRect(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.96 * barAlpha),
+            color: theme.colorScheme.surface.withValues(alpha: 0.96 * barAlpha),
             border: Border(
               bottom: BorderSide(
                 color: theme.colorScheme.outlineVariant.withValues(
@@ -197,12 +199,12 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: searchAlpha),
+                            color: theme.colorScheme.surfaceContainerHighest
+                                .withValues(alpha: searchAlpha),
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
-                              color: Colors.black.withValues(
-                                alpha: 0.06 * searchAlpha,
-                              ),
+                              color: theme.colorScheme.outlineVariant
+                                  .withValues(alpha: searchAlpha),
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -420,12 +422,13 @@ class _RowDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(left: 40),
       child: Divider(
         height: 1,
         thickness: 0.7,
-        color: Colors.black.withValues(alpha: .08),
+        color: theme.colorScheme.outlineVariant,
       ),
     );
   }
@@ -452,8 +455,8 @@ class _MenuRow extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        highlightColor: Colors.black.withValues(alpha: .035),
-        splashColor: Colors.black.withValues(alpha: .05),
+        highlightColor: ink.withValues(alpha: .045),
+        splashColor: ink.withValues(alpha: .06),
         borderRadius: BorderRadius.circular(10),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 2),

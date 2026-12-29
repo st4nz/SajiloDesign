@@ -18,32 +18,33 @@ class RecentSearchesStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (queries.isEmpty) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           children: [
-            const Text(
+            Text(
               'Recent',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF6B7280),
+                color: scheme.onSurfaceVariant,
               ),
             ),
             const Spacer(),
             GestureDetector(
               onTap: onClear,
               behavior: HitTestBehavior.opaque,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: Text(
                   'Clear',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF6B7280),
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -66,24 +67,24 @@ class RecentSearchesStrip extends StatelessWidget {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3F4F6),
+                      color: scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           TablerIcons.clock,
                           size: 13,
-                          color: Color(0xFF6B7280),
+                          color: scheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           queries[i],
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF111827),
+                            color: scheme.onSurface,
                           ),
                         ),
                       ],

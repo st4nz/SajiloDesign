@@ -49,9 +49,10 @@ class _RenameDraftDialogState extends State<_RenameDraftDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final canSave = _ctrl.text.trim().isNotEmpty;
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: scheme.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -63,10 +64,10 @@ class _RenameDraftDialogState extends State<_RenameDraftDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Rename design',
                 style: TextStyle(
-                  color: Color(0xFF111827),
+                  color: scheme.onSurface,
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
@@ -79,15 +80,15 @@ class _RenameDraftDialogState extends State<_RenameDraftDialog> {
                 textInputAction: TextInputAction.done,
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _submit(),
-                style: const TextStyle(
-                  color: Color(0xFF111827),
+                style: TextStyle(
+                  color: scheme.onSurface,
                   fontSize: 15.5,
                   fontWeight: FontWeight.w500,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Document name',
                   filled: true,
-                  fillColor: const Color(0xFFF3F4F6),
+                  fillColor: scheme.surfaceContainerHighest,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 14,
@@ -98,8 +99,8 @@ class _RenameDraftDialogState extends State<_RenameDraftDialog> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF111827),
+                    borderSide: BorderSide(
+                      color: scheme.onSurface,
                       width: 1.4,
                     ),
                   ),
@@ -112,7 +113,7 @@ class _RenameDraftDialogState extends State<_RenameDraftDialog> {
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF6B7280),
+                      foregroundColor: scheme.onSurfaceVariant,
                     ),
                     child: const Text('Cancel'),
                   ),
@@ -120,8 +121,8 @@ class _RenameDraftDialogState extends State<_RenameDraftDialog> {
                   FilledButton(
                     onPressed: canSave ? _submit : null,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF111827),
-                      foregroundColor: Colors.white,
+                      backgroundColor: scheme.onSurface,
+                      foregroundColor: scheme.surface,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -247,10 +248,10 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
                       width: 48,
                       height: 58,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: theme.colorScheme.surface,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: Colors.black.withValues(alpha: .08),
+                          color: theme.colorScheme.outlineVariant,
                         ),
                       ),
                       child: DraftPreview(
@@ -267,12 +268,13 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
                           if (_editing)
                             Theme(
                               data: theme.copyWith(
-                                textSelectionTheme:
-                                    const TextSelectionThemeData(
-                                      selectionColor: Color(0x26111827),
-                                      cursorColor: Color(0xFF111827),
-                                      selectionHandleColor: Color(0xFF111827),
-                                    ),
+                                textSelectionTheme: TextSelectionThemeData(
+                                  selectionColor: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.16),
+                                  cursorColor: theme.colorScheme.onSurface,
+                                  selectionHandleColor:
+                                      theme.colorScheme.onSurface,
+                                ),
                               ),
                               child: Material(
                                 type: MaterialType.transparency,
@@ -280,7 +282,7 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
                                   controller: _ctrl,
                                   focusNode: _focus,
                                   autofocus: true,
-                                  cursorColor: const Color(0xFF111827),
+                                  cursorColor: theme.colorScheme.onSurface,
                                   textInputAction: TextInputAction.done,
                                   onSubmitted: (_) => _commitRename(),
                                   onTapOutside: (_) => _commitRename(),
