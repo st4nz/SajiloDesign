@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../models/editor_element.dart';
+import 'templates/festival_templates.dart';
 import 'templates/marriage_templates.dart';
 import 'templates/resume_templates.dart';
 import 'templates/news_templates.dart';
@@ -306,6 +307,7 @@ IconData categoryIcon(String category) => switch (category) {
   'Marriage Invitation' => TablerIcons.heart,
   'Birthdays' => TablerIcons.cake,
   'Resume' => TablerIcons.fileCv,
+  'Festivals' => TablerIcons.sparkles,
   _ => TablerIcons.square,
 };
 
@@ -315,6 +317,7 @@ Color categoryTint(String category) => switch (category) {
   'Marriage Invitation' => const Color(0xFFBE185D),
   'Birthdays' => const Color(0xFFEA580C),
   'Resume' => const Color(0xFF0F766E),
+  'Festivals' => const Color(0xFFB91C1C),
   _ => const Color(0xFF4B5563),
 };
 
@@ -487,10 +490,12 @@ const templateCategories = <String>[
   'Marriage Invitation',
   'Birthdays',
   'Resume',
+  'Festivals',
 ];
 
 /// Starter templates (populated from exact user-provided layouts).
 final templates = <TemplateItem>[
+  ...festivalTemplates,
   ...newsTemplates,
   ...marriageTemplates,
   ...resumeTemplates,
