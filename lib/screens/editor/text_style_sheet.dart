@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/color_picker_sheet.dart';
@@ -389,7 +389,7 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                           ),
                         ),
                         child: color == null
-                            ? const Icon(LucideIcons.ban, size: 16)
+                            ? const Icon(TablerIcons.ban, size: 16)
                             : null,
                       ),
                     ),
@@ -410,7 +410,7 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        LucideIcons.plus,
+                        TablerIcons.plus,
                         size: 16,
                         color: Colors.white,
                       ),

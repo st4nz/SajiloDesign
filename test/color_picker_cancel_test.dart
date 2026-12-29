@@ -10,7 +10,7 @@ import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/widgets/color_picker_sheet.dart';
 import 'package:design_maker/services/draft_store.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -135,7 +135,7 @@ void main() {
     );
 
     // A single undo should go straight back to the original color.
-    await tester.tap(find.byIcon(LucideIcons.undo2));
+    await tester.tap(find.byIcon(TablerIcons.arrowBackUp));
     await tester.pumpAndSettle();
     expect(
       (await DraftStore.load()).single.elements.single.color.toARGB32(),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/element_catalog.dart';
 import '../../data/mockups.dart';
@@ -219,7 +219,7 @@ class TextQuickTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
-              child: const Icon(LucideIcons.type, size: 26),
+              child: const Icon(TablerIcons.typography, size: 26),
             ),
             const SizedBox(height: 4),
             const Text(
@@ -303,7 +303,7 @@ class RecentElementTile extends StatelessWidget {
       case RecentElementKind.grid:
         final grid = findGridDefinition(entry.value);
         visual = grid == null
-            ? const Icon(LucideIcons.layoutGrid, size: 32)
+            ? const Icon(TablerIcons.layoutGrid, size: 32)
             : Padding(
                 padding: const EdgeInsets.all(8),
                 child: SizedBox.expand(
@@ -313,7 +313,7 @@ class RecentElementTile extends StatelessWidget {
       case RecentElementKind.emoji:
         visual = Text(entry.value, style: const TextStyle(fontSize: 34));
       case RecentElementKind.text:
-        visual = const Icon(LucideIcons.type, size: 32);
+        visual = const Icon(TablerIcons.typography, size: 32);
       case RecentElementKind.photo:
         final isContainAsset =
             entry.value.startsWith('asset:assets/npl_logos/') ||

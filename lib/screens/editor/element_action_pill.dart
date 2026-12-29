@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 /// Small floating pill shown on a selected canvas element with the basic
 /// actions (duplicate, delete, more), matching `_SelectionBar`.
@@ -41,21 +41,21 @@ class ElementActionPill extends StatelessWidget {
           children: [
             IconButton(
               onPressed: onDuplicate,
-              icon: const Icon(LucideIcons.copy),
+              icon: const Icon(TablerIcons.copy),
               color: const Color(0xFF111214),
               tooltip: 'Duplicate',
               iconSize: 19,
             ),
             IconButton(
               onPressed: onDelete,
-              icon: const Icon(LucideIcons.trash2),
+              icon: const Icon(TablerIcons.trash),
               color: const Color(0xFF111214),
               tooltip: 'Delete',
               iconSize: 19,
             ),
             IconButton(
               onPressed: onMore,
-              icon: const Icon(LucideIcons.ellipsis),
+              icon: const Icon(TablerIcons.dots),
               color: const Color(0xFF111214),
               tooltip: 'More actions',
               iconSize: 19,

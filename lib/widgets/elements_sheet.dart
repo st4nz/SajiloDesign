@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/element_catalog.dart';
 import '../data/flag_names.dart';
@@ -423,7 +423,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                   if (_view != _ElementsView.home)
                     IconButton(
                       icon: const Icon(
-                        LucideIcons.chevronLeft,
+                        TablerIcons.chevronLeft,
                         size: 22,
                       ),
                       tooltip: 'Back',
@@ -449,7 +449,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                           color: Color(0xFF9CA3AF),
                         ),
                         prefixIcon: const Icon(
-                          LucideIcons.search,
+                          TablerIcons.search,
                           size: 20,
                           color: Color(0xFF6B7280),
                         ),
@@ -458,7 +458,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                             : IconButton(
                                 tooltip: 'Clear',
                                 icon: const Icon(
-                                  LucideIcons.x,
+                                  TablerIcons.x,
                                   size: 18,
                                   color: Color(0xFF6B7280),
                                 ),
@@ -524,7 +524,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     viewKey: 'elements_npl_logos',
                     assets: _nplLogos,
                     labelFor: formatNplLogoLabel,
-                    emptyIcon: LucideIcons.trophy,
+                    emptyIcon: TablerIcons.trophy,
                     emptyIconColor: const Color(0xFFB45309),
                     emptyTitle: 'No NPL logos yet',
                     emptySubtitle:
@@ -537,7 +537,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     assets: _flags,
                     labelFor: flagDisplayName,
                     matchesQuery: _matchesFlag,
-                    emptyIcon: LucideIcons.flag,
+                    emptyIcon: TablerIcons.flag,
                     emptyIconColor: const Color(0xFF0F766E),
                     emptyTitle: 'No flags yet',
                     emptySubtitle:
@@ -549,7 +549,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     viewKey: 'elements_premier_league',
                     assets: _premierLeague,
                     labelFor: formatNplLogoLabel,
-                    emptyIcon: LucideIcons.shield,
+                    emptyIcon: TablerIcons.shield,
                     emptyIconColor: const Color(0xFF38003C),
                     emptyTitle: 'No Premier League logos yet',
                     emptySubtitle:
@@ -561,7 +561,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     viewKey: 'elements_laliga',
                     assets: _laliga,
                     labelFor: formatNplLogoLabel,
-                    emptyIcon: LucideIcons.shield,
+                    emptyIcon: TablerIcons.shield,
                     emptyIconColor: const Color(0xFFFF4B44),
                     emptyTitle: 'No LaLiga logos yet',
                     emptySubtitle:
@@ -611,7 +611,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
           children: [
             Expanded(
               child: ElementCategoryCard(
-                icon: LucideIcons.shapes,
+                icon: TablerIcons.category2,
                 label: 'Shapes',
                 accent: const Color(0xFF7C3AED),
                 imageAsset: 'assets/elements/shapes.jpg',
@@ -621,7 +621,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: ElementCategoryCard(
-                icon: LucideIcons.image,
+                icon: TablerIcons.photo,
                 label: 'Photos',
                 accent: const Color(0xFF0E7490),
                 imageAsset: 'assets/elements/photos.jpg',
@@ -631,7 +631,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: ElementCategoryCard(
-                icon: LucideIcons.layoutGrid,
+                icon: TablerIcons.layoutGrid,
                 label: 'Grids',
                 accent: const Color(0xFF4338CA),
                 imageAsset: 'assets/elements/grids.jpg',
@@ -641,7 +641,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: ElementCategoryCard(
-                icon: LucideIcons.smartphone,
+                icon: TablerIcons.deviceMobile,
                 label: 'Mockups',
                 accent: const Color(0xFF0F766E),
                 imageAsset: 'assets/mockups/iphone18_pro_max.png',
@@ -1134,7 +1134,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
         padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
         children: [
           const Icon(
-            LucideIcons.smartphone,
+            TablerIcons.deviceMobile,
             size: 36,
             color: Color(0xFF0F766E),
           ),
@@ -1311,7 +1311,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
           child: Row(
             children: [
               const Icon(
-                LucideIcons.search,
+                TablerIcons.search,
                 color: Color(0xFF0E7490),
                 size: 20,
               ),
@@ -1328,7 +1328,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 ),
               ),
               const Icon(
-                LucideIcons.chevronRight,
+                TablerIcons.chevronRight,
                 color: Color(0xFF0E7490),
                 size: 16,
               ),

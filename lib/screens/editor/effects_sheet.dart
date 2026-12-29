@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/canvas_popup.dart';
@@ -344,13 +344,13 @@ class _EffectsSheetState extends State<EffectsSheet> {
                             border: Border.all(color: Colors.black26),
                           ),
                           child: e.duotoneColor == null
-                              ? const Icon(LucideIcons.ban, size: 16)
+                              ? const Icon(TablerIcons.ban, size: 16)
                               : null,
                         ),
                       ),
                       if (e.duotoneColor != null)
                         IconButton(
-                          icon: const Icon(LucideIcons.x, size: 18),
+                          icon: const Icon(TablerIcons.x, size: 18),
                           tooltip: 'Clear duotone',
                           onPressed: () {
                             widget.onToggle(() => e.duotoneColor = null);
@@ -427,7 +427,7 @@ class _EffectsSheetState extends State<EffectsSheet> {
                           ),
                         ),
                         child: color == null
-                            ? const Icon(LucideIcons.ban, size: 15)
+                            ? const Icon(TablerIcons.ban, size: 15)
                             : null,
                       ),
                     ),
@@ -456,7 +456,7 @@ class _EffectsSheetState extends State<EffectsSheet> {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        LucideIcons.plus,
+                        TablerIcons.plus,
                         size: 16,
                         color: Colors.white,
                       ),
@@ -494,7 +494,7 @@ class _EffectsSheetState extends State<EffectsSheet> {
                   IconButton(
                     tooltip: 'Done',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(LucideIcons.check),
+                    icon: const Icon(TablerIcons.check),
                   ),
                 ],
               ),

@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 EditorElement _shape({double strokeWidth = 0}) => EditorElement(
   id: 's1',
@@ -210,7 +210,7 @@ void main() {
 
     final styleAction = find.byTooltip('Style');
     expect(styleAction, findsOneWidget);
-    expect(find.byIcon(LucideIcons.squareDashed), findsOneWidget);
+    expect(find.byIcon(TablerIcons.squareDashed), findsOneWidget);
     expect(find.byTooltip('Effects'), findsNothing);
 
     // Canvas geometry before any panel opens.

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../models/draft.dart';
 import '../services/template_suggestions.dart';
@@ -318,7 +318,7 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
                                     Tooltip(
                                       message: 'Rename',
                                       child: Icon(
-                                        LucideIcons.pencil,
+                                        TablerIcons.pencil,
                                         size: 15,
                                         color: theme
                                             .colorScheme
@@ -345,7 +345,7 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
               const GlassDivider(),
               if (widget.onDownload != null)
                 GlassListTile(
-                  leading: const Icon(LucideIcons.download),
+                  leading: const Icon(TablerIcons.download),
                   title: const Text('Download'),
                   onTap: () {
                     Navigator.of(widget.sheetContext).pop();
@@ -354,7 +354,7 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
                 ),
               if (widget.onDuplicate != null)
                 GlassListTile(
-                  leading: const Icon(LucideIcons.copy),
+                  leading: const Icon(TablerIcons.copy),
                   title: const Text('Make a copy'),
                   onTap: () {
                     Navigator.of(widget.sheetContext).pop();
@@ -365,7 +365,7 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
                 const GlassDivider(),
                 GlassListTile(
                   leading: Icon(
-                    LucideIcons.trash2,
+                    TablerIcons.trash,
                     color: theme.colorScheme.error,
                   ),
                   title: Text(
@@ -407,7 +407,7 @@ class DraftOptionsButton extends StatelessWidget {
             width: 28,
             height: 28,
             child: Icon(
-              LucideIcons.ellipsis,
+              TablerIcons.dots,
               size: 15,
               color: Colors.white,
             ),

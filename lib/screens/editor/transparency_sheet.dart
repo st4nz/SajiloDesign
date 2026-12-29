@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/canvas_popup.dart';
@@ -55,12 +55,12 @@ Future<void> showTransparencySheet(
                   max: 100,
                   divisions: 100,
                   leading: _StepButton(
-                    icon: LucideIcons.minus,
+                    icon: TablerIcons.minus,
                     tooltip: 'Less transparent',
                     onTap: pct <= 0 ? null : () => step(-1),
                   ),
                   trailing: _StepButton(
-                    icon: LucideIcons.plus,
+                    icon: TablerIcons.plus,
                     tooltip: 'More transparent',
                     onTap: pct >= 100 ? null : () => step(1),
                   ),

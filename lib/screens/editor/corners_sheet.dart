@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/canvas_popup.dart';
@@ -120,7 +120,7 @@ class _CornersSheetState extends State<CornersSheet> {
                   IconButton(
                     tooltip: 'Done',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(LucideIcons.check),
+                    icon: const Icon(TablerIcons.check),
                   ),
                 ],
               ),

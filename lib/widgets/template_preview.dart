@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
 import '../models/draft.dart';
@@ -296,7 +296,7 @@ class _PreviewLayer extends StatelessWidget {
                           ? const Alignment(0, -0.58)
                           : Alignment.center,
                       child: Icon(
-                        LucideIcons.image,
+                        TablerIcons.photo,
                         size: (e.width * scale * (isCircle ? 0.34 : 0.16))
                             .clamp(8.0, 28.0),
                         color: const Color(0xFF171513).withValues(alpha: .38),

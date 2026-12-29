@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/chart_painter.dart';
@@ -159,8 +159,8 @@ class _LayersSheetState extends State<LayersSheet> {
                         IconButton(
                           icon: Icon(
                             e.visible
-                                ? LucideIcons.eye
-                                : LucideIcons.eyeOff,
+                                ? TablerIcons.eye
+                                : TablerIcons.eyeOff,
                           ),
                           onPressed: () {
                             widget.onToggleVisible(e);
@@ -169,7 +169,7 @@ class _LayersSheetState extends State<LayersSheet> {
                         ),
                         IconButton(
                           isSelected: e.locked,
-                          icon: const Icon(LucideIcons.lock),
+                          icon: const Icon(TablerIcons.lock),
                           tooltip: e.locked ? 'Unlock' : 'Lock',
                           onPressed: () {
                             widget.onToggleLock(e);

@@ -122,7 +122,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                               tooltip: 'Search templates',
                               onPressed: onSearchTap,
                               icon: Icon(
-                                LucideIcons.search,
+                                TablerIcons.search,
                                 size: 20,
                                 color: theme.colorScheme.onSurface.withValues(
                                   alpha: iconAlpha,
@@ -431,7 +431,7 @@ class _HeroCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          LucideIcons.plus,
+                          TablerIcons.plus,
                           size: 14,
                           color: theme.colorScheme.onSurface,
                         ),
@@ -656,7 +656,7 @@ class _CustomSizeChip extends StatelessWidget {
               ),
               child: const Center(
                 child: Icon(
-                  LucideIcons.scaling,
+                  TablerIcons.resize,
                   size: 30,
                   color: Color(0xFF6D28D9),
                 ),

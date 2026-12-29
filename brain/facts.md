@@ -23,7 +23,7 @@ Durable facts about me and the project. Update when something becomes true.
 - Android `applicationId`: `com.sajilodesign.app`.
 - Tests: `flutter test` (navigation, draft storage, and editor persistence).
 - Elements category art: full-bleed Canva-style 512×512 JPEGs in `assets/elements/` (`shapes.jpg`, `photos.jpg`, `grids.jpg`; 101 KB total).
-- Fonts: Phosphor icon fonts in `assets/fonts/`.
+- UI icons: `tabler_icons_plus` (Tabler Icons v3.62.0 webfont, tree-shaken in release builds).
 - Social brand SVGs: 20 Simple Icons SVGs (~18 KB total) in `assets/social/`, rendered via `flutter_svg: ^2.6.0` in `ShareSheet` (`discord`, `facebook`, `gmail`, `googledrive`, `googlemaps`, `instagram`, `messenger`, `pinterest`, `reddit`, `snapchat`, `spotify`, `telegram`, `threads`, `tiktok`, `viber`, `whatsapp`, `x`, `youtube`, `youtubemusic`, `youtubeshorts`). On Android, `MainActivity.kt` (`com.sajilodesign.app/share`) filters to installed packages declared in `AndroidManifest.xml` `<queries>` and targets direct `ACTION_SEND` intents (falling back cleanly to `share_plus` elsewhere).
 - Distribution: sideloaded APK from GitHub Releases (no Play Store).
 - In-app updater: checks GitHub Releases at startup and when resumed

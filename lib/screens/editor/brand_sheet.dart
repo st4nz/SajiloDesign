@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../services/brand_kit_store.dart';
 import '../../widgets/canvas_popup.dart';
@@ -159,7 +159,7 @@ class _BrandSheetState extends State<BrandSheet> {
                                   ),
                                 ),
                                 const SizedBox(width: 3),
-                                const Icon(LucideIcons.chevronDown, size: 16),
+                                const Icon(TablerIcons.chevronDown, size: 16),
                               ],
                             ),
                           ),
@@ -178,7 +178,7 @@ class _BrandSheetState extends State<BrandSheet> {
                             ),
                           );
                         },
-                        icon: const Icon(LucideIcons.pencil, size: 14),
+                        icon: const Icon(TablerIcons.pencil, size: 14),
                         label: const Text('Edit'),
                       ),
                     ],
@@ -260,7 +260,7 @@ class _BrandSheetState extends State<BrandSheet> {
                             ),
                             if (kit.colors.isNotEmpty)
                               _pillAction(
-                                icon: LucideIcons.shuffle,
+                                icon: TablerIcons.arrowsShuffle,
                                 label: 'Shuffle',
                                 onTap: () {
                                   widget.onShuffleColors(
@@ -392,7 +392,7 @@ class _BrandSheetState extends State<BrandSheet> {
                               ),
                             ),
                             _pillAction(
-                              icon: LucideIcons.wandSparkles,
+                              icon: TablerIcons.wand,
                               label: 'Apply',
                               onTap: () => widget.onApplyFonts(kit),
                             ),

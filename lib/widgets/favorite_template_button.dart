@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 /// Compact translucent circular favorite toggle for template previews.
 class FavoriteTemplateButton extends StatelessWidget {
@@ -30,7 +30,7 @@ class FavoriteTemplateButton extends StatelessWidget {
             width: 28,
             height: 28,
             child: Icon(
-              LucideIcons.heart,
+              TablerIcons.heart,
               size: 15,
               color: isFavorite ? theme.colorScheme.primary : Colors.white,
             ),

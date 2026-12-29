@@ -1,7 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
 import '../models/draft.dart';
@@ -416,7 +416,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                         child: Row(
                           children: [
                             Icon(
-                              LucideIcons.search,
+                              TablerIcons.search,
                               size: 20,
                               color: (searchFocused
                                       ? const Color(0xFF111827)
@@ -485,7 +485,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
-                                    LucideIcons.x,
+                                    TablerIcons.x,
                                     size: 15,
                                     color: const Color(
                                       0xFF111827,
@@ -538,7 +538,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
                           tooltip: 'Search drafts',
                           onPressed: onSearchTap,
                           icon: Icon(
-                            LucideIcons.search,
+                            TablerIcons.search,
                             size: 20,
                             color: theme.colorScheme.onSurface.withValues(
                               alpha: iconAlpha,
@@ -652,7 +652,7 @@ class _Empty extends StatelessWidget {
       message: 'Designs you create are saved on this phone\nand show up here.',
       action: FilledButton.icon(
         onPressed: onCreate,
-        icon: const Icon(LucideIcons.plus, size: 18),
+        icon: const Icon(TablerIcons.plus, size: 18),
         label: const Text('Create a design'),
       ),
     );

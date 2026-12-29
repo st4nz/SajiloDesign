@@ -10,7 +10,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
 import '../data/element_catalog.dart';
@@ -1070,7 +1070,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                         IconButton(
                           tooltip: 'Back',
                           icon: const Icon(
-                            LucideIcons.chevronLeft,
+                            TablerIcons.chevronLeft,
                             color: Colors.white,
                             size: 22,
                           ),
@@ -1080,7 +1080,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           IconButton(
                             tooltip: 'Undo',
                             icon: Icon(
-                              LucideIcons.undo2,
+                              TablerIcons.arrowBackUp,
                               size: 22,
                               color: !_history.canUndo
                                   ? Colors.white.withValues(alpha: 0.45)
@@ -1091,7 +1091,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           IconButton(
                             tooltip: 'Redo',
                             icon: Icon(
-                              LucideIcons.redo2,
+                              TablerIcons.arrowForwardUp,
                               size: 22,
                               color: !_history.canRedo
                                   ? Colors.white.withValues(alpha: 0.45)
@@ -1124,7 +1124,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                           key: _moreButtonKey,
                           tooltip: 'View options',
                           icon: const Icon(
-                            LucideIcons.ellipsis,
+                            TablerIcons.dots,
                             color: Colors.white,
                             size: 24,
                           ),
@@ -1142,7 +1142,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                   ),
                                 )
                               : const Icon(
-                                  LucideIcons.download,
+                                  TablerIcons.download,
                                   color: Colors.white,
                                   size: 22,
                                 ),
@@ -1151,7 +1151,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                         IconButton(
                           tooltip: 'Export',
                           icon: const Icon(
-                            LucideIcons.share,
+                            TablerIcons.share,
                             color: Colors.white,
                             size: 22,
                           ),

@@ -44,7 +44,7 @@ dependencies:
   flutter_litert: ^4.5.0
   photo_manager: ^3.12.0
   flutter_svg: ^2.6.0
-  lucide_icons_flutter: ^4.0.5
+  tabler_icons_plus: ^3.62.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -82,7 +82,7 @@ flutter:
     - assets/templates/images/
     - assets/models/u2netp.tflite
 
-  # Lucide icons come from lucide_icons_flutter (tree-shaken in release builds).
+  # Tabler icons come from tabler_icons_plus (tree-shaken in release builds).
   fonts:
     # Open-licensed (SIL OFL 1.1, see THIRD_PARTY_NOTICES.md) Devanagari fonts.
     - family: Mukta

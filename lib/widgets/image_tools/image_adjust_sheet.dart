@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../editor_slider.dart';
@@ -44,7 +44,7 @@ class _AdjustMeta {
 final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ImageAdjustParam.temperature: _AdjustMeta(
     'Temperature',
-    LucideIcons.thermometer,
+    TablerIcons.thermometer,
     -1,
     1,
     0,
@@ -53,7 +53,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.tint: _AdjustMeta(
     'Tint',
-    LucideIcons.blend,
+    TablerIcons.blendMode,
     -1,
     1,
     0,
@@ -62,7 +62,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.brightness: _AdjustMeta(
     'Brightness',
-    LucideIcons.sun,
+    TablerIcons.sun,
     -0.5,
     0.5,
     0,
@@ -71,7 +71,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.contrast: _AdjustMeta(
     'Contrast',
-    LucideIcons.contrast,
+    TablerIcons.contrast,
     0.5,
     1.8,
     1,
@@ -80,7 +80,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.highlights: _AdjustMeta(
     'Highlights',
-    LucideIcons.sunMedium,
+    TablerIcons.sunHigh,
     -1,
     1,
     0,
@@ -89,7 +89,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.shadows: _AdjustMeta(
     'Shadows',
-    LucideIcons.moon,
+    TablerIcons.moon,
     -1,
     1,
     0,
@@ -98,7 +98,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.whites: _AdjustMeta(
     'Whites',
-    LucideIcons.sunrise,
+    TablerIcons.sunrise,
     -1,
     1,
     0,
@@ -107,7 +107,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.blacks: _AdjustMeta(
     'Blacks',
-    LucideIcons.sunDim,
+    TablerIcons.sunLow,
     -1,
     1,
     0,
@@ -116,7 +116,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.vibrance: _AdjustMeta(
     'Vibrance',
-    LucideIcons.sparkles,
+    TablerIcons.sparkles,
     -1,
     1,
     0,
@@ -125,7 +125,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.saturation: _AdjustMeta(
     'Saturation',
-    LucideIcons.palette,
+    TablerIcons.palette,
     0,
     2,
     1,
@@ -134,7 +134,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.sharpness: _AdjustMeta(
     'Sharpness',
-    LucideIcons.focus,
+    TablerIcons.focus,
     0,
     1,
     0,
@@ -143,7 +143,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.clarity: _AdjustMeta(
     'Clarity',
-    LucideIcons.aperture,
+    TablerIcons.aperture,
     -1,
     1,
     0,
@@ -152,7 +152,7 @@ final _adjustSpecs = <ImageAdjustParam, _AdjustMeta>{
   ),
   ImageAdjustParam.vignette: _AdjustMeta(
     'Vignette',
-    LucideIcons.eclipse,
+    TablerIcons.contrast2,
     0,
     0.85,
     0,
@@ -315,7 +315,7 @@ class _ImageAdjustSheetState extends State<ImageAdjustSheet> {
                     widget.onToggle(() => ImageAdjustSheet.applyAutoAdjust(e));
                     setState(() {});
                   },
-                  icon: const Icon(LucideIcons.sparkles, size: 17),
+                  icon: const Icon(TablerIcons.sparkles, size: 17),
                   label: const Text('Auto adjust'),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF111214),

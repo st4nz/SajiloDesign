@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/catalog.dart';
 import '../../models/editor_element.dart';
@@ -190,14 +190,14 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                   decoration: InputDecoration(
                     hintText: 'Search fonts',
                     prefixIcon: const Icon(
-                      LucideIcons.search,
+                      TablerIcons.search,
                       size: 18,
                     ),
                     suffixIcon: _query.isEmpty
                         ? null
                         : IconButton(
                             tooltip: 'Clear search',
-                            icon: const Icon(LucideIcons.x, size: 18),
+                            icon: const Icon(TablerIcons.x, size: 18),
                             onPressed: () {
                               _searchCtrl.clear();
                               setState(() => _query = '');
@@ -281,7 +281,7 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                                     widget.element.fontFamily == font.family,
                                 trailing: IconButton(
                                   icon: const Icon(
-                                    LucideIcons.trash2,
+                                    TablerIcons.trash,
                                     size: 18,
                                   ),
                                   tooltip: 'Remove font',
@@ -416,7 +416,7 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                               trailing:
                                   widget.element.fontFamily == font.family
                                   ? Icon(
-                                      LucideIcons.check,
+                                      TablerIcons.check,
                                       size: 16,
                                       color: theme.colorScheme.onSurface,
                                     )

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/catalog.dart';
 import '../../services/font_store.dart';
@@ -154,7 +154,7 @@ class FontSwatchStrip extends StatelessWidget {
                       height: 44,
                       child: Center(
                         child: Icon(
-                          LucideIcons.arrowUp,
+                          TablerIcons.arrowUp,
                           size: 20,
                           color: Colors.black,
                         ),

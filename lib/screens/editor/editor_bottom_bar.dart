@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 
 enum EditorTool {
@@ -63,13 +63,13 @@ class EditorBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(EditorTool, IconData, String)>[
-      (EditorTool.templates, LucideIcons.layoutTemplate, 'Templates'),
-      (EditorTool.elements, LucideIcons.shapes, 'Elements'),
-      (EditorTool.text, LucideIcons.type, 'Text'),
-      (EditorTool.brand, LucideIcons.palette, 'Brand'),
-      (EditorTool.cameraRoll, LucideIcons.camera, 'Camera roll'),
-      (EditorTool.uploads, LucideIcons.cloudUpload, 'Uploads'),
-      (EditorTool.layers, LucideIcons.layers, 'Layers'),
+      (EditorTool.templates, TablerIcons.template, 'Templates'),
+      (EditorTool.elements, TablerIcons.category2, 'Elements'),
+      (EditorTool.text, TablerIcons.typography, 'Text'),
+      (EditorTool.brand, TablerIcons.palette, 'Brand'),
+      (EditorTool.cameraRoll, TablerIcons.camera, 'Camera roll'),
+      (EditorTool.uploads, TablerIcons.cloudUpload, 'Uploads'),
+      (EditorTool.layers, TablerIcons.stack2, 'Layers'),
     ];
     final theme = Theme.of(context);
     final selectionItems = actions;

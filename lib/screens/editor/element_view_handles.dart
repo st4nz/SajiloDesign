@@ -224,7 +224,7 @@ extension _ElementViewPartsExt on ElementViewState {
                       ],
                     ),
                     child: const Icon(
-                      LucideIcons.rotateCw,
+                      TablerIcons.rotateClockwise2,
                       size: 13,
                       color: Colors.black,
                     ),
@@ -292,7 +292,7 @@ extension _ElementViewPartsExt on ElementViewState {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              LucideIcons.plus,
+              TablerIcons.plus,
               size: (sw * 0.16).clamp(16.0, 40.0),
               color: const Color(0xFF475569),
             ),
@@ -509,7 +509,7 @@ extension _ElementViewPartsExt on ElementViewState {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            LucideIcons.image,
+                            TablerIcons.photo,
                             size: (math.min(w, h) * (isCircle ? 0.28 : 0.14))
                                 .clamp(16.0, 44.0),
                             color: const Color(0xFF171513)

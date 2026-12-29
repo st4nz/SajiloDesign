@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
 import '../services/recent_searches_store.dart';
@@ -465,7 +465,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                         child: Row(
                           children: [
                             Icon(
-                              LucideIcons.search,
+                              TablerIcons.search,
                               size: 20,
                               color: (searchFocused
                                       ? const Color(0xFF111827)
@@ -536,7 +536,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
-                                    LucideIcons.x,
+                                    TablerIcons.x,
                                     size: 15,
                                     color: const Color(
                                       0xFF111827,
@@ -593,7 +593,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                           tooltip: 'Search templates',
                           onPressed: onSearchTap,
                           icon: Icon(
-                            LucideIcons.search,
+                            TablerIcons.search,
                             size: 20,
                             color: theme.colorScheme.onSurface.withValues(
                               alpha: iconAlpha,

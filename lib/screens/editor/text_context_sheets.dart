@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/catalog.dart';
 import '../../models/editor_element.dart';
@@ -130,7 +130,7 @@ Future<void> showQuickFontStrip(
                               width: 38,
                               height: 38,
                               child: Icon(
-                                LucideIcons.chevronUp,
+                                TablerIcons.chevronUp,
                                 size: 20,
                                 color: Color(0xFF111214),
                               ),
@@ -438,13 +438,13 @@ Future<void> showFontSizeSheet(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _TextStepButton(
-                      icon: LucideIcons.minus,
+                      icon: TablerIcons.minus,
                       tooltip: 'Decrease font size',
                       onTap: current <= 1 ? null : () => step(-1),
                     ),
                     const SizedBox(width: 6),
                     _TextStepButton(
-                      icon: LucideIcons.plus,
+                      icon: TablerIcons.plus,
                       tooltip: 'Increase font size',
                       onTap: current >= 300 ? null : () => step(1),
                     ),
@@ -600,10 +600,10 @@ Future<void> showTextFormatSheet(
                   Row(
                     children: [
                       for (final item in const [
-                        ('left', 'Align left', LucideIcons.textAlignStart),
-                        ('center', 'Align center', LucideIcons.textAlignCenter),
-                        ('right', 'Align right', LucideIcons.textAlignEnd),
-                        ('justify', 'Justify', LucideIcons.textAlignJustify),
+                        ('left', 'Align left', TablerIcons.alignLeft),
+                        ('center', 'Align center', TablerIcons.alignCenter),
+                        ('right', 'Align right', TablerIcons.alignRight),
+                        ('justify', 'Justify', TablerIcons.alignJustified),
                       ]) ...[
                         if (item.$1 != 'left') const SizedBox(width: 8),
                         Expanded(
@@ -645,7 +645,7 @@ Future<void> showTextFormatSheet(
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(LucideIcons.list, size: 17),
+                              Icon(TablerIcons.list, size: 17),
                               SizedBox(width: 4),
                               Text(
                                 'Bullet',
@@ -668,7 +668,7 @@ Future<void> showTextFormatSheet(
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(LucideIcons.listOrdered, size: 17),
+                              Icon(TablerIcons.listNumbers, size: 17),
                               SizedBox(width: 4),
                               Text(
                                 '1. List',
@@ -823,12 +823,12 @@ Future<void> showTextAdvancedSheet(
                       max: 800,
                       defaultValue: 0,
                       leading: _TextStepButton(
-                        icon: LucideIcons.minus,
+                        icon: TablerIcons.minus,
                         tooltip: 'Decrease letter spacing',
                         onTap: tracking <= -200 ? null : () => stepTracking(-10),
                       ),
                       trailing: _TextStepButton(
-                        icon: LucideIcons.plus,
+                        icon: TablerIcons.plus,
                         tooltip: 'Increase letter spacing',
                         onTap: tracking >= 800 ? null : () => stepTracking(10),
                       ),
@@ -850,14 +850,14 @@ Future<void> showTextAdvancedSheet(
                       max: 2.5,
                       defaultValue: 1.4,
                       leading: _TextStepButton(
-                        icon: LucideIcons.minus,
+                        icon: TablerIcons.minus,
                         tooltip: 'Decrease line spacing',
                         onTap: lineHeight <= 0.5
                             ? null
                             : () => stepLineHeight(-0.05),
                       ),
                       trailing: _TextStepButton(
-                        icon: LucideIcons.plus,
+                        icon: TablerIcons.plus,
                         tooltip: 'Increase line spacing',
                         onTap: lineHeight >= 2.5
                             ? null
@@ -880,16 +880,16 @@ Future<void> showTextAdvancedSheet(
                     Row(
                       children: [
                         for (final entry in const [
-                          ('top', 'Top', LucideIcons.alignVerticalJustifyStart),
+                          ('top', 'Top', TablerIcons.layoutAlignTop),
                           (
                             'middle',
                             'Middle',
-                            LucideIcons.alignVerticalJustifyCenter,
+                            TablerIcons.layoutAlignMiddle,
                           ),
                           (
                             'bottom',
                             'Bottom',
-                            LucideIcons.alignVerticalJustifyEnd,
+                            TablerIcons.layoutAlignBottom,
                           ),
                         ]) ...[
                           if (entry.$1 != 'top') const SizedBox(width: 8),

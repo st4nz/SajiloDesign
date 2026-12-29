@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/element_catalog.dart';
 import '../../services/photo_search_service.dart';
@@ -51,7 +51,7 @@ class ElementsPhotosView extends StatelessWidget {
             itemBuilder: (context, i) {
               if (i == 0) {
                 return ActionChip(
-                  avatar: const Icon(LucideIcons.images, size: 16),
+                  avatar: const Icon(TablerIcons.libraryPhoto, size: 16),
                   label: const Text('Gallery'),
                   onPressed: onPickGallery,
                 );
@@ -99,14 +99,14 @@ class ElementsPhotosView extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onRetry,
                       icon: const Icon(
-                        LucideIcons.refreshCw,
+                        TablerIcons.refresh,
                         size: 16,
                       ),
                       label: const Text('Retry'),
                     ),
                     FilledButton.tonalIcon(
                       onPressed: onPickGallery,
-                      icon: const Icon(LucideIcons.images, size: 16),
+                      icon: const Icon(TablerIcons.libraryPhoto, size: 16),
                       label: const Text('Pick from gallery'),
                     ),
                   ],
@@ -177,14 +177,14 @@ class ElementsPhotosView extends StatelessWidget {
                                   cacheWidth: 640,
                                   errorBuilder: (_, _, _) => const Center(
                                     child: Icon(
-                                      LucideIcons.image,
+                                      TablerIcons.photo,
                                       color: Color(0xFF9CA3AF),
                                     ),
                                   ),
                                 )
                               : const Center(
                                   child: Icon(
-                                    LucideIcons.image,
+                                    TablerIcons.photo,
                                     color: Color(0xFF9CA3AF),
                                   ),
                                 ),

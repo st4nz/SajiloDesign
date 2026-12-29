@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../models/editor_element.dart';
 import '../services/brand_kit_store.dart';
@@ -406,7 +406,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
         customBorder: const CircleBorder(),
         child: const Padding(
           padding: EdgeInsets.all(6),
-          child: Icon(LucideIcons.check, size: 26, color: Colors.black),
+          child: Icon(TablerIcons.check, size: 26, color: Colors.black),
         ),
       ),
     );
@@ -487,7 +487,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
-                  LucideIcons.pipette,
+                  TablerIcons.colorPicker,
                   size: 20,
                   color: Colors.black,
                 ),
@@ -629,7 +629,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                 gradient: kRainbowSwatchGradient,
               ),
               child: const Icon(
-                LucideIcons.plus,
+                TablerIcons.plus,
                 color: Colors.white,
                 size: 22,
               ),

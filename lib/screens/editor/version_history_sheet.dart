@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/draft.dart';
 import '../../services/version_store.dart';
@@ -54,7 +54,7 @@ Future<void> showVersionHistorySheet(
                       for (final (i, v) in versions.reversed.indexed)
                         ListTile(
                           leading: const Icon(
-                            LucideIcons.rotateCcw,
+                            TablerIcons.rotate2,
                           ),
                           title: Text(_formatVersionTime(v.savedAt)),
                           subtitle: Text(

@@ -1,10 +1,10 @@
 # Third-party notices
 
-## Lucide icons
+## Tabler icons
 
-Icons are provided by [lucide_icons_flutter](https://pub.dev/packages/lucide_icons_flutter)
-(MIT License, Copyright (c) 2024 vqhapp) wrapping [Lucide Icons](https://lucide.dev)
-(ISC License, Copyright (c) Lucide Contributors).
+Icons are provided by [tabler_icons_plus](https://pub.dev/packages/tabler_icons_plus)
+(MIT License, Copyright (c) 2026 Deveji) wrapping [Tabler Icons](https://tabler.io/icons)
+(MIT License, Copyright (c) 2020-2026 Paweł Kuna).
 
 ## Bundled Devanagari fonts
 

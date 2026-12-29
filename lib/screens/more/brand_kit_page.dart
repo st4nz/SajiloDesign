@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../services/brand_kit_store.dart';
 import '../../services/font_store.dart';
@@ -189,7 +189,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(LucideIcons.sparkles, size: 20),
+                leading: const Icon(TablerIcons.sparkles, size: 20),
                 title: const Text('Extract colors to palette'),
                 onTap: () async {
                   Navigator.of(sheetCtx).pop();
@@ -211,7 +211,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(LucideIcons.pencil, size: 20),
+                leading: const Icon(TablerIcons.pencil, size: 20),
                 title: const Text('Rename label'),
                 onTap: () async {
                   Navigator.of(sheetCtx).pop();
@@ -228,7 +228,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(
-                  LucideIcons.trash2,
+                  TablerIcons.trash,
                   size: 20,
                   color: Color(0xFFD62828),
                 ),
@@ -411,7 +411,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(LucideIcons.chevronDown, size: 18),
+                    const Icon(TablerIcons.chevronDown, size: 18),
                   ],
                 ),
               ),
@@ -420,11 +420,11 @@ class _BrandKitPageState extends State<BrandKitPage> {
           actions: [
             IconButton(
               tooltip: 'New brand kit',
-              icon: const Icon(LucideIcons.plus, size: 20),
+              icon: const Icon(TablerIcons.plus, size: 20),
               onPressed: _createKit,
             ),
             PopupMenuButton<String>(
-              icon: const Icon(LucideIcons.ellipsisVertical, size: 20),
+              icon: const Icon(TablerIcons.dotsVertical, size: 20),
               color: Colors.white,
               onSelected: (a) => _handleMenuAction(a, BrandKitStore.current),
               itemBuilder: (_) => [
@@ -537,7 +537,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                               color: const Color(0xFFF3F4F6),
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: Icon(LucideIcons.plus, size: 22, color: ink),
+                            child: Icon(TablerIcons.plus, size: 22, color: ink),
                           ),
                           const SizedBox(height: 5),
                           const Text(
@@ -567,7 +567,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                     foregroundColor: const Color(0xFF111214),
                   ),
                   onPressed: _addPalette,
-                  icon: const Icon(LucideIcons.plus, size: 15),
+                  icon: const Icon(TablerIcons.plus, size: 15),
                   label: const Text('Palette'),
                 ),
               ),
@@ -597,7 +597,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                               tooltip: 'Delete palette',
                               visualDensity: VisualDensity.compact,
                               icon: const Icon(
-                                LucideIcons.trash2,
+                                TablerIcons.trash,
                                 size: 15,
                                 color: Color(0xFF94A3B8),
                               ),
@@ -666,7 +666,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(
-                                    LucideIcons.plus,
+                                    TablerIcons.plus,
                                     size: 19,
                                     color: Colors.white,
                                   ),
@@ -784,7 +784,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                         color: Color(0xFF64748B),
                       ),
                     ),
-                    trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                    trailing: const Icon(TablerIcons.chevronRight, size: 16),
                     onTap: () => _editTextStyle(role, kit),
                   );
                 }(),
@@ -829,7 +829,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
-                                LucideIcons.x,
+                                TablerIcons.x,
                                 size: 12,
                                 color: Colors.white,
                               ),
@@ -848,7 +848,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                         color: const Color(0xFFF3F4F6),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Icon(LucideIcons.plus, size: 22, color: ink),
+                      child: Icon(TablerIcons.plus, size: 22, color: ink),
                     ),
                   ),
                 ],

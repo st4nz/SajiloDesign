@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/canvas_popup.dart';
@@ -220,7 +220,7 @@ class _PositionSheetState extends State<PositionSheet> {
       children: [
         row(
           _actionButton(
-            icon: LucideIcons.arrowUp,
+            icon: TablerIcons.arrowUp,
             label: 'Forward',
             onTap: () {
               widget.onForward();
@@ -228,7 +228,7 @@ class _PositionSheetState extends State<PositionSheet> {
             },
           ),
           _actionButton(
-            icon: LucideIcons.arrowDown,
+            icon: TablerIcons.arrowDown,
             label: 'Backward',
             onTap: () {
               widget.onBackward();
@@ -239,7 +239,7 @@ class _PositionSheetState extends State<PositionSheet> {
         const SizedBox(height: 10),
         row(
           _actionButton(
-            icon: LucideIcons.bringToFront,
+            icon: TablerIcons.stackFront,
             label: 'To front',
             onTap: () {
               widget.onToFront();
@@ -247,7 +247,7 @@ class _PositionSheetState extends State<PositionSheet> {
             },
           ),
           _actionButton(
-            icon: LucideIcons.sendToBack,
+            icon: TablerIcons.stackBack,
             label: 'To back',
             onTap: () {
               widget.onToBack();
@@ -276,12 +276,12 @@ class _PositionSheetState extends State<PositionSheet> {
       children: [
         row(
           _actionButton(
-            icon: LucideIcons.alignStartHorizontal,
+            icon: TablerIcons.layoutAlignLeft,
             label: 'Top',
             onTap: () => _align(null, 0),
           ),
           _actionButton(
-            icon: LucideIcons.alignStartVertical,
+            icon: TablerIcons.layoutAlignTop,
             label: 'Left',
             onTap: () => _align(0, null),
           ),
@@ -289,12 +289,12 @@ class _PositionSheetState extends State<PositionSheet> {
         const SizedBox(height: 10),
         row(
           _actionButton(
-            icon: LucideIcons.alignCenterHorizontal,
+            icon: TablerIcons.layoutAlignCenter,
             label: 'Middle',
             onTap: () => _align(null, (height - el.height) / 2),
           ),
           _actionButton(
-            icon: LucideIcons.alignCenterVertical,
+            icon: TablerIcons.layoutAlignMiddle,
             label: 'Center',
             onTap: () => _align((width - el.width) / 2, null),
           ),
@@ -302,12 +302,12 @@ class _PositionSheetState extends State<PositionSheet> {
         const SizedBox(height: 10),
         row(
           _actionButton(
-            icon: LucideIcons.alignEndHorizontal,
+            icon: TablerIcons.layoutAlignRight,
             label: 'Bottom',
             onTap: () => _align(null, height - el.height),
           ),
           _actionButton(
-            icon: LucideIcons.alignEndVertical,
+            icon: TablerIcons.layoutAlignBottom,
             label: 'Right',
             onTap: () => _align(width - el.width, null),
           ),
@@ -401,7 +401,7 @@ class _PositionSheetState extends State<PositionSheet> {
                 height: 42,
                 child: Center(
                   child: Icon(
-                    locked ? LucideIcons.lock : LucideIcons.lockOpen,
+                    locked ? TablerIcons.lock : TablerIcons.lockOpen,
                     size: 20,
                     color: colors(locked),
                   ),

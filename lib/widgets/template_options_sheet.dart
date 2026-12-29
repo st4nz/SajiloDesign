@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
 import 'template_preview.dart';
@@ -145,7 +145,7 @@ class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
                   onTap: _toggleFavorite,
                 ),
               _SheetActionRow(
-                icon: const Icon(LucideIcons.squarePen, size: 21, color: _kInk),
+                icon: const Icon(TablerIcons.edit, size: 21, color: _kInk),
                 label: 'Customize this template',
                 onTap: () {
                   Navigator.of(widget.sheetContext).pop();
@@ -153,7 +153,7 @@ class _TemplateOptionsSheetBodyState extends State<_TemplateOptionsSheetBody> {
                 },
               ),
               _SheetActionRow(
-                icon: const Icon(LucideIcons.zoomIn, size: 21, color: _kInk),
+                icon: const Icon(TablerIcons.zoomIn, size: 21, color: _kInk),
                 label: 'Preview template',
                 onTap: () {
                   Navigator.of(widget.sheetContext).pop();
@@ -313,7 +313,7 @@ void showTemplatePreviewDialog(
                   IconButton(
                     tooltip: 'Close preview',
                     onPressed: () => Navigator.of(dialogContext).pop(),
-                    icon: const Icon(LucideIcons.x, size: 20, color: _kInk),
+                    icon: const Icon(TablerIcons.x, size: 20, color: _kInk),
                   ),
                 ],
               ),
@@ -358,7 +358,7 @@ void showTemplatePreviewDialog(
                   Navigator.of(dialogContext).pop();
                   onUseTemplate();
                 },
-                icon: const Icon(LucideIcons.squarePen, size: 17),
+                icon: const Icon(TablerIcons.edit, size: 17),
                 label: const Text('Customize this template'),
               ),
             ],
@@ -389,7 +389,7 @@ class TemplateOptionsButton extends StatelessWidget {
           child: const SizedBox(
             width: 28,
             height: 28,
-            child: Icon(LucideIcons.ellipsis, size: 15, color: Colors.white),
+            child: Icon(TablerIcons.dots, size: 15, color: Colors.white),
           ),
         ),
       ),

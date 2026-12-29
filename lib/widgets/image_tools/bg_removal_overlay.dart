@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 /// Modern animated scanning + reveal overlay shown directly over an image
 /// while background removal runs (no bottom toast).
@@ -196,7 +196,7 @@ class _StatusPill extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        LucideIcons.check,
+                        TablerIcons.check,
                         size: 14,
                         color: Color(0xFF4ADE80),
                       ),
@@ -230,7 +230,7 @@ class _StatusPill extends StatelessWidget {
                               ],
                             ).createShader(bounds),
                             child: const Icon(
-                              LucideIcons.sparkles,
+                              TablerIcons.sparkles,
                               size: 14,
                               color: Colors.white,
                             ),

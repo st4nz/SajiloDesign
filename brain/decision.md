@@ -151,3 +151,6 @@ How decisions get made on this project, and the record of ones already made.
 
 - **2026-12-28 — Unified Canva-grade canvas chrome (`#ECEEF2` stage, `#2563EB` handles with shadows, solid action pill, dashed snap guides).**
   Because mixing raw `Colors.blue`, translucent `ElementActionPill`, a faint artboard shadow on `#F3F4F7`, bordered `_SelectionBar`, and solid full-canvas guides made the editor feel rougher than Canva. Stage and main bottom bar moved to `#ECEEF2` with a layered artboard shadow, calmer `#B91C1C → #D62828` header, solid white `ElementActionPill`, borderless `_SelectionBar` with scroll edge fades, dashed `#E11D48` guides, tabular `_sizeBadge`, and cleaner `18px` rulers. Element corner handles now scale text `fontSize` proportionally and hide handle dots mid-drag; the black rotate handle sits below the element.
+
+- **2026-12-29 — Replace `lucide_icons_flutter` with `tabler_icons_plus` across the app.**
+  Because the user wanted Tabler Icons (`tablericons.com`) as the single icon set. Using `tabler_icons_plus: ^3.62.0` keeps font-based `IconData` compatibility with tree-shaking in release builds while preserving MIT-compatible licensing under `GPL-3.0-only`. Alternative considered: `tabler_icons_next` SVG widgets (rejected: breaks `IconData`-typed helper APIs across 60+ files).

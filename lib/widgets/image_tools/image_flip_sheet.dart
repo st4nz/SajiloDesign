@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 
@@ -104,7 +104,7 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
       children: [
         _flipButton(
           key: const ValueKey('flip-horizontal-button'),
-          icon: LucideIcons.flipHorizontal2,
+          icon: TablerIcons.flipHorizontal,
           label: 'Flip horizontal',
           active: e.flipX,
           onTap: () {
@@ -115,7 +115,7 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
         const SizedBox(width: 10),
         _flipButton(
           key: const ValueKey('flip-vertical-button'),
-          icon: LucideIcons.flipVertical2,
+          icon: TablerIcons.flipVertical,
           label: 'Flip vertical',
           active: e.flipY,
           onTap: () {

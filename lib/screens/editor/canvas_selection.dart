@@ -286,14 +286,14 @@ extension _CanvasSelectionExt on _CanvasScreenState {
     if (_selectedIds.isEmpty && _canvasSelected) {
       return [
         EditorBarAction(
-          icon: LucideIcons.paintbrush,
+          icon: TablerIcons.brush,
           label: 'Color',
           swatchColor: _background,
           active: _colorStripVisible,
           onTap: _openColorStrip,
         ),
         EditorBarAction(
-          icon: LucideIcons.image,
+          icon: TablerIcons.photo,
           label: _backgroundImagePath == null ? 'Photo' : 'Replace',
           onTap: () async {
             final path = await _pickPhoto();
@@ -303,29 +303,29 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         ),
         if (_backgroundImagePath != null)
           EditorBarAction(
-            icon: LucideIcons.trash2,
+            icon: TablerIcons.trash,
             label: 'Clear photo',
             onTap: () => _mutate(() => _backgroundImagePath = null),
           ),
         EditorBarAction(
-          icon: LucideIcons.squarePlus,
+          icon: TablerIcons.squarePlus,
           label: 'Add page',
           onTap: _addPage,
         ),
         EditorBarAction(
-          icon: LucideIcons.copy,
+          icon: TablerIcons.copy,
           label: 'Duplicate',
           onTap: () => _duplicatePage(_pageIndex),
         ),
         if (_pages.length > 1)
           EditorBarAction(
-            icon: LucideIcons.trash2,
+            icon: TablerIcons.trash,
             label: 'Delete',
             onTap: () => _deletePage(_pageIndex),
           ),
         if (_elements.isNotEmpty)
           EditorBarAction(
-            icon: LucideIcons.squareCheckBig,
+            icon: TablerIcons.squareCheck,
             label: 'Select all',
             onTap: () => _applyState(() {
               _canvasSelected = false;
@@ -335,7 +335,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             }),
           ),
         EditorBarAction(
-          icon: LucideIcons.check,
+          icon: TablerIcons.check,
           label: 'Done',
           highlight: true,
           onTap: _clearSelection,
@@ -352,19 +352,19 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         else
           switch (kind) {
           _SelKind.editText => EditorBarAction(
-            icon: LucideIcons.pencil,
+            icon: TablerIcons.pencil,
             label: 'Edit',
             onTap: () => _editText(el!),
           ),
           _SelKind.color => EditorBarAction(
-            icon: LucideIcons.paintbrush,
+            icon: TablerIcons.brush,
             label: 'Color',
             swatchColor: el!.color,
             active: _colorStripVisible,
             onTap: _openColorStrip,
           ),
           _SelKind.stroke => EditorBarAction(
-            icon: LucideIcons.penTool,
+            icon: TablerIcons.writing,
             label: 'Stroke color',
             active: _strokeColorStripVisible,
             glyph: StrokeColorGlyph(
@@ -374,44 +374,44 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             onTap: _openStrokeColorStrip,
           ),
           _SelKind.font => EditorBarAction(
-            icon: LucideIcons.caseSensitive,
+            icon: TablerIcons.letterCase,
             label: 'Font',
             active: _fontStripVisible,
             onTap: _toggleFontStrip,
           ),
           _SelKind.textStyle => EditorBarAction(
-            icon: LucideIcons.heading,
+            icon: TablerIcons.heading,
             label: 'Text styles',
             onTap: () => _openDocumentTextStylesSheet(el!),
           ),
           _SelKind.fontSize => EditorBarAction(
-            icon: LucideIcons.aLargeSmall,
+            icon: TablerIcons.textSize,
             label: 'Font size',
             active: _inlineSlider == _InlineSliderPanel.fontSize,
             onTap: () => _openFontSizeSheet(el!),
           ),
           _SelKind.textFormat => EditorBarAction(
-            icon: LucideIcons.bold,
+            icon: TablerIcons.bold,
             label: 'Format',
             onTap: () => _openTextFormatSheet(el!),
           ),
           _SelKind.textAdvanced => EditorBarAction(
-            icon: LucideIcons.settings2,
+            icon: TablerIcons.settings2,
             label: 'Advanced',
             onTap: () => _openTextAdvancedSheet(el!),
           ),
           _SelKind.textEffects => EditorBarAction(
-            icon: LucideIcons.sparkles,
+            icon: TablerIcons.sparkles,
             label: 'Effects',
             onTap: () => _openTextEffectsSheet(el!),
           ),
           _SelKind.editChart => EditorBarAction(
-            icon: LucideIcons.chartColumn,
+            icon: TablerIcons.chartColumn,
             label: 'Edit chart',
             onTap: () => _openChartEditor(el!),
           ),
           _SelKind.replace => EditorBarAction(
-            icon: LucideIcons.imageUp,
+            icon: TablerIcons.photoUp,
             label: (el!.imagePath == null || el.imagePath!.isEmpty)
                 ? 'Add photo'
                 : 'Replace',
@@ -419,57 +419,57 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           ),
           _SelKind.photoColors => throw StateError('Handled separately'),
           _SelKind.adjust => EditorBarAction(
-            icon: LucideIcons.slidersHorizontal,
+            icon: TablerIcons.adjustmentsHorizontal,
             label: 'Adjust',
             onTap: () => _openImageAdjustSheet(el!),
           ),
           _SelKind.pixelEraser => EditorBarAction(
-            icon: LucideIcons.eraser,
+            icon: TablerIcons.eraser,
             label: 'Eraser',
             onTap: () => _openPixelEraser(el!),
           ),
           _SelKind.filters => EditorBarAction(
-            icon: LucideIcons.blend,
+            icon: TablerIcons.blendMode,
             label: 'Filters',
             onTap: () => _openImageFiltersSheet(el!),
           ),
           _SelKind.flip => EditorBarAction(
-            icon: LucideIcons.flipHorizontal2,
+            icon: TablerIcons.flipHorizontal,
             label: 'Flip',
             active: _inlineSlider == _InlineSliderPanel.flip,
             onTap: () => _openImageFlipSheet(el!),
           ),
           _SelKind.shadow => EditorBarAction(
-            icon: LucideIcons.droplets,
+            icon: TablerIcons.droplets,
             label: 'Shadow',
             glyph: const ShadowGlyph(),
             onTap: () => _openImageShadowSheet(el!),
           ),
           _SelKind.crop => EditorBarAction(
-            icon: LucideIcons.crop,
+            icon: TablerIcons.crop,
             label: 'Crop',
             onTap: () => _applyState(() {
               _cropId = _cropId == el!.id ? null : el.id;
             }),
           ),
           _SelKind.removeBg => EditorBarAction(
-            icon: LucideIcons.wandSparkles,
+            icon: TablerIcons.wand,
             label: 'BG remover',
             onTap: _removingBg ? () {} : () => _removeBackground(el!),
           ),
           _SelKind.shapeStyle => EditorBarAction(
-            icon: LucideIcons.squareDashed,
+            icon: TablerIcons.squareDashed,
             label: 'Style',
             onTap: () => _openEffectsSheet(el!),
           ),
           _SelKind.corners => EditorBarAction(
-            icon: LucideIcons.squareRoundCorner,
+            icon: TablerIcons.borderRadius,
             label: 'Corners',
             active: _inlineSlider == _InlineSliderPanel.corners,
             onTap: () => _openCornersSheet(el!),
           ),
           _SelKind.gridSpacing => EditorBarAction(
-            icon: LucideIcons.betweenHorizontalStart,
+            icon: TablerIcons.spacingHorizontal,
             label: 'Spacing',
             active: _inlineSlider == _InlineSliderPanel.gridSpacing,
             onTap: () {
@@ -478,7 +478,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             },
           ),
           _SelKind.selectGrid => EditorBarAction(
-            icon: LucideIcons.layoutGrid,
+            icon: TablerIcons.layoutGrid,
             label: 'Grid',
             onTap: () {
               final gid = el?.gridId;
@@ -486,50 +486,50 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             },
           ),
           _SelKind.effects => EditorBarAction(
-            icon: LucideIcons.sparkles,
+            icon: TablerIcons.sparkles,
             label: 'Effects',
             onTap: () => _openEffectsSheet(el!),
           ),
           _SelKind.transparency => EditorBarAction(
-            icon: LucideIcons.opacity,
+            icon: TablerIcons.opacity,
             label: 'Transparency',
             glyph: const TransparencyGlyph(),
             active: _inlineSlider == _InlineSliderPanel.transparency,
             onTap: _showTransparencySheet,
           ),
           _SelKind.position => EditorBarAction(
-            icon: LucideIcons.layoutPanelTop,
+            icon: TablerIcons.layoutBoard,
             label: 'Position',
             onTap: () => _showAlignSheet(el!),
           ),
           _SelKind.nudge => EditorBarAction(
-            icon: LucideIcons.move,
+            icon: TablerIcons.arrowsMove,
             label: 'Nudge',
             active: _inlineSlider == _InlineSliderPanel.nudge,
             onTap: () => _openNudgeSheet(el!),
           ),
           _SelKind.layers => EditorBarAction(
-            icon: LucideIcons.layers,
+            icon: TablerIcons.stack2,
             label: 'Layers',
             onTap: _showLayersSheet,
           ),
           _SelKind.group => EditorBarAction(
-            icon: LucideIcons.group,
+            icon: TablerIcons.layersUnion,
             label: 'Group',
             onTap: _groupSelection,
           ),
           _SelKind.ungroup => EditorBarAction(
-            icon: LucideIcons.ungroup,
+            icon: TablerIcons.layersSubtract,
             label: 'Ungroup',
             onTap: _ungroupSelection,
           ),
           _SelKind.alignMulti => EditorBarAction(
-            icon: LucideIcons.alignStartVertical,
+            icon: TablerIcons.layoutAlignTop,
             label: 'Align',
             onTap: _showMultiAlignSheet,
           ),
           _SelKind.done => EditorBarAction(
-            icon: LucideIcons.check,
+            icon: TablerIcons.check,
             label: 'Done',
             highlight: true,
             onTap: _clearSelection,
@@ -571,7 +571,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         if (_sheetKinds.contains(kind))
           switch (kind) {
             _SelKind.editText => MoreAction(
-              icon: LucideIcons.pencil,
+              icon: TablerIcons.pencil,
               label: 'Edit',
               onTap: () {
                 close();
@@ -579,7 +579,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.color => MoreAction(
-              icon: LucideIcons.paintbrush,
+              icon: TablerIcons.brush,
               label: 'Color',
               onTap: () {
                 close();
@@ -587,7 +587,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.font => MoreAction(
-              icon: LucideIcons.caseSensitive,
+              icon: TablerIcons.letterCase,
               label: 'Font',
               onTap: () {
                 close();
@@ -595,7 +595,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.fontSize => MoreAction(
-              icon: LucideIcons.aLargeSmall,
+              icon: TablerIcons.textSize,
               label: 'Font size',
               onTap: () {
                 close();
@@ -603,7 +603,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.textFormat => MoreAction(
-              icon: LucideIcons.bold,
+              icon: TablerIcons.bold,
               label: 'Format',
               onTap: () {
                 close();
@@ -611,7 +611,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.textAdvanced => MoreAction(
-              icon: LucideIcons.settings2,
+              icon: TablerIcons.settings2,
               label: 'Advanced',
               onTap: () {
                 close();
@@ -619,12 +619,12 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.textAlign => MoreAction(
-              icon: LucideIcons.textAlignStart,
+              icon: TablerIcons.alignLeft,
               label: 'Text align',
               onTap: _cycleTextAlign,
             ),
             _SelKind.textStyle => MoreAction(
-              icon: LucideIcons.heading,
+              icon: TablerIcons.heading,
               label: 'Text styles',
               onTap: () {
                 close();
@@ -632,7 +632,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.textEffects => MoreAction(
-              icon: LucideIcons.sparkles,
+              icon: TablerIcons.sparkles,
               label: 'Effects',
               onTap: () {
                 close();
@@ -640,7 +640,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.editChart => MoreAction(
-              icon: LucideIcons.chartColumn,
+              icon: TablerIcons.chartColumn,
               label: 'Edit chart',
               onTap: () {
                 close();
@@ -648,7 +648,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.replace => MoreAction(
-              icon: LucideIcons.imageUp,
+              icon: TablerIcons.photoUp,
               label: (el!.imagePath == null || el.imagePath!.isEmpty)
                   ? 'Add photo'
                   : 'Replace',
@@ -658,7 +658,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.photoColors => MoreAction(
-              icon: LucideIcons.palette,
+              icon: TablerIcons.palette,
               label: 'Colors',
               onTap: () {
                 close();
@@ -666,7 +666,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.adjust => MoreAction(
-              icon: LucideIcons.slidersHorizontal,
+              icon: TablerIcons.adjustmentsHorizontal,
               label: 'Adjust',
               onTap: () {
                 close();
@@ -674,7 +674,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.pixelEraser => MoreAction(
-              icon: LucideIcons.eraser,
+              icon: TablerIcons.eraser,
               label: 'Eraser',
               onTap: () {
                 close();
@@ -682,7 +682,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.filters => MoreAction(
-              icon: LucideIcons.blend,
+              icon: TablerIcons.blendMode,
               label: 'Filters',
               onTap: () {
                 close();
@@ -690,7 +690,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.flip => MoreAction(
-              icon: LucideIcons.flipHorizontal2,
+              icon: TablerIcons.flipHorizontal,
               label: 'Flip',
               onTap: () {
                 close();
@@ -698,7 +698,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.shadow => MoreAction(
-              icon: LucideIcons.droplets,
+              icon: TablerIcons.droplets,
               label: 'Shadow',
               onTap: () {
                 close();
@@ -706,7 +706,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.crop => MoreAction(
-              icon: LucideIcons.crop,
+              icon: TablerIcons.crop,
               label: 'Crop',
               onTap: () {
                 close();
@@ -716,19 +716,19 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.imageFit => MoreAction(
-              icon: LucideIcons.maximize2,
+              icon: TablerIcons.arrowsMaximize,
               label: el!.imageFit == 'cover' ? 'Fill' : 'Fit',
               onTap: () => _mutate(() {
                 el.imageFit = el.imageFit == 'cover' ? 'contain' : 'cover';
               }),
             ),
             _SelKind.removeBg => MoreAction(
-              icon: LucideIcons.wandSparkles,
+              icon: TablerIcons.wand,
               label: 'BG remover',
               onTap: _removingBg ? () {} : () => _removeBackground(el!),
             ),
             _SelKind.shapeStyle => MoreAction(
-              icon: LucideIcons.squareDashed,
+              icon: TablerIcons.squareDashed,
               label: 'Style',
               onTap: () {
                 close();
@@ -736,7 +736,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.corners => MoreAction(
-              icon: LucideIcons.squareRoundCorner,
+              icon: TablerIcons.borderRadius,
               label: 'Corners',
               onTap: () {
                 close();
@@ -744,7 +744,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.gridSpacing => MoreAction(
-              icon: LucideIcons.betweenHorizontalStart,
+              icon: TablerIcons.spacingHorizontal,
               label: 'Spacing',
               onTap: () {
                 close();
@@ -753,7 +753,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.nudge => MoreAction(
-              icon: LucideIcons.move,
+              icon: TablerIcons.arrowsMove,
               label: 'Nudge',
               onTap: () {
                 close();
@@ -761,7 +761,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.effects => MoreAction(
-              icon: LucideIcons.sparkles,
+              icon: TablerIcons.sparkles,
               label: 'Effects',
               onTap: () {
                 close();
@@ -770,25 +770,25 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             ),
             _SelKind.lockSize => MoreAction(
               icon: el!.lockAspect
-                  ? LucideIcons.lockOpen
-                  : LucideIcons.lock,
+                  ? TablerIcons.lockOpen
+                  : TablerIcons.lock,
               label: el.lockAspect ? 'Unlock size' : 'Lock size',
               onTap: () => _mutate(() {
                 el.lockAspect = !el.lockAspect;
               }),
             ),
             _SelKind.front => MoreAction(
-              icon: LucideIcons.bringToFront,
+              icon: TablerIcons.stackFront,
               label: 'Bring front',
               onTap: _bringFront,
             ),
             _SelKind.back => MoreAction(
-              icon: LucideIcons.sendToBack,
+              icon: TablerIcons.stackBack,
               label: 'Send back',
               onTap: _sendBack,
             ),
             _SelKind.duplicate => MoreAction(
-              icon: LucideIcons.copy,
+              icon: TablerIcons.copy,
               label: 'Duplicate',
               onTap: () {
                 close();
@@ -796,7 +796,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.delete => MoreAction(
-              icon: LucideIcons.trash2,
+              icon: TablerIcons.trash,
               label: 'Delete',
               onTap: () {
                 close();
@@ -804,12 +804,12 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               },
             ),
             _SelKind.group => MoreAction(
-              icon: LucideIcons.group,
+              icon: TablerIcons.layersUnion,
               label: 'Group',
               onTap: _groupSelection,
             ),
             _SelKind.ungroup => MoreAction(
-              icon: LucideIcons.ungroup,
+              icon: TablerIcons.layersSubtract,
               label: 'Ungroup',
               onTap: _ungroupSelection,
             ),
@@ -817,7 +817,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           },
       if (el != null && _selectedIds.length == 1)
         MoreAction(
-          icon: LucideIcons.paintRoller,
+          icon: TablerIcons.paint,
           label: 'Copy style',
           onTap: () {
             _copiedStyle = el.copy();
@@ -829,7 +829,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
           _copiedStyle != null &&
           _copiedStyle!.type == el.type)
         MoreAction(
-          icon: LucideIcons.paintRoller,
+          icon: TablerIcons.paint,
           label: 'Paste style',
           onTap: () {
             final src = _copiedStyle!;

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 
 import 'data/catalog.dart';
@@ -480,7 +480,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               ),
               for (final preset in canvasPresets)
                 GlassListTile(
-                  leading: const Icon(LucideIcons.image),
+                  leading: const Icon(TablerIcons.photo),
                   title: Text(preset.name),
                   subtitle: Text(preset.sizeLabel),
                   trailing: GlassListTile.chevron,
@@ -496,7 +496,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   },
                 ),
               GlassListTile(
-                leading: const Icon(LucideIcons.scaling),
+                leading: const Icon(TablerIcons.resize),
                 title: const Text('Custom size'),
                 subtitle: const Text('Width × height in px, in, cm, mm'),
                 trailing: GlassListTile.chevron,
@@ -795,30 +795,30 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           iconSize: 21,
           tabs: const [
             GlassTab(
-              icon: Icon(LucideIcons.house),
-              activeIcon: Icon(LucideIcons.house),
+              icon: Icon(TablerIcons.home),
+              activeIcon: Icon(TablerIcons.home),
               label: 'Home',
             ),
             GlassTab(
-              icon: Icon(LucideIcons.layoutGrid),
-              activeIcon: Icon(LucideIcons.layoutGrid),
+              icon: Icon(TablerIcons.layoutGrid),
+              activeIcon: Icon(TablerIcons.layoutGrid),
               label: 'Templates',
             ),
             GlassTab(
-              icon: Icon(LucideIcons.images),
-              activeIcon: Icon(LucideIcons.images),
+              icon: Icon(TablerIcons.libraryPhoto),
+              activeIcon: Icon(TablerIcons.libraryPhoto),
               label: 'Library',
             ),
             GlassTab(
-              icon: Icon(LucideIcons.ellipsis),
-              activeIcon: Icon(LucideIcons.ellipsis),
+              icon: Icon(TablerIcons.dots),
+              activeIcon: Icon(TablerIcons.dots),
               label: 'More',
             ),
           ],
           selectedIconColor: Theme.of(context).colorScheme.onSurface,
           selectedLabelColor: Theme.of(context).colorScheme.onSurface,
           extraButton: GlassTabBarExtraButton(
-            icon: const Icon(LucideIcons.plus, size: 22),
+            icon: const Icon(TablerIcons.plus, size: 22),
             iconColor: Theme.of(context).colorScheme.onSurface,
             label: 'Create',
             onTap: () => unawaited(_openCameraRoll()),
@@ -1140,7 +1140,7 @@ class _CustomSizeDialogState extends State<_CustomSizeDialog> {
                 child: Row(
                   children: [
                     Icon(
-                      LucideIcons.ruler,
+                      TablerIcons.ruler,
                       size: 14,
                       color: wasClamped
                           ? theme.colorScheme.error

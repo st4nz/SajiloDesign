@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/draft.dart';
 import '../../services/canvas_exporter.dart';
@@ -162,22 +162,22 @@ class _ExportSheetState extends State<ExportSheet> {
 
   (IconData, Color, Color) _formatIconStyle(ExportFormat f) => switch (f) {
     ExportFormat.pdf => (
-      LucideIcons.fileText,
+      TablerIcons.fileText,
       const Color(0xFFD62828),
       const Color(0xFFFDECEC),
     ),
     ExportFormat.png => (
-      LucideIcons.image,
+      TablerIcons.photo,
       const Color(0xFF2563EB),
       const Color(0xFFEFF6FF),
     ),
     ExportFormat.jpg => (
-      LucideIcons.fileImage,
+      TablerIcons.photo,
       const Color(0xFF111214),
       const Color(0xFFF1F2F4),
     ),
     ExportFormat.svg => (
-      LucideIcons.fileCode2,
+      TablerIcons.fileCode2,
       const Color(0xFF7C3AED),
       const Color(0xFFF3E8FF),
     ),
@@ -278,7 +278,7 @@ class _ExportSheetState extends State<ExportSheet> {
                         width: 36,
                         height: 36,
                         child: Icon(
-                          LucideIcons.chevronLeft,
+                          TablerIcons.chevronLeft,
                           size: 18,
                           color: Color(0xFF111214),
                         ),
@@ -385,7 +385,7 @@ class _ExportSheetState extends State<ExportSheet> {
                         ),
                       ),
                       const Icon(
-                        LucideIcons.chevronDown,
+                        TablerIcons.chevronDown,
                         color: Color(0xFF111214),
                         size: 22,
                       ),
@@ -675,7 +675,7 @@ class _ExportSheetState extends State<ExportSheet> {
                           if (_format == ExportFormat.png ||
                               _format == ExportFormat.svg) ...[
                             _ToggleRow(
-                              icon: LucideIcons.opacity,
+                              icon: TablerIcons.opacity,
                               label: 'Transparent background',
                               subtitle: 'Keep background empty (alpha PNG)',
                               value: _transparent,
@@ -692,7 +692,7 @@ class _ExportSheetState extends State<ExportSheet> {
                           ],
                           if (_format == ExportFormat.pdf) ...[
                             _ToggleRow(
-                              icon: LucideIcons.crop,
+                              icon: TablerIcons.crop,
                               label: 'Crop marks & bleed',
                               subtitle: 'Add corner trim marks for printing',
                               value: _cropMarks,
@@ -707,7 +707,7 @@ class _ExportSheetState extends State<ExportSheet> {
                             ),
                             const Divider(height: 1, color: Color(0xFFEAECEF)),
                             _ToggleRow(
-                              icon: LucideIcons.fileArchive,
+                              icon: TablerIcons.fileZip,
                               label: 'Compress PDF',
                               subtitle: 'Much smaller file · 45%, max 1×',
                               value: _compressPdf,
@@ -723,7 +723,7 @@ class _ExportSheetState extends State<ExportSheet> {
                             const Divider(height: 1, color: Color(0xFFEAECEF)),
                           ],
                           _ToggleRow(
-                            icon: LucideIcons.bookmark,
+                            icon: TablerIcons.bookmark,
                             label: 'Save download settings',
                             subtitle: 'Remember choices on this device',
                             value: _saveSettings,
@@ -749,8 +749,8 @@ class _ExportSheetState extends State<ExportSheet> {
                       ? const SizedBox.shrink()
                       : Icon(
                           _format == ExportFormat.pdf
-                              ? LucideIcons.fileText
-                              : LucideIcons.download,
+                              ? TablerIcons.fileText
+                              : TablerIcons.download,
                           size: 19,
                         ),
                   label: _busy

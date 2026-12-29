@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 /// Compact neutral pill strip showing recent local searches when a search box
 /// is focused and empty.
@@ -73,7 +73,7 @@ class RecentSearchesStrip extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          LucideIcons.clock,
+                          TablerIcons.clock,
                           size: 13,
                           color: Color(0xFF6B7280),
                         ),

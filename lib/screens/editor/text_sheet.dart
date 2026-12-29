@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/catalog.dart';
 import '../../services/font_store.dart';
@@ -112,14 +112,14 @@ class _TextSheetState extends State<TextSheet> {
                   decoration: InputDecoration(
                     hintText: 'Search fonts',
                     prefixIcon: const Icon(
-                      LucideIcons.search,
+                      TablerIcons.search,
                       size: 18,
                     ),
                     suffixIcon: _query.isEmpty
                         ? null
                         : IconButton(
                             tooltip: 'Clear search',
-                            icon: const Icon(LucideIcons.x, size: 18),
+                            icon: const Icon(TablerIcons.x, size: 18),
                             onPressed: () {
                               _searchCtrl.clear();
                               setState(() => _query = '');
@@ -207,7 +207,7 @@ class _TextSheetState extends State<TextSheet> {
                       children: [
                         FilledButton.icon(
                           onPressed: () => _pickAndClose(widget.onAddTextBox),
-                          icon: const Icon(LucideIcons.type, size: 18),
+                          icon: const Icon(TablerIcons.typography, size: 18),
                           label: const Text('Add a text box'),
                         ),
                         const SizedBox(height: 18),

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 
 /// Shared image resolver for design layers, previews, and recent thumbnails.
@@ -35,7 +35,7 @@ class ElementImage extends StatelessWidget {
     color: fallbackColor,
     alignment: Alignment.center,
     child: Icon(
-      LucideIcons.image,
+      TablerIcons.photo,
       size: fallbackIconSize,
       color: const Color(0xFF171513).withValues(alpha: 0.38),
     ),

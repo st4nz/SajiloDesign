@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
 import '../models/draft.dart';
@@ -221,10 +221,10 @@ class _MoreScreenState extends State<MoreScreen> {
                                 ),
                               )
                             else if (upToDate)
-                              Icon(LucideIcons.check, size: 20, color: ink)
+                              Icon(TablerIcons.check, size: 20, color: ink)
                             else
                               Icon(
-                                LucideIcons.cloudDownload,
+                                TablerIcons.cloudDownload,
                                 size: 20,
                                 color: ink,
                               ),
@@ -244,7 +244,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             ),
                             if (!checking && !upToDate)
                               Icon(
-                                LucideIcons.chevronRight,
+                                TablerIcons.chevronRight,
                                 size: 14,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -290,7 +290,7 @@ class _MoreScreenState extends State<MoreScreen> {
               delegate: SliverChildListDelegate([
                 const _SectionLabel('Assets'),
                 _MenuRow(
-                  icon: LucideIcons.palette,
+                  icon: TablerIcons.palette,
                   label: 'Brand kit',
                   trailingText: BrandKitStore.kits.length > 1
                       ? '${BrandKitStore.kits.length} kits'
@@ -301,7 +301,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const _RowDivider(),
                 _MenuRow(
-                  icon: LucideIcons.caseSensitive,
+                  icon: TablerIcons.letterCase,
                   label: 'My fonts',
                   trailingText: customFontsCount > 0
                       ? '$customFontsCount'
@@ -310,7 +310,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const _RowDivider(),
                 _MenuRow(
-                  icon: LucideIcons.cloudUpload,
+                  icon: TablerIcons.cloudUpload,
                   label: 'My uploads',
                   trailingText: uploadsCount > 0 ? '$uploadsCount' : null,
                   onTap: () => _push(const _UploadsPage()),
@@ -319,7 +319,7 @@ class _MoreScreenState extends State<MoreScreen> {
 
                 const _SectionLabel('Designs'),
                 _MenuRow(
-                  icon: LucideIcons.trash2,
+                  icon: TablerIcons.trash,
                   label: 'Trash',
                   trailingText: trashCount > 0 ? '$trashCount' : null,
                   onTap: () => _push(
@@ -335,7 +335,7 @@ class _MoreScreenState extends State<MoreScreen> {
 
                 const _SectionLabel('Support & info'),
                 _MenuRow(
-                  icon: LucideIcons.circleHelp,
+                  icon: TablerIcons.helpCircle,
                   label: 'Help & feedback',
                   onTap: () => _push(
                     const _InfoPage(
@@ -359,7 +359,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const _RowDivider(),
                 _MenuRow(
-                  icon: LucideIcons.shieldCheck,
+                  icon: TablerIcons.shieldCheck,
                   label: 'Privacy policy',
                   onTap: () => _push(
                     const _InfoPage(
@@ -383,7 +383,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const _RowDivider(),
                 _MenuRow(
-                  icon: LucideIcons.info,
+                  icon: TablerIcons.infoCircle,
                   label: 'About',
                   trailingText: _versionLabel.isEmpty ? null : _versionLabel,
                   onTap: _showAboutSheet,

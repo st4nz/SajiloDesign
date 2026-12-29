@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:design_maker/services/json_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,7 +61,7 @@ void main() {
     final nudgeAction = find.byTooltip('Nudge');
     expect(nudgeAction, findsOneWidget);
     expect(
-      find.descendant(of: nudgeAction, matching: find.byIcon(LucideIcons.move)),
+      find.descendant(of: nudgeAction, matching: find.byIcon(TablerIcons.arrowsMove)),
       findsOneWidget,
     );
     await tester.ensureVisible(nudgeAction);
@@ -72,10 +72,10 @@ void main() {
     for (final dir in ['Up', 'Down', 'Left', 'Right']) {
       expect(find.byTooltip(dir), findsOneWidget);
     }
-    expect(find.byIcon(LucideIcons.arrowUp), findsOneWidget);
-    expect(find.byIcon(LucideIcons.arrowDown), findsOneWidget);
-    expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
-    expect(find.byIcon(LucideIcons.arrowRight), findsOneWidget);
+    expect(find.byIcon(TablerIcons.arrowUp), findsOneWidget);
+    expect(find.byIcon(TablerIcons.arrowDown), findsOneWidget);
+    expect(find.byIcon(TablerIcons.arrowLeft), findsOneWidget);
+    expect(find.byIcon(TablerIcons.arrowRight), findsOneWidget);
 
     await tester.tap(find.byTooltip('Right'));
     await tester.pumpAndSettle();
@@ -130,7 +130,7 @@ void main() {
     // Close the sheet and undo once: the whole hold reverts together.
     await tester.tap(find.byTooltip('Done').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(LucideIcons.undo2));
+    await tester.tap(find.byIcon(TablerIcons.arrowBackUp));
     await tester.pumpAndSettle();
     final saved = (await DraftStore.load()).single;
     expect(saved.elements.single.x, 200);

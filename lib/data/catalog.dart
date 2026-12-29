@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../models/editor_element.dart';
 import 'templates/marriage_templates.dart';
@@ -287,12 +287,12 @@ List<TemplateItem> searchTemplates(
 }
 
 IconData categoryIcon(String category) => switch (category) {
-  'News' => LucideIcons.newspaper,
-  'Sports' => LucideIcons.trophy,
-  'Marriage Invitation' => LucideIcons.heart,
-  'Birthdays' => LucideIcons.cake,
-  'Resume' => LucideIcons.fileUser,
-  _ => LucideIcons.square,
+  'News' => TablerIcons.news,
+  'Sports' => TablerIcons.trophy,
+  'Marriage Invitation' => TablerIcons.heart,
+  'Birthdays' => TablerIcons.cake,
+  'Resume' => TablerIcons.fileCv,
+  _ => TablerIcons.square,
 };
 
 Color categoryTint(String category) => switch (category) {

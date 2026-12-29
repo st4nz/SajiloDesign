@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../widgets/canvas_popup.dart';
 
@@ -163,7 +163,7 @@ class _NudgeSheetState extends State<NudgeSheet> {
               Row(
                 children: [
                   _arrow(
-                    icon: LucideIcons.arrowLeft,
+                    icon: TablerIcons.arrowLeft,
                     tooltip: 'Left',
                     dx: -1,
                     dy: 0,
@@ -171,7 +171,7 @@ class _NudgeSheetState extends State<NudgeSheet> {
                   ),
                   const SizedBox(width: 10),
                   _arrow(
-                    icon: LucideIcons.arrowUp,
+                    icon: TablerIcons.arrowUp,
                     tooltip: 'Up',
                     dx: 0,
                     dy: -1,
@@ -179,7 +179,7 @@ class _NudgeSheetState extends State<NudgeSheet> {
                   ),
                   const SizedBox(width: 10),
                   _arrow(
-                    icon: LucideIcons.arrowDown,
+                    icon: TablerIcons.arrowDown,
                     tooltip: 'Down',
                     dx: 0,
                     dy: 1,
@@ -187,7 +187,7 @@ class _NudgeSheetState extends State<NudgeSheet> {
                   ),
                   const SizedBox(width: 10),
                   _arrow(
-                    icon: LucideIcons.arrowRight,
+                    icon: TablerIcons.arrowRight,
                     tooltip: 'Right',
                     dx: 1,
                     dy: 0,
@@ -220,7 +220,7 @@ class _NudgeSheetState extends State<NudgeSheet> {
                   IconButton(
                     tooltip: 'Done',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(LucideIcons.check),
+                    icon: const Icon(TablerIcons.check),
                   ),
                 ],
               ),
@@ -229,28 +229,28 @@ class _NudgeSheetState extends State<NudgeSheet> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   _arrow(
-                    icon: LucideIcons.arrowLeft,
+                    icon: TablerIcons.arrowLeft,
                     tooltip: 'Left',
                     dx: -1,
                     dy: 0,
                   ),
                   const SizedBox(width: 12),
                   _arrow(
-                    icon: LucideIcons.arrowUp,
+                    icon: TablerIcons.arrowUp,
                     tooltip: 'Up',
                     dx: 0,
                     dy: -1,
                   ),
                   const SizedBox(width: 12),
                   _arrow(
-                    icon: LucideIcons.arrowDown,
+                    icon: TablerIcons.arrowDown,
                     tooltip: 'Down',
                     dx: 0,
                     dy: 1,
                   ),
                   const SizedBox(width: 12),
                   _arrow(
-                    icon: LucideIcons.arrowRight,
+                    icon: TablerIcons.arrowRight,
                     tooltip: 'Right',
                     dx: 1,
                     dy: 0,

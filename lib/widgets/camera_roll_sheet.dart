@@ -7,7 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 
 /// Selected photo returned from [CameraRollSheet].
@@ -410,7 +410,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                 IconButton(
                   tooltip: 'Close',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(LucideIcons.arrowLeft, color: ink, size: 24),
+                  icon: Icon(TablerIcons.arrowLeft, color: ink, size: 24),
                 ),
                 Expanded(
                   child: Text(
@@ -457,7 +457,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                       ),
                     ),
                     Icon(
-                      LucideIcons.chevronDown,
+                      TablerIcons.chevronDown,
                       size: 24,
                       color: ink,
                     ),
@@ -521,14 +521,14 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                     itemBuilder: (context, index) {
                       if (index == 0) {
                         return _ActionTile(
-                          icon: LucideIcons.camera,
+                          icon: TablerIcons.camera,
                           label: 'Camera',
                           onTap: () => _pickWithImagePicker(ImageSource.camera),
                         );
                       }
                       if (showWebGalleryTile) {
                         return _ActionTile(
-                          icon: LucideIcons.images,
+                          icon: TablerIcons.libraryPhoto,
                           label: 'Gallery',
                           onTap: () =>
                               _pickWithImagePicker(ImageSource.gallery),
@@ -680,7 +680,7 @@ class _AlbumOptionRowState extends State<_AlbumOptionRow> {
     return GlassListTile(
       title: Text(name),
       subtitle: _count != null ? Text('$_count photos') : null,
-      trailing: widget.selected ? const Icon(LucideIcons.check) : null,
+      trailing: widget.selected ? const Icon(TablerIcons.check) : null,
       onTap: widget.onTap,
     );
   }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
 
@@ -141,7 +141,7 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
                           child: Row(
                             children: [
                               const Icon(
-                                LucideIcons.scaling,
+                                TablerIcons.resize,
                                 size: 18,
                                 color: Color(0xFF334155),
                               ),

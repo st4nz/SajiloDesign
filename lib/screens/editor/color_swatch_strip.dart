@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../services/brand_kit_store.dart';
 import '../../widgets/checkerboard.dart';
@@ -139,7 +139,7 @@ class ColorSwatchStrip extends StatelessWidget {
                                 onTap: onExpand,
                                 background: kRainbowSwatchGradient,
                                 child: const Icon(
-                                  LucideIcons.plus,
+                                  TablerIcons.plus,
                                   color: Colors.white,
                                   size: 20,
                                 ),
@@ -203,7 +203,7 @@ class ColorSwatchStrip extends StatelessWidget {
                           height: 44,
                           child: Center(
                             child: Icon(
-                              LucideIcons.arrowUp,
+                              TablerIcons.arrowUp,
                               size: 20,
                               color: Colors.black,
                             ),

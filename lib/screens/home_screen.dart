@@ -3,7 +3,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
 import '../data/flag_names.dart';
@@ -383,7 +383,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      LucideIcons.search,
+                      TablerIcons.search,
                       size: 20,
                       color: _searchFocused
                           ? const Color(0xFF111827)
@@ -457,7 +457,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
-                            LucideIcons.x,
+                            TablerIcons.x,
                             size: 15,
                             color: Color(0xFF111827),
                           ),

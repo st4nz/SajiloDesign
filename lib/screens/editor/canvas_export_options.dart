@@ -277,7 +277,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                         ),
                         const Divider(height: 1, color: Color(0xFFF0F1F4)),
                         OptionActionRow(
-                          icon: LucideIcons.scaling,
+                          icon: TablerIcons.resize,
                           label: 'Resize design',
                           onTap: () async {
                             Navigator.of(dialogContext).pop();
@@ -312,7 +312,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                         if (_elements.isNotEmpty) ...[
                           const Divider(height: 1, color: Color(0xFFF0F1F4)),
                           OptionActionRow(
-                            icon: LucideIcons.squareCheckBig,
+                            icon: TablerIcons.squareCheck,
                             label: 'Select all',
                             onTap: () {
                               Navigator.of(dialogContext).pop();
@@ -329,7 +329,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                         if (_selectedIds.isNotEmpty) ...[
                           const Divider(height: 1, color: Color(0xFFF0F1F4)),
                           OptionActionRow(
-                            icon: LucideIcons.squareX,
+                            icon: TablerIcons.squareX,
                             label: 'Deselect',
                             onTap: () {
                               Navigator.of(dialogContext).pop();
@@ -351,19 +351,19 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                           ),
                         ),
                         OptionSwitchRow(
-                          icon: LucideIcons.ruler,
+                          icon: TablerIcons.ruler,
                           label: 'Rulers',
                           value: _showRulers,
                           onChanged: (v) => toggle(() => _showRulers = v),
                         ),
                         OptionSwitchRow(
-                          icon: LucideIcons.grid3x3,
+                          icon: TablerIcons.grid3x3,
                           label: 'Grid',
                           value: _showGrid,
                           onChanged: (v) => toggle(() => _showGrid = v),
                         ),
                         OptionSwitchRow(
-                          icon: LucideIcons.scan,
+                          icon: TablerIcons.scan,
                           label: 'Margins',
                           value: _showMargins,
                           onChanged: (v) => toggle(() => _showMargins = v),
@@ -517,7 +517,7 @@ class _InlineDraftTitleState extends State<_InlineDraftTitle> {
             ),
             const SizedBox(width: 6),
             Icon(
-              LucideIcons.pencil,
+              TablerIcons.pencil,
               size: widget.iconSize,
               color: widget.iconColor,
             ),

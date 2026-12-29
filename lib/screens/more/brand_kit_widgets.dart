@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/catalog.dart';
 import '../../services/brand_kit_store.dart';
@@ -167,7 +167,7 @@ Future<void> showBrandKitSwitcherSheet(
                       Navigator.of(sheetCtx).pop();
                       onCreate();
                     },
-                    icon: const Icon(LucideIcons.plus, size: 16),
+                    icon: const Icon(TablerIcons.plus, size: 16),
                     label: const Text('New kit'),
                   ),
                 ],
@@ -224,7 +224,7 @@ Future<void> showBrandKitSwitcherSheet(
                         style: const TextStyle(fontSize: 12),
                       ),
                       trailing: active
-                          ? const Icon(LucideIcons.check, size: 18)
+                          ? const Icon(TablerIcons.check, size: 18)
                           : null,
                       onTap: () async {
                         await BrandKitStore.selectKit(k.id);
@@ -346,7 +346,7 @@ Future<void> showSwatchActionsSheet(
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
-                  copied ? LucideIcons.check : LucideIcons.copy,
+                  copied ? TablerIcons.check : TablerIcons.copy,
                   size: 20,
                 ),
                 title: Text(copied ? 'Copied $hex' : 'Copy hex code'),
@@ -357,7 +357,7 @@ Future<void> showSwatchActionsSheet(
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(LucideIcons.pencil, size: 20),
+                leading: const Icon(TablerIcons.pencil, size: 20),
                 title: const Text('Edit color'),
                 onTap: () {
                   Navigator.of(sheetCtx).pop();
@@ -367,7 +367,7 @@ Future<void> showSwatchActionsSheet(
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(
-                  LucideIcons.trash2,
+                  TablerIcons.trash,
                   size: 20,
                   color: Color(0xFFD62828),
                 ),
@@ -559,7 +559,7 @@ class _BrandTextStyleEditorSheetState
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'Search fonts',
-                  prefixIcon: const Icon(LucideIcons.search, size: 18),
+                  prefixIcon: const Icon(TablerIcons.search, size: 18),
                   isDense: true,
                   filled: true,
                   fillColor: const Color(0xFFF3F4F6),
@@ -603,7 +603,7 @@ class _BrandTextStyleEditorSheetState
                       style: TextStyle(fontFamily: f.family, fontSize: 14),
                     ),
                     trailing: selected
-                        ? const Icon(LucideIcons.check, size: 18)
+                        ? const Icon(TablerIcons.check, size: 18)
                         : null,
                     onTap: () => setState(() => _family = f.family),
                   );

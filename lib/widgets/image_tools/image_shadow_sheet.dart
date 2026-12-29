@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../canvas_popup.dart';
@@ -238,7 +238,7 @@ class _ImageShadowSheetState extends State<ImageShadowSheet> {
                                 ),
                                 child: !preset.enabled
                                     ? const Icon(
-                                        LucideIcons.ban,
+                                        TablerIcons.ban,
                                         size: 16,
                                         color: Color(0xFF9CA3AF),
                                       )

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/catalog.dart';
 import '../../widgets/rotating_search_hint.dart';
@@ -62,7 +62,7 @@ class TemplatesSheetState extends State<TemplatesSheet> {
                   decoration: InputDecoration(
                     isDense: true,
                     prefixIcon: const Icon(
-                      LucideIcons.search,
+                      TablerIcons.search,
                       size: 18,
                     ),
                     border: OutlineInputBorder(

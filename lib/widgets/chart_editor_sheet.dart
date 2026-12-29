@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../models/editor_element.dart';
 import 'chart_painter.dart';
@@ -158,17 +158,17 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
                     segments: const [
                       ButtonSegment(
                         value: ChartType.bar,
-                        icon: Icon(LucideIcons.chartColumn, size: 16),
+                        icon: Icon(TablerIcons.chartColumn, size: 16),
                         label: Text('Bar'),
                       ),
                       ButtonSegment(
                         value: ChartType.horizontalBar,
-                        icon: Icon(LucideIcons.chartBar, size: 16),
+                        icon: Icon(TablerIcons.chartBar, size: 16),
                         label: Text('H-Bar'),
                       ),
                       ButtonSegment(
                         value: ChartType.pie,
-                        icon: Icon(LucideIcons.chartPie, size: 16),
+                        icon: Icon(TablerIcons.chartPie, size: 16),
                         label: Text('Pie'),
                       ),
                     ],
@@ -293,14 +293,14 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
                                     _rows.removeAt(i);
                                     _commit();
                                   },
-                            icon: const Icon(LucideIcons.trash2, size: 17),
+                            icon: const Icon(TablerIcons.trash, size: 17),
                           ),
                         ],
                       ),
                     ),
                   OutlinedButton.icon(
                     onPressed: _rows.length >= 10 ? null : _addRow,
-                    icon: const Icon(LucideIcons.plus, size: 16),
+                    icon: const Icon(TablerIcons.plus, size: 16),
                     label: const Text('Add row'),
                   ),
                 ],

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../widgets/element_image.dart';
 import '../../widgets/empty_state_view.dart';
@@ -75,7 +75,7 @@ class _UploadsSheetState extends State<UploadsSheet> {
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(LucideIcons.camera, size: 24),
+            Icon(TablerIcons.camera, size: 24),
             SizedBox(height: 4),
             Text(
               'Camera',
@@ -102,7 +102,7 @@ class _UploadsSheetState extends State<UploadsSheet> {
                   hintText: 'Search uploads…',
                   isDense: true,
                   prefixIcon: Icon(
-                    LucideIcons.search,
+                    TablerIcons.search,
                     size: 18,
                   ),
                 ),
@@ -114,7 +114,7 @@ class _UploadsSheetState extends State<UploadsSheet> {
                 width: double.infinity,
                 child: FilledButton.icon(
                   onPressed: _upload,
-                  icon: const Icon(LucideIcons.upload, size: 18),
+                  icon: const Icon(TablerIcons.upload, size: 18),
                   label: const Text('Upload files'),
                 ),
               ),

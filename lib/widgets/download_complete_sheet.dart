@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../services/canvas_exporter.dart';
 
@@ -76,7 +76,7 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
         ? Image.memory(widget.bytes, fit: BoxFit.contain)
         : (widget.previewFallback ??
               const Icon(
-                LucideIcons.fileText,
+                TablerIcons.fileText,
                 size: 48,
                 color: Color(0xFFD62828),
               ));
@@ -107,7 +107,7 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
               Row(
                 children: [
                   const Icon(
-                    LucideIcons.circleCheck,
+                    TablerIcons.circleCheck,
                     color: Color(0xFF2E7D32),
                     size: 26,
                   ),
@@ -127,7 +127,7 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                     visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
-                      LucideIcons.x,
+                      TablerIcons.x,
                       color: Color(0xFF111214),
                       size: 22,
                     ),

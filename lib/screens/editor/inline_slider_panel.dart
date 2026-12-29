@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../widgets/editor_slider.dart';
 
@@ -153,7 +153,7 @@ class _InlineSliderRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _StepperButton(
-                    icon: LucideIcons.minus,
+                    icon: TablerIcons.minus,
                     tooltip: spec.decreaseTooltip,
                     borderRadius: const BorderRadius.horizontal(
                       left: Radius.circular(13),
@@ -177,7 +177,7 @@ class _InlineSliderRow extends StatelessWidget {
                     ),
                   ),
                   _StepperButton(
-                    icon: LucideIcons.plus,
+                    icon: TablerIcons.plus,
                     tooltip: spec.increaseTooltip,
                     borderRadius: const BorderRadius.horizontal(
                       right: Radius.circular(13),
