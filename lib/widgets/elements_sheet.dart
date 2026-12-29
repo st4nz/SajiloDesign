@@ -433,6 +433,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
         if (scene != null) {
           _recordAndClose(entry, () => widget.onSelectMockup?.call(scene));
         }
+      case RecentElementKind.frame:
+        final frame = findFrameDefinition(entry.value);
+        if (frame != null) {
+          _recordAndClose(entry, () => widget.onAddFrame?.call(frame));
+        }
     }
   }
 
@@ -1147,6 +1152,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
 
   Widget _buildFramesView(ThemeData theme) {
     final q = _query.trim();
+    final recentFrames = q.isEmpty
+        ? _recents
+            .where((r) => r.kind == RecentElementKind.frame)
+            .toList()
+        : const <RecentElementEntry>[];
     final sections = <(String, List<FrameDefinition>)>[
       for (final group in frameGroups)
         () {
@@ -1195,6 +1205,23 @@ class _ElementsSheetState extends State<ElementsSheet> {
       physics: widget.scrollPhysics,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
+        if (recentFrames.isNotEmpty) ...[
+          const SectionHeader(title: 'Recently used'),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 108,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: recentFrames.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => RecentElementTile(
+                entry: recentFrames[i],
+                onTap: () => _applyRecent(recentFrames[i]),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
         for (final (group, items) in sections) ...[
           SectionHeader(title: group),
           const SizedBox(height: 10),
@@ -1209,10 +1236,14 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 final frameW = (82 * frame.aspectRatio).clamp(48.0, 128.0);
                 return InkWell(
                   borderRadius: BorderRadius.circular(10),
-                  onTap: () {
-                    if (widget.closeOnSelect) Navigator.of(context).pop();
-                    widget.onAddFrame?.call(frame);
-                  },
+                  onTap: () => _recordAndClose(
+                    RecentElementEntry(
+                      kind: RecentElementKind.frame,
+                      value: frame.id,
+                      label: frame.label,
+                    ),
+                    () => widget.onAddFrame?.call(frame),
+                  ),
                   child: SizedBox(
                     width: frameW,
                     height: 82,

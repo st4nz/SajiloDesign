@@ -1,10 +1,12 @@
 import 'package:design_maker/data/frames.dart';
 import 'package:design_maker/models/editor_element.dart';
+import 'package:design_maker/services/recent_elements_store.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
 import 'package:design_maker/widgets/grid_placeholder_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('frame catalog covers all 4 groups with searchable keywords', () {
@@ -44,6 +46,14 @@ void main() {
   testWidgets('ElementsSheet Frames view renders categories, searches, and adds frame', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
+    await RecentElementsStore.record(
+      const RecentElementEntry(
+        kind: RecentElementKind.frame,
+        value: 'polaroid',
+        label: 'Polaroid',
+      ),
+    );
     FrameDefinition? added;
     await tester.pumpWidget(
       LiquidGlassWidgets.wrap(
@@ -75,9 +85,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('elements_frames')), findsOneWidget);
+    expect(find.text('Recently used'), findsOneWidget);
+    expect(find.text('Polaroid'), findsOneWidget);
     expect(find.text('Basic shapes'), findsOneWidget);
     expect(find.text('Film and photo'), findsOneWidget);
     expect(find.text('Devices'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Paper'),
+      160,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('elements_frames')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('Paper'), findsOneWidget);
     expect(
       find.descendant(

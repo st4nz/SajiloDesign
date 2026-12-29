@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/element_catalog.dart';
+import '../../data/frames.dart';
 import '../../data/mockups.dart';
 import '../../models/editor_element.dart';
 import '../../services/recent_elements_store.dart';
@@ -337,6 +338,26 @@ class RecentElementTile extends StatelessWidget {
                   width: 80,
                   height: 80,
                   child: MockupPreview(scene: scene, fit: BoxFit.cover),
+                ),
+              );
+      case RecentElementKind.frame:
+        final frame = findFrameDefinition(entry.value);
+        visual = frame == null
+            ? const Icon(TablerIcons.frame, size: 32)
+            : Padding(
+                padding: const EdgeInsets.all(10),
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: frame.aspectRatio,
+                    child: FrameGraphic(
+                      frame: frame,
+                      child: const SizedBox.expand(
+                        child: CustomPaint(
+                          painter: CanvaPlaceholderPainter(),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               );
     }

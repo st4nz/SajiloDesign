@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'serial_queue.dart';
 
-enum RecentElementKind { shape, grid, emoji, text, photo, mockup }
+enum RecentElementKind { shape, grid, emoji, text, photo, mockup, frame }
 
 class RecentElementEntry {
   const RecentElementEntry({
