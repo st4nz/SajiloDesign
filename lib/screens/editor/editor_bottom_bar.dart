@@ -62,14 +62,49 @@ class EditorBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = <(EditorTool, IconData, String)>[
-      (EditorTool.templates, TablerIcons.template, 'Templates'),
-      (EditorTool.elements, TablerIcons.category2, 'Elements'),
-      (EditorTool.text, TablerIcons.typography, 'Text'),
-      (EditorTool.brand, TablerIcons.palette, 'Brand'),
-      (EditorTool.cameraRoll, TablerIcons.camera, 'Camera roll'),
-      (EditorTool.uploads, TablerIcons.cloudUpload, 'Uploads'),
-      (EditorTool.layers, TablerIcons.stack2, 'Layers'),
+    final items = <(EditorTool, IconData, IconData, String)>[
+      (
+        EditorTool.templates,
+        TablerIcons.template,
+        TablerIcons.templateFilled,
+        'Templates',
+      ),
+      (
+        EditorTool.elements,
+        TablerIcons.category2,
+        TablerIcons.category2Filled,
+        'Elements',
+      ),
+      (
+        EditorTool.text,
+        TablerIcons.typography,
+        TablerIcons.squareRoundedLetterTFilled,
+        'Text',
+      ),
+      (
+        EditorTool.brand,
+        TablerIcons.palette,
+        TablerIcons.paletteFilled,
+        'Brand',
+      ),
+      (
+        EditorTool.cameraRoll,
+        TablerIcons.camera,
+        TablerIcons.cameraFilled,
+        'Camera roll',
+      ),
+      (
+        EditorTool.uploads,
+        TablerIcons.cloudUpload,
+        TablerIcons.cloudFilled,
+        'Uploads',
+      ),
+      (
+        EditorTool.layers,
+        TablerIcons.stack2,
+        TablerIcons.stack2Filled,
+        'Layers',
+      ),
     ];
     final theme = Theme.of(context);
     final selectionItems = actions;
@@ -92,7 +127,8 @@ class EditorBottomBar extends StatelessWidget {
                 for (final item in items)
                   _BottomTool(
                     icon: item.$2,
-                    label: item.$3,
+                    activeIcon: item.$3,
+                    label: item.$4,
                     selected: activeTool == item.$1,
                     onTap: () => onTool(item.$1),
                   ),
@@ -301,12 +337,14 @@ class _SelectionAction extends StatelessWidget {
 class _BottomTool extends StatelessWidget {
   const _BottomTool({
     required this.icon,
+    required this.activeIcon,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
+  final IconData activeIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -330,7 +368,7 @@ class _BottomTool extends StatelessWidget {
                 color: selected ? Colors.white : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: Icon(icon, size: 22, color: color),
+              child: Icon(selected ? activeIcon : icon, size: 22, color: color),
             ),
             const SizedBox(height: 3),
             AnimatedDefaultTextStyle(
