@@ -21,28 +21,29 @@ class OptionActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: const Color(0xFF111214)),
+            Icon(icon, size: 18, color: scheme.onSurface),
             const SizedBox(width: 11),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF111214),
+                  color: scheme.onSurface,
                 ),
               ),
             ),
-            const Icon(
+            Icon(
               TablerIcons.chevronRight,
               size: 14,
-              color: Color(0xFF94A3B8),
+              color: scheme.onSurfaceVariant,
             ),
           ],
         ),
@@ -67,21 +68,22 @@ class OptionSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: () => onChanged(!value),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: const Color(0xFF111214)),
+            Icon(icon, size: 18, color: scheme.onSurface),
             const SizedBox(width: 11),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF111214),
+                  color: scheme.onSurface,
                 ),
               ),
             ),
@@ -92,7 +94,7 @@ class OptionSwitchRow extends StatelessWidget {
               height: 22,
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                color: value ? Colors.black : const Color(0xFFE5E7EB),
+                color: value ? scheme.primary : scheme.outlineVariant,
                 borderRadius: BorderRadius.circular(11),
               ),
               child: AnimatedAlign(
@@ -137,6 +139,7 @@ class PageIndicatorBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final visibleDots = math.min(pageCount, 7);
     final activeDot = pageCount <= 7
         ? currentIndex
@@ -164,18 +167,18 @@ class PageIndicatorBar extends StatelessWidget {
                       height: 6,
                       decoration: BoxDecoration(
                         color: i == activeDot
-                            ? const Color(0xFF4B5563)
-                            : const Color(0xFFBDC3CC),
+                            ? scheme.onSurface.withValues(alpha: 0.78)
+                            : scheme.onSurfaceVariant.withValues(alpha: 0.35),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                   const SizedBox(width: 8),
                   Text(
                     '${currentIndex + 1}/$pageCount',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF4B5563),
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -232,18 +235,22 @@ class NewPagePeekCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final ready = progress >= 0.999;
-    final accent = ready ? const Color(0xFF2563EB) : const Color(0xFF111214);
+    final accent = ready ? const Color(0xFF2563EB) : scheme.onSurface;
     final iconScale = 0.88 + 0.22 * progress;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ready
-            ? const Color(0xFFEFF6FF).withValues(alpha: 0.95)
-            : Colors.white.withValues(alpha: 0.72),
+            ? (isDark
+                  ? const Color(0xFF1E3A8A).withValues(alpha: 0.35)
+                  : const Color(0xFFEFF6FF).withValues(alpha: 0.95))
+            : scheme.surfaceContainer.withValues(alpha: 0.72),
         border: Border.all(
           color: ready
               ? const Color(0xFF2563EB)
-              : Colors.black.withValues(alpha: 0.16),
+              : scheme.onSurface.withValues(alpha: 0.22),
           width: ready ? 2.2 : 1.5,
         ),
       ),

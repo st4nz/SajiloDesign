@@ -8,11 +8,11 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12.5,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.2,
-        color: Color(0xFF475569),
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }
@@ -29,12 +29,13 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FB),
+        color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEAECEF)),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: child,
     );
@@ -49,10 +50,10 @@ class _ScaleTick extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w500,
-        color: Color(0xFF64748B),
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }
@@ -98,11 +99,12 @@ class _ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Icon(icon, size: 19, color: const Color(0xFF334155)),
+          Icon(icon, size: 19, color: scheme.onSurfaceVariant),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -110,18 +112,18 @@ class _ToggleRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF111214),
+                    color: scheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 1),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: Color(0xFF64748B),
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -130,7 +132,7 @@ class _ToggleRow extends StatelessWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeTrackColor: Colors.black,
+            activeTrackColor: scheme.primary,
             activeThumbColor: Colors.white,
           ),
         ],
@@ -152,10 +154,11 @@ class _PillSegmented<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAEEF3),
+        color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -169,12 +172,14 @@ class _PillSegmented<T> extends StatelessWidget {
                   curve: Curves.easeOut,
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   decoration: BoxDecoration(
-                    color: item.$1 == value ? Colors.white : Colors.transparent,
+                    color: item.$1 == value
+                        ? scheme.surfaceContainer
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                     boxShadow: item.$1 == value
                         ? [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.07),
+                              color: Colors.black.withValues(alpha: 0.10),
                               blurRadius: 6,
                               offset: const Offset(0, 2),
                             ),
@@ -190,8 +195,8 @@ class _PillSegmented<T> extends StatelessWidget {
                           ? FontWeight.w700
                           : FontWeight.w500,
                       color: item.$1 == value
-                          ? const Color(0xFF111214)
-                          : const Color(0xFF64748B),
+                          ? scheme.onSurface
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -210,43 +215,45 @@ class _FileTypePickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const entries = <(ExportFormat, String, String, IconData, Color, Color)>[
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final entries = <(ExportFormat, String, String, IconData, Color, Color)>[
       (
         ExportFormat.jpg,
         'JPG',
         'Best for sharing',
         TablerIcons.photo,
-        Color(0xFF111214),
-        Color(0xFFF1F2F4),
+        isDark ? const Color(0xFFF3F4F6) : const Color(0xFF111214),
+        isDark ? const Color(0xFF2A2D36) : const Color(0xFFF1F2F4),
       ),
       (
         ExportFormat.png,
         'PNG',
         'Best for complex images, illustrations',
         TablerIcons.photo,
-        Color(0xFF2563EB),
-        Color(0xFFEFF6FF),
+        isDark ? const Color(0xFF93C5FD) : const Color(0xFF2563EB),
+        isDark ? const Color(0xFF172554) : const Color(0xFFEFF6FF),
       ),
       (
         ExportFormat.pdf,
         'PDF',
         'Best for documents and printing',
         TablerIcons.fileText,
-        Color(0xFFD62828),
-        Color(0xFFFDECEC),
+        isDark ? const Color(0xFFFCA5A5) : const Color(0xFFD62828),
+        isDark ? const Color(0xFF451A1A) : const Color(0xFFFDECEC),
       ),
       (
         ExportFormat.svg,
         'SVG',
         'Scalable vector XML for web & logos',
         TablerIcons.fileCode2,
-        Color(0xFF7C3AED),
-        Color(0xFFF3E8FF),
+        isDark ? const Color(0xFFC4B5FD) : const Color(0xFF7C3AED),
+        isDark ? const Color(0xFF2E1065) : const Color(0xFFF3E8FF),
       ),
     ];
 
     return Material(
-      color: Colors.white,
+      color: scheme.surfaceContainer,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -262,20 +269,20 @@ class _FileTypePickerSheet extends StatelessWidget {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD1D5DB),
+                    color: scheme.outlineVariant,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 14),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Text(
                   'File type',
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111214),
+                    color: scheme.onSurface,
                   ),
                 ),
               ),
@@ -285,7 +292,7 @@ class _FileTypePickerSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Material(
                     color: entry.$1 == selected
-                        ? const Color(0xFFF3F4F6)
+                        ? scheme.surfaceContainerHighest
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(16),
                     child: InkWell(
@@ -316,10 +323,10 @@ class _FileTypePickerSheet extends StatelessWidget {
                                     children: [
                                       Text(
                                         entry.$2,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
-                                          color: Color(0xFF111214),
+                                          color: scheme.onSurface,
                                         ),
                                       ),
                                       if (entry.$1 == ExportFormat.png) ...[
@@ -331,18 +338,18 @@ class _FileTypePickerSheet extends StatelessWidget {
                                   const SizedBox(height: 2),
                                   Text(
                                     entry.$3,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12.5,
-                                      color: Color(0xFF64748B),
+                                      color: scheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
                             if (entry.$1 == selected)
-                              const Icon(
+                              Icon(
                                 TablerIcons.circleCheck,
-                                color: Colors.black,
+                                color: scheme.onSurface,
                                 size: 22,
                               ),
                           ],

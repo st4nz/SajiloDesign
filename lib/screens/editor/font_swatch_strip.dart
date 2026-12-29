@@ -25,6 +25,11 @@ class FontSwatchStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final barBg = isDark ? const Color(0xFF20222A) : Colors.white;
+    final chipBg = isDark ? const Color(0xFF2C2F3A) : const Color(0xFFF3F4F7);
+    final ink = scheme.onSurface;
     final currentLabel = fontLabelFor(currentFamily);
     final currentVarWeight = editorFonts.any(
       (f) => f.family == currentFamily && f.variableWeight,
@@ -38,12 +43,12 @@ class FontSwatchStrip extends StatelessWidget {
           Container(
             height: 58,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: barBg,
               borderRadius: BorderRadius.circular(29),
-              border: Border.all(color: theme.colorScheme.outlineVariant),
+              border: Border.all(color: scheme.outlineVariant),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: .08),
+                  color: Colors.black.withValues(alpha: isDark ? .3 : .08),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
@@ -69,7 +74,7 @@ class FontSwatchStrip extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F4F7),
+                        color: chipBg,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -80,7 +85,7 @@ class FontSwatchStrip extends StatelessWidget {
                           fontFamily: currentFamily,
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF111214),
+                          color: ink,
                           fontVariations: currentVarWeight
                               ? const [FontVariation('wght', 500)]
                               : null,
@@ -92,7 +97,7 @@ class FontSwatchStrip extends StatelessWidget {
                   Container(
                     width: 1,
                     height: 24,
-                    color: const Color(0xFFE5E7EB),
+                    color: scheme.outlineVariant,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -142,21 +147,21 @@ class FontSwatchStrip extends StatelessWidget {
               child: Tooltip(
                 message: 'More fonts',
                 child: Material(
-                  color: Colors.white,
+                  color: barBg,
                   shape: const CircleBorder(),
                   elevation: 3,
-                  shadowColor: Colors.black.withValues(alpha: .2),
+                  shadowColor: Colors.black.withValues(alpha: .28),
                   child: InkWell(
                     onTap: onExpand,
                     customBorder: const CircleBorder(),
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 44,
                       height: 44,
                       child: Center(
                         child: Icon(
                           TablerIcons.arrowUp,
                           size: 20,
-                          color: Colors.black,
+                          color: ink,
                         ),
                       ),
                     ),
@@ -186,11 +191,13 @@ class _StripFontChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Center(
         child: Material(
-          color: const Color(0xFFF3F4F7),
+          color: isDark ? const Color(0xFF2C2F3A) : const Color(0xFFF3F4F7),
           borderRadius: BorderRadius.circular(18),
           child: InkWell(
             onTap: onTap,
@@ -206,7 +213,7 @@ class _StripFontChip extends StatelessWidget {
                   fontFamily: family,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF111214),
+                  color: scheme.onSurface,
                   fontVariations: variableWeight
                       ? const [FontVariation('wght', 500)]
                       : null,

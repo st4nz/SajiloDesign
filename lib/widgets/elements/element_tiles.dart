@@ -58,7 +58,7 @@ class ElementCategoryCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Colors.black.withValues(alpha: 0.06),
+                      color: theme.colorScheme.outlineVariant,
                     ),
                   ),
                   child: ClipRRect(
@@ -135,7 +135,7 @@ class ShapeElementTile extends StatelessWidget {
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
@@ -215,7 +215,7 @@ class TextQuickTile extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
@@ -257,7 +257,7 @@ class EmojiElementTile extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
@@ -348,7 +348,7 @@ class RecentElementTile extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(18),
               ),
               alignment: Alignment.center,
@@ -409,10 +409,10 @@ class MockupCard extends StatelessWidget {
           Expanded(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: theme.colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: Colors.black.withValues(alpha: 0.06),
+                  color: theme.colorScheme.outlineVariant,
                 ),
               ),
               child: ClipRRect(

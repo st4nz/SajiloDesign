@@ -31,6 +31,9 @@ class ColorSwatchStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final barBg = isDark ? const Color(0xFF20222A) : Colors.white;
+    final ink = theme.colorScheme.onSurface;
     return ValueListenableBuilder<BrandKit>(
       valueListenable: BrandKitStore.notifier,
       builder: (context, kit, _) {
@@ -61,12 +64,12 @@ class ColorSwatchStrip extends StatelessWidget {
               Container(
                 height: 58,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: barBg,
                   borderRadius: BorderRadius.circular(29),
                   border: Border.all(color: theme.colorScheme.outlineVariant),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: .08),
+                      color: Colors.black.withValues(alpha: isDark ? .3 : .08),
                       blurRadius: 18,
                       offset: const Offset(0, 6),
                     ),
@@ -114,7 +117,7 @@ class ColorSwatchStrip extends StatelessWidget {
                       Container(
                         width: 1,
                         height: 24,
-                        color: const Color(0xFFE5E7EB),
+                        color: theme.colorScheme.outlineVariant,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -191,21 +194,21 @@ class ColorSwatchStrip extends StatelessWidget {
                   child: Tooltip(
                     message: 'More colors',
                     child: Material(
-                      color: Colors.white,
+                      color: barBg,
                       shape: const CircleBorder(),
                       elevation: 3,
-                      shadowColor: Colors.black.withValues(alpha: .2),
+                      shadowColor: Colors.black.withValues(alpha: .28),
                       child: InkWell(
                         onTap: onExpand,
                         customBorder: const CircleBorder(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 44,
                           height: 44,
                           child: Center(
                             child: Icon(
                               TablerIcons.arrowUp,
                               size: 20,
-                              color: Colors.black,
+                              color: ink,
                             ),
                           ),
                         ),

@@ -23,8 +23,9 @@ class SelectionMoreSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Material(
-      color: Colors.white,
+      color: scheme.surfaceContainer,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -41,7 +42,7 @@ class SelectionMoreSheet extends StatelessWidget {
                   'More actions',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF111214),
+                    color: scheme.onSurface,
                   ),
                 ),
               ),
@@ -82,6 +83,7 @@ class _MoreTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
@@ -94,10 +96,10 @@ class _MoreTile extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: scheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: Icon(icon, size: 21, color: const Color(0xFF111214)),
+              child: Icon(icon, size: 21, color: scheme.onSurface),
             ),
             const SizedBox(height: 6),
             Text(
@@ -105,11 +107,11 @@ class _MoreTile extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF111214),
+                color: scheme.onSurface,
               ),
             ),
           ],

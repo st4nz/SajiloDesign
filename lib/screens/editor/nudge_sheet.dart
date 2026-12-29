@@ -108,18 +108,16 @@ class _NudgeSheetState extends State<NudgeSheet> {
           width: expanded ? null : 50,
           height: expanded ? 44 : 50,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(expanded ? 14 : 16),
             border: Border.all(
-              color: expanded
-                  ? const Color(0xFFD1D5DB)
-                  : const Color(0xFFE5E7EB),
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
           ),
           child: Icon(
             icon,
             size: expanded ? 20 : 24,
-            color: const Color(0xFF111214),
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
@@ -131,16 +129,17 @@ class _NudgeSheetState extends State<NudgeSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     if (widget.inline) {
+      final isDark = theme.brightness == Brightness.dark;
       return Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: isDark ? const Color(0xFF20222A) : Colors.white,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: theme.colorScheme.outlineVariant),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: .08),
+                color: Colors.black.withValues(alpha: isDark ? .32 : .08),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),
@@ -151,12 +150,12 @@ class _NudgeSheetState extends State<NudgeSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Nudge',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF111214),
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),

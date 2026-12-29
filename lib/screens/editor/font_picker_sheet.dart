@@ -205,7 +205,7 @@ class _FontPickerSheetState extends State<_FontPickerSheet> {
                           ),
                     isDense: true,
                     filled: true,
-                    fillColor: const Color(0xFFF3F4F6),
+                    fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,

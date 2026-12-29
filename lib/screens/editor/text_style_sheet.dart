@@ -375,13 +375,15 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
                         width: 34,
                         height: 34,
                         decoration: BoxDecoration(
-                          color: color ?? Colors.grey.shade100,
+                          color: color ?? theme.colorScheme.surfaceContainerHighest,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color:
                                 e.textBgColor?.toARGB32() == color?.toARGB32()
                                 ? theme.colorScheme.primary
-                                : Colors.black26,
+                                : theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.25,
+                                  ),
                             width:
                                 e.textBgColor?.toARGB32() == color?.toARGB32()
                                 ? 2.5
@@ -444,7 +446,11 @@ class _TextStyleSheetState extends State<TextStyleSheet> {
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.black26),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.onSurface.withValues(
+                    alpha: 0.25,
+                  ),
+                ),
               ),
             ),
           ),

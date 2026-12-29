@@ -117,8 +117,11 @@ class _ImageColorsSheetState extends State<ImageColorsSheet> {
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: i == _selectedIndex
-                                      ? const Color(0xFF111214)
-                                      : Colors.black.withValues(alpha: 0.14),
+                                      ? Theme.of(context).colorScheme.onSurface
+                                      : Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withValues(alpha: 0.2),
                                   width: i == _selectedIndex ? 2.5 : 1,
                                 ),
                               ),
@@ -134,7 +137,9 @@ class _ImageColorsSheetState extends State<ImageColorsSheet> {
                                 fontWeight: i == _selectedIndex
                                     ? FontWeight.w600
                                     : FontWeight.w400,
-                                color: const Color(0xFF374151),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -152,8 +157,12 @@ class _ImageColorsSheetState extends State<ImageColorsSheet> {
                           (widget.onClose ?? () => Navigator.of(context).pop())();
                         },
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF111214),
-                          side: const BorderSide(color: Color(0xFFD1D5DB)),
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onSurface,
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -173,8 +182,12 @@ class _ImageColorsSheetState extends State<ImageColorsSheet> {
                           (widget.onClose ?? () => Navigator.of(context).pop())();
                         },
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF111214),
-                          side: const BorderSide(color: Color(0xFFD1D5DB)),
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onSurface,
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -200,8 +213,12 @@ class _ImageColorsSheetState extends State<ImageColorsSheet> {
                       ),
                       label: Text(_copied ? 'Copied' : 'Copy'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF111214),
-                        side: const BorderSide(color: Color(0xFFD1D5DB)),
+                        foregroundColor: Theme.of(context)
+                            .colorScheme
+                            .onSurface,
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 11,

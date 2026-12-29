@@ -85,7 +85,7 @@ class _LayersSheetState extends State<LayersSheet> {
         ),
       ),
       ElementType.text => ColoredBox(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         child: Center(
           child: Text(
             'T',

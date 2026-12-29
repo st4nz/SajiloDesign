@@ -38,14 +38,17 @@ class _TextStepButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final enabled = onTap != null;
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: Colors.white,
+        color: scheme.surfaceContainerHighest,
         shape: CircleBorder(
           side: BorderSide(
-            color: enabled ? Colors.black26 : const Color(0xFFE5E7EB),
+            color: enabled
+                ? scheme.onSurface.withValues(alpha: 0.24)
+                : scheme.outlineVariant,
           ),
         ),
         child: InkWell(
@@ -57,7 +60,9 @@ class _TextStepButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 18,
-              color: enabled ? Colors.black : Colors.black26,
+              color: enabled
+                  ? scheme.onSurface
+                  : scheme.onSurfaceVariant.withValues(alpha: 0.4),
             ),
           ),
         ),
@@ -84,6 +89,7 @@ Future<void> showQuickFontStrip(
       type: MaterialType.transparency,
       child: StatefulBuilder(
         builder: (context, setSheet) {
+          final scheme = Theme.of(context).colorScheme;
           final currentLabel = fontLabelFor(element.fontFamily);
           final customFonts = FontStore.fonts;
           return SafeArea(
@@ -96,12 +102,12 @@ Future<void> showQuickFontStrip(
                 children: [
                   Row(
                     children: [
-                      const Text(
+                      Text(
                         'Font',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
-                          color: Color(0xFF6B7280),
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -114,25 +120,25 @@ Future<void> showQuickFontStrip(
                             fontFamily: element.fontFamily,
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF111214),
+                            color: scheme.onSurface,
                           ),
                         ),
                       ),
                       Tooltip(
                         message: 'More fonts',
                         child: Material(
-                          color: const Color(0xFFF3F4F6),
+                          color: scheme.surfaceContainerHighest,
                           shape: const CircleBorder(),
                           child: InkWell(
                             customBorder: const CircleBorder(),
                             onTap: () => Navigator.of(sheetContext).pop(true),
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 38,
                               height: 38,
                               child: Icon(
                                 TablerIcons.chevronUp,
                                 size: 20,
-                                color: Color(0xFF111214),
+                                color: scheme.onSurface,
                               ),
                             ),
                           ),
@@ -212,10 +218,11 @@ class _FontChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
-        color: selected ? const Color(0xFF111214) : const Color(0xFFF3F4F6),
+        color: selected ? scheme.onSurface : scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -226,9 +233,7 @@ class _FontChip extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: selected
-                    ? const Color(0xFF111214)
-                    : const Color(0xFFE5E7EB),
+                color: selected ? scheme.onSurface : scheme.outlineVariant,
               ),
             ),
             child: Text(
@@ -237,7 +242,7 @@ class _FontChip extends StatelessWidget {
                 fontFamily: family,
                 fontSize: 14.5,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? Colors.white : const Color(0xFF111214),
+                color: selected ? scheme.surface : scheme.onSurface,
                 fontVariations: variableWeight
                     ? [FontVariation('wght', selected ? 600 : 500)]
                     : null,
@@ -339,54 +344,67 @@ Future<void> showDocumentTextStylesSheet(
                 ),
                 const SizedBox(height: 10),
                 for (final preset in documentTextStylePresets) ...[
-                  Material(
-                    color: (element.fontSize - preset.fontSize).abs() < 0.05 &&
-                            element.bold == preset.bold
-                        ? const Color(0xFFFEE2E2)
-                        : const Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () {
-                        onToggle(() {
-                          element.fontSize = preset.fontSize;
-                          element.bold = preset.bold;
-                        });
-                        Navigator.of(sheetContext).pop();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                preset.label,
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: preset.previewSize,
-                                  fontWeight: preset.bold
-                                      ? FontWeight.w700
-                                      : FontWeight.w400,
-                                  color: const Color(0xFF111214),
+                  Builder(
+                    builder: (context) {
+                      final scheme = Theme.of(context).colorScheme;
+                      final isDark =
+                          Theme.of(context).brightness == Brightness.dark;
+                      final isActive =
+                          (element.fontSize - preset.fontSize).abs() < 0.05 &&
+                          element.bold == preset.bold;
+                      return Material(
+                        color: isActive
+                            ? (isDark
+                                  ? const Color(0xFF4C1D1D)
+                                  : const Color(0xFFFEE2E2))
+                            : scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () {
+                            onToggle(() {
+                              element.fontSize = preset.fontSize;
+                              element.bold = preset.bold;
+                            });
+                            Navigator.of(sheetContext).pop();
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    preset.label,
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: preset.previewSize,
+                                      fontWeight: preset.bold
+                                          ? FontWeight.w700
+                                          : FontWeight.w400,
+                                      color: scheme.onSurface,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                Text(
+                                  preset.sizeLabel,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: scheme.onSurfaceVariant,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              preset.sizeLabel,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF6B7280),
-                                fontFeatures: [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -711,11 +729,15 @@ class _FormatButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const fg = Color(0xFF111214);
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fg = scheme.onSurface;
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: selected ? Colors.white : const Color(0xFFF3F4F6),
+        color: selected
+            ? (isDark ? const Color(0xFF2A2D38) : Colors.white)
+            : (isDark ? const Color(0xFF23252C) : const Color(0xFFF3F4F6)),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -728,16 +750,14 @@ class _FormatButton extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: selected
-                    ? const Color(0xFF111214)
-                    : const Color(0xFFE5E7EB),
+                color: selected ? fg : scheme.outlineVariant,
                 width: selected ? 1.5 : 1,
               ),
             ),
             child: IconTheme(
-              data: const IconThemeData(color: fg, size: 19),
+              data: IconThemeData(color: fg, size: 19),
               child: DefaultTextStyle.merge(
-                style: const TextStyle(color: fg),
+                style: TextStyle(color: fg),
                 child: child,
               ),
             ),
@@ -1259,19 +1279,24 @@ class _EffectTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = scheme.onSurface;
     final preview = EditorElement(
       id: '_fx_$id',
       type: ElementType.text,
       text: 'Ag',
       fontSize: 22,
       bold: true,
-      color: id == 'neon' ? const Color(0xFFD62828) : const Color(0xFF111214),
+      color: id == 'neon' ? scheme.primary : ink,
     );
     if (id != 'curve') {
       applyTextEffectPreset(preview, id);
     }
     return Material(
-      color: selected ? const Color(0xFFFEE2E2) : Colors.white,
+      color: selected
+          ? (isDark ? const Color(0xFF4C1D1D) : const Color(0xFFFEE2E2))
+          : scheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -1283,9 +1308,7 @@ class _EffectTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected
-                  ? const Color(0xFFD62828)
-                  : const Color(0xFFE5E7EB),
+              color: selected ? scheme.primary : scheme.outlineVariant,
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -1296,14 +1319,14 @@ class _EffectTile extends StatelessWidget {
                 height: 30,
                 child: Center(
                   child: id == 'curve'
-                      ? const CustomPaint(
-                          size: Size(44, 28),
+                      ? CustomPaint(
+                          size: const Size(44, 28),
                           painter: CurvedTextPainter(
                             text: 'Ag',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111214),
+                              color: ink,
                             ),
                             curve: 55,
                           ),
@@ -1319,10 +1342,10 @@ class _EffectTile extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF111214),
+                  color: ink,
                 ),
               ),
             ],

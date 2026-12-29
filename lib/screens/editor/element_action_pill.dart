@@ -17,18 +17,21 @@ class ElementActionPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = scheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF20222A) : Colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.10),
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
             blurRadius: 3,
             offset: const Offset(0, 1),
           ),
@@ -42,21 +45,21 @@ class ElementActionPill extends StatelessWidget {
             IconButton(
               onPressed: onDuplicate,
               icon: const Icon(TablerIcons.copy),
-              color: const Color(0xFF111214),
+              color: ink,
               tooltip: 'Duplicate',
               iconSize: 19,
             ),
             IconButton(
               onPressed: onDelete,
               icon: const Icon(TablerIcons.trash),
-              color: const Color(0xFF111214),
+              color: ink,
               tooltip: 'Delete',
               iconSize: 19,
             ),
             IconButton(
               onPressed: onMore,
               icon: const Icon(TablerIcons.dots),
-              color: const Color(0xFF111214),
+              color: ink,
               tooltip: 'More actions',
               iconSize: 19,
             ),

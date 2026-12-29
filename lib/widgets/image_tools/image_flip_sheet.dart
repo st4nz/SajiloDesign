@@ -51,12 +51,13 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
     required bool active,
     required VoidCallback onTap,
   }) {
-    final fg = active ? const Color(0xFFD62828) : const Color(0xFF111214);
+    final scheme = Theme.of(context).colorScheme;
+    final fg = active ? scheme.primary : scheme.onSurface;
     return Expanded(
       child: Material(
         color: active
-            ? const Color(0xFFD62828).withValues(alpha: 0.10)
-            : Colors.white,
+            ? scheme.primary.withValues(alpha: 0.12)
+            : scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           key: key,
@@ -68,9 +69,7 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: active
-                    ? const Color(0xFFD62828)
-                    : const Color(0xFFD1D5DB),
+                color: active ? scheme.primary : scheme.outlineVariant,
                 width: active ? 1.5 : 1,
               ),
             ),
@@ -132,16 +131,17 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
     final e = widget.element;
     final theme = Theme.of(context);
     if (widget.inline) {
+      final isDark = theme.brightness == Brightness.dark;
       return Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: isDark ? const Color(0xFF20222A) : Colors.white,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: theme.colorScheme.outlineVariant),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: .08),
+                color: Colors.black.withValues(alpha: isDark ? .32 : .08),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),
@@ -151,13 +151,13 @@ class _ImageFlipSheetState extends State<ImageFlipSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Center(
+              Center(
                 child: Text(
                   'Flip',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF111214),
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
               ),

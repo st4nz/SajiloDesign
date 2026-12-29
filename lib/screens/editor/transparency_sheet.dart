@@ -121,14 +121,17 @@ class _StepButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final enabled = onTap != null;
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: Colors.white,
+        color: scheme.surfaceContainerHighest,
         shape: CircleBorder(
           side: BorderSide(
-            color: enabled ? Colors.black26 : const Color(0xFFE5E7EB),
+            color: enabled
+                ? scheme.onSurface.withValues(alpha: 0.24)
+                : scheme.outlineVariant,
           ),
         ),
         child: InkWell(
@@ -140,7 +143,9 @@ class _StepButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 20,
-              color: enabled ? Colors.black : Colors.black26,
+              color: enabled
+                  ? scheme.onSurface
+                  : scheme.onSurfaceVariant.withValues(alpha: 0.4),
             ),
           ),
         ),

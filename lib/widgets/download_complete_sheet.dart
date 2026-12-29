@@ -71,18 +71,21 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = scheme.onSurface;
+    final muted = scheme.onSurfaceVariant;
     final isImage = widget.options.format != ExportFormat.pdf;
     final preview = (isImage && widget.bytes.isNotEmpty)
         ? Image.memory(widget.bytes, fit: BoxFit.contain)
         : (widget.previewFallback ??
-              const Icon(
+              Icon(
                 TablerIcons.fileText,
                 size: 48,
-                color: Color(0xFFD62828),
+                color: scheme.primary,
               ));
 
     return Material(
-      color: Colors.white,
+      color: scheme.surfaceContainer,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -98,7 +101,7 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD1D5DB),
+                    color: scheme.outlineVariant,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -112,13 +115,13 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                     size: 26,
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Download complete',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF111214),
+                        color: ink,
                       ),
                     ),
                   ),
@@ -126,9 +129,9 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                     tooltip: 'Close',
                     visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(
+                    icon: Icon(
                       TablerIcons.x,
-                      color: Color(0xFF111214),
+                      color: ink,
                       size: 22,
                     ),
                   ),
@@ -139,7 +142,7 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                 height: 220,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4F5F7),
+                  color: scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Center(
@@ -149,7 +152,7 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
+                          color: Colors.black.withValues(alpha: 0.16),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
@@ -167,19 +170,19 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                 widget.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF111214),
+                  color: ink,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 _hasDeviceGallery ? 'Saved to your gallery' : 'Ready to share',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF64748B),
+                  color: muted,
                 ),
               ),
               const SizedBox(height: 20),
@@ -188,8 +191,8 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                 child: OutlinedButton(
                   onPressed: _sharing ? null : _handleShare,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF111214),
-                    side: const BorderSide(color: Color(0xFFD1D5DB)),
+                    foregroundColor: ink,
+                    side: BorderSide(color: scheme.outlineVariant),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -215,7 +218,7 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
                 child: FilledButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFD62828),
+                    backgroundColor: scheme.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

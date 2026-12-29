@@ -339,9 +339,14 @@ class _EffectsSheetState extends State<EffectsSheet> {
                           width: 34,
                           height: 34,
                           decoration: BoxDecoration(
-                            color: e.duotoneColor ?? Colors.grey.shade200,
+                            color: e.duotoneColor ??
+                                theme.colorScheme.surfaceContainerHighest,
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.black26),
+                            border: Border.all(
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.25,
+                              ),
+                            ),
                           ),
                           child: e.duotoneColor == null
                               ? const Icon(TablerIcons.ban, size: 16)
@@ -413,13 +418,16 @@ class _EffectsSheetState extends State<EffectsSheet> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: color ?? Colors.grey.shade100,
+                          color: color ??
+                              theme.colorScheme.surfaceContainerHighest,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color:
                                 e.strokeColor?.toARGB32() == color?.toARGB32()
                                 ? theme.colorScheme.primary
-                                : Colors.black26,
+                                : theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.25,
+                                  ),
                             width:
                                 e.strokeColor?.toARGB32() == color?.toARGB32()
                                 ? 2.5
@@ -540,12 +548,12 @@ class _EffectsSheetState extends State<EffectsSheet> {
                 child: Container(
                   height: 46,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: theme.colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: e.strokeStyle == option.$1
                           ? theme.colorScheme.primary
-                          : const Color(0xFFE5E7EB),
+                          : theme.colorScheme.outlineVariant,
                       width: e.strokeStyle == option.$1 ? 2.5 : 1,
                     ),
                   ),
@@ -554,7 +562,7 @@ class _EffectsSheetState extends State<EffectsSheet> {
                       size: const Size(26, 18),
                       painter: _StrokeStyleGlyphPainter(
                         style: option.$1,
-                        color: Colors.black,
+                        color: theme.colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -611,7 +619,11 @@ class _EffectsSheetState extends State<EffectsSheet> {
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.black26),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.onSurface.withValues(
+                    alpha: 0.25,
+                  ),
+                ),
               ),
             ),
           ),

@@ -124,8 +124,10 @@ class _ImageFiltersSheetState extends State<ImageFiltersSheet> {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: selected
-                                      ? const Color(0xFFD62828)
-                                      : const Color(0xFFE5E7EB),
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context)
+                                            .colorScheme
+                                            .outlineVariant,
                                   width: selected ? 2.2 : 1,
                                 ),
                               ),
@@ -149,8 +151,8 @@ class _ImageFiltersSheetState extends State<ImageFiltersSheet> {
                                     ? FontWeight.w600
                                     : FontWeight.w500,
                                 color: selected
-                                    ? const Color(0xFFD62828)
-                                    : const Color(0xFF111214),
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],

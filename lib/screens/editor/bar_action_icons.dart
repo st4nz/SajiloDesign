@@ -10,10 +10,13 @@ class TransparencyGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    final borderColor = Theme.of(context).colorScheme.onSurface.withValues(
+      alpha: 0.85,
+    );
+    return SizedBox(
       width: 22,
       height: 22,
-      child: CustomPaint(painter: _CheckerGlyphPainter()),
+      child: CustomPaint(painter: _CheckerGlyphPainter(borderColor)),
     );
   }
 }
@@ -32,13 +35,15 @@ class StrokeColorGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = Theme.of(context).colorScheme.onSurface;
     return SizedBox(
       width: 24,
       height: 22,
       child: CustomPaint(
         painter: _StrokeGlyphPainter(
-          color: color ?? Colors.black,
+          color: color ?? ink,
           visible: visible && color != null,
+          ink: ink,
         ),
       ),
     );
@@ -48,17 +53,18 @@ class StrokeColorGlyph extends StatelessWidget {
 /// Custom contextual-bar icon for Eraser: an angled eraser block with a wipe
 /// baseline underneath.
 class EraserGlyph extends StatelessWidget {
-  const EraserGlyph({super.key, this.color = Colors.black, this.size = 22});
+  const EraserGlyph({super.key, this.color, this.size = 22});
 
-  final Color color;
+  final Color? color;
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    final resolved = color ?? Theme.of(context).colorScheme.onSurface;
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _EraserGlyphPainter(color)),
+      child: CustomPaint(painter: _EraserGlyphPainter(resolved)),
     );
   }
 }
@@ -66,17 +72,22 @@ class EraserGlyph extends StatelessWidget {
 /// Custom contextual-bar icon for Shadow: a rounded square with a clear offset
 /// drop shadow behind it (distinct from Layers and Blur).
 class ShadowGlyph extends StatelessWidget {
-  const ShadowGlyph({super.key, this.color = Colors.black, this.size = 22});
+  const ShadowGlyph({super.key, this.color, this.size = 22});
 
-  final Color color;
+  final Color? color;
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final resolved = color ?? scheme.onSurface;
+    final cardFill = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF20222A)
+        : Colors.white;
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _ShadowGlyphPainter(color)),
+      child: CustomPaint(painter: _ShadowGlyphPainter(resolved, cardFill)),
     );
   }
 }
@@ -125,7 +136,9 @@ class PhotoColorsGlyph extends StatelessWidget {
 }
 
 class _CheckerGlyphPainter extends CustomPainter {
-  const _CheckerGlyphPainter();
+  const _CheckerGlyphPainter(this.borderColor);
+
+  final Color borderColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -145,19 +158,25 @@ class _CheckerGlyphPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.4
-        ..color = Colors.black87,
+        ..color = borderColor,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _CheckerGlyphPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _CheckerGlyphPainter oldDelegate) =>
+      oldDelegate.borderColor != borderColor;
 }
 
 class _StrokeGlyphPainter extends CustomPainter {
-  const _StrokeGlyphPainter({required this.color, required this.visible});
+  const _StrokeGlyphPainter({
+    required this.color,
+    required this.visible,
+    required this.ink,
+  });
 
   final Color color;
   final bool visible;
+  final Color ink;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -169,7 +188,7 @@ class _StrokeGlyphPainter extends CustomPainter {
       ..quadraticBezierTo(w * 0.42, h - 1, w - 3, 5.5);
     if (!visible) {
       final paint = Paint()
-        ..color = Colors.black38
+        ..color = ink.withValues(alpha: 0.42)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round;
@@ -183,9 +202,9 @@ class _StrokeGlyphPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(path, paint);
-    // Thin outline keeps light colors legible on the white bar.
+    // Thin outline keeps light colors legible on the bar.
     final outline = Paint()
-      ..color = Colors.black.withValues(alpha: .18)
+      ..color = ink.withValues(alpha: .2)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5.4
       ..strokeCap = StrokeCap.round;
@@ -197,7 +216,9 @@ class _StrokeGlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _StrokeGlyphPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.visible != visible;
+      oldDelegate.color != color ||
+      oldDelegate.visible != visible ||
+      oldDelegate.ink != ink;
 }
 
 class _EraserGlyphPainter extends CustomPainter {
@@ -246,9 +267,10 @@ class _EraserGlyphPainter extends CustomPainter {
 }
 
 class _ShadowGlyphPainter extends CustomPainter {
-  const _ShadowGlyphPainter(this.color);
+  const _ShadowGlyphPainter(this.color, this.cardFill);
 
   final Color color;
+  final Color cardFill;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -265,7 +287,7 @@ class _ShadowGlyphPainter extends CustomPainter {
       Rect.fromLTWH(s * 0.12, s * 0.12, s * 0.60, s * 0.60),
       Radius.circular(s * 0.14),
     );
-    canvas.drawRRect(front, Paint()..color = Colors.white);
+    canvas.drawRRect(front, Paint()..color = cardFill);
     canvas.drawRRect(
       front,
       Paint()
@@ -277,5 +299,5 @@ class _ShadowGlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ShadowGlyphPainter oldDelegate) =>
-      oldDelegate.color != color;
+      oldDelegate.color != color || oldDelegate.cardFill != cardFill;
 }

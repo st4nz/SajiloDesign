@@ -101,9 +101,10 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Material(
-      color: Colors.white,
+      color: scheme.surfaceContainer,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -124,24 +125,28 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
                       width: 38,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFD1D5DB),
+                        color: scheme.outlineVariant,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Edit chart',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Container(
                     height: 110,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8F9FB),
+                      color: scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      border: Border.all(color: scheme.outlineVariant),
                     ),
                     child: CustomPaint(
                       painter: ChartPainter(
@@ -242,7 +247,7 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
                               decoration: InputDecoration(
                                 isDense: true,
                                 filled: true,
-                                fillColor: const Color(0xFFF3F4F6),
+                                fillColor: scheme.surfaceContainerHighest,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
                                   borderSide: BorderSide.none,
@@ -269,7 +274,7 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
                               decoration: InputDecoration(
                                 isDense: true,
                                 filled: true,
-                                fillColor: const Color(0xFFF3F4F6),
+                                fillColor: scheme.surfaceContainerHighest,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
                                   borderSide: BorderSide.none,

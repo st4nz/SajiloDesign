@@ -133,15 +133,15 @@ class _SajiloSliderState extends State<SajiloSlider> {
         : _fraction(widget.defaultValue!);
     final bipolar =
         defaultFraction != null && widget.min < 0 && widget.max > 0;
-    final activeColor = enabled
-        ? const Color(0xFFD62828)
-        : const Color(0xFF9CA3AF);
-    final inactiveColor = enabled
-        ? const Color(0xFFE6E8EC)
-        : const Color(0xFFF1F2F4);
-    final thumbBorder = enabled
-        ? const Color(0xFFD1D5DB)
-        : const Color(0xFFE5E7EB);
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeColor = enabled ? scheme.primary : const Color(0xFF9CA3AF);
+    final inactiveColor = isDark
+        ? (enabled ? const Color(0xFF343844) : const Color(0xFF282B34))
+        : (enabled ? const Color(0xFFE6E8EC) : const Color(0xFFF1F2F4));
+    final thumbBorder = isDark
+        ? (enabled ? const Color(0xFF525866) : const Color(0xFF3F4450))
+        : (enabled ? const Color(0xFFD1D5DB) : const Color(0xFFE5E7EB));
 
     final step = widget.divisions != null && widget.divisions! > 0
         ? _range / widget.divisions!
@@ -410,9 +410,9 @@ class EditorSlider extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: theme.colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
               ),
               child: Text(valueText, style: theme.textTheme.titleSmall),
             ),

@@ -40,8 +40,11 @@ class PagesOverviewScreen extends StatelessWidget {
     final canDelete = pages.length > 1;
     final topPad = MediaQuery.paddingOf(context).top;
 
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = scheme.onSurface;
     return Material(
-      color: const Color(0xFFF1F2F4),
+      color: isDark ? const Color(0xFF111216) : const Color(0xFFF1F2F4),
       child: Stack(
         children: [
           Column(
@@ -147,14 +150,16 @@ class PagesOverviewScreen extends StatelessWidget {
                   children: [
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: isDark ? const Color(0xFF20222A) : Colors.white,
                         borderRadius: BorderRadius.circular(26),
                         border: Border.all(
-                          color: Colors.black.withValues(alpha: 0.08),
+                          color: scheme.outlineVariant,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.09),
+                            color: Colors.black.withValues(
+                              alpha: isDark ? 0.35 : 0.09,
+                            ),
                             blurRadius: 18,
                             offset: const Offset(0, 6),
                           ),
@@ -197,21 +202,23 @@ class PagesOverviewScreen extends StatelessWidget {
                         child: Tooltip(
                           message: 'Done',
                           child: Material(
-                            color: Colors.white,
+                            color: isDark
+                                ? const Color(0xFF20222A)
+                                : Colors.white,
                             shape: const CircleBorder(),
                             elevation: 3,
-                            shadowColor: Colors.black.withValues(alpha: 0.2),
+                            shadowColor: Colors.black.withValues(alpha: 0.25),
                             child: InkWell(
                               customBorder: const CircleBorder(),
                               onTap: onClose,
-                              child: const SizedBox(
+                              child: SizedBox(
                                 width: 52,
                                 height: 52,
                                 child: Center(
                                   child: Icon(
                                     TablerIcons.check,
                                     size: 24,
-                                    color: Colors.black,
+                                    color: ink,
                                   ),
                                 ),
                               ),
@@ -244,10 +251,9 @@ class _BottomBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = Theme.of(context).colorScheme.onSurface;
     final enabled = onTap != null;
-    final color = enabled
-        ? const Color(0xFF111214)
-        : const Color(0xFF111214).withValues(alpha: 0.32);
+    final color = enabled ? ink : ink.withValues(alpha: 0.32);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
@@ -396,7 +402,7 @@ class _PageCard extends StatelessWidget {
                 size: 15,
                 color: selected
                     ? const Color(0xFF2563EB)
-                    : const Color(0xFF374151),
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 5),
               Text(
@@ -406,7 +412,7 @@ class _PageCard extends StatelessWidget {
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected
                       ? const Color(0xFF2563EB)
-                      : const Color(0xFF111214),
+                      : Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
@@ -433,14 +439,16 @@ class _AddPageCard extends StatelessWidget {
           Expanded(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: const Color(0xFFE5E7EB),
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF262830)
+                    : const Color(0xFFE5E7EB),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(
                   TablerIcons.plus,
                   size: 32,
-                  color: Color(0xFF111214),
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),

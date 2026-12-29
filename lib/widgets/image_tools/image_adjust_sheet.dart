@@ -318,8 +318,8 @@ class _ImageAdjustSheetState extends State<ImageAdjustSheet> {
                   icon: const Icon(TablerIcons.sparkles, size: 17),
                   label: const Text('Auto adjust'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF111214),
-                    foregroundColor: Colors.white,
+                    backgroundColor: theme.colorScheme.onSurface,
+                    foregroundColor: theme.colorScheme.surface,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 10,
@@ -361,8 +361,8 @@ class _ImageAdjustSheetState extends State<ImageAdjustSheet> {
                     final active = param == _active;
                     final modified = _isModified(meta, e);
                     final fg = active
-                        ? const Color(0xFFD62828)
-                        : const Color(0xFF111214);
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurface;
                     return InkWell(
                       key: ValueKey('adjust-param-${param.name}'),
                       borderRadius: BorderRadius.circular(12),

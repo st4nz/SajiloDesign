@@ -53,16 +53,17 @@ class InlineSliderPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? const Color(0xFF20222A) : Colors.white,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: theme.colorScheme.outlineVariant),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: .08),
+              color: Colors.black.withValues(alpha: isDark ? .32 : .08),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -107,10 +108,10 @@ class _InlineSliderRow extends StatelessWidget {
                 spec.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF111214),
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
             ),
@@ -145,9 +146,9 @@ class _InlineSliderRow extends StatelessWidget {
             Container(
               height: 44,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: theme.colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFD1D5DB)),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -167,11 +168,11 @@ class _InlineSliderRow extends StatelessWidget {
                       child: Text(
                         spec.valueText,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF111214),
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: theme.colorScheme.onSurface,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -225,8 +226,10 @@ class _StepperButton extends StatelessWidget {
               icon,
               size: 17,
               color: enabled
-                  ? const Color(0xFF111214)
-                  : const Color(0xFFD1D5DB),
+                  ? Theme.of(context).colorScheme.onSurface
+                  : Theme.of(context).colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.4,
+                    ),
             ),
           ),
         ),

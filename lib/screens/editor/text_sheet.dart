@@ -127,7 +127,7 @@ class _TextSheetState extends State<TextSheet> {
                           ),
                     isDense: true,
                     filled: true,
-                    fillColor: const Color(0xFFF3F4F6),
+                    fillColor: theme.colorScheme.surfaceContainerHighest,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 11,
@@ -221,35 +221,35 @@ class _TextSheetState extends State<TextSheet> {
                         const SizedBox(height: 10),
                         _TextStyleCard(
                           label: 'Add a heading',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.4,
-                            color: Color(0xFF111214),
+                            color: theme.colorScheme.onSurface,
                           ),
                           onTap: () => _pickAndClose(widget.onAddHeading),
                         ),
                         const SizedBox(height: 8),
                         _TextStyleCard(
                           label: 'Add a subheading',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.2,
-                            color: Color(0xFF111214),
+                            color: theme.colorScheme.onSurface,
                           ),
                           onTap: () => _pickAndClose(widget.onAddSubheading),
                         ),
                         const SizedBox(height: 8),
                         _TextStyleCard(
                           label: 'Add a little bit of body text',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13.5,
                             fontWeight: FontWeight.w400,
-                            color: Color(0xFF374151),
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                           onTap: () => _pickAndClose(widget.onAddBodyText),
                         ),
@@ -276,8 +276,9 @@ class _TextStyleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: const Color(0xFFF3F4F6),
+      color: scheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -287,7 +288,7 @@ class _TextStyleCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFECEEF1)),
+            border: Border.all(color: scheme.outlineVariant),
           ),
           child: Text(label, style: style),
         ),

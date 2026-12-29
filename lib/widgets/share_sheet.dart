@@ -253,6 +253,9 @@ class _ShareSheetState extends State<_ShareSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = scheme.onSurface;
+    final muted = scheme.onSurfaceVariant;
     final query = _search.text.trim().toLowerCase();
     final filtered = _visibleTargets(query);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
@@ -262,7 +265,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
       child: Material(
-        color: Colors.white,
+        color: scheme.surfaceContainer,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         clipBehavior: Clip.antiAlias,
         child: SafeArea(
@@ -278,7 +281,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD1D5DB),
+                      color: scheme.outlineVariant,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -286,13 +289,13 @@ class _ShareSheetState extends State<_ShareSheet> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Share',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF111214),
+                          color: ink,
                         ),
                       ),
                     ),
@@ -300,9 +303,9 @@ class _ShareSheetState extends State<_ShareSheet> {
                       tooltip: 'Close',
                       visualDensity: VisualDensity.compact,
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
+                      icon: Icon(
                         TablerIcons.x,
-                        color: Color(0xFF111214),
+                        color: ink,
                         size: 22,
                       ),
                     ),
@@ -315,11 +318,11 @@ class _ShareSheetState extends State<_ShareSheet> {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: 'Search apps…',
-                    hintStyle: const TextStyle(color: Color(0xFF64748B)),
-                    prefixIcon: const Icon(
+                    hintStyle: TextStyle(color: muted),
+                    prefixIcon: Icon(
                       TablerIcons.search,
                       size: 18,
-                      color: Color(0xFF4B5563),
+                      color: muted,
                     ),
                     suffixIcon: query.isEmpty
                         ? null
@@ -332,7 +335,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                             },
                           ),
                     filled: true,
-                    fillColor: const Color(0xFFF3F4F6),
+                    fillColor: scheme.surfaceContainerHighest,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -346,12 +349,12 @@ class _ShareSheetState extends State<_ShareSheet> {
                 ),
                 const SizedBox(height: 18),
                 if (filtered.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 28),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
                     child: Text(
                       'No matching apps',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                      style: TextStyle(color: muted, fontSize: 13),
                     ),
                   )
                 else
@@ -397,8 +400,8 @@ class _ShareSheetState extends State<_ShareSheet> {
                       ),
                     ),
                     style: FilledButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
+                      backgroundColor: ink,
+                      foregroundColor: scheme.surface,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -429,17 +432,19 @@ class _ShareTargetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final asset = target.asset;
+    final isBrandYellow = target.bgColor == const Color(0xFFFFFC00);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Material(
-          color: target.bgColor,
+          color: isBrandYellow ? target.bgColor : scheme.surfaceContainerHighest,
           shape: CircleBorder(
             side: BorderSide(
-              color: target.bgColor == const Color(0xFFFFFC00)
+              color: isBrandYellow
                   ? const Color(0xFFE5DF00)
-                  : const Color(0xFFE5E7EB),
+                  : scheme.outlineVariant,
             ),
           ),
           clipBehavior: Clip.antiAlias,
@@ -452,12 +457,12 @@ class _ShareTargetTile extends StatelessWidget {
               height: 52,
               child: Center(
                 child: busy
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFF111214),
+                          color: scheme.onSurface,
                         ),
                       )
                     : asset != null
@@ -467,9 +472,9 @@ class _ShareTargetTile extends StatelessWidget {
                         height: 27,
                         colorFilter: target.svgColorFilter,
                       )
-                    : const Icon(
+                    : Icon(
                         TablerIcons.dots,
-                        color: Color(0xFF111214),
+                        color: scheme.onSurface,
                         size: 24,
                       ),
               ),
@@ -481,10 +486,10 @@ class _ShareTargetTile extends StatelessWidget {
           target.label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF111214),
+            color: scheme.onSurface,
           ),
         ),
       ],

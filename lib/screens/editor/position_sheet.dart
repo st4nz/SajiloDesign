@@ -182,12 +182,13 @@ class _PositionSheetState extends State<PositionSheet> {
     required String label,
     required VoidCallback onTap,
   }) {
+    final scheme = Theme.of(context).colorScheme;
     return Expanded(
       child: Material(
-        color: Colors.white,
+        color: scheme.surfaceContainerHighest,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFFE5E7EB)),
+          side: BorderSide(color: scheme.outlineVariant),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -197,11 +198,14 @@ class _PositionSheetState extends State<PositionSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 20, color: Colors.black),
+                Icon(icon, size: 20, color: scheme.onSurface),
                 const SizedBox(width: 8),
                 Text(
                   label,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: scheme.onSurface,
+                  ),
                 ),
               ],
             ),
@@ -346,7 +350,7 @@ class _PositionSheetState extends State<PositionSheet> {
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: Colors.white,
+              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 10,
                 vertical: 8,
@@ -355,11 +359,15 @@ class _PositionSheetState extends State<PositionSheet> {
               suffixStyle: const TextStyle(fontSize: 12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
             ),
             onChanged: (_) => _fieldsDirty = true,
@@ -374,6 +382,7 @@ class _PositionSheetState extends State<PositionSheet> {
   }
 
   Widget _ratioControl() {
+    final scheme = Theme.of(context).colorScheme;
     final locked = el.lockAspect;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,10 +395,10 @@ class _PositionSheetState extends State<PositionSheet> {
         Tooltip(
           message: locked ? 'Unlock ratio' : 'Lock ratio',
           child: Material(
-            color: Colors.white,
+            color: scheme.surfaceContainerHighest,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
-              side: const BorderSide(color: Color(0xFFE5E7EB)),
+              side: BorderSide(color: scheme.outlineVariant),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(10),
@@ -414,8 +423,10 @@ class _PositionSheetState extends State<PositionSheet> {
     );
   }
 
-  Color colors(bool locked) =>
-      locked ? Theme.of(context).colorScheme.primary : Colors.black54;
+  Color colors(bool locked) {
+    final scheme = Theme.of(context).colorScheme;
+    return locked ? scheme.primary : scheme.onSurfaceVariant;
+  }
 
   Widget _buildAdvanced() {
     return Column(

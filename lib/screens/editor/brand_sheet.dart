@@ -69,40 +69,47 @@ class _BrandSheetState extends State<BrandSheet> {
   static const _tabs = ['All', 'Colors', 'Fonts', 'Logos', 'Graphics'];
 
   Widget _pillAction({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required VoidCallback onTap,
-  }) => Material(
-    color: const Color(0xFFF3F4F6),
-    borderRadius: BorderRadius.circular(999),
-    child: InkWell(
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(999),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 13, color: const Color(0xFF111214)),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF111214),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 13, color: scheme.onSurface),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurface,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = scheme.onSurface;
+    final muted = scheme.onSurfaceVariant;
     return Material(
-      color: Colors.white,
+      color: scheme.surfaceContainer,
       child: SafeArea(
         top: false,
         child: ValueListenableBuilder<BrandKit>(
@@ -151,15 +158,19 @@ class _BrandSheetState extends State<BrandSheet> {
                                     kit.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16.5,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF111214),
+                                      color: ink,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 3),
-                                const Icon(TablerIcons.chevronDown, size: 16),
+                                Icon(
+                                  TablerIcons.chevronDown,
+                                  size: 16,
+                                  color: ink,
+                                ),
                               ],
                             ),
                           ),
@@ -169,7 +180,7 @@ class _BrandSheetState extends State<BrandSheet> {
                       TextButton.icon(
                         style: TextButton.styleFrom(
                           visualDensity: VisualDensity.compact,
-                          foregroundColor: const Color(0xFF111214),
+                          foregroundColor: ink,
                         ),
                         onPressed: () {
                           Navigator.of(context, rootNavigator: true).push(
@@ -188,9 +199,9 @@ class _BrandSheetState extends State<BrandSheet> {
                 // ── Clean underline tabs (no boxy chips) ──────────────────
                 Container(
                   height: 36,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(color: Color(0xFFF1F2F4)),
+                      bottom: BorderSide(color: scheme.outlineVariant),
                     ),
                   ),
                   child: ListView.separated(
@@ -214,9 +225,7 @@ class _BrandSheetState extends State<BrandSheet> {
                                 fontWeight: selected
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                color: selected
-                                    ? const Color(0xFF111214)
-                                    : const Color(0xFF64748B),
+                                color: selected ? ink : muted,
                               ),
                             ),
                             const SizedBox(height: 7),
@@ -224,9 +233,7 @@ class _BrandSheetState extends State<BrandSheet> {
                               height: 2,
                               width: 28,
                               decoration: BoxDecoration(
-                                color: selected
-                                    ? const Color(0xFF111214)
-                                    : Colors.transparent,
+                                color: selected ? ink : Colors.transparent,
                                 borderRadius: BorderRadius.circular(2),
                               ),
                             ),
@@ -251,15 +258,16 @@ class _BrandSheetState extends State<BrandSheet> {
                                 widget.hasSelection
                                     ? 'Brand colors · selection'
                                     : 'Brand colors',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF111214),
+                                  color: ink,
                                 ),
                               ),
                             ),
                             if (kit.colors.isNotEmpty)
                               _pillAction(
+                                context: context,
                                 icon: TablerIcons.arrowsShuffle,
                                 label: 'Shuffle',
                                 onTap: () {
@@ -381,17 +389,18 @@ class _BrandSheetState extends State<BrandSheet> {
                       if (showFonts) ...[
                         Row(
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'Brand fonts',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF111214),
+                                  color: ink,
                                 ),
                               ),
                             ),
                             _pillAction(
+                              context: context,
                               icon: TablerIcons.wand,
                               label: 'Apply',
                               onTap: () => widget.onApplyFonts(kit),
@@ -405,7 +414,7 @@ class _BrandSheetState extends State<BrandSheet> {
                           i++
                         ) ...[
                           if (i > 0)
-                            const Divider(height: 1, color: Color(0xFFF1F2F4)),
+                            Divider(height: 1, color: scheme.outlineVariant),
                           () {
                             final role = BrandTextRole.values[i];
                             final spec = styles[role]!;
@@ -427,15 +436,15 @@ class _BrandSheetState extends State<BrandSheet> {
                                           fontSize: (spec.fontSize * 0.42)
                                               .clamp(13.5, 21.0),
                                           fontWeight: spec.weight,
-                                          color: const Color(0xFF111214),
+                                          color: ink,
                                         ),
                                       ),
                                     ),
                                     Text(
                                       brandFontLabel(spec.family),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11.5,
-                                        color: Color(0xFF94A3B8),
+                                        color: muted,
                                       ),
                                     ),
                                   ],
@@ -447,21 +456,21 @@ class _BrandSheetState extends State<BrandSheet> {
                         const SizedBox(height: 14),
                       ],
                       if (showLogos) ...[
-                        const Text(
+                        Text(
                           'Logos',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF111214),
+                            color: ink,
                           ),
                         ),
                         const SizedBox(height: 10),
                         if (kit.logos.isEmpty)
-                          const Text(
+                          Text(
                             'No logos saved yet. Tap Edit to add logos.',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF94A3B8),
+                              color: muted,
                             ),
                           )
                         else
@@ -484,7 +493,8 @@ class _BrandSheetState extends State<BrandSheet> {
                                           child: Container(
                                             width: 72,
                                             height: 72,
-                                            color: const Color(0xFFF3F4F6),
+                                            color:
+                                                scheme.surfaceContainerHighest,
                                             padding: const EdgeInsets.all(6),
                                             child: ElementImage(
                                               path: logo.path,
@@ -497,9 +507,9 @@ class _BrandSheetState extends State<BrandSheet> {
                                           logo.label,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 11,
-                                            color: Color(0xFF64748B),
+                                            color: muted,
                                           ),
                                         ),
                                       ],
@@ -511,21 +521,21 @@ class _BrandSheetState extends State<BrandSheet> {
                         const SizedBox(height: 18),
                       ],
                       if (showGraphics) ...[
-                        const Text(
+                        Text(
                           'Graphics & watermarks',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF111214),
+                            color: ink,
                           ),
                         ),
                         const SizedBox(height: 10),
                         if (kit.graphicsPaths.isEmpty)
-                          const Text(
+                          Text(
                             'No graphics yet. Tap Edit to save badges or watermarks.',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF94A3B8),
+                              color: muted,
                             ),
                           )
                         else
@@ -542,7 +552,7 @@ class _BrandSheetState extends State<BrandSheet> {
                                     child: Container(
                                       width: 68,
                                       height: 68,
-                                      color: const Color(0xFFF3F4F6),
+                                      color: scheme.surfaceContainerHighest,
                                       padding: const EdgeInsets.all(6),
                                       child: ElementImage(
                                         path: path,

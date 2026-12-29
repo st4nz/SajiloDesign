@@ -69,7 +69,7 @@ class _UploadsSheetState extends State<UploadsSheet> {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF3F4F6),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(8),
         ),
         child: const Column(

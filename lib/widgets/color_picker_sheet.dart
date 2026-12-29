@@ -347,6 +347,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
   }
 
   Widget _swatchSection(String title, List<Color> colors, ThemeData theme) {
+    final scheme = theme.colorScheme;
     final activeRgb =
         (_onEnd ? _endColor() : _startColor()).toARGB32() & 0xFFFFFF;
     return Column(
@@ -378,8 +379,8 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                           color:
                               (c.toARGB32() & 0xFFFFFF) == activeRgb &&
                                   _activeAlpha > 0.01
-                              ? Colors.black
-                              : Colors.black.withValues(alpha: 0.16),
+                              ? scheme.onSurface
+                              : scheme.onSurface.withValues(alpha: 0.2),
                           width:
                               (c.toARGB32() & 0xFFFFFF) == activeRgb &&
                                   _activeAlpha > 0.01
@@ -404,23 +405,27 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
       child: InkWell(
         onTap: () => Navigator.of(context).pop(_selection()),
         customBorder: const CircleBorder(),
-        child: const Padding(
-          padding: EdgeInsets.all(6),
-          child: Icon(TablerIcons.check, size: 26, color: Colors.black),
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Icon(
+            TablerIcons.check,
+            size: 26,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
         ),
       ),
     );
   }
 
   Widget _hexRow() {
+    final scheme = Theme.of(context).colorScheme;
     return Row(
       children: [
         Expanded(
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 6, 14, 6),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest
-                  .withValues(alpha: .6),
+              color: scheme.surfaceContainerHighest.withValues(alpha: .8),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -431,7 +436,9 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                   decoration: BoxDecoration(
                     color: _onEnd ? _endColor() : _startColor(),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.black26),
+                    border: Border.all(
+                      color: scheme.onSurface.withValues(alpha: 0.24),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -439,14 +446,18 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                   child: TextField(
                     controller: _hex,
                     textCapitalization: TextCapitalization.characters,
-                    style: const TextStyle(
-                      fontFeatures: [FontFeature.tabularFigures()],
+                    style: TextStyle(
+                      color: scheme.onSurface,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                       fontWeight: FontWeight.w600,
                       fontSize: 15,
                     ),
                     decoration: const InputDecoration(
                       isDense: true,
+                      filled: false,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                     ),
                     onChanged: _applyHex,
                     onSubmitted: (v) => _applyHex(v, format: true),
@@ -455,10 +466,10 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                 const SizedBox(width: 8),
                 Text(
                   '${(_activeAlpha * 100).round()} %',
-                  style: const TextStyle(
-                    fontFeatures: [FontFeature.tabularFigures()],
+                  style: TextStyle(
+                    fontFeatures: const [FontFeature.tabularFigures()],
                     fontSize: 14,
-                    color: Colors.black54,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -482,14 +493,13 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest
-                      .withValues(alpha: .6),
+                  color: scheme.surfaceContainerHighest.withValues(alpha: .8),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
+                child: Icon(
                   TablerIcons.colorPicker,
                   size: 20,
-                  color: Colors.black,
+                  color: scheme.onSurface,
                 ),
               ),
             ),
@@ -500,6 +510,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
   }
 
   Widget _modeToggle() {
+    final scheme = Theme.of(context).colorScheme;
     Widget pill(String label, bool selected, VoidCallback? onTap) {
       return InkWell(
         onTap: onTap,
@@ -508,7 +519,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           decoration: BoxDecoration(
             color: selected
-                ? Colors.black.withValues(alpha: .07)
+                ? scheme.onSurface.withValues(alpha: .1)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
           ),
@@ -518,7 +529,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
               fontFamily: 'Poppins',
               fontSize: 14,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: Colors.black,
+              color: scheme.onSurface,
             ),
           ),
         ),
@@ -563,6 +574,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
   }
 
   Widget _gradientStops() {
+    final scheme = Theme.of(context).colorScheme;
     Widget stop(String label, Color color, bool selected, VoidCallback onTap) {
       return Tooltip(
         message: label,
@@ -576,7 +588,9 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
               color: color,
               shape: BoxShape.circle,
               border: Border.all(
-                color: selected ? Colors.black : Colors.black26,
+                color: selected
+                    ? scheme.onSurface
+                    : scheme.onSurface.withValues(alpha: 0.25),
                 width: selected ? 3 : 1,
               ),
             ),
@@ -641,6 +655,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
   }
 
   Widget _gradientStyleRow() {
+    final scheme = Theme.of(context).colorScheme;
     Widget thumb(GradientStyle style) {
       final selected = _style == style;
       return Tooltip(
@@ -654,7 +669,9 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: selected ? Colors.black : Colors.black26,
+                color: selected
+                    ? scheme.onSurface
+                    : scheme.onSurface.withValues(alpha: 0.25),
                 width: selected ? 2.5 : 1,
               ),
             ),

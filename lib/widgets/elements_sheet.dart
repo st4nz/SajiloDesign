@@ -438,29 +438,29 @@ class _ElementsSheetState extends State<ElementsSheet> {
                       textInputAction: TextInputAction.search,
                       onChanged: _onQueryChanged,
                       onSubmitted: _onQuerySubmitted,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
-                        color: Color(0xFF111214),
+                        color: theme.colorScheme.onSurface,
                       ),
                       decoration: InputDecoration(
                         hintText: placeholder,
-                        hintStyle: const TextStyle(
+                        hintStyle: TextStyle(
                           fontSize: 15,
-                          color: Color(0xFF9CA3AF),
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           TablerIcons.search,
                           size: 20,
-                          color: Color(0xFF6B7280),
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                         suffixIcon: _query.isEmpty
                             ? null
                             : IconButton(
                                 tooltip: 'Clear',
-                                icon: const Icon(
+                                icon: Icon(
                                   TablerIcons.x,
                                   size: 18,
-                                  color: Color(0xFF6B7280),
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 ),
                                 onPressed: () {
                                   _searchController.clear();
@@ -468,7 +468,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                                 },
                               ),
                         filled: true,
-                        fillColor: const Color(0xFFF3F4F6),
+                        fillColor: theme.colorScheme.surfaceContainerHighest,
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14,
@@ -707,7 +707,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                           height: 76,
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F6),
+                            color: theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: SizedBox.expand(
@@ -997,7 +997,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                           height: 76,
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F6),
+                            color: theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: SizedBox.expand(

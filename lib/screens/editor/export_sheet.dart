@@ -160,28 +160,29 @@ class _ExportSheetState extends State<ExportSheet> {
     return '${fmt(w)} × ${fmt(h)} px';
   }
 
-  (IconData, Color, Color) _formatIconStyle(ExportFormat f) => switch (f) {
-    ExportFormat.pdf => (
-      TablerIcons.fileText,
-      const Color(0xFFD62828),
-      const Color(0xFFFDECEC),
-    ),
-    ExportFormat.png => (
-      TablerIcons.photo,
-      const Color(0xFF2563EB),
-      const Color(0xFFEFF6FF),
-    ),
-    ExportFormat.jpg => (
-      TablerIcons.photo,
-      const Color(0xFF111214),
-      const Color(0xFFF1F2F4),
-    ),
-    ExportFormat.svg => (
-      TablerIcons.fileCode2,
-      const Color(0xFF7C3AED),
-      const Color(0xFFF3E8FF),
-    ),
-  };
+  (IconData, Color, Color) _formatIconStyle(ExportFormat f, bool isDark) =>
+      switch (f) {
+        ExportFormat.pdf => (
+          TablerIcons.fileText,
+          isDark ? const Color(0xFFFCA5A5) : const Color(0xFFD62828),
+          isDark ? const Color(0xFF451A1A) : const Color(0xFFFDECEC),
+        ),
+        ExportFormat.png => (
+          TablerIcons.photo,
+          isDark ? const Color(0xFF93C5FD) : const Color(0xFF2563EB),
+          isDark ? const Color(0xFF172554) : const Color(0xFFEFF6FF),
+        ),
+        ExportFormat.jpg => (
+          TablerIcons.photo,
+          isDark ? const Color(0xFFF3F4F6) : const Color(0xFF111214),
+          isDark ? const Color(0xFF2A2D36) : const Color(0xFFF1F2F4),
+        ),
+        ExportFormat.svg => (
+          TablerIcons.fileCode2,
+          isDark ? const Color(0xFFC4B5FD) : const Color(0xFF7C3AED),
+          isDark ? const Color(0xFF2E1065) : const Color(0xFFF3E8FF),
+        ),
+      };
 
   Future<void> _pickFileType() async {
     if (_busy) return;
@@ -230,13 +231,17 @@ class _ExportSheetState extends State<ExportSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = scheme.onSurface;
+    final muted = scheme.onSurfaceVariant;
     final options = _options;
     final outW = options.outputWidth(widget.draft.width);
     final outH = options.outputHeight(widget.draft.height);
-    final (icon, iconFg, iconBg) = _formatIconStyle(_format);
+    final (icon, iconFg, iconBg) = _formatIconStyle(_format, isDark);
 
     return Material(
-      color: Colors.white,
+      color: scheme.surfaceContainer,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -252,7 +257,7 @@ class _ExportSheetState extends State<ExportSheet> {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD1D5DB),
+                    color: scheme.outlineVariant,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -261,7 +266,7 @@ class _ExportSheetState extends State<ExportSheet> {
               Row(
                 children: [
                   Material(
-                    color: const Color(0xFFF3F4F6),
+                    color: scheme.surfaceContainerHighest,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
@@ -274,26 +279,26 @@ class _ExportSheetState extends State<ExportSheet> {
                                 Navigator.of(context).pop();
                               }
                             },
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 36,
                         height: 36,
                         child: Icon(
                           TablerIcons.chevronLeft,
                           size: 18,
-                          color: Color(0xFF111214),
+                          color: ink,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Download',
                       style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.2,
-                        color: Color(0xFF111214),
+                        color: ink,
                       ),
                     ),
                   ),
@@ -303,15 +308,15 @@ class _ExportSheetState extends State<ExportSheet> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3F4F6),
+                      color: scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       _formatSize(outW, outH),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF475569),
+                        color: muted,
                       ),
                     ),
                   ),
@@ -327,9 +332,9 @@ class _ExportSheetState extends State<ExportSheet> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8F9FB),
+                    color: scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: scheme.outlineVariant),
                   ),
                   child: Row(
                     children: [
@@ -351,10 +356,10 @@ class _ExportSheetState extends State<ExportSheet> {
                               children: [
                                 Text(
                                   _format.name.toUpperCase(),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF111214),
+                                    color: ink,
                                   ),
                                 ),
                                 if (_format == ExportFormat.png ||
@@ -376,17 +381,17 @@ class _ExportSheetState extends State<ExportSheet> {
                                 ExportFormat.svg =>
                                   'Scalable vector XML for web & design',
                               },
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF64748B),
+                                color: muted,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         TablerIcons.chevronDown,
-                        color: Color(0xFF111214),
+                        color: ink,
                         size: 22,
                       ),
                     ],
@@ -409,13 +414,13 @@ class _ExportSheetState extends State<ExportSheet> {
                           children: [
                             Row(
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'Size',
                                     style: TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF111214),
+                                      color: ink,
                                     ),
                                   ),
                                 ),
@@ -425,18 +430,18 @@ class _ExportSheetState extends State<ExportSheet> {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    color: scheme.surfaceContainer,
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: const Color(0xFFE5E7EB),
+                                      color: scheme.outlineVariant,
                                     ),
                                   ),
                                   child: Text(
                                     _scaleValueBox,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF111214),
+                                      color: ink,
                                     ),
                                   ),
                                 ),
@@ -485,22 +490,22 @@ class _ExportSheetState extends State<ExportSheet> {
                           children: [
                             Row(
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'Quality',
                                     style: TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF111214),
+                                      color: ink,
                                     ),
                                   ),
                                 ),
                                 Text(
                                   '${options.quality}%',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF64748B),
+                                    color: muted,
                                   ),
                                 ),
                               ],
@@ -534,13 +539,13 @@ class _ExportSheetState extends State<ExportSheet> {
                           children: [
                             Row(
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'Select pages',
                                     style: TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF111214),
+                                      color: ink,
                                     ),
                                   ),
                                 ),
@@ -551,10 +556,10 @@ class _ExportSheetState extends State<ExportSheet> {
                                             ? 'All ${widget.pageCount} pages'
                                             : '${_selectedPages.length} selected')
                                       : 'Page ${_singlePageIndex + 1}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF64748B),
+                                    color: muted,
                                   ),
                                 ),
                               ],
@@ -620,13 +625,13 @@ class _ExportSheetState extends State<ExportSheet> {
                           children: [
                             Row(
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'Presets',
                                     style: TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF111214),
+                                      color: ink,
                                     ),
                                   ),
                                 ),
@@ -636,10 +641,10 @@ class _ExportSheetState extends State<ExportSheet> {
                                       : _pdfPreset == _PdfPreset.print
                                       ? '2× · 95%'
                                       : '1× · 85%',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF64748B),
+                                    color: muted,
                                   ),
                                 ),
                               ],
@@ -688,7 +693,7 @@ class _ExportSheetState extends State<ExportSheet> {
                                       }
                                     },
                             ),
-                            const Divider(height: 1, color: Color(0xFFEAECEF)),
+                            Divider(height: 1, color: scheme.outlineVariant),
                           ],
                           if (_format == ExportFormat.pdf) ...[
                             _ToggleRow(
@@ -705,7 +710,7 @@ class _ExportSheetState extends State<ExportSheet> {
                                       }
                                     },
                             ),
-                            const Divider(height: 1, color: Color(0xFFEAECEF)),
+                            Divider(height: 1, color: scheme.outlineVariant),
                             _ToggleRow(
                               icon: TablerIcons.fileZip,
                               label: 'Compress PDF',
@@ -720,7 +725,7 @@ class _ExportSheetState extends State<ExportSheet> {
                                       }
                                     },
                             ),
-                            const Divider(height: 1, color: Color(0xFFEAECEF)),
+                            Divider(height: 1, color: scheme.outlineVariant),
                           ],
                           _ToggleRow(
                             icon: TablerIcons.bookmark,
@@ -774,8 +779,8 @@ class _ExportSheetState extends State<ExportSheet> {
                           ),
                         ),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    foregroundColor: Colors.white,
+                    backgroundColor: ink,
+                    foregroundColor: scheme.surface,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),

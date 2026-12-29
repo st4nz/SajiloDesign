@@ -205,12 +205,16 @@ class _ImageShadowSheetState extends State<ImageShadowSheet> {
                               height: 62,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF3F4F6),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: selected
-                                      ? const Color(0xFFD62828)
-                                      : const Color(0xFFE5E7EB),
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context)
+                                            .colorScheme
+                                            .outlineVariant,
                                   width: selected ? 2 : 1,
                                 ),
                               ),
@@ -218,10 +222,14 @@ class _ImageShadowSheetState extends State<ImageShadowSheet> {
                                 width: 30,
                                 height: 30,
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainer,
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: const Color(0xFFE5E7EB),
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .outlineVariant,
                                   ),
                                   boxShadow: preset.enabled
                                       ? [
@@ -237,10 +245,12 @@ class _ImageShadowSheetState extends State<ImageShadowSheet> {
                                       : null,
                                 ),
                                 child: !preset.enabled
-                                    ? const Icon(
+                                    ? Icon(
                                         TablerIcons.ban,
                                         size: 16,
-                                        color: Color(0xFF9CA3AF),
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
                                       )
                                     : null,
                               ),
@@ -256,8 +266,8 @@ class _ImageShadowSheetState extends State<ImageShadowSheet> {
                                     ? FontWeight.w600
                                     : FontWeight.w500,
                                 color: selected
-                                    ? const Color(0xFFD62828)
-                                    : const Color(0xFF111214),
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],

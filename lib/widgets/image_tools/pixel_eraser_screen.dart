@@ -288,7 +288,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
             ),
           ),
           Container(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surfaceContainer,
             child: SafeArea(
               top: false,
               child: Padding(
@@ -352,10 +352,11 @@ class _ModePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : const Color(0xFF111214);
+    final scheme = Theme.of(context).colorScheme;
+    final fg = selected ? Colors.white : scheme.onSurface;
     return Expanded(
       child: Material(
-        color: selected ? const Color(0xFFD62828) : const Color(0xFFF3F4F6),
+        color: selected ? scheme.primary : scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
