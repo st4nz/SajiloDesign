@@ -92,6 +92,31 @@ extension _CanvasActionsExt on _CanvasScreenState {
     );
   }
 
+  /// Adds a Canva-style photo frame slot that masks any photo dropped into it.
+  void _addFrame(FrameDefinition frame) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final base = math.min(w, h) * 0.48;
+    final ar = frame.aspectRatio;
+    final fw = ar >= 1.0 ? base : base * ar;
+    final fh = ar >= 1.0 ? base / ar : base;
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.image,
+        x: (w - fw) / 2,
+        y: (h - fh) / 2,
+        width: fw,
+        height: fh,
+        shape: frame.shape,
+        frameId: frame.id,
+        color: const Color(0xFFC5EBFF),
+        imageFit: 'cover',
+        text: '',
+      ),
+    );
+  }
+
 
   /// Adds [grid] directly with default spacing and Canva-style photo slots
   /// (no pre-insert spacing/radius popup).

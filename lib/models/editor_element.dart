@@ -234,6 +234,7 @@ class EditorElement {
     this.mockupAsset,
     this.mockupScreen,
     this.mockupQuad,
+    this.frameId,
     this.chartType = ChartType.bar,
     this.chartData,
     this.chartShowLabels = true,
@@ -333,6 +334,10 @@ class EditorElement {
   /// Optional 4-corner perspective quad `[TL, TR, BR, BL]` in normalized
   /// (0..1) scene coordinates for tilted mockup screens.
   List<Offset>? mockupQuad;
+
+  /// Optional frame definition ID from `elementFrames` when this image element
+  /// uses a Canva-style shape, Polaroid, film, device, or torn-paper frame.
+  String? frameId;
 
   /// Chart configuration used when [type] is [ElementType.chart].
   ChartType chartType;
@@ -444,6 +449,7 @@ class EditorElement {
       'mockupQuad': [
         for (final p in mockupQuad!) ...[p.dx, p.dy],
       ],
+    if (frameId != null) 'frameId': frameId,
     if (type == ElementType.chart || chartData != null) ...{
       'chartType': chartType.name,
       if (chartData != null)
@@ -602,6 +608,7 @@ class EditorElement {
                 ),
             ]
           : null,
+      frameId: json['frameId'] as String?,
       chartType: ChartType.values.firstWhere(
         (c) => c.name == json['chartType'],
         orElse: () => ChartType.bar,

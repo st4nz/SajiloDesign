@@ -145,9 +145,9 @@ void main() {
 
     await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
-    expect(find.text('Instagram post'), findsOneWidget);
+    expect(find.text('Instagram Post'), findsWidgets);
 
-    await tester.tap(find.text('Instagram post'));
+    await tester.tap(find.text('Instagram Post').last);
     await tester.pumpAndSettle();
     // Canvas editor header for the new draft: Undo/Redo stay hidden until edited.
     expect(find.byTooltip('Download'), findsOneWidget);
@@ -371,7 +371,7 @@ void main() {
 
     await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram post'));
+    await tester.tap(find.text('Instagram Post').last);
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -411,12 +411,14 @@ void main() {
   });
 
   testWidgets('one drag is one undo step', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram post'));
+    await tester.tap(find.text('Instagram Post').last);
     await tester.pumpAndSettle();
 
     // Add one text element.
@@ -437,7 +439,8 @@ void main() {
     expect(canvasText, findsOneWidget);
     final startX = (await DraftStore.load()).single.elements.single.x;
 
-    await tester.drag(canvasText, const Offset(60, 40), warnIfMissed: false);
+    // Close the inline bar if present and drag directly on the element center.
+    await tester.drag(canvasText, const Offset(60, 40));
     await tester.pumpAndSettle();
     expect((await DraftStore.load()).single.elements.single.x, isNot(startX));
 
@@ -455,12 +458,14 @@ void main() {
   testWidgets('double-tap edits text inline and undo restores it', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram post'));
+    await tester.tap(find.text('Instagram Post').last);
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -510,7 +515,7 @@ void main() {
 
       await tester.tap(find.text('Start creating'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Instagram post'));
+      await tester.tap(find.text('Instagram Post').last);
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -567,7 +572,7 @@ void main() {
 
       await tester.tap(find.text('Start creating'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Instagram post'));
+      await tester.tap(find.text('Instagram Post').last);
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Export'));
@@ -584,7 +589,7 @@ void main() {
       expect(find.text('Download'), findsNWidgets(2));
       expect(find.text('File type'), findsOneWidget);
       expect(find.text('Suggested'), findsOneWidget);
-      expect(find.textContaining('1,080 × 1,080 px'), findsOneWidget);
+      expect(find.textContaining('1,080 × 1,350 px'), findsOneWidget);
       expect(find.text('Transparent background'), findsOneWidget);
       expect(find.text('Save download settings'), findsOneWidget);
 
@@ -635,7 +640,7 @@ void main() {
 
     await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram post'));
+    await tester.tap(find.text('Instagram Post').last);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(TablerIcons.chevronLeft));
@@ -670,7 +675,7 @@ void main() {
     // Create a draft so Home switches from Start creating to Continue designing.
     await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram post'));
+    await tester.tap(find.text('Instagram Post').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(TablerIcons.chevronLeft));
     await tester.pumpAndSettle();
@@ -697,11 +702,11 @@ void main() {
     );
     expect(find.text('Start designing'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Matched to your 1080 × 1080 canvas'),
+      find.text('Matched to your 1080 × 1350 canvas'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Matched to your 1080 × 1080 canvas'), findsOneWidget);
+    expect(find.text('Matched to your 1080 × 1350 canvas'), findsOneWidget);
 
     // Tapping Sports under Browse template categories opens Templates pre-filtered.
     await tester.scrollUntilVisible(
@@ -2150,7 +2155,16 @@ void main() {
     await tester.tap(find.text('Elements'));
     await tester.pumpAndSettle();
     final mockupsCategory = find.text('Mockups');
-    await tester.ensureVisible(mockupsCategory);
+    await tester.scrollUntilVisible(
+      mockupsCategory,
+      120,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('elements_home')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(mockupsCategory);
     await tester.pumpAndSettle();

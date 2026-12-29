@@ -504,6 +504,24 @@ extension _ElementViewPartsExt on ElementViewState {
         return applyElementShadow(shown, e, widget.scale);
       case ElementType.image:
         if (e.mockupAsset != null) return _renderMockup(e, w, h);
+        final frame = e.frameId != null ? findFrameDefinition(e.frameId!) : null;
+        if (frame != null) {
+          final hasPhoto = e.imagePath != null && e.imagePath!.isNotEmpty;
+          final frameChild = hasPhoto
+              ? _imageContent(e, w, h)
+              : const SizedBox.expand(
+                  child: CustomPaint(painter: CanvaPlaceholderPainter()),
+                );
+          return applyElementShadow(
+            SizedBox(
+              width: w,
+              height: h,
+              child: FrameGraphic(frame: frame, child: frameChild),
+            ),
+            e,
+            widget.scale,
+          );
+        }
         final isCircle = e.shape == ShapeType.circle;
         final scaledStroke = e.strokeWidth * widget.scale;
         final content = e.imagePath == null

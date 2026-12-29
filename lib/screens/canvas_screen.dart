@@ -14,6 +14,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
 import '../data/element_catalog.dart';
+import '../data/frames.dart';
 import '../data/mockups.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
@@ -994,6 +995,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       onAddText: _addText,
       onAddEmoji: _addEmoji,
       onSelectMockup: _startMockup,
+      onAddFrame: _addFrame,
       onAddChart: _addChart,
       onAddPhotoPath: (path) {
         final sel = _selected;

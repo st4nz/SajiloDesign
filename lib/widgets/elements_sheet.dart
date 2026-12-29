@@ -7,6 +7,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/element_catalog.dart';
 import '../data/flag_names.dart';
+import '../data/frames.dart';
 import '../data/mockups.dart';
 import '../models/editor_element.dart';
 import '../services/photo_search_service.dart';
@@ -15,6 +16,7 @@ import '../widgets/chart_painter.dart';
 import 'element_image.dart';
 import 'elements/element_tiles.dart';
 import 'elements/elements_photos_view.dart';
+import 'grid_placeholder_painter.dart';
 import 'section_header.dart';
 
 enum _ElementsView {
@@ -65,6 +67,7 @@ class ElementsSheet extends StatefulWidget {
     required this.onAddPhotoPath,
     this.onAddLogoPath,
     this.onSelectMockup,
+    this.onAddFrame,
     this.onAddChart,
     this.nplLogoAssets,
     this.flagAssets,
@@ -87,6 +90,7 @@ class ElementsSheet extends StatefulWidget {
   final ValueChanged<String> onAddPhotoPath;
   final ValueChanged<String>? onAddLogoPath;
   final ValueChanged<MockupScene>? onSelectMockup;
+  final ValueChanged<FrameDefinition>? onAddFrame;
   final ValueChanged<ChartType>? onAddChart;
   final List<String>? nplLogoAssets;
   final List<String>? flagAssets;
@@ -107,6 +111,7 @@ class ElementsSheet extends StatefulWidget {
     required ValueChanged<String> onAddPhotoPath,
     ValueChanged<String>? onAddLogoPath,
     ValueChanged<MockupScene>? onSelectMockup,
+    ValueChanged<FrameDefinition>? onAddFrame,
     ValueChanged<ChartType>? onAddChart,
     List<String>? nplLogoAssets,
     List<String>? flagAssets,
@@ -133,6 +138,7 @@ class ElementsSheet extends StatefulWidget {
           onAddPhotoPath: onAddPhotoPath,
           onAddLogoPath: onAddLogoPath,
           onSelectMockup: onSelectMockup,
+          onAddFrame: onAddFrame,
           onAddChart: onAddChart,
           nplLogoAssets: nplLogoAssets,
           flagAssets: flagAssets,
@@ -1140,31 +1146,94 @@ class _ElementsSheetState extends State<ElementsSheet> {
   }
 
   Widget _buildFramesView(ThemeData theme) {
+    final q = _query.trim();
+    final sections = <(String, List<FrameDefinition>)>[
+      for (final group in frameGroups)
+        () {
+          final items = elementFrames
+              .where((f) => f.group == group && f.matches(q))
+              .toList();
+          return (group, items);
+        }(),
+    ].where((entry) => entry.$2.isNotEmpty).toList();
+
+    if (sections.isEmpty) {
+      return ListView(
+        key: const ValueKey('elements_frames_empty'),
+        controller: widget.scrollController,
+        physics: widget.scrollPhysics,
+        padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+        children: [
+          Icon(
+            TablerIcons.frame,
+            size: 38,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'No frames match "$q"',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Try "circle", "polaroid", "phone", or "paper".',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      );
+    }
+
     return ListView(
       key: const ValueKey('elements_frames'),
       controller: widget.scrollController,
       physics: widget.scrollPhysics,
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        Icon(
-          TablerIcons.frame,
-          size: 44,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Frames coming soon',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Use Grids for photo layouts or Shapes for vector cutouts.',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        for (final (group, items) in sections) ...[
+          SectionHeader(title: group),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) {
+                final frame = items[i];
+                final frameW = (82 * frame.aspectRatio).clamp(48.0, 128.0);
+                return InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    if (widget.closeOnSelect) Navigator.of(context).pop();
+                    widget.onAddFrame?.call(frame);
+                  },
+                  child: SizedBox(
+                    width: frameW,
+                    height: 82,
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: frame.aspectRatio,
+                        child: FrameGraphic(
+                          frame: frame,
+                          child: const CustomPaint(
+                            painter: CanvaPlaceholderPainter(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
+          const SizedBox(height: 20),
+        ],
       ],
     );
   }

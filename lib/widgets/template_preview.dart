@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
+import '../data/frames.dart';
 import '../data/mockups.dart';
 import '../models/draft.dart';
 import '../models/editor_element.dart';
@@ -293,6 +294,23 @@ class _PreviewLayer extends StatelessWidget {
               ),
             ],
           );
+        }
+        final frame = e.frameId != null ? findFrameDefinition(e.frameId!) : null;
+        if (frame != null) {
+          final path = e.imagePath;
+          final cacheWidth =
+              (e.width * scale * MediaQuery.devicePixelRatioOf(context))
+                  .round()
+                  .clamp(32, 2048);
+          final frameChild = path != null && path.isNotEmpty
+              ? ElementImage(
+                  path: path,
+                  fit: e.imageFit == 'contain' ? BoxFit.contain : BoxFit.cover,
+                  fallbackColor: e.color,
+                  cacheWidth: cacheWidth,
+                )
+              : const CustomPaint(painter: CanvaPlaceholderPainter());
+          return FrameGraphic(frame: frame, child: frameChild);
         }
         final isCircle = e.shape == ShapeType.circle;
         final stroke = e.strokeWidth * scale;
