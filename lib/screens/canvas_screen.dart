@@ -1836,14 +1836,19 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       right: 0,
                                                       top: 0,
                                                       height: canvasTop,
-                                                      child:
-                                                          const IgnorePointer(
-                                                            child: ColoredBox(
-                                                              color: Color(
-                                                                0x6BECEEF2,
-                                                              ),
-                                                            ),
-                                                          ),
+                                                      child: IgnorePointer(
+                                                        child: ColoredBox(
+                                                          color:
+                                                              theme.brightness ==
+                                                                  Brightness.dark
+                                                              ? const Color(
+                                                                  0x990D0E12,
+                                                                )
+                                                              : const Color(
+                                                                  0x6BECEEF2,
+                                                                ),
+                                                        ),
+                                                      ),
                                                     ),
                                                   if (canvasTop + canvasHeight <
                                                       outer.maxHeight)
@@ -1854,14 +1859,19 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           canvasTop +
                                                           canvasHeight,
                                                       bottom: 0,
-                                                      child:
-                                                          const IgnorePointer(
-                                                            child: ColoredBox(
-                                                              color: Color(
-                                                                0x6BECEEF2,
-                                                              ),
-                                                            ),
-                                                          ),
+                                                      child: IgnorePointer(
+                                                        child: ColoredBox(
+                                                          color:
+                                                              theme.brightness ==
+                                                                  Brightness.dark
+                                                              ? const Color(
+                                                                  0x990D0E12,
+                                                                )
+                                                              : const Color(
+                                                                  0x6BECEEF2,
+                                                                ),
+                                                        ),
+                                                      ),
                                                     ),
                                                   if (canvasLeft > 0)
                                                     Positioned(
@@ -1869,14 +1879,19 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       top: canvasTop,
                                                       width: canvasLeft,
                                                       height: canvasHeight,
-                                                      child:
-                                                          const IgnorePointer(
-                                                            child: ColoredBox(
-                                                              color: Color(
-                                                                0x6BECEEF2,
-                                                              ),
-                                                            ),
-                                                          ),
+                                                      child: IgnorePointer(
+                                                        child: ColoredBox(
+                                                          color:
+                                                              theme.brightness ==
+                                                                  Brightness.dark
+                                                              ? const Color(
+                                                                  0x990D0E12,
+                                                                )
+                                                              : const Color(
+                                                                  0x6BECEEF2,
+                                                                ),
+                                                        ),
+                                                      ),
                                                     ),
                                                   if (canvasLeft + canvasWidth <
                                                       outer.maxWidth)
@@ -1887,14 +1902,19 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       right: 0,
                                                       top: canvasTop,
                                                       height: canvasHeight,
-                                                      child:
-                                                          const IgnorePointer(
-                                                            child: ColoredBox(
-                                                              color: Color(
-                                                                0x6BECEEF2,
-                                                              ),
-                                                            ),
-                                                          ),
+                                                      child: IgnorePointer(
+                                                        child: ColoredBox(
+                                                          color:
+                                                              theme.brightness ==
+                                                                  Brightness.dark
+                                                              ? const Color(
+                                                                  0x990D0E12,
+                                                                )
+                                                              : const Color(
+                                                                  0x6BECEEF2,
+                                                                ),
+                                                        ),
+                                                      ),
                                                     ),
                                                 ],
                                                 for (final guide in _guides)

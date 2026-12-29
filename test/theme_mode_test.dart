@@ -1,7 +1,15 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:design_maker/main.dart';
+import 'package:design_maker/models/draft.dart';
+import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/services/theme_store.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -59,5 +67,75 @@ void main() {
       Brightness.dark,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Canvas stage matches near-black bottom bar in dark mode', (
+    tester,
+  ) async {
+    final tmpDir = Directory.systemTemp.createTempSync('dark_stage_test');
+    addTearDown(() => tmpDir.deleteSync(recursive: true));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (_) async => tmpDir.path,
+        );
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            null,
+          ),
+    );
+    final key = GlobalKey();
+    final draft = Draft(
+      id: 'dark_stage_verify',
+      title: 'Dark Stage',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 29),
+      updatedAt: DateTime(2026, 12, 29),
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(
+            themeMode: ThemeMode.dark,
+            darkTheme: ThemeData(
+              useMaterial3: true,
+              brightness: Brightness.dark,
+            ),
+            home: CanvasScreen(draft: draft),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final bytes = await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: 1);
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      image.dispose();
+      return (data!, 800);
+    });
+    final data = bytes!.$1;
+    final width = bytes.$2;
+    Color px(int x, int y) {
+      final i = (y * width + x) * 4;
+      return Color.fromARGB(
+        data.getUint8(i + 3),
+        data.getUint8(i),
+        data.getUint8(i + 1),
+        data.getUint8(i + 2),
+      );
+    }
+
+    expect(px(10, 90), const Color(0xFF0D0E12));
+    expect(px(10, 500), const Color(0xFF0D0E12));
+    expect(px(10, 580), const Color(0xFF0D0E12));
   });
 }
