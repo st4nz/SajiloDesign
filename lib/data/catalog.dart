@@ -327,6 +327,7 @@ String? categoryImage(String category) => switch (category) {
   'Marriage Invitation' => 'assets/categories/marriage.jpg',
   'Birthdays' => 'assets/categories/birthdays.jpg',
   'Resume' => 'assets/categories/resume.jpg',
+  'Festivals' => 'assets/categories/festivals.jpg',
   _ => null,
 };
 
