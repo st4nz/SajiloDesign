@@ -382,21 +382,25 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    // Always use the rich crimson light-mode hero palette so the banner and
+    // white pill stay crisp and high-contrast in dark mode too.
+    const heroPrimary = Color(0xFFD62828);
+    const heroDeep = Color(0xFF8F1D1D);
+    const heroInk = Color(0xFF111214);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
+          gradient: const LinearGradient(
+            colors: [heroPrimary, heroDeep],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(22),
           boxShadow: [
             BoxShadow(
-              color: theme.colorScheme.primary.withValues(alpha: .22),
+              color: heroPrimary.withValues(alpha: .22),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -437,20 +441,20 @@ class _HeroCard extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Row(
+                    child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           TablerIcons.plus,
                           size: 14,
-                          color: theme.colorScheme.onSurface,
+                          color: heroInk,
                         ),
-                        const SizedBox(width: 6),
+                        SizedBox(width: 6),
                         Text(
                           'New design',
                           style: TextStyle(
                             fontFamily: 'Poppins',
-                            color: theme.colorScheme.primary,
+                            color: heroPrimary,
                             fontWeight: FontWeight.w600,
                             fontSize: 12.5,
                           ),
@@ -496,9 +500,7 @@ class _HeroCard extends StatelessWidget {
                           Container(
                             height: 22,
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.primary.withValues(
-                                alpha: .16,
-                              ),
+                              color: heroPrimary.withValues(alpha: .16),
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),
@@ -507,7 +509,7 @@ class _HeroCard extends StatelessWidget {
                             height: 5,
                             width: 28,
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.primary,
+                              color: heroPrimary,
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),
