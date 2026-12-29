@@ -726,6 +726,62 @@ void main() {
     },
   );
 
+  testWidgets('ElementsSheet Graphics shows Social Media icons and searches', (
+    tester,
+  ) async {
+    String? addedIcon;
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ElementsSheet(
+              closeOnSelect: false,
+              nplLogoAssets: const [],
+              flagAssets: const [],
+              premierLeagueAssets: const [],
+              laligaAssets: const [],
+              socialAssets: const [
+                'assets/social/instagram.svg',
+                'assets/social/youtube.svg',
+                'assets/social/youtubeshorts.svg',
+                'assets/social/tiktok.svg',
+              ],
+              onAddShape: (_) {},
+              onAddGrid: (_) {},
+              onAddText: () {},
+              onAddEmoji: (_) {},
+              onAddPhotoPath: (_) {},
+              onAddLogoPath: (p) => addedIcon = p,
+              onPickGallery: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Graphics'));
+    await tester.pumpAndSettle();
+    expect(find.text('Social Media'), findsOneWidget);
+    expect(find.text('YouTube Shorts'), findsOneWidget);
+    expect(find.text('TikTok'), findsOneWidget);
+
+    await tester.tap(find.text('See all').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('elements_social')), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), 'insta');
+    await tester.pumpAndSettle();
+    expect(find.text('Instagram'), findsOneWidget);
+    expect(find.text('TikTok'), findsNothing);
+
+    await tester.tap(find.text('Instagram'));
+    await tester.pumpAndSettle();
+    expect(addedIcon, 'asset:assets/social/instagram.svg');
+  });
+
   testWidgets(
     'ElementsSheet Mockups view shows recents, Smartphone, Laptop, and searches',
     (tester) async {

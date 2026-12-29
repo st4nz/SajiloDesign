@@ -29,6 +29,7 @@ enum _ElementsView {
   flags,
   premierLeague,
   laliga,
+  social,
   mockups,
   frames,
   charts,
@@ -38,6 +39,23 @@ const _nplLogosPrefix = 'assets/npl_logos/';
 const _flagsPrefix = 'assets/flags/';
 const _premierLeaguePrefix = 'assets/premier_league/';
 const _laligaPrefix = 'assets/laliga/';
+const _socialPrefix = 'assets/social/';
+const _socialDisplayNames = <String, String>{
+  'googledrive': 'Google Drive',
+  'googlemaps': 'Google Maps',
+  'tiktok': 'TikTok',
+  'whatsapp': 'WhatsApp',
+  'youtube': 'YouTube',
+  'youtubemusic': 'YouTube Music',
+  'youtubeshorts': 'YouTube Shorts',
+};
+
+String formatSocialIconLabel(String assetPath) {
+  final file = assetPath.split('/').last;
+  final dot = file.lastIndexOf('.');
+  final stem = (dot > 0 ? file.substring(0, dot) : file).toLowerCase();
+  return _socialDisplayNames[stem] ?? formatNplLogoLabel(assetPath);
+}
 const _bundledImageExtensions = <String>{'.png', '.jpg', '.jpeg', '.webp', '.svg'};
 
 /// Formats an asset path like `assets/npl_logos/biratnagar_kings.png` into
@@ -74,6 +92,7 @@ class ElementsSheet extends StatefulWidget {
     this.flagAssets,
     this.premierLeagueAssets,
     this.laligaAssets,
+    this.socialAssets,
     required this.onPickGallery,
     this.photoService,
     this.scrollController,
@@ -97,6 +116,7 @@ class ElementsSheet extends StatefulWidget {
   final List<String>? flagAssets;
   final List<String>? premierLeagueAssets;
   final List<String>? laligaAssets;
+  final List<String>? socialAssets;
   final VoidCallback onPickGallery;
   final PhotoSearchService? photoService;
   final ScrollController? scrollController;
@@ -118,6 +138,7 @@ class ElementsSheet extends StatefulWidget {
     List<String>? flagAssets,
     List<String>? premierLeagueAssets,
     List<String>? laligaAssets,
+    List<String>? socialAssets,
     required VoidCallback onPickGallery,
     PhotoSearchService? photoService,
   }) {
@@ -145,6 +166,7 @@ class ElementsSheet extends StatefulWidget {
           flagAssets: flagAssets,
           premierLeagueAssets: premierLeagueAssets,
           laligaAssets: laligaAssets,
+          socialAssets: socialAssets,
           onPickGallery: onPickGallery,
           photoService: photoService,
           scrollController: scrollProvider?.controller,
@@ -170,6 +192,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
   List<String> _flags = const <String>[];
   List<String> _premierLeague = const <String>[];
   List<String> _laliga = const <String>[];
+  List<String> _social = const <String>[];
 
   Timer? _debounce;
   List<RemotePhoto> _photos = const <RemotePhoto>[];
@@ -189,20 +212,24 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final providedFlags = widget.flagAssets;
     final providedPl = widget.premierLeagueAssets;
     final providedLaliga = widget.laligaAssets;
+    final providedSocial = widget.socialAssets;
     if (providedLogos != null) _nplLogos = providedLogos;
     if (providedFlags != null) _flags = sortFlagAssets(providedFlags);
     if (providedPl != null) _premierLeague = providedPl;
     if (providedLaliga != null) _laliga = providedLaliga;
+    if (providedSocial != null) _social = providedSocial;
     if (providedLogos == null ||
         providedFlags == null ||
         providedPl == null ||
-        providedLaliga == null) {
+        providedLaliga == null ||
+        providedSocial == null) {
       unawaited(
         _loadBundledAssets(
           loadLogos: providedLogos == null,
           loadFlags: providedFlags == null,
           loadPremierLeague: providedPl == null,
           loadLaliga: providedLaliga == null,
+          loadSocial: providedSocial == null,
         ),
       );
     }
@@ -213,6 +240,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
     required bool loadFlags,
     required bool loadPremierLeague,
     required bool loadLaliga,
+    required bool loadSocial,
   }) async {
     try {
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
@@ -229,12 +257,14 @@ class _ElementsSheetState extends State<ElementsSheet> {
       final flags = loadFlags ? sortFlagAssets(pick(_flagsPrefix)) : null;
       final pl = loadPremierLeague ? pick(_premierLeaguePrefix) : null;
       final laliga = loadLaliga ? pick(_laligaPrefix) : null;
+      final social = loadSocial ? pick(_socialPrefix) : null;
       if (!mounted) return;
       setState(() {
         if (logos != null) _nplLogos = logos;
         if (flags != null) _flags = flags;
         if (pl != null) _premierLeague = pl;
         if (laliga != null) _laliga = laliga;
+        if (social != null) _social = social;
       });
     } catch (_) {
       // Asset manifest unavailable in minimal test harnesses.
@@ -281,6 +311,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
             !r.value.startsWith('asset:$_nplLogosPrefix') &&
             !r.value.startsWith('asset:$_premierLeaguePrefix') &&
             !r.value.startsWith('asset:$_laligaPrefix') &&
+            !r.value.startsWith('asset:$_socialPrefix') &&
             !r.value.startsWith('asset:$_flagsPrefix'),
       )
       .toList();
@@ -422,6 +453,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
             entry.value.startsWith('asset:$_nplLogosPrefix') ||
             entry.value.startsWith('asset:$_premierLeaguePrefix') ||
             entry.value.startsWith('asset:$_laligaPrefix') ||
+            entry.value.startsWith('asset:$_socialPrefix') ||
             entry.value.startsWith('asset:$_flagsPrefix');
         final addFn = isContain
             ? (widget.onAddLogoPath ?? widget.onAddPhotoPath)
@@ -487,6 +519,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
       _ElementsView.flags => 'Search flags…',
       _ElementsView.premierLeague => 'Search Premier League…',
       _ElementsView.laliga => 'Search LaLiga…',
+      _ElementsView.social => 'Search social icons…',
       _ElementsView.mockups => 'Search mockups…',
       _ElementsView.frames => 'Search frames…',
       _ElementsView.charts => 'Search charts…',
@@ -514,7 +547,8 @@ class _ElementsSheetState extends State<ElementsSheet> {
                             _view == _ElementsView.nplLogos ||
                             _view == _ElementsView.flags ||
                             _view == _ElementsView.premierLeague ||
-                            _view == _ElementsView.laliga;
+                            _view == _ElementsView.laliga ||
+                            _view == _ElementsView.social;
                         _view = backToGraphics
                             ? _ElementsView.graphics
                             : _ElementsView.home;
@@ -672,6 +706,18 @@ class _ElementsSheetState extends State<ElementsSheet> {
                         'Paste PNG, JPG, WebP, or SVG files into assets/laliga/ and they will appear here automatically.',
                     noMatchLabel: 'logos',
                   ),
+                  _ElementsView.social => _buildAssetGridView(
+                    theme,
+                    viewKey: 'elements_social',
+                    assets: _social,
+                    labelFor: formatSocialIconLabel,
+                    emptyIcon: TablerIcons.share,
+                    emptyIconColor: const Color(0xFF2563EB),
+                    emptyTitle: 'No social icons yet',
+                    emptySubtitle:
+                        'Paste PNG, JPG, WebP, or SVG files into assets/social/ and they will appear here automatically.',
+                    noMatchLabel: 'icons',
+                  ),
                   _ElementsView.mockups => _buildMockupsView(theme),
                 },
               ),
@@ -805,7 +851,8 @@ class _ElementsSheetState extends State<ElementsSheet> {
       value.startsWith('asset:$_nplLogosPrefix') ||
       value.startsWith('asset:$_flagsPrefix') ||
       value.startsWith('asset:$_premierLeaguePrefix') ||
-      value.startsWith('asset:$_laligaPrefix');
+      value.startsWith('asset:$_laligaPrefix') ||
+      value.startsWith('asset:$_socialPrefix');
 
   Widget _buildGraphicsView(ThemeData theme) {
     final q = _query.trim();
@@ -852,8 +899,17 @@ class _ElementsSheetState extends State<ElementsSheet> {
               formatNplLogoLabel(p).toLowerCase().contains(lowerQ),
         )
         .toList();
+    final socialMatches = _social
+        .where(
+          (p) =>
+              lowerQ.isEmpty ||
+              'social media icons'.contains(lowerQ) ||
+              formatSocialIconLabel(p).toLowerCase().contains(lowerQ),
+        )
+        .toList();
 
     final hasAny =
+        socialMatches.isNotEmpty ||
         nplMatches.isNotEmpty ||
         flagMatches.isNotEmpty ||
         plMatches.isNotEmpty ||
@@ -924,6 +980,13 @@ class _ElementsSheetState extends State<ElementsSheet> {
             ),
           )
         else ...[
+          if (socialMatches.isNotEmpty)
+            sectionRow(
+              title: 'Social Media',
+              assets: socialMatches,
+              viewAll: _ElementsView.social,
+              tileBuilder: (p) => _assetTile(p, labelFor: formatSocialIconLabel),
+            ),
           if (nplMatches.isNotEmpty)
             sectionRow(
               title: 'NPL Logos',
@@ -970,6 +1033,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
         .toList();
     final laliga = _laliga
         .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
+        .toList();
+    final social = _social
+        .where((p) => formatSocialIconLabel(p).toLowerCase().contains(lowerQ))
         .toList();
     final mockups = mockupScenes.where((s) => s.matches(lowerQ)).toList();
     final charts = widget.onAddChart == null
@@ -1030,6 +1096,23 @@ class _ElementsSheetState extends State<ElementsSheet> {
                   width: 96,
                   height: 112,
                   child: _assetTile(p, labelFor: formatNplLogoLabel),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+        ],
+        if (social.isNotEmpty) ...[
+          SectionHeader(title: 'Social Media (${social.length})'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final p in social)
+                SizedBox(
+                  width: 96,
+                  height: 112,
+                  child: _assetTile(p, labelFor: formatSocialIconLabel),
                 ),
             ],
           ),
@@ -1162,7 +1245,8 @@ class _ElementsSheetState extends State<ElementsSheet> {
             logos.isEmpty &&
             flags.isEmpty &&
             premierLeague.isEmpty &&
-            laliga.isEmpty)
+            laliga.isEmpty &&
+            social.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
             child: Text(
