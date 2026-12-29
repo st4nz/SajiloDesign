@@ -9,6 +9,38 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-29
+
+### Added
+
+- **home:** Add Nepali festival urgency and interaction-based template ranking (fbe4e25)
+- **templates:** Add Golden Teal and Warm Ivory Tamu Lhosar templates (a853ff4)
+- **templates:** Add Tamu Lhosar Couple Story (1080x1920) template (95c2a69)
+- **templates:** Add Tamu Lhosar Midnight Glow template reusing existing assets (2a27aac)
+- **templates:** Split Festivals into New Year and Tamu Lhosar rows (e2d5d6c)
+- **templates:** Add Tamu Lhosar Madal Greeting template under Festivals (bdc7d53)
+- **templates:** Add Tamu Lhosar celebration template under Festivals (d42ff66)
+- **home:** Add Nepali Festivals category thumbnail (2f809ad)
+- **templates:** Add Save as template and My templates shelf in Library (ed24515)
+- **templates:** Export, share, and import portable template JSON files (943dc13)
+- **home:** Boost New Year templates in suggestions during Dec 20-Jan 15 (8ea705b)
+- **templates:** Add Phewa Lanterns New Year 2027 celestial template (d619793)
+- **templates:** Add editorial Chitwan Rhino New Year 2027 template (a6f08dd)
+- **templates:** Add Machhapuchhre New Year 2027 template under Festivals (39b1f91)
+- **templates:** Switch Boudhanath template copy to New Year 2027 (2b2e5e7)
+- **templates:** Add Boudhanath & Himalaya Nepal template under Festivals (037f73e)
+- **templates:** Add Kathmandu Durbar New Year 2027 template under Festivals (2c06f0e)
+
+### Changed
+
+- **templates:** Shorten menu label to Share as template (221ef38)
+- **templates:** Remove top-left logo badge from New Year template (59ba3da)
+
+### Fixed
+
+- **theme:** Use theme colors in update changelog dialog for dark mode (f9eda21)
+- **home:** Keep light-mode crimson hero palette and dark plus icon in dark mode (287de3e)
+
 ## [0.9.1] - 2026-12-29
 
 ### Added
@@ -661,6 +693,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.9.2]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.2
 [0.9.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.1
 [0.9.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.0
 [0.8.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.8.0
