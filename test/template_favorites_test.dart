@@ -27,7 +27,9 @@ void main() {
   testWidgets(
     'SearchScreen hides template metadata and toggles favorite from more menu',
     (tester) async {
-      final first = templates.first;
+      final first = templates.firstWhere(
+        (t) => t.category == templateCategories.first,
+      );
       TemplateItem? toggled;
       TemplateItem? opened;
       await tester.pumpWidget(
