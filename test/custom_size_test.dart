@@ -211,8 +211,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.byType(EmptyStateView), findsNothing);
+      expect(searchTemplates(templates, '1080×1920').length, 1);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SearchScreen(
+              searchQuery: '1920×1080',
+              onUseTemplate: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
       expect(find.byType(EmptyStateView), findsOneWidget);
-      expect(find.text('No templates match "1080×1920".'), findsOneWidget);
+      expect(find.text('No templates match "1920×1080".'), findsOneWidget);
     },
   );
 }
