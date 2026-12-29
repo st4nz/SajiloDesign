@@ -3,7 +3,32 @@ import 'package:flutter/material.dart';
 enum ElementType { text, shape, image, chart }
 
 /// Visual style for [ElementType.chart] elements.
-enum ChartType { bar, horizontalBar, pie }
+enum ChartType {
+  // Bar charts
+  bar,
+  horizontalBar,
+  categoricalBar,
+  categoricalRow,
+  groupedBar,
+  groupedRow,
+  stackedBar,
+  stackedRow,
+  stackedProportionalBar,
+  stackedProportionalRow,
+  // Line charts
+  line,
+  multiLine,
+  // Pie and donut charts
+  pie,
+  donut,
+  // Infographics
+  progressRing,
+  radialProgress,
+  // Other charts
+  histogram,
+  radar,
+  scatterPlot,
+}
 
 /// One labeled slice/bar inside a [ElementType.chart] element.
 class ChartDatum {
@@ -11,23 +36,49 @@ class ChartDatum {
     required this.label,
     required this.value,
     required this.color,
+    this.values,
   });
 
   final String label;
   final double value;
   final Color color;
 
-  ChartDatum copyWith({String? label, double? value, Color? color}) =>
-      ChartDatum(
-        label: label ?? this.label,
-        value: value ?? this.value,
-        color: color ?? this.color,
-      );
+  /// Optional extra series values for grouped, stacked, or multi-line charts.
+  final List<double>? values;
+
+  ChartDatum copyWith({
+    String? label,
+    double? value,
+    Color? color,
+    List<double>? values,
+  }) => ChartDatum(
+    label: label ?? this.label,
+    value: value ?? this.value,
+    color: color ?? this.color,
+    values: values ?? this.values,
+  );
+
+  /// Returns a 3-series list derived from [values] (or sensible defaults
+  /// scaled from [value]) so multi-series charts always render out of the box.
+  List<double> seriesValues({int count = 3}) {
+    final v = values;
+    if (v != null && v.isNotEmpty) {
+      return [
+        for (var i = 0; i < count; i++) i < v.length ? v[i] : 0.0,
+      ];
+    }
+    final factors = const [1.0, 0.72, 0.46];
+    return [
+      for (var i = 0; i < count; i++)
+        (value * factors[i % factors.length]).roundToDouble(),
+    ];
+  }
 
   Map<String, dynamic> toJson() => {
     'label': label,
     'value': value,
     'color': color.toARGB32(),
+    if (values != null) 'values': values,
   };
 
   factory ChartDatum.fromJson(Map<String, dynamic> json) => ChartDatum(
@@ -36,6 +87,12 @@ class ChartDatum {
     color: json['color'] == null
         ? const Color(0xFFD62828)
         : Color(json['color'] as int),
+    values: json['values'] is List
+        ? [
+            for (final n in json['values'] as List)
+              (n as num).toDouble(),
+          ]
+        : null,
   );
 }
 

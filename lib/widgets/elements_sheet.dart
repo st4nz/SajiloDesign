@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
+import '../data/chart_catalog.dart';
 import '../data/element_catalog.dart';
 import '../data/flag_names.dart';
 import '../data/frames.dart';
@@ -1091,12 +1092,8 @@ class _ElementsSheetState extends State<ElementsSheet> {
         .toList();
     final mockups = mockupScenes.where((s) => s.matches(lowerQ)).toList();
     final charts = widget.onAddChart == null
-        ? const <(ChartType, String)>[]
-        : const [
-            (ChartType.bar, 'Bar chart'),
-            (ChartType.horizontalBar, 'Horizontal bar chart'),
-            (ChartType.pie, 'Pie chart'),
-          ].where((c) => c.$2.toLowerCase().contains(lowerQ) || lowerQ == 'chart').toList();
+        ? const <ChartDefinition>[]
+        : elementCharts.where((c) => c.matches(query)).toList();
 
     return ListView(
       key: const ValueKey('elements_search'),
@@ -1243,14 +1240,14 @@ class _ElementsSheetState extends State<ElementsSheet> {
             spacing: 10,
             runSpacing: 10,
             children: [
-              for (final (type, label) in charts)
+              for (final c in charts)
                 SizedBox(
                   width: 104,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
                     onTap: () {
                       if (widget.closeOnSelect) Navigator.of(context).pop();
-                      widget.onAddChart?.call(type);
+                      widget.onAddChart?.call(c.type);
                     },
                     child: Column(
                       children: [
@@ -1264,17 +1261,18 @@ class _ElementsSheetState extends State<ElementsSheet> {
                           child: SizedBox.expand(
                             child: CustomPaint(
                               painter: ChartPainter(
-                                chartType: type,
+                                chartType: c.type,
                                 data: defaultChartData,
                                 showLabels: false,
                                 showValues: false,
+                                textColor: theme.colorScheme.onSurface,
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          label,
+                          c.label,
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
@@ -1560,12 +1558,16 @@ class _ElementsSheetState extends State<ElementsSheet> {
   }
 
   Widget _buildChartsView(ThemeData theme) {
-    final q = _query.trim().toLowerCase();
-    final items = const [
-      (ChartType.bar, 'Bar chart'),
-      (ChartType.horizontalBar, 'Horizontal'),
-      (ChartType.pie, 'Pie chart'),
-    ].where((entry) => q.isEmpty || entry.$2.toLowerCase().contains(q)).toList();
+    final q = _query.trim();
+    final sections = <(String, List<ChartDefinition>)>[
+      for (final group in chartGroups)
+        () {
+          final items = elementCharts
+              .where((c) => c.group == group && c.matches(q))
+              .toList();
+          return (group, items);
+        }(),
+    ].where((entry) => entry.$2.isNotEmpty).toList();
 
     return ListView(
       key: const ValueKey('elements_charts'),
@@ -1582,70 +1584,78 @@ class _ElementsSheetState extends State<ElementsSheet> {
               style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
             ),
           )
-        else if (items.isEmpty)
+        else if (sections.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 40),
             child: Text(
-              'No charts match "${_query.trim()}"',
+              'No charts match "$q"',
               textAlign: TextAlign.center,
               style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
             ),
           )
         else
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: items.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.9,
-            ),
-            itemBuilder: (context, i) {
-              final (type, label) = items[i];
-              return InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () {
-                  if (widget.closeOnSelect) Navigator.of(context).pop();
-                  widget.onAddChart?.call(type);
-                },
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: SizedBox.expand(
-                          child: CustomPaint(
-                            painter: ChartPainter(
-                              chartType: type,
-                              data: defaultChartData,
-                              showLabels: false,
-                              showValues: false,
+          for (final (group, items) in sections) ...[
+            SectionHeader(title: group),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 104,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: items.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, i) {
+                  final def = items[i];
+                  return SizedBox(
+                    width: 104,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
+                        if (widget.closeOnSelect) Navigator.of(context).pop();
+                        widget.onAddChart?.call(def.type);
+                      },
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: SizedBox.expand(
+                                child: CustomPaint(
+                                  painter: ChartPainter(
+                                    chartType: def.type,
+                                    data: defaultChartData,
+                                    showLabels: false,
+                                    showValues: false,
+                                    textColor: theme.colorScheme.onSurface,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 5),
+                          Text(
+                            def.label,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
       ],
     );
   }

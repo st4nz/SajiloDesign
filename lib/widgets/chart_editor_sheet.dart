@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
+import '../data/chart_catalog.dart';
 import '../models/editor_element.dart';
 import 'chart_painter.dart';
 import 'color_picker_sheet.dart';
@@ -159,30 +160,25 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  SegmentedButton<ChartType>(
-                    segments: const [
-                      ButtonSegment(
-                        value: ChartType.bar,
-                        icon: Icon(TablerIcons.chartColumn, size: 16),
-                        label: Text('Bar'),
-                      ),
-                      ButtonSegment(
-                        value: ChartType.horizontalBar,
-                        icon: Icon(TablerIcons.chartBar, size: 16),
-                        label: Text('H-Bar'),
-                      ),
-                      ButtonSegment(
-                        value: ChartType.pie,
-                        icon: Icon(TablerIcons.chartPie, size: 16),
-                        label: Text('Pie'),
-                      ),
-                    ],
-                    selected: {_type},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (sel) {
-                      _type = sel.first;
-                      _commit();
-                    },
+                  SizedBox(
+                    height: 36,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: elementCharts.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, i) {
+                        final def = elementCharts[i];
+                        return ChoiceChip(
+                          label: Text(def.label),
+                          selected: _type == def.type,
+                          showCheckmark: false,
+                          onSelected: (_) {
+                            _type = def.type;
+                            _commit();
+                          },
+                        );
+                      },
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -283,13 +279,61 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
                               onChanged: (v) {
                                 final parsed = double.tryParse(v.trim());
                                 if (parsed == null) return;
+                                final clamped = parsed.clamp(0.0, 1e9);
+                                final oldVals = _rows[i].values;
                                 _rows[i] = _rows[i].copyWith(
-                                  value: parsed.clamp(0.0, 1e9),
+                                  value: clamped,
+                                  values: oldVals == null
+                                      ? null
+                                      : [clamped, ...oldVals.skip(1)],
                                 );
                                 _commit();
                               },
                             ),
                           ),
+                          if (findChartDefinition(_type).isMultiSeries) ...[
+                            for (var s = 1; s < 3; s++) ...[
+                              const SizedBox(width: 6),
+                              Expanded(
+                                flex: 2,
+                                child: TextFormField(
+                                  key: ValueKey('chart-val-$i-s$s'),
+                                  initialValue: (() {
+                                    final v = _rows[i].seriesValues(count: 3)[s];
+                                    return v % 1 == 0
+                                        ? v.toInt().toString()
+                                        : v.toString();
+                                  })(),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  decoration: InputDecoration(
+                                    isDense: true,
+                                    hintText: 'S${s + 1}',
+                                    filled: true,
+                                    fillColor: scheme.surfaceContainerHighest,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                  ),
+                                  onChanged: (v) {
+                                    final parsed = double.tryParse(v.trim());
+                                    if (parsed == null) return;
+                                    final series = _rows[i].seriesValues(
+                                      count: 3,
+                                    );
+                                    series[s] = parsed.clamp(0.0, 1e9);
+                                    _rows[i] = _rows[i].copyWith(
+                                      values: series,
+                                    );
+                                    _commit();
+                                  },
+                                ),
+                              ),
+                            ],
+                          ],
                           IconButton(
                             tooltip: 'Remove row',
                             onPressed: _rows.length <= 2

@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:design_maker/data/chart_catalog.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/services/svg_exporter.dart';
 import 'package:design_maker/widgets/chart_editor_sheet.dart';
@@ -103,6 +106,20 @@ void main() {
         ),
       ),
     );
+    await tester.scrollUntilVisible(
+      find.text('Pie'),
+      160,
+      scrollable: find
+          .descendant(
+            of: find.byType(ChartEditorSheet),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is Scrollable && w.axisDirection == AxisDirection.right,
+            ),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pie'));
     await tester.pumpAndSettle();
     expect(el.chartType, ChartType.pie);
@@ -113,5 +130,41 @@ void main() {
     await tester.tap(find.text('Add row'));
     await tester.pumpAndSettle();
     expect(el.chartData?.length, defaultChartData.length + 1);
+  });
+
+  test('all 19 ChartTypes exist in chart catalog and paint without throwing', () {
+    expect(chartGroups, const [
+      'Bar charts',
+      'Line charts',
+      'Pie and donut charts',
+      'Infographics',
+      'Other charts',
+    ]);
+    for (final type in ChartType.values) {
+      expect(findChartDefinition(type).type, type);
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder);
+      expect(
+        () => ChartPainter(chartType: type, data: defaultChartData)
+            .paint(canvas, const Size(240, 180)),
+        returnsNormally,
+        reason: 'Painter threw for $type',
+      );
+      recorder.endRecording().dispose();
+    }
+    for (final term in const [
+      'stacked',
+      'grouped',
+      'categorical',
+      'donut',
+      'progress ring',
+      'radial',
+      'histogram',
+      'radar',
+      'scatter',
+      'multi line',
+    ]) {
+      expect(elementCharts.any((c) => c.matches(term)), isTrue);
+    }
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
+import '../../data/chart_catalog.dart';
 import '../../models/editor_element.dart';
 import '../../widgets/chart_painter.dart';
 import '../../widgets/element_image.dart';
@@ -50,11 +51,7 @@ class _LayersSheetState extends State<LayersSheet> {
       ElementType.text => e.text.isEmpty ? 'Text' : e.text,
       ElementType.image => 'Image',
       ElementType.shape => e.shape?.name ?? 'Shape',
-      ElementType.chart => switch (e.chartType) {
-        ChartType.bar => 'Bar chart',
-        ChartType.horizontalBar => 'Horizontal bar chart',
-        ChartType.pie => 'Pie chart',
-      },
+      ElementType.chart => findChartDefinition(e.chartType).label,
     };
   }
 
