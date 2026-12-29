@@ -544,10 +544,9 @@ class _HeroCard extends StatelessWidget {
 
 void _showStartFromSheet(
   BuildContext context, {
-  required CanvasPreset preset,
   required int index,
   required VoidCallback onBlankDesign,
-  required ValueChanged<TemplateItem> onUseTemplate,
+  required VoidCallback onBrowseTemplates,
 }) {
   GlassModalSheet.show<void>(
     context: context,
@@ -555,234 +554,72 @@ void _showStartFromSheet(
     surfaceStyle: GlassSurfaceStyle.solid,
     expandedColor: Colors.white,
     expandedDarkColor: const Color(0xFF1C1D22),
-    builder: (sheetContext) => _StartFromSheetBody(
-      sheetContext: sheetContext,
-      preset: preset,
-      index: index,
-      onBlankDesign: onBlankDesign,
-      onUseTemplate: onUseTemplate,
-    ),
-  );
-}
-
-class _StartFromSheetBody extends StatefulWidget {
-  const _StartFromSheetBody({
-    required this.sheetContext,
-    required this.preset,
-    required this.index,
-    required this.onBlankDesign,
-    required this.onUseTemplate,
-  });
-
-  final BuildContext sheetContext;
-  final CanvasPreset preset;
-  final int index;
-  final VoidCallback onBlankDesign;
-  final ValueChanged<TemplateItem> onUseTemplate;
-
-  @override
-  State<_StartFromSheetBody> createState() => _StartFromSheetBodyState();
-}
-
-class _StartFromSheetBodyState extends State<_StartFromSheetBody> {
-  bool _showTemplates = false;
-
-  List<TemplateItem> get _matchingTemplates {
-    final targetRatio = widget.preset.width / widget.preset.height;
-    return templates
-        .where((t) => ((t.width / t.height) - targetRatio).abs() < 0.02)
-        .toList();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final meta = _quickSizeMeta(widget.index);
-
-    return ColoredBox(
-      color: scheme.surfaceContainer,
-      child: SafeArea(
-        top: false,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
-          child: _showTemplates
-              ? _buildTemplatesView(theme, scheme)
-              : _buildChoiceView(theme, scheme, meta.$2),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildChoiceView(
-    ThemeData theme,
-    ColorScheme scheme,
-    String imageAsset,
-  ) {
-    return Padding(
-      key: const ValueKey('start_from_choice'),
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.asset(
-              imageAsset,
-              width: 34,
-              height: 34,
-              fit: BoxFit.cover,
-              cacheWidth: 128,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Start from',
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: scheme.onSurface,
-              fontSize: 21,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const SizedBox(height: 22),
-          Row(
-            children: [
-              Expanded(
-                child: _StartFromOptionCard(
-                  icon: TablerIcons.copyPlus,
-                  label: 'Blank design',
-                  onTap: () {
-                    Navigator.of(widget.sheetContext).pop();
-                    widget.onBlankDesign();
-                  },
+    builder: (sheetContext) {
+      final theme = Theme.of(sheetContext);
+      final scheme = theme.colorScheme;
+      final meta = _quickSizeMeta(index);
+      return ColoredBox(
+        color: scheme.surfaceContainer,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset(
+                    meta.$2,
+                    width: 34,
+                    height: 34,
+                    fit: BoxFit.cover,
+                    cacheWidth: 128,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StartFromOptionCard(
-                  icon: TablerIcons.layoutBoard,
-                  label: 'Templates',
-                  onTap: () => setState(() => _showTemplates = true),
+                const SizedBox(height: 12),
+                Text(
+                  'Start from',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: scheme.onSurface,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTemplatesView(ThemeData theme, ColorScheme scheme) {
-    final matching = _matchingTemplates;
-    final maxBodyHeight = MediaQuery.sizeOf(context).height * 0.6;
-    final presetRatio = (widget.preset.width / widget.preset.height).clamp(
-      0.55,
-      1.8,
-    );
-
-    return Padding(
-      key: const ValueKey('start_from_templates'),
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: 'Back',
-                icon: const Icon(TablerIcons.chevronLeft, size: 22),
-                onPressed: () => setState(() => _showTemplates = false),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 22),
+                Row(
                   children: [
-                    Text(
-                      '${widget.preset.name} templates',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurface,
+                    Expanded(
+                      child: _StartFromOptionCard(
+                        icon: TablerIcons.copyPlus,
+                        label: 'Blank design',
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          onBlankDesign();
+                        },
                       ),
                     ),
-                    Text(
-                      widget.preset.sizeLabel,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StartFromOptionCard(
+                        icon: TablerIcons.layoutBoard,
+                        label: 'Templates',
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          onBrowseTemplates();
+                        },
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (matching.isEmpty)
-            EmptyStateView(
-              imageAsset: 'assets/empty/templates.png',
-              title: 'No ${widget.preset.name} templates yet.',
-              message: 'New layouts for this size will appear here.',
-              compact: true,
-            )
-          else
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxBodyHeight),
-              child: GridView.builder(
-                shrinkWrap: true,
-                itemCount: matching.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: (presetRatio * 0.86).clamp(0.55, 1.35),
-                ),
-                itemBuilder: (context, i) {
-                  final template = matching[i];
-                  return GestureDetector(
-                    onTap: () {
-                      Navigator.of(widget.sheetContext).pop();
-                      widget.onUseTemplate(template);
-                    },
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: scheme.outlineVariant),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: TemplatePreview(
-                              template: template,
-                              borderRadius: BorderRadius.circular(13),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          template.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+              ],
             ),
-        ],
-      ),
-    );
-  }
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _StartFromOptionCard extends StatelessWidget {

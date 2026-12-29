@@ -1,6 +1,7 @@
 import 'package:design_maker/data/catalog.dart';
 import 'package:design_maker/main.dart';
 import 'package:design_maker/screens/home_screen.dart';
+import 'package:design_maker/screens/search_screen.dart';
 import 'package:design_maker/widgets/empty_state_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,14 +118,10 @@ void main() {
   });
 
   testWidgets(
-    'Start designing preset opens Start from sheet with Blank design and matching Templates',
+    'Start designing preset opens Start from sheet and routes Templates with size filter',
     (tester) async {
-      tester.view.physicalSize = const Size(480, 915);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
       CanvasPreset? createdPreset;
-      TemplateItem? usedTemplate;
+      CanvasPreset? browsedPreset;
 
       await tester.pumpWidget(
         LiquidGlassWidgets.wrap(
@@ -134,11 +131,12 @@ void main() {
             home: Scaffold(
               body: HomeScreen(
                 drafts: const [],
-                onUseTemplate: (t) => usedTemplate = t,
+                onUseTemplate: (_) {},
                 onOpenDraft: (_) {},
                 onOpenDrafts: () {},
                 onCreate: () {},
                 onCreatePreset: (p) => createdPreset = p,
+                onBrowseTemplatesForPreset: (p) => browsedPreset = p,
                 onOpenTemplates: () {},
                 onOpenCategory: (_) {},
               ),
@@ -148,7 +146,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Instagram Post (1080×1350, 4:5) has matching templates.
       await tester.tap(find.text('Instagram Post'));
       await tester.pumpAndSettle();
       expect(find.text('Start from'), findsOneWidget);
@@ -157,34 +154,65 @@ void main() {
 
       await tester.tap(find.text('Templates'));
       await tester.pumpAndSettle();
-      expect(find.text('Instagram Post templates'), findsOneWidget);
-      expect(find.byType(EmptyStateView), findsNothing);
+      expect(browsedPreset?.name, 'Instagram Post');
+      expect(browsedPreset?.width, 1080);
+      expect(browsedPreset?.height, 1350);
 
-      // Tap first matching template -> pops and invokes onUseTemplate.
-      final firstTemplate = templates.firstWhere(
-        (t) => ((t.width / t.height) - (1080 / 1350)).abs() < 0.02,
-      );
-      final templateFinder = find.text(firstTemplate.name).last;
-      await tester.ensureVisible(templateFinder);
-      await tester.pumpAndSettle();
-      await tester.tap(templateFinder);
-      await tester.pumpAndSettle();
-      expect(usedTemplate?.key, firstTemplate.key);
-
-      // Story (1080×1920, 9:16) has no matching templates -> shows EmptyStateView.
       await tester.tap(find.text('Story'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Templates'));
-      await tester.pumpAndSettle();
-      expect(find.byType(EmptyStateView), findsOneWidget);
-      expect(find.text('No Story / Reel templates yet.'), findsOneWidget);
-
-      // Going back and tapping Blank design creates the preset.
-      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Blank design'));
       await tester.pumpAndSettle();
       expect(createdPreset?.name, 'Story / Reel');
+
+      // Size search queries match exact size AND same aspect ratio, and show
+      // EmptyStateView when nothing matches.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SearchScreen(
+              searchQuery: '1080×1350',
+              onUseTemplate: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(EmptyStateView), findsNothing);
+      expect(searchTemplates(templates, '1080×1350').length, 9);
+      expect(find.text('1080×1350'), findsOneWidget);
+      final grid1080 = tester.widget<GridView>(find.byType(GridView));
+      expect(grid1080.semanticChildCount, 9);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SearchScreen(
+              searchQuery: '2480×3508',
+              onUseTemplate: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(EmptyStateView), findsNothing);
+      expect(searchTemplates(templates, '2480×3508').length, 2);
+      expect(find.text('2480×3508'), findsOneWidget);
+      final gridPoster = tester.widget<GridView>(find.byType(GridView));
+      expect(gridPoster.semanticChildCount, 2);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SearchScreen(
+              searchQuery: '1080×1920',
+              onUseTemplate: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(EmptyStateView), findsOneWidget);
+      expect(find.text('No templates match "1080×1920".'), findsOneWidget);
     },
   );
 }

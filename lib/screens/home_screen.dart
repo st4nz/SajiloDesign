@@ -37,6 +37,7 @@ class HomeScreen extends StatefulWidget {
     this.onCreateCustom,
     required this.onOpenTemplates,
     required this.onOpenCategory,
+    this.onBrowseTemplatesForPreset,
     this.onRenameDraft,
     this.onDownloadDraft,
     this.onDuplicateDraft,
@@ -61,6 +62,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onCreateCustom;
   final VoidCallback onOpenTemplates;
   final ValueChanged<String> onOpenCategory;
+  final ValueChanged<CanvasPreset>? onBrowseTemplatesForPreset;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -762,10 +764,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         index: i,
                         onTap: () => _showStartFromSheet(
                           context,
-                          preset: canvasPresets[i],
                           index: i,
                           onBlankDesign: () => onCreatePreset(canvasPresets[i]),
-                          onUseTemplate: onUseTemplate,
+                          onBrowseTemplates: () {
+                            final callback = widget.onBrowseTemplatesForPreset;
+                            if (callback != null) {
+                              callback(canvasPresets[i]);
+                            } else {
+                              onOpenTemplates();
+                            }
+                          },
                         ),
                       );
                     },

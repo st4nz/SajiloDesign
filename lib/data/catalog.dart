@@ -130,6 +130,15 @@ class TemplateItem {
     var total = 0;
     for (final token in tokens) {
       final tokenCompact = token.replaceAll('×', 'x');
+      final ratioMatch = RegExp(r'^(\d+)x(\d+)$').firstMatch(tokenCompact);
+      final matchesAspectRatio = ratioMatch != null &&
+          (() {
+            final qw = int.tryParse(ratioMatch.group(1)!) ?? 0;
+            final qh = int.tryParse(ratioMatch.group(2)!) ?? 0;
+            return qw > 0 &&
+                qh > 0 &&
+                ((width / height) - (qw / qh)).abs() < 0.02;
+          })();
       final colorAliases = _colorAliases[token] ?? const [];
       final synonyms = _querySynonyms[token] ?? const [];
       var score = 0;
@@ -160,6 +169,10 @@ class TemplateItem {
         score = 4;
       } else if (colorAliases.any((a) => colorsLower.contains(a))) {
         score = 2;
+      } else if (sizeCompact == tokenCompact) {
+        score = 6;
+      } else if (matchesAspectRatio) {
+        score = 4;
       } else if (sizeCompact.contains(tokenCompact) ||
           sizeLabel.contains(token)) {
         score = 3;

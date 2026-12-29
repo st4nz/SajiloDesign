@@ -306,6 +306,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _tab = 0; // 0=Home, 1=Templates, 2=Library, 3=More
   String _templatesCategory = 'All';
+  String _templatesQuery = '';
   List<Draft> _drafts = const [];
   List<Draft> _trash = const [];
   Set<String> _favoriteTemplateKeys = const {};
@@ -762,10 +763,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onCreateCustom: () => unawaited(_showCustomSizeDialog()),
               onOpenTemplates: () => setState(() {
                 _templatesCategory = 'All';
+                _templatesQuery = '';
                 _tab = 1;
               }),
               onOpenCategory: (category) => setState(() {
                 _templatesCategory = category;
+                _templatesQuery = '';
+                _tab = 1;
+              }),
+              onBrowseTemplatesForPreset: (preset) => setState(() {
+                _templatesCategory = 'All';
+                _templatesQuery = '${preset.width}×${preset.height}';
                 _tab = 1;
               }),
             ),
@@ -773,6 +781,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               selectedCategory: _templatesCategory,
               onCategoryChanged: (category) =>
                   setState(() => _templatesCategory = category),
+              searchQuery: _templatesQuery,
+              onSearchQueryChanged: (query) =>
+                  setState(() => _templatesQuery = query),
               favoriteTemplateKeys: _favoriteTemplateKeys,
               onToggleFavoriteTemplate: (template) =>
                   unawaited(_toggleFavoriteTemplate(template)),

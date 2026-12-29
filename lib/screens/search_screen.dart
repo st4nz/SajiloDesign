@@ -19,6 +19,8 @@ class SearchScreen extends StatefulWidget {
     required this.onUseTemplate,
     this.selectedCategory,
     this.onCategoryChanged,
+    this.searchQuery,
+    this.onSearchQueryChanged,
     this.favoriteTemplateKeys = const {},
     this.onToggleFavoriteTemplate,
   });
@@ -26,6 +28,8 @@ class SearchScreen extends StatefulWidget {
   final ValueChanged<TemplateItem> onUseTemplate;
   final String? selectedCategory;
   final ValueChanged<String>? onCategoryChanged;
+  final String? searchQuery;
+  final ValueChanged<String>? onSearchQueryChanged;
   final Set<String> favoriteTemplateKeys;
   final ValueChanged<TemplateItem>? onToggleFavoriteTemplate;
 
@@ -45,8 +49,37 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
+    final initial = widget.searchQuery;
+    if (initial != null && initial.isNotEmpty) {
+      _searchCtrl.text = initial;
+      _query = initial;
+    }
     _searchFocus.addListener(_onSearchFocusChanged);
     unawaited(_loadRecentSearches());
+  }
+
+  @override
+  void didUpdateWidget(covariant SearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = widget.searchQuery;
+    if (next != null && next != oldWidget.searchQuery && next != _searchCtrl.text) {
+      _searchCtrl.value = TextEditingValue(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+      );
+      _query = next;
+    }
+  }
+
+  String get _activeQuery => widget.searchQuery ?? _query;
+
+  void _setQuery(String value) {
+    final onChanged = widget.onSearchQueryChanged;
+    if (onChanged != null) {
+      onChanged(value);
+    } else {
+      setState(() => _query = value);
+    }
   }
 
   void _onSearchFocusChanged() {
@@ -77,7 +110,7 @@ class _SearchScreenState extends State<SearchScreen> {
       text: query,
       selection: TextSelection.collapsed(offset: query.length),
     );
-    setState(() => _query = query);
+    _setQuery(query);
     unawaited(_recordSearch(query));
   }
 
@@ -117,7 +150,7 @@ class _SearchScreenState extends State<SearchScreen> {
   ];
 
   List<TemplateItem> get _rankedResults =>
-      searchTemplates(templates, _query, category: _activeCategory);
+      searchTemplates(templates, _activeQuery, category: _activeCategory);
 
   Map<String, List<TemplateItem>> get _groupedResults {
     final filtered = _rankedResults;
@@ -133,7 +166,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final activeCategory = _activeCategory;
-    final isSearching = _query.trim().isNotEmpty;
+    final activeQuery = _activeQuery;
+    final isSearching = activeQuery.trim().isNotEmpty;
     final ranked = isSearching ? _rankedResults : const <TemplateItem>[];
     final grouped = isSearching ? const <String, List<TemplateItem>>{} : _groupedResults;
 
@@ -152,12 +186,12 @@ class _SearchScreenState extends State<SearchScreen> {
               searchController: _searchCtrl,
               searchFocus: _searchFocus,
               searchFocused: _searchFocused,
-              query: _query,
-              onQueryChanged: (v) => setState(() => _query = v),
+              query: activeQuery,
+              onQueryChanged: _setQuery,
               onSubmitted: (v) => unawaited(_recordSearch(v)),
               onClear: () {
                 _searchCtrl.clear();
-                setState(() => _query = '');
+                _setQuery('');
               },
               onSearchTap: _jumpToSearch,
             ),
@@ -248,7 +282,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         ? 'assets/empty/search.png'
                         : 'assets/empty/templates.png',
                     title: isSearching
-                        ? 'No templates match "${_query.trim()}".'
+                        ? 'No templates match "${activeQuery.trim()}".'
                         : activeCategory == 'All'
                         ? 'No templates yet.'
                         : 'No $activeCategory templates yet.',
@@ -276,7 +310,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         width: null,
                         template: template,
                         onTap: () {
-                          unawaited(_recordSearch(_query));
+                          unawaited(_recordSearch(activeQuery));
                           widget.onUseTemplate(template);
                         },
                         isFavorite: widget.favoriteTemplateKeys.contains(
