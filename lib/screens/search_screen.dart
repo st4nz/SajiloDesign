@@ -152,12 +152,34 @@ class _SearchScreenState extends State<SearchScreen> {
   List<TemplateItem> get _rankedResults =>
       searchTemplates(templates, _activeQuery, category: _activeCategory);
 
+  static bool _isNewYearTemplate(TemplateItem t) =>
+      t.name.toLowerCase().contains('new year') ||
+      t.keywords.any((k) => k.toLowerCase() == 'new year');
+
+  static bool _isTamuLhosarTemplate(TemplateItem t) =>
+      t.name.toLowerCase().contains('lhosar') ||
+      t.keywords.any((k) => k.toLowerCase().contains('lhosar'));
+
   Map<String, List<TemplateItem>> get _groupedResults {
     final filtered = _rankedResults;
     final grouped = <String, List<TemplateItem>>{};
     for (final cat in _categories) {
       final items = filtered.where((t) => t.category == cat).toList();
-      if (items.isNotEmpty) grouped[cat] = items;
+      if (items.isEmpty) continue;
+      if (cat == 'Festivals') {
+        final newYear = items.where(_isNewYearTemplate).toList();
+        final tamuLhosar = items
+            .where((t) => !_isNewYearTemplate(t) && _isTamuLhosarTemplate(t))
+            .toList();
+        final other = items
+            .where((t) => !_isNewYearTemplate(t) && !_isTamuLhosarTemplate(t))
+            .toList();
+        if (newYear.isNotEmpty) grouped['New Year'] = newYear;
+        if (tamuLhosar.isNotEmpty) grouped['Tamu Lhosar'] = tamuLhosar;
+        if (other.isNotEmpty) grouped['Festivals'] = other;
+      } else {
+        grouped[cat] = items;
+      }
     }
     return grouped;
   }

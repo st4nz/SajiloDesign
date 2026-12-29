@@ -146,4 +146,25 @@ void main() {
     expect(find.byType(GridView), findsOneWidget);
     expect(find.byTooltip('Template options'), findsOneWidget);
   });
+
+  testWidgets('SearchScreen separates New Year and Tamu Lhosar under Festivals', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SearchScreen(
+            selectedCategory: 'Festivals',
+            onUseTemplate: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('New Year'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(find.text('Tamu Lhosar'), findsOneWidget);
+  });
 }
