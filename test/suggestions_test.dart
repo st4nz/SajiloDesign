@@ -215,4 +215,39 @@ void main() {
     expect(fuzzyTextScore('Janakpur Bolts', 'janakpr'), greaterThan(0));
     expect(fuzzyTextScore('Cricket Match Poster', 'sports poster', extraTerms: ['Sports']), greaterThan(0));
   });
+
+  test('New Year templates rank at the top during New Year season', () {
+    final drafts = [
+      Draft(
+        id: 'd_news',
+        title: 'My News Post',
+        category: 'News',
+        width: 1080,
+        height: 1350,
+        createdAt: DateTime(2026, 12, 28),
+        updatedAt: DateTime(2026, 12, 28),
+      ),
+    ];
+
+    final inSeason = TemplateSuggestions.ranked(
+      templates,
+      drafts,
+      now: DateTime(2026, 12, 29),
+    );
+    expect(inSeason.take(5).every((t) => t.category == 'Festivals'), isTrue);
+
+    final janSeason = TemplateSuggestions.ranked(
+      templates,
+      drafts,
+      now: DateTime(2027, 1, 5),
+    );
+    expect(janSeason.take(5).every((t) => t.category == 'Festivals'), isTrue);
+
+    final offSeason = TemplateSuggestions.ranked(
+      templates,
+      drafts,
+      now: DateTime(2027, 6, 15),
+    );
+    expect(offSeason.first.category, 'News');
+  });
 }
