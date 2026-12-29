@@ -22,6 +22,7 @@ import 'section_header.dart';
 enum _ElementsView {
   home,
   shapes,
+  graphics,
   photos,
   grids,
   nplLogos,
@@ -479,6 +480,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final placeholder = switch (_view) {
       _ElementsView.home => 'Search shapes, grids, photos, logos, flags…',
       _ElementsView.shapes => 'Search shapes…',
+      _ElementsView.graphics => 'Search graphics…',
       _ElementsView.photos => 'Search photos (Wikimedia / Openverse)…',
       _ElementsView.grids => 'Search grids…',
       _ElementsView.nplLogos => 'Search NPL logos…',
@@ -507,8 +509,16 @@ class _ElementsSheetState extends State<ElementsSheet> {
                         size: 22,
                       ),
                       tooltip: 'Back',
-                      onPressed: () =>
-                          setState(() => _view = _ElementsView.home),
+                      onPressed: () => setState(() {
+                        final backToGraphics =
+                            _view == _ElementsView.nplLogos ||
+                            _view == _ElementsView.flags ||
+                            _view == _ElementsView.premierLeague ||
+                            _view == _ElementsView.laliga;
+                        _view = backToGraphics
+                            ? _ElementsView.graphics
+                            : _ElementsView.home;
+                      }),
                     )
                   else
                     const SizedBox(width: 4),
@@ -575,6 +585,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 child: switch (_view) {
                   _ElementsView.home => _buildHome(theme),
                   _ElementsView.shapes => _buildShapesView(),
+                  _ElementsView.graphics => _buildGraphicsView(theme),
                   _ElementsView.photos => ElementsPhotosView(
                     key: const ValueKey('elements_photos'),
                     photos: _photos,
@@ -714,6 +725,16 @@ class _ElementsSheetState extends State<ElementsSheet> {
             const SizedBox(width: 8),
             Expanded(
               child: ElementCategoryCard(
+                icon: TablerIcons.sparkles,
+                label: 'Graphics',
+                accent: const Color(0xFFF97316),
+                imageAsset: 'assets/elements/graphics.webp',
+                onTap: () => _openView(_ElementsView.graphics),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ElementCategoryCard(
                 icon: TablerIcons.photo,
                 label: 'Photos',
                 accent: const Color(0xFF2563EB),
@@ -721,7 +742,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 onTap: () => _openView(_ElementsView.photos),
               ),
             ),
-            const SizedBox(width: 8),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
             Expanded(
               child: ElementCategoryCard(
                 icon: TablerIcons.layoutGrid,
@@ -731,11 +756,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 onTap: () => _openView(_ElementsView.grids),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
+            const SizedBox(width: 8),
             Expanded(
               child: ElementCategoryCard(
                 icon: TablerIcons.deviceMobile,
@@ -755,7 +776,11 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 onTap: () => _openView(_ElementsView.frames),
               ),
             ),
-            const SizedBox(width: 8),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
             Expanded(
               child: ElementCategoryCard(
                 icon: TablerIcons.chartBar,
@@ -765,96 +790,168 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 onTap: () => _openView(_ElementsView.charts),
               ),
             ),
+            const SizedBox(width: 8),
+            const Spacer(),
+            const SizedBox(width: 8),
+            const Spacer(),
           ],
         ),
         const SizedBox(height: 22),
-        if (_nplLogos.isNotEmpty) ...[
+      ],
+    );
+  }
+
+  bool _isGraphicAssetPath(String value) =>
+      value.startsWith('asset:$_nplLogosPrefix') ||
+      value.startsWith('asset:$_flagsPrefix') ||
+      value.startsWith('asset:$_premierLeaguePrefix') ||
+      value.startsWith('asset:$_laligaPrefix');
+
+  Widget _buildGraphicsView(ThemeData theme) {
+    final q = _query.trim();
+    final lowerQ = q.toLowerCase();
+    final recentGraphics = q.isEmpty
+        ? _recents
+            .where(
+              (r) =>
+                  r.kind == RecentElementKind.photo &&
+                  _isGraphicAssetPath(r.value),
+            )
+            .toList()
+        : const <RecentElementEntry>[];
+
+    final nplMatches = _nplLogos
+        .where(
+          (p) =>
+              lowerQ.isEmpty ||
+              'npl logos'.contains(lowerQ) ||
+              formatNplLogoLabel(p).toLowerCase().contains(lowerQ),
+        )
+        .toList();
+    final flagMatches = _flags
+        .where(
+          (p) =>
+              lowerQ.isEmpty ||
+              'flags'.contains(lowerQ) ||
+              _matchesFlag(p, lowerQ),
+        )
+        .toList();
+    final plMatches = _premierLeague
+        .where(
+          (p) =>
+              lowerQ.isEmpty ||
+              'premier league'.contains(lowerQ) ||
+              formatNplLogoLabel(p).toLowerCase().contains(lowerQ),
+        )
+        .toList();
+    final laligaMatches = _laliga
+        .where(
+          (p) =>
+              lowerQ.isEmpty ||
+              'laliga'.contains(lowerQ) ||
+              formatNplLogoLabel(p).toLowerCase().contains(lowerQ),
+        )
+        .toList();
+
+    final hasAny =
+        nplMatches.isNotEmpty ||
+        flagMatches.isNotEmpty ||
+        plMatches.isNotEmpty ||
+        laligaMatches.isNotEmpty;
+
+    Widget sectionRow({
+      required String title,
+      required List<String> assets,
+      required _ElementsView viewAll,
+      required Widget Function(String path) tileBuilder,
+    }) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           SectionHeader(
-            title: 'NPL Logos',
+            title: title,
             actionLabel: 'See all',
-            onAction: () => _openView(_ElementsView.nplLogos),
+            onAction: () => _openView(viewAll),
           ),
           const SizedBox(height: 10),
           SizedBox(
             height: 98,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: _nplLogos.length,
+              itemCount: assets.length,
               separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (context, i) =>
-                  SizedBox(width: 78, child: _nplLogoTile(_nplLogos[i])),
+                  SizedBox(width: 78, child: tileBuilder(assets[i])),
             ),
           ),
           const SizedBox(height: 22),
         ],
-        if (_flags.isNotEmpty) ...[
-          SectionHeader(
-            title: 'Flags',
-            actionLabel: 'See all',
-            onAction: () => _openView(_ElementsView.flags),
-          ),
+      );
+    }
+
+    return ListView(
+      key: const ValueKey('elements_graphics'),
+      controller: widget.scrollController,
+      physics: widget.scrollPhysics,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        if (recentGraphics.isNotEmpty) ...[
+          const SectionHeader(title: 'Recently used'),
           const SizedBox(height: 10),
           SizedBox(
-            height: 98,
+            height: 108,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: _flags.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, i) => SizedBox(
-                width: 78,
-                child: _assetTile(_flags[i], labelFor: flagDisplayName),
+              itemCount: recentGraphics.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => RecentElementTile(
+                entry: recentGraphics[i],
+                onTap: () => _applyRecent(recentGraphics[i]),
               ),
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
         ],
-        if (_premierLeague.isNotEmpty) ...[
-          SectionHeader(
-            title: 'Premier League',
-            actionLabel: 'See all',
-            onAction: () => _openView(_ElementsView.premierLeague),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 98,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _premierLeague.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, i) => SizedBox(
-                width: 78,
-                child: _assetTile(
-                  _premierLeague[i],
-                  labelFor: formatNplLogoLabel,
-                ),
-              ),
+        if (!hasAny)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+            child: Text(
+              q.isEmpty
+                  ? 'No graphics added yet.'
+                  : 'No graphics match "$q"',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
             ),
-          ),
-          const SizedBox(height: 22),
-        ],
-        if (_laliga.isNotEmpty) ...[
-          SectionHeader(
-            title: 'LaLiga',
-            actionLabel: 'See all',
-            onAction: () => _openView(_ElementsView.laliga),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 98,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _laliga.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, i) => SizedBox(
-                width: 78,
-                child: _assetTile(
-                  _laliga[i],
-                  labelFor: formatNplLogoLabel,
-                ),
-              ),
+          )
+        else ...[
+          if (nplMatches.isNotEmpty)
+            sectionRow(
+              title: 'NPL Logos',
+              assets: nplMatches,
+              viewAll: _ElementsView.nplLogos,
+              tileBuilder: _nplLogoTile,
             ),
-          ),
-          const SizedBox(height: 22),
+          if (flagMatches.isNotEmpty)
+            sectionRow(
+              title: 'Flags',
+              assets: flagMatches,
+              viewAll: _ElementsView.flags,
+              tileBuilder: (p) => _assetTile(p, labelFor: flagDisplayName),
+            ),
+          if (plMatches.isNotEmpty)
+            sectionRow(
+              title: 'Premier League',
+              assets: plMatches,
+              viewAll: _ElementsView.premierLeague,
+              tileBuilder: (p) => _assetTile(p, labelFor: formatNplLogoLabel),
+            ),
+          if (laligaMatches.isNotEmpty)
+            sectionRow(
+              title: 'LaLiga',
+              assets: laligaMatches,
+              viewAll: _ElementsView.laliga,
+              tileBuilder: (p) => _assetTile(p, labelFor: formatNplLogoLabel),
+            ),
         ],
       ],
     );

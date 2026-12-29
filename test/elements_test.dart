@@ -116,6 +116,7 @@ void main() {
 
       // Home only shows the Browse categories tiles (no inline Strips).
       expect(find.text('Shapes'), findsOneWidget);
+      expect(find.text('Graphics'), findsOneWidget);
       expect(find.text('Grids'), findsOneWidget);
       expect(find.text('Mockups'), findsOneWidget);
       expect(find.text('Frames'), findsOneWidget);
@@ -450,11 +451,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.drag(
-      find.byKey(const ValueKey('elements_home')),
-      const Offset(0, -300),
-    );
+    await tester.tap(find.text('Graphics'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('elements_graphics')), findsOneWidget);
+    expect(find.text('Search graphics…'), findsOneWidget);
     expect(find.text('NPL Logos'), findsOneWidget);
     // Tap "See all" next to NPL Logos.
     final seeAll = find.text('See all');
@@ -530,11 +530,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.drag(
-      find.byKey(const ValueKey('elements_home')),
-      const Offset(0, -300),
-    );
+    await tester.tap(find.text('Graphics'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('elements_graphics')), findsOneWidget);
     expect(find.text('Flags'), findsOneWidget);
 
     await tester.tap(find.text('See all').last);
@@ -589,11 +587,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.drag(
-        find.byKey(const ValueKey('elements_home')),
-        const Offset(0, -300),
-      );
+      await tester.tap(find.text('Graphics'));
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('elements_graphics')), findsOneWidget);
       expect(find.text('Premier League'), findsOneWidget);
 
       await tester.tap(find.text('See all').last);
@@ -652,11 +648,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.drag(
-      find.byKey(const ValueKey('elements_home')),
-      const Offset(0, -300),
-    );
+    await tester.tap(find.text('Graphics'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('elements_graphics')), findsOneWidget);
     expect(find.text('LaLiga'), findsOneWidget);
 
     await tester.tap(find.text('See all').last);
