@@ -893,6 +893,77 @@ void main() {
       expect(find.text('Smartphone'), findsNothing);
     },
   );
+
+  testWidgets(
+    'ElementsSheet main search shows underline category tabs and filters results',
+    (tester) async {
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(
+            home: Scaffold(
+              body: ElementsSheet(
+                closeOnSelect: false,
+                photoService: _FakePhotosFeedService(),
+                nplLogoAssets: const ['assets/npl_logos/biratnagar_kings.png'],
+                flagAssets: const ['assets/flags/np.svg'],
+                premierLeagueAssets: const [],
+                laligaAssets: const [],
+                socialAssets: const ['assets/social/tiktok.svg'],
+                onAddShape: (_) {},
+                onAddGrid: (_) {},
+                onAddText: () {},
+                onAddEmoji: (_) {},
+                onAddPhotoPath: (_) {},
+                onAddFrame: (_) {},
+                onAddGradient: (_) {},
+                onAddChart: (_) {},
+                onPickGallery: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Tabs stay hidden until a search query is entered.
+      expect(find.text('All'), findsNothing);
+
+      await tester.enterText(find.byType(EditableText), 'nepal');
+      await tester.pump();
+      expect(find.text('All'), findsOneWidget);
+      expect(find.text('Graphics'), findsNWidgets(2));
+      expect(find.text('Photos'), findsNWidgets(2));
+      expect(find.text('Shapes'), findsOneWidget);
+      expect(find.text('See all'), findsAtLeastNWidgets(2));
+
+      // Debounced photo search runs automatically and swaps in results.
+      await tester.pump(const Duration(milliseconds: 750));
+      await tester.pump();
+      expect(find.text('Search online photos for "nepal"'), findsNothing);
+
+      // Switching to Graphics isolates matching graphics.
+      await tester.tap(find.text('Graphics').first);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('elements_search_Graphics')),
+        findsOneWidget,
+      );
+      expect(find.text('Nepal'), findsOneWidget);
+
+      // Switching to Shapes shows empty state for "nepal".
+      await tester.tap(find.text('Shapes').first);
+      await tester.pumpAndSettle();
+      expect(find.text('No shapes match "nepal"'), findsOneWidget);
+
+      // Clear button empties query and hides the tab bar.
+      await tester.tap(find.byTooltip('Clear'));
+      await tester.pumpAndSettle();
+      expect(find.text('All'), findsNothing);
+      expect(find.text('Browse categories'), findsOneWidget);
+    },
+  );
 }
 
 class _FakePhotosFeedService extends PhotoSearchService {

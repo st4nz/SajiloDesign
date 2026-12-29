@@ -37,6 +37,17 @@ enum _ElementsView {
   charts,
 }
 
+const _searchFilterTabs = <String>[
+  'All',
+  'Graphics',
+  'Photos',
+  'Shapes',
+  'Grids',
+  'Mockups',
+  'Frames',
+  'Charts',
+];
+
 const _nplLogosPrefix = 'assets/npl_logos/';
 const _flagsPrefix = 'assets/flags/';
 const _premierLeaguePrefix = 'assets/premier_league/';
@@ -193,6 +204,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
 
   _ElementsView _view = _ElementsView.home;
   String _query = '';
+  String _searchFilterTab = 'All';
   List<RecentElementEntry> _recents = const <RecentElementEntry>[];
   List<String> _nplLogos = const <String>[];
   List<String> _flags = const <String>[];
@@ -298,7 +310,10 @@ class _ElementsSheetState extends State<ElementsSheet> {
   }
 
   void _openView(_ElementsView view) {
-    setState(() => _view = view);
+    setState(() {
+      _view = view;
+      _searchFilterTab = 'All';
+    });
     if (view == _ElementsView.photos) {
       if (_query.trim().isNotEmpty) {
         _searchPhotos(_query.trim());
@@ -351,17 +366,21 @@ class _ElementsSheetState extends State<ElementsSheet> {
   }
 
   void _onQueryChanged(String value) {
-    setState(() => _query = value);
-    if (_view == _ElementsView.photos) {
+    final q = value.trim();
+    setState(() {
+      _query = value;
+      if (q.isEmpty) _searchFilterTab = 'All';
+    });
+    if (_view == _ElementsView.photos || _view == _ElementsView.home) {
       _debounce?.cancel();
-      final q = value.trim();
       if (q.isEmpty) {
         setState(() {
           _photos = const <RemotePhoto>[];
           _lastPhotoQuery = '';
           _photoError = null;
         });
-        if (_recommendedPhotos.isEmpty &&
+        if (_view == _ElementsView.photos &&
+            _recommendedPhotos.isEmpty &&
             _trendingPhotos.isEmpty &&
             !_loadingPhotoFeeds) {
           _loadPhotoFeeds();
@@ -544,7 +563,12 @@ class _ElementsSheetState extends State<ElementsSheet> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 4, 12),
+              padding: EdgeInsets.fromLTRB(
+                _view == _ElementsView.home ? 16 : 4,
+                6,
+                16,
+                0,
+              ),
               child: Row(
                 children: [
                   if (_view != _ElementsView.home)
@@ -565,10 +589,9 @@ class _ElementsSheetState extends State<ElementsSheet> {
                         _view = backToGraphics
                             ? _ElementsView.graphics
                             : _ElementsView.home;
+                        _searchFilterTab = 'All';
                       }),
-                    )
-                  else
-                    const SizedBox(width: 4),
+                    ),
                   Expanded(
                     child: TextField(
                       controller: _searchController,
@@ -588,32 +611,54 @@ class _ElementsSheetState extends State<ElementsSheet> {
                         prefixIcon: Icon(
                           TablerIcons.search,
                           size: 20,
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: theme.colorScheme.onSurface,
                         ),
                         suffixIcon: _query.isEmpty
                             ? null
                             : IconButton(
                                 tooltip: 'Clear',
-                                icon: Icon(
-                                  TablerIcons.x,
-                                  size: 18,
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                icon: Container(
+                                  width: 22,
+                                  height: 22,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: theme.colorScheme.onSurface,
+                                  ),
+                                  child: Icon(
+                                    TablerIcons.x,
+                                    size: 13,
+                                    color: theme.colorScheme.surface,
+                                  ),
                                 ),
                                 onPressed: () {
                                   _searchController.clear();
                                   _onQueryChanged('');
                                 },
                               ),
-                        filled: true,
-                        fillColor: theme.colorScheme.surfaceContainerHighest,
+                        filled: false,
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14,
-                          vertical: 11,
+                          vertical: 13,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: theme.colorScheme.primary,
+                            width: 1.4,
+                          ),
                         ),
                       ),
                     ),
@@ -621,7 +666,10 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            if (_view == _ElementsView.home && _query.trim().isNotEmpty)
+              _buildSearchTabBar(theme)
+            else
+              const SizedBox(height: 12),
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
@@ -1073,10 +1121,189 @@ class _ElementsSheetState extends State<ElementsSheet> {
     );
   }
 
+  Widget _buildSearchTabBar(ThemeData theme) {
+    return Container(
+      height: 46,
+      margin: const EdgeInsets.only(top: 6, bottom: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: _searchFilterTabs.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 22),
+        itemBuilder: (context, i) {
+          final tab = _searchFilterTabs[i];
+          final active = _searchFilterTab == tab;
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _searchFilterTab = tab),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    tab,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                      color: active
+                          ? theme.colorScheme.onSurface
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  height: 2.5,
+                  width: active ? (tab.length * 7.5 + 12).clamp(28.0, 72.0) : 0,
+                  decoration: BoxDecoration(
+                    color: active
+                        ? theme.colorScheme.primary
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _remotePhotoTile(ThemeData theme, RemotePhoto photo) {
+    final busy = _downloadingPhotoId == photo.id;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Material(
+            color: theme.colorScheme.surfaceContainerHighest,
+            child: InkWell(
+              onTap: busy ? null : () => _selectRemotePhoto(photo),
+              child: Image.network(
+                photo.thumbnailUrl,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, -0.35),
+                cacheWidth: 400,
+                errorBuilder: (_, _, _) => Center(
+                  child: Icon(
+                    TablerIcons.photo,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (busy)
+            ColoredBox(
+              color: Colors.black.withValues(alpha: 0.4),
+              child: const Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _frameTile(FrameDefinition frame) {
+    final frameW = (82 * frame.aspectRatio).clamp(48.0, 128.0);
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => _recordAndClose(
+        RecentElementEntry(
+          kind: RecentElementKind.frame,
+          value: frame.id,
+          label: frame.label,
+        ),
+        () => widget.onAddFrame?.call(frame),
+      ),
+      child: SizedBox(
+        width: frameW,
+        height: 82,
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: frame.aspectRatio,
+            child: FrameGraphic(
+              frame: frame,
+              child: const SizedBox.expand(
+                child: CustomPaint(painter: CanvaPlaceholderPainter()),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _chartTile(ThemeData theme, ChartDefinition def) {
+    return SizedBox(
+      width: 104,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {
+          if (widget.closeOnSelect) Navigator.of(context).pop();
+          widget.onAddChart?.call(def.type);
+        },
+        child: Column(
+          children: [
+            Container(
+              height: 76,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: SizedBox.expand(
+                child: CustomPaint(
+                  painter: ChartPainter(
+                    chartType: def.type,
+                    data: defaultChartData,
+                    showLabels: false,
+                    showValues: false,
+                    textColor: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              def.label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+                color: theme.colorScheme.onSurface,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSearchResults(ThemeData theme, String query) {
+    final lowerQ = query.toLowerCase();
     final shapes = elementShapes.where((s) => s.matches(query)).toList();
     final grids = elementGrids.where((g) => g.matches(query)).toList();
-    final lowerQ = query.toLowerCase();
     final logos = _nplLogos
         .where((p) => formatNplLogoLabel(p).toLowerCase().contains(lowerQ))
         .toList();
@@ -1090,215 +1317,310 @@ class _ElementsSheetState extends State<ElementsSheet> {
     final social = _social
         .where((p) => formatSocialIconLabel(p).toLowerCase().contains(lowerQ))
         .toList();
+    final gradients = widget.onAddGradient == null
+        ? const <GradientPreset>[]
+        : elementGradients.where((g) => g.matches(query)).toList();
     final mockups = mockupScenes.where((s) => s.matches(lowerQ)).toList();
+    final frames = widget.onAddFrame == null
+        ? const <FrameDefinition>[]
+        : elementFrames.where((f) => f.matches(query)).toList();
     final charts = widget.onAddChart == null
         ? const <ChartDefinition>[]
         : elementCharts.where((c) => c.matches(query)).toList();
+
+    final graphicTiles = <Widget>[
+      for (final p in flags) _assetTile(p, labelFor: flagDisplayName),
+      for (final p in logos) _nplLogoTile(p),
+      for (final p in premierLeague)
+        _assetTile(p, labelFor: formatNplLogoLabel),
+      for (final p in laliga) _assetTile(p, labelFor: formatNplLogoLabel),
+      for (final p in social) _assetTile(p, labelFor: formatSocialIconLabel),
+      for (final preset in gradients)
+        GradientPresetTile(
+          preset: preset,
+          onTap: () => _recordAndClose(
+            RecentElementEntry(
+              kind: RecentElementKind.gradient,
+              value: preset.id,
+              label: preset.label,
+            ),
+            () => widget.onAddGradient?.call(preset),
+          ),
+        ),
+    ];
+
+    final hasPhotosForQuery = _lastPhotoQuery == query && _photos.isNotEmpty;
+    final hasAnyLocal =
+        graphicTiles.isNotEmpty ||
+        shapes.isNotEmpty ||
+        grids.isNotEmpty ||
+        mockups.isNotEmpty ||
+        frames.isNotEmpty ||
+        charts.isNotEmpty;
+
+    Widget horizontalSection({
+      required String title,
+      required String tab,
+      required double height,
+      required int count,
+      required IndexedWidgetBuilder itemBuilder,
+      double spacing = 10,
+      VoidCallback? onSeeAll,
+    }) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: title,
+            actionLabel: 'See all',
+            onAction: onSeeAll ?? () => setState(() => _searchFilterTab = tab),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: height,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: count,
+              separatorBuilder: (_, _) => SizedBox(width: spacing),
+              itemBuilder: itemBuilder,
+            ),
+          ),
+          const SizedBox(height: 22),
+        ],
+      );
+    }
+
+    Widget emptyTab(String label) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+      child: Text(
+        'No $label match "$query"',
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        textAlign: TextAlign.center,
+      ),
+    );
+
+    if (_searchFilterTab != 'All') {
+      return ListView(
+        key: ValueKey('elements_search_$_searchFilterTab'),
+        controller: widget.scrollController,
+        physics: widget.scrollPhysics,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: switch (_searchFilterTab) {
+          'Graphics' => [
+            if (graphicTiles.isEmpty)
+              emptyTab('graphics')
+            else
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final tile in graphicTiles)
+                    SizedBox(width: 96, height: 112, child: tile),
+                ],
+              ),
+          ],
+          'Photos' => [
+            if (_loadingPhotos && _lastPhotoQuery == query)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 40),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (hasPhotosForQuery)
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _photos.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 1.25,
+                ),
+                itemBuilder: (context, i) => _remotePhotoTile(theme, _photos[i]),
+              )
+            else
+              _photoSearchCallout(theme, query),
+          ],
+          'Shapes' => [
+            if (shapes.isEmpty)
+              emptyTab('shapes')
+            else
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [for (final s in shapes) _shapeTile(s)],
+              ),
+          ],
+          'Grids' => [
+            if (grids.isEmpty)
+              emptyTab('grids')
+            else
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final g in grids) _gridTile(g, width: 92, height: 84),
+                ],
+              ),
+          ],
+          'Mockups' => [
+            if (mockups.isEmpty)
+              emptyTab('mockups')
+            else
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final scene in mockups)
+                    SizedBox(
+                      width: (96 * scene.aspectRatio).clamp(76.0, 132.0),
+                      height: 118,
+                      child: MockupCard(
+                        scene: scene,
+                        onTap: () => _recordAndClose(
+                          RecentElementEntry(
+                            kind: RecentElementKind.mockup,
+                            value: scene.id,
+                            label: scene.name,
+                          ),
+                          () => widget.onSelectMockup?.call(scene),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+          ],
+          'Frames' => [
+            if (frames.isEmpty)
+              emptyTab('frames')
+            else
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [for (final frame in frames) _frameTile(frame)],
+              ),
+          ],
+          'Charts' => [
+            if (charts.isEmpty)
+              emptyTab('charts')
+            else
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [for (final c in charts) _chartTile(theme, c)],
+              ),
+          ],
+          _ => const [],
+        },
+      );
+    }
 
     return ListView(
       key: const ValueKey('elements_search'),
       controller: widget.scrollController,
       physics: widget.scrollPhysics,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        _photoSearchCallout(theme, query),
-        const SizedBox(height: 18),
-        if (logos.isNotEmpty) ...[
-          SectionHeader(title: 'NPL Logos (${logos.length})'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final p in logos)
-                SizedBox(width: 96, height: 112, child: _nplLogoTile(p)),
-            ],
+        if (graphicTiles.isNotEmpty)
+          horizontalSection(
+            title: 'Graphics',
+            tab: 'Graphics',
+            height: 100,
+            count: graphicTiles.length,
+            itemBuilder: (_, i) => SizedBox(width: 80, child: graphicTiles[i]),
           ),
-          const SizedBox(height: 18),
-        ],
-        if (flags.isNotEmpty) ...[
-          SectionHeader(title: 'Flags (${flags.length})'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final p in flags)
-                SizedBox(
-                  width: 96,
-                  height: 112,
-                  child: _assetTile(p, labelFor: flagDisplayName),
-                ),
-            ],
+        // Always surface Photos under All: live strip once loaded, otherwise
+        // instant tap-to-search callout.
+        SectionHeader(
+          title: 'Photos',
+          actionLabel: 'See all',
+          onAction: () => _onQuerySubmitted(query),
+        ),
+        const SizedBox(height: 10),
+        if (hasPhotosForQuery)
+          SizedBox(
+            height: 116,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _photos.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (_, i) => SizedBox(
+                width: 140,
+                child: _remotePhotoTile(theme, _photos[i]),
+              ),
+            ),
+          )
+        else if (_loadingPhotos && _lastPhotoQuery == query)
+          const SizedBox(
+            height: 76,
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          )
+        else
+          _photoSearchCallout(theme, query),
+        const SizedBox(height: 22),
+        if (shapes.isNotEmpty)
+          horizontalSection(
+            title: 'Shapes',
+            tab: 'Shapes',
+            height: 92,
+            count: shapes.length,
+            itemBuilder: (_, i) => _shapeTile(shapes[i]),
           ),
-          const SizedBox(height: 18),
-        ],
-        if (premierLeague.isNotEmpty) ...[
-          SectionHeader(title: 'Premier League (${premierLeague.length})'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final p in premierLeague)
-                SizedBox(
-                  width: 96,
-                  height: 112,
-                  child: _assetTile(p, labelFor: formatNplLogoLabel),
-                ),
-            ],
+        if (grids.isNotEmpty)
+          horizontalSection(
+            title: 'Grids',
+            tab: 'Grids',
+            height: 88,
+            count: grids.length,
+            itemBuilder: (_, i) => _gridTile(grids[i], width: 92, height: 84),
           ),
-          const SizedBox(height: 18),
-        ],
-        if (social.isNotEmpty) ...[
-          SectionHeader(title: 'Social Media (${social.length})'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final p in social)
-                SizedBox(
-                  width: 96,
-                  height: 112,
-                  child: _assetTile(p, labelFor: formatSocialIconLabel),
-                ),
-            ],
-          ),
-          const SizedBox(height: 18),
-        ],
-        if (laliga.isNotEmpty) ...[
-          SectionHeader(title: 'LaLiga (${laliga.length})'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final p in laliga)
-                SizedBox(
-                  width: 96,
-                  height: 112,
-                  child: _assetTile(p, labelFor: formatNplLogoLabel),
-                ),
-            ],
-          ),
-          const SizedBox(height: 18),
-        ],
-        if (shapes.isNotEmpty) ...[
-          SectionHeader(title: 'Shapes (${shapes.length})'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [for (final s in shapes) _shapeTile(s)],
-          ),
-          const SizedBox(height: 18),
-        ],
-        if (grids.isNotEmpty) ...[
-          SectionHeader(title: 'Grids (${grids.length})'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final g in grids) _gridTile(g, width: 92, height: 84),
-            ],
-          ),
-          const SizedBox(height: 18),
-        ],
-        if (mockups.isNotEmpty) ...[
-          SectionHeader(title: 'Mockups (${mockups.length})'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final scene in mockups)
-                SizedBox(
-                  width: 96,
-                  height: 118,
-                  child: MockupCard(
-                    scene: scene,
-                    onTap: () => _recordAndClose(
-                      RecentElementEntry(
-                        kind: RecentElementKind.mockup,
-                        value: scene.id,
-                        label: scene.name,
-                      ),
-                      () => widget.onSelectMockup?.call(scene),
+        if (mockups.isNotEmpty)
+          horizontalSection(
+            title: 'Mockups',
+            tab: 'Mockups',
+            height: 118,
+            count: mockups.length,
+            itemBuilder: (_, i) {
+              final scene = mockups[i];
+              return SizedBox(
+                width: (96 * scene.aspectRatio).clamp(76.0, 132.0),
+                child: MockupCard(
+                  scene: scene,
+                  onTap: () => _recordAndClose(
+                    RecentElementEntry(
+                      kind: RecentElementKind.mockup,
+                      value: scene.id,
+                      label: scene.name,
                     ),
+                    () => widget.onSelectMockup?.call(scene),
                   ),
                 ),
-            ],
+              );
+            },
           ),
-          const SizedBox(height: 18),
-        ],
-        if (charts.isNotEmpty) ...[
-          SectionHeader(title: 'Charts (${charts.length})'),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final c in charts)
-                SizedBox(
-                  width: 104,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () {
-                      if (widget.closeOnSelect) Navigator.of(context).pop();
-                      widget.onAddChart?.call(c.type);
-                    },
-                    child: Column(
-                      children: [
-                        Container(
-                          height: 76,
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: SizedBox.expand(
-                            child: CustomPaint(
-                              painter: ChartPainter(
-                                chartType: c.type,
-                                data: defaultChartData,
-                                showLabels: false,
-                                showValues: false,
-                                textColor: theme.colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          c.label,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
+        if (frames.isNotEmpty)
+          horizontalSection(
+            title: 'Frames',
+            tab: 'Frames',
+            height: 86,
+            count: frames.length,
+            spacing: 12,
+            itemBuilder: (_, i) => _frameTile(frames[i]),
           ),
-          const SizedBox(height: 18),
-        ],
-        if (shapes.isEmpty &&
-            grids.isEmpty &&
-            mockups.isEmpty &&
-            charts.isEmpty &&
-            logos.isEmpty &&
-            flags.isEmpty &&
-            premierLeague.isEmpty &&
-            laliga.isEmpty &&
-            social.isEmpty)
+        if (charts.isNotEmpty)
+          horizontalSection(
+            title: 'Charts',
+            tab: 'Charts',
+            height: 102,
+            count: charts.length,
+            itemBuilder: (_, i) => _chartTile(theme, charts[i]),
+          ),
+        if (!hasAnyLocal && !hasPhotosForQuery && !_loadingPhotos)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
               'No local elements match "$query". Tap above to search online photos.',
               style: theme.textTheme.bodyMedium?.copyWith(

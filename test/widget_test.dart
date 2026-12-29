@@ -1685,6 +1685,8 @@ void main() {
       // canvas and its contextual selection bar are visible.
       await tester.enterText(find.byType(EditableText), 'star');
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Shapes').first);
+      await tester.pumpAndSettle();
       final star = find.text('Star').first;
       await tester.ensureVisible(star);
       await tester.pumpAndSettle();
@@ -2248,12 +2250,15 @@ void main() {
     await tester.tapAt(const Offset(10, 200));
     await tester.pumpAndSettle();
 
-    // Global Elements search includes mockup scenes.
+    // Global Elements search includes mockup scenes under the Mockups tab.
     await tester.tap(find.text('Elements'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), 'iphone');
     await tester.pumpAndSettle();
-    expect(find.text('Mockups (3)'), findsOneWidget);
+    final mockupsTab = find.text('Mockups').first;
+    await tester.ensureVisible(mockupsTab);
+    await tester.tap(mockupsTab);
+    await tester.pumpAndSettle();
     expect(find.text('iPhone 18 Pro Max'), findsOneWidget);
     expect(find.text('iPhone 16 Pro Desk'), findsOneWidget);
     expect(find.text('iPhone 16 Pro Office'), findsOneWidget);
@@ -2317,10 +2322,17 @@ void main() {
 
       await tester.tap(find.text('Elements'));
       await tester.pumpAndSettle();
-      final gridsTile = find.text('Grids').first;
-      await tester.ensureVisible(gridsTile);
+      final gridsTile = find.text('Grids');
+      await tester.scrollUntilVisible(
+        gridsTile,
+        120,
+        scrollable: find.descendant(
+          of: find.byKey(const ValueKey('elements_home')),
+          matching: find.byType(Scrollable),
+        ),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(gridsTile);
+      await tester.tap(gridsTile.first);
       await tester.pumpAndSettle();
 
       // Expand the sheet on the short 800×600 test viewport so the full
