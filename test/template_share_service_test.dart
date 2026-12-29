@@ -138,7 +138,7 @@ void main() {
     );
   });
 
-  testWidgets('DraftOptionsSheet exposes Share as template (JSON) action', (
+  testWidgets('DraftOptionsSheet exposes Share as template action', (
     tester,
   ) async {
     var shared = false;
@@ -172,9 +172,9 @@ void main() {
 
     await tester.tap(find.text('Open Menu'));
     await tester.pumpAndSettle();
-    expect(find.text('Share as template (JSON)'), findsOneWidget);
+    expect(find.text('Share as template'), findsOneWidget);
 
-    await tester.tap(find.text('Share as template (JSON)'));
+    await tester.tap(find.text('Share as template'));
     await tester.pumpAndSettle();
     expect(shared, isTrue);
   });

@@ -370,7 +370,7 @@ class _DraftOptionsSheetBodyState extends State<_DraftOptionsSheetBody> {
               if (widget.onShareTemplate != null)
                 GlassListTile(
                   leading: const Icon(TablerIcons.share),
-                  title: const Text('Share as template (JSON)'),
+                  title: const Text('Share as template'),
                   onTap: () {
                     Navigator.of(widget.sheetContext).pop();
                     widget.onShareTemplate!();
