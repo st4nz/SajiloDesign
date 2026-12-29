@@ -644,7 +644,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
                 icon: TablerIcons.deviceMobile,
                 label: 'Mockups',
                 accent: const Color(0xFF0F766E),
-                imageAsset: 'assets/mockups/iphone18_pro_max.png',
+                imageAsset: 'assets/mockups/iphone18_pro_max.webp',
                 onTap: () => _openView(_ElementsView.mockups),
               ),
             ),

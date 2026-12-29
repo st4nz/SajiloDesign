@@ -44,5 +44,16 @@ void main() {
     expect(restored.id, 'm2');
     expect(restored.mockupAsset, scene.assetPath);
     expect(restored.mockupQuad, scene.screenQuad);
+
+    final legacy = EditorElement.fromJson({
+      'id': 'legacy',
+      'type': 'image',
+      'x': 0,
+      'y': 0,
+      'width': 1080,
+      'height': 1080,
+      'mockupAsset': 'assets/mockups/iphone18_pro_max.png',
+    });
+    expect(legacy.mockupAsset, 'assets/mockups/iphone18_pro_max.webp');
   });
 }

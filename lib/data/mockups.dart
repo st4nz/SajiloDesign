@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// One offline mockup scene. [assetPath] is a PNG overlay whose screen area
-/// is transparent, so the page underneath shows through.
+/// One offline mockup scene. [assetPath] is a transparent-screen WebP overlay
+/// so the page/photo underneath shows through.
 class MockupScene {
   const MockupScene({
     required this.id,
@@ -33,13 +33,13 @@ const mockupScenes = <MockupScene>[
   MockupScene(
     id: 'iphone18_pro_max',
     name: 'iPhone 18 Pro Max',
-    assetPath: 'assets/mockups/iphone18_pro_max.png',
+    assetPath: 'assets/mockups/iphone18_pro_max.webp',
     screen: Rect.fromLTRB(0.3423, 0.1519, 0.6572, 0.8477),
   ),
   MockupScene(
     id: 'iphone16_pro_desk',
     name: 'iPhone 16 Pro Desk',
-    assetPath: 'assets/mockups/iphone16_pro_desk.png',
+    assetPath: 'assets/mockups/iphone16_pro_desk.webp',
     screen: Rect.fromLTRB(0.3923, 0.3529, 0.5421, 0.5376),
     screenQuad: [
       Offset(0.3923, 0.3617), // TL

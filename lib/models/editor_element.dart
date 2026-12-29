@@ -507,7 +507,7 @@ class EditorElement {
         0.45,
       ),
       lockAspect: json['lockAspect'] as bool? ?? false,
-      mockupAsset: json['mockupAsset'] as String?,
+      mockupAsset: _migrateMockupAsset(json['mockupAsset'] as String?),
       mockupScreen:
           json['mockupScreen'] is List &&
               (json['mockupScreen'] as List).length == 4
@@ -543,6 +543,14 @@ class EditorElement {
       chartShowValues: json['chartShowValues'] as bool? ?? true,
     );
   }
+}
+
+String? _migrateMockupAsset(String? path) {
+  if (path == null) return null;
+  if (path.startsWith('assets/mockups/') && path.endsWith('.png')) {
+    return '${path.substring(0, path.length - 4)}.webp';
+  }
+  return path;
 }
 
 List<EditorElement> decodeElements(dynamic raw) {

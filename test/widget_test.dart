@@ -2198,7 +2198,7 @@ void main() {
       height: 1080,
       imagePath: '',
       locked: true,
-      mockupAsset: 'assets/mockups/iphone18_pro_max.png',
+      mockupAsset: 'assets/mockups/iphone18_pro_max.webp',
       mockupScreen: const Rect.fromLTRB(0.3423, 0.1519, 0.6572, 0.8477),
     );
     final draft = Draft(
