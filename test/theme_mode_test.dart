@@ -67,6 +67,23 @@ void main() {
       Theme.of(tester.element(find.text('Appearance'))).brightness,
       Brightness.dark,
     );
+
+    final dock = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
+    expect(dock.settings?.glassColor, const Color(0xD918191E));
+    expect(dock.indicatorColor, const Color(0x2EFFFFFF));
+    expect(dock.unselectedIconColor, const Color(0xFF9CA3AF));
+    expect(dock.unselectedLabelColor, const Color(0xFF9CA3AF));
+
+    final dockTheme = tester.widget<GlassTheme>(
+      find.ancestor(
+        of: find.byType(GlassTabBar),
+        matching: find.byType(GlassTheme),
+      ).first,
+    );
+    expect(
+      dockTheme.data.dark.settings?.glassColor,
+      const Color(0xD918191E),
+    );
     expect(tester.takeException(), isNull);
   });
 

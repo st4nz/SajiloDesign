@@ -813,41 +813,76 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             ),
           ],
         ),
-        bottomBar: GlassTabBar.bottom(
-          selectedIndex: _tab,
-          onTabSelected: (index) => setState(() => _tab = index),
-          iconSize: 21,
-          tabs: const [
-            GlassTab(
-              icon: Icon(TablerIcons.home),
-              activeIcon: Icon(TablerIcons.home),
-              label: 'Home',
+        bottomBar: () {
+          final theme = Theme.of(context);
+          final isDark = theme.brightness == Brightness.dark;
+          final scheme = theme.colorScheme;
+          const darkDockColor = Color(0xD918191E);
+          final bar = GlassTabBar.bottom(
+            selectedIndex: _tab,
+            onTabSelected: (index) => setState(() => _tab = index),
+            iconSize: 21,
+            // minimalDark uses a 12% white tint that washes out white icons
+            // over bright cards, so give the dark dock a deep frosted fill.
+            settings: isDark
+                ? const LiquidGlassSettings(
+                    thickness: 10,
+                    blur: 16,
+                    glassColor: darkDockColor,
+                  )
+                : null,
+            indicatorColor: isDark ? const Color(0x2EFFFFFF) : null,
+            tabs: const [
+              GlassTab(
+                icon: Icon(TablerIcons.home),
+                activeIcon: Icon(TablerIcons.home),
+                label: 'Home',
+              ),
+              GlassTab(
+                icon: Icon(TablerIcons.layoutGrid),
+                activeIcon: Icon(TablerIcons.layoutGrid),
+                label: 'Templates',
+              ),
+              GlassTab(
+                icon: Icon(TablerIcons.libraryPhoto),
+                activeIcon: Icon(TablerIcons.libraryPhoto),
+                label: 'Library',
+              ),
+              GlassTab(
+                icon: Icon(TablerIcons.dots),
+                activeIcon: Icon(TablerIcons.dots),
+                label: 'More',
+              ),
+            ],
+            selectedIconColor: scheme.onSurface,
+            unselectedIconColor: isDark ? scheme.onSurfaceVariant : null,
+            selectedLabelColor: scheme.onSurface,
+            unselectedLabelColor: isDark ? scheme.onSurfaceVariant : null,
+            extraButton: GlassTabBarExtraButton(
+              icon: const Icon(TablerIcons.plus, size: 22),
+              iconColor: scheme.onSurface,
+              label: 'Create',
+              onTap: () => unawaited(_openCameraRoll()),
             ),
-            GlassTab(
-              icon: Icon(TablerIcons.layoutGrid),
-              activeIcon: Icon(TablerIcons.layoutGrid),
-              label: 'Templates',
+          );
+          if (!isDark) return bar;
+          return GlassTheme(
+            // Also tint the extra (+) button, which resolves its minimal-tier
+            // surface from GlassTheme rather than GlassTabBar.settings.
+            data: GlassThemeData(
+              style: GlassStyle.ios27,
+              light: GlassThemeVariant.minimalLight,
+              dark: GlassThemeVariant.minimalDark.copyWith(
+                settings: const GlassThemeSettings(
+                  thickness: 10,
+                  blur: 16,
+                  glassColor: darkDockColor,
+                ),
+              ),
             ),
-            GlassTab(
-              icon: Icon(TablerIcons.libraryPhoto),
-              activeIcon: Icon(TablerIcons.libraryPhoto),
-              label: 'Library',
-            ),
-            GlassTab(
-              icon: Icon(TablerIcons.dots),
-              activeIcon: Icon(TablerIcons.dots),
-              label: 'More',
-            ),
-          ],
-          selectedIconColor: Theme.of(context).colorScheme.onSurface,
-          selectedLabelColor: Theme.of(context).colorScheme.onSurface,
-          extraButton: GlassTabBarExtraButton(
-            icon: const Icon(TablerIcons.plus, size: 22),
-            iconColor: Theme.of(context).colorScheme.onSurface,
-            label: 'Create',
-            onTap: () => unawaited(_openCameraRoll()),
-          ),
-        ),
+            child: bar,
+          );
+        }(),
       ),
     );
   }
