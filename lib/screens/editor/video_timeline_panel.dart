@@ -183,6 +183,7 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
   final ScrollController _scroll = ScrollController();
   final LayerLink _addElementsLink = LayerLink();
   final LayerLink _addClipLink = LayerLink();
+  final GlobalKey _addClipKey = GlobalKey();
   OverlayEntry? _addElementsMenu;
   OverlayEntry? _addClipMenu;
   bool _programmaticScroll = false;
@@ -244,6 +245,18 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
       widget.onAddMedia();
       return;
     }
+    final overlayBox = overlay.context.findRenderObject() as RenderBox?;
+    final buttonBox =
+        _addClipKey.currentContext?.findRenderObject() as RenderBox?;
+    var extendRight = true;
+    if (overlayBox != null && buttonBox != null && buttonBox.hasSize) {
+      final center = buttonBox.localToGlobal(
+        buttonBox.size.center(Offset.zero),
+        ancestor: overlayBox,
+      );
+      extendRight =
+          center.dx - 25 + _AddClipPopover.width <= overlayBox.size.width - 8;
+    }
     _addElementsMenu?.remove();
     _addElementsMenu = null;
     _addClipMenu = OverlayEntry(
@@ -259,10 +272,13 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
             link: _addClipLink,
             showWhenUnlinked: false,
             targetAnchor: Alignment.topCenter,
-            followerAnchor: Alignment.bottomRight,
-            offset: const Offset(25, -10),
+            followerAnchor: extendRight
+                ? Alignment.bottomLeft
+                : Alignment.bottomRight,
+            offset: Offset(extendRight ? -25 : 25, -10),
             child: _AddClipPopover(
               isDark: isDark,
+              tailOnLeft: extendRight,
               onMedia: () {
                 _closeAddClipMenu();
                 widget.onAddMedia();
@@ -621,6 +637,7 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
                                                     CompositedTransformTarget(
                                                       link: _addClipLink,
                                                       child: Material(
+                                                        key: _addClipKey,
                                                         color: Colors.white,
                                                         shape: const CircleBorder(),
                                                         elevation: 2,
@@ -820,12 +837,16 @@ class _AddElementsPopover extends StatelessWidget {
 class _AddClipPopover extends StatelessWidget {
   const _AddClipPopover({
     required this.isDark,
+    required this.tailOnLeft,
     required this.onMedia,
     required this.onCameraRoll,
     required this.onBlank,
   });
 
+  static const double width = 188.0;
+
   final bool isDark;
+  final bool tailOnLeft;
   final VoidCallback onMedia;
   final VoidCallback onCameraRoll;
   final VoidCallback onBlank;
@@ -873,11 +894,13 @@ class _AddClipPopover extends StatelessWidget {
       type: MaterialType.transparency,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: tailOnLeft
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.end,
         children: [
           Container(
             key: const ValueKey('video-add-clip-popover'),
-            width: 188,
+            width: width,
             padding: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(
               color: bg,
@@ -917,7 +940,10 @@ class _AddClipPopover extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 18),
+            padding: EdgeInsets.only(
+              left: tailOnLeft ? 18 : 0,
+              right: tailOnLeft ? 0 : 18,
+            ),
             child: CustomPaint(
               size: const Size(14, 7),
               painter: _PopoverTailPainter(fill: bg, border: border),
