@@ -75,6 +75,25 @@ class VideoMetadataService {
     }
   }
 
+  /// Renders a still image into a silent [durationMs] MP4 clip on Android.
+  static Future<String?> imageToClip(
+    String imagePath, {
+    int durationMs = 5000,
+  }) async {
+    if (kIsWeb || !Platform.isAndroid) return null;
+    try {
+      final result = await _channel.invokeMethod<String>('imageToClip', {
+        'path': imagePath,
+        'durationMs': durationMs,
+      });
+      return result != null && result.isNotEmpty ? result : null;
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
   /// Exports trimmed sequential [clips] + optional transparent [overlayPngPath]
   /// to an H.264 MP4 file using Android's Media3 Transformer.
   static Future<String> exportMp4({

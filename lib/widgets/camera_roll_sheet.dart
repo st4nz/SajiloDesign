@@ -176,6 +176,56 @@ class CameraRollSheet extends StatefulWidget {
     }
   }
 
+  /// Picks a local photo or video from the system media picker and stores a
+  /// copy in `uploads/` on mobile so drafts stay offline-readable.
+  static Future<CameraRollSelection?> pickMedia(BuildContext context) async {
+    try {
+      final picked = await ImagePicker().pickMedia();
+      if (picked == null) return null;
+      final name = picked.name.isNotEmpty ? picked.name : picked.path;
+      final dot = name.lastIndexOf('.');
+      final ext = dot >= 0 ? name.substring(dot + 1).toLowerCase() : '';
+      final isVideo =
+          (picked.mimeType?.startsWith('video/') ?? false) ||
+          _videoExts.contains(ext);
+      if (kIsWeb) {
+        return CameraRollSelection(
+          path: picked.path,
+          title: _cleanTitle(name),
+          isVideo: isVideo,
+        );
+      }
+      final String localPath;
+      if (isVideo) {
+        localPath = await _copyVideoLocally(picked.path, name);
+      } else {
+        final bytes = await picked.readAsBytes();
+        localPath = await _saveLocalCopy(bytes, name);
+      }
+      return CameraRollSelection(
+        path: localPath,
+        title: _cleanTitle(name),
+        isVideo: isVideo,
+      );
+    } catch (e) {
+      if (context.mounted) {
+        await GlassDialog.show<void>(
+          context: context,
+          title: 'Could not open media',
+          message: '$e',
+          actions: [
+            GlassDialogAction(
+              label: 'OK',
+              isPrimary: true,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        );
+      }
+      return null;
+    }
+  }
+
   static Future<String> _saveLocalCopy(
     Uint8List bytes,
     String originalName,

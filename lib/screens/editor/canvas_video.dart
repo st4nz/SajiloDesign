@@ -76,9 +76,9 @@ extension _CanvasVideoExt on _CanvasScreenState {
       _resetToolsFlags();
       _activeTool = null;
     });
-    final picked = await CameraRollSheet.pickVideo(context);
+    final picked = await CameraRollSheet.pickMedia(context);
     if (picked == null || !mounted) return;
-    await _insertVideoClip(picked.path);
+    await _addTimelineMedia(picked);
   }
 
   Future<void> _addVideoClipFromCameraRoll() async {
@@ -88,11 +88,21 @@ extension _CanvasVideoExt on _CanvasScreenState {
     });
     final picked = await CameraRollSheet.show(context, allowVideo: true);
     if (picked == null || !mounted) return;
-    if (!picked.isVideo) {
+    await _addTimelineMedia(picked);
+  }
+
+  Future<void> _addTimelineMedia(CameraRollSelection picked) async {
+    if (picked.isVideo) {
+      await _insertVideoClip(picked.path);
+      return;
+    }
+    final clipPath = await VideoMetadataService.imageToClip(picked.path);
+    if (!mounted) return;
+    if (clipPath == null) {
       _addImagePath(picked.path);
       return;
     }
-    await _insertVideoClip(picked.path);
+    await _insertVideoClip(clipPath);
   }
 
   Future<void> _addBlankVideoClip() async {

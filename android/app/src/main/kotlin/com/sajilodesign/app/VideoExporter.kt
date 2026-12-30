@@ -26,6 +26,7 @@ import androidx.media3.transformer.Transformer
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Hardware-accelerated MP4 exporter built on Jetpack Media3 Transformer
@@ -180,6 +181,99 @@ object VideoExporter {
                     finishCleanup()
                     outFile.delete()
                     result.error("export_start_failed", e.message ?: "Could not start export.", null)
+                }
+            }
+        }
+    }
+
+    /**
+     * Renders a still image as a silent [durationMs] H.264 MP4 clip using
+     * Media3 Transformer's image input support.
+     */
+    @UnstableApi
+    fun imageToClip(
+        context: Context,
+        imagePath: String,
+        durationMs: Long,
+        result: MethodChannel.Result,
+    ) {
+        val file = File(imagePath)
+        if (!file.exists()) {
+            result.error("missing_file", "Image file not found.", null)
+            return
+        }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(imagePath, bounds)
+        val srcW = bounds.outWidth.coerceAtLeast(1)
+        val srcH = bounds.outHeight.coerceAtLeast(1)
+        val scale = minOf(1f, 1080f / maxOf(srcW, srcH))
+        val outW = (((srcW * scale).roundToInt().coerceAtLeast(2) + 1) / 2) * 2
+        val outH = (((srcH * scale).roundToInt().coerceAtLeast(2) + 1) / 2) * 2
+        val presentation =
+            Presentation.createForWidthAndHeight(
+                outW,
+                outH,
+                Presentation.LAYOUT_SCALE_TO_FIT,
+            )
+        val mediaItem =
+            MediaItem.Builder()
+                .setUri(Uri.fromFile(file))
+                .setImageDurationMs(durationMs)
+                .build()
+        val editedItem =
+            EditedMediaItem.Builder(mediaItem)
+                .setFrameRate(30)
+                .setEffects(Effects(emptyList(), listOf(presentation)))
+                .build()
+        val sequence = EditedMediaItemSequence.withAudioAndVideoFrom(listOf(editedItem))
+        val composition = Composition.Builder(sequence).build()
+        val uploads = File(context.filesDir, "uploads").apply { mkdirs() }
+        val outFile = File(uploads, "sajilo_image_${System.currentTimeMillis()}.mp4")
+
+        mainHandler.post {
+            var settled = false
+            val transformer =
+                Transformer.Builder(context)
+                    .setVideoMimeType(MimeTypes.VIDEO_H264)
+                    .addListener(
+                        object : Transformer.Listener {
+                            override fun onCompleted(
+                                composition: Composition,
+                                exportResult: ExportResult,
+                            ) {
+                                if (settled) return
+                                settled = true
+                                result.success(outFile.absolutePath)
+                            }
+
+                            override fun onError(
+                                composition: Composition,
+                                exportResult: ExportResult,
+                                exportException: ExportException,
+                            ) {
+                                if (settled) return
+                                settled = true
+                                outFile.delete()
+                                result.error(
+                                    "image_clip_failed",
+                                    exportException.message ?: "Could not create image clip.",
+                                    exportException.errorCodeName,
+                                )
+                            }
+                        },
+                    )
+                    .build()
+            try {
+                transformer.start(composition, outFile.absolutePath)
+            } catch (e: Exception) {
+                if (!settled) {
+                    settled = true
+                    outFile.delete()
+                    result.error(
+                        "image_clip_start_failed",
+                        e.message ?: "Could not start image clip export.",
+                        null,
+                    )
                 }
             }
         }

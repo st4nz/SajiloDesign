@@ -88,6 +88,18 @@ class MainActivity : FlutterActivity() {
                             runOnUiThread { result.success(payload) }
                         }.start()
                     }
+                    "imageToClip" -> {
+                        val path = call.argument<String>("path")
+                        val durationMs =
+                            (call.argument<Int>("durationMs") ?: 5000)
+                                .toLong()
+                                .coerceIn(500L, 30000L)
+                        if (path == null || path.isEmpty()) {
+                            result.success(null)
+                            return@setMethodCallHandler
+                        }
+                        VideoExporter.imageToClip(this, path, durationMs, result)
+                    }
                     "exportMp4" -> {
                         @Suppress("UNCHECKED_CAST")
                         val clips = (call.argument<List<Any?>>("clips") ?: emptyList())
