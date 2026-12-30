@@ -22,7 +22,7 @@ No accounts, no backend, no ads, and no tracking. Your designs stay on your phon
 ## Why SajiloDesign?
 
 - **Local-first & private.** Drafts, uploads, and custom fonts live on your device. No sign-ups, no cloud lock-in, no analytics.
-- **Built for Nepali & Latin designs.** Ships with 11 open-licensed Devanagari/Latin fonts plus ready-to-edit News and Marriage Invitation templates.
+- **Built for Nepali & Latin designs.** Ships with 33 open-licensed fonts (11 Devanagari + 22 Latin) plus ready-to-edit Festival, News, Marriage Invitation, and Resume templates.
 - **Lightweight on budget phones.** Uses shader-free minimal glass UI (`GlassThemeData.minimal()`) and Google Play services LiteRT runtime so APKs stay lean.
 
 > **Network transparency:** The app makes only two optional network calls — checking this repository's GitHub Releases API for in-app updates, and searching Wikimedia Commons / Openverse inside **Elements → Photos** (selected photos are saved locally so drafts stay offline-readable).
@@ -38,20 +38,21 @@ No accounts, no backend, no ads, and no tracking. Your designs stay on your phon
 
 ### Elements & Media
 - Unified **Elements** hub with instant search and recently used items.
-- **20 vector shapes** across Basic, Stars & Badges, Arrows & Callouts, and Lines.
+- **79 vector shapes** across Basic, Stars & Badges, Arrows & Callouts, and Lines.
 - **11 grid layouts** with per-slot photo replacement.
+- **Tools dock:** Select, Draw (Pen, Marker, Highlighter, Eraser), Shapes, Lines (Straight, Elbow, Curved), Sticky note, Text, Signature (Text, Draw, Upload), and editable vector tables.
 - **Photo search** via Wikimedia Commons (with Openverse fallback), cached locally on device.
 - **Offline background removal** powered by bundled U²-Net-P (`u2netp.tflite`, 4.58 MB, runs locally via LiteRT).
 
 ### Templates, Fonts & Drafts
-- **11 starter templates** — 8 News layouts and 3 Nepali Marriage Invitation layouts (with Sports category ready to grow).
-- **11 bundled Devanagari + Latin fonts** (Mukta, Poppins, Noto Sans/Serif Devanagari, Yatra One, Khand, Rozha One, Kalam, Hind, Martel, Baloo 2) plus local TTF/OTF font import.
+- **24 starter templates** — 11 Festivals, 8 News, 3 Nepali Marriage Invitation, and 2 Resume layouts (with Sports category ready to grow).
+- **33 bundled fonts** — 11 Devanagari (Mukta, Poppins, Noto Sans/Serif Devanagari, Yatra One, Khand, Rozha One, Kalam, Hind, Martel, Baloo 2) and 22 Latin fonts plus local TTF/OTF font import.
 - **Custom canvas sizes** (200–4000 px) alongside quick presets (Instagram post, Story/Reel, A4 poster, Presentation, Video thumbnail).
 - Local draft management with rename, duplicate, confirm-before-delete, and Home suggestions.
 
 ### Export & Updates
-- Export as **PNG**, **JPG** (quality control + transparent background option for PNG), or single-page **PDF 1.4**.
-- **Mockup** scenes: add an iPhone 18 Pro Max frame from Elements → Mockups, tap the phone screen to pick a photo, then move/resize it like any image and export.
+- Export as **PNG**, **JPG** (quality control + transparent background option for PNG), **SVG**, or multi-page **PDF 1.4**.
+- **Mockup** scenes: 4 bundled device mockups (iPhone 18 Pro Max, iPhone 16 Pro desk/office, MacBook Pro desk) from Elements → Mockups — tap the screen to pick a photo, then move/resize it like any image and export.
 - Save directly to the device gallery or share via Android's native share sheet.
 - Built-in **GitHub Releases updater** that downloads the ABI-matched APK and prompts Android's package installer (throttled hourly; snoozable for 24 hours).
 
