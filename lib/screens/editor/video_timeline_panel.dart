@@ -126,7 +126,9 @@ class VideoTimelinePanel extends StatefulWidget {
     required this.onSelectClip,
     required this.onTrimChanged,
     required this.onTrimEnd,
-    required this.onAddClip,
+    required this.onAddMedia,
+    required this.onAddCameraRoll,
+    required this.onAddBlank,
     required this.onAddElements,
     this.onAddText,
     required this.onAddAudio,
@@ -147,7 +149,9 @@ class VideoTimelinePanel extends StatefulWidget {
   final ValueChanged<EditorElement> onSelectClip;
   final void Function(EditorElement clip, int startMs, int endMs) onTrimChanged;
   final VoidCallback onTrimEnd;
-  final VoidCallback onAddClip;
+  final VoidCallback onAddMedia;
+  final VoidCallback onAddCameraRoll;
+  final VoidCallback onAddBlank;
   final VoidCallback onAddElements;
   final VoidCallback? onAddText;
   final VoidCallback onAddAudio;
@@ -178,7 +182,9 @@ class VideoTimelinePanel extends StatefulWidget {
 class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
   final ScrollController _scroll = ScrollController();
   final LayerLink _addElementsLink = LayerLink();
+  final LayerLink _addClipLink = LayerLink();
   OverlayEntry? _addElementsMenu;
+  OverlayEntry? _addClipMenu;
   bool _programmaticScroll = false;
   bool _userScrolling = false;
 
@@ -201,6 +207,7 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
     }
     if (oldWidget.collapsed != widget.collapsed && widget.collapsed) {
       _closeAddElementsMenu();
+      _closeAddClipMenu();
     }
     if (oldWidget.collapsed && !widget.collapsed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -216,6 +223,61 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
   void _closeAddElementsMenu() {
     _addElementsMenu?.remove();
     _addElementsMenu = null;
+  }
+
+  void _closeAddClipMenu() {
+    _addClipMenu?.remove();
+    _addClipMenu = null;
+  }
+
+  void _handleAddClipTap() {
+    if (_addClipMenu != null) {
+      _closeAddClipMenu();
+      return;
+    }
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) {
+      widget.onAddMedia();
+      return;
+    }
+    _addElementsMenu?.remove();
+    _addElementsMenu = null;
+    _addClipMenu = OverlayEntry(
+      builder: (_) => Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: _closeAddClipMenu,
+            ),
+          ),
+          CompositedTransformFollower(
+            link: _addClipLink,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.topCenter,
+            followerAnchor: Alignment.bottomRight,
+            offset: const Offset(25, -10),
+            child: _AddClipPopover(
+              isDark: isDark,
+              onMedia: () {
+                _closeAddClipMenu();
+                widget.onAddMedia();
+              },
+              onCameraRoll: () {
+                _closeAddClipMenu();
+                widget.onAddCameraRoll();
+              },
+              onBlank: () {
+                _closeAddClipMenu();
+                widget.onAddBlank();
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+    overlay.insert(_addClipMenu!);
   }
 
   void _handleAddElementsTap() {
@@ -280,8 +342,9 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
   }
 
   void _onScroll() {
-    if (_addElementsMenu != null && _userScrolling) {
-      _closeAddElementsMenu();
+    if (_userScrolling) {
+      if (_addElementsMenu != null) _closeAddElementsMenu();
+      if (_addClipMenu != null) _closeAddClipMenu();
     }
     if (_programmaticScroll) return;
     final ms = (_scroll.offset / VideoTimelinePanel.pxPerSecond * 1000)
@@ -294,6 +357,7 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
   @override
   void dispose() {
     _closeAddElementsMenu();
+    _closeAddClipMenu();
     widget.playheadListenable.removeListener(_syncScrollToPlayhead);
     _scroll.removeListener(_onScroll);
     _scroll.dispose();
@@ -549,25 +613,27 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
                                                             widget.onTrimEnd,
                                                       ),
                                                     const SizedBox(width: 8),
-                                                    Material(
-                                                      color: Colors.white,
-                                                      shape:
-                                                          const CircleBorder(),
-                                                      elevation: 2,
-                                                      child: InkWell(
-                                                        key: const ValueKey(
-                                                          'video-timeline-add-clip',
-                                                        ),
-                                                        customBorder:
-                                                            const CircleBorder(),
-                                                        onTap: widget.onAddClip,
-                                                        child: const SizedBox(
-                                                          width: 38,
-                                                          height: 38,
-                                                          child: Icon(
-                                                            TablerIcons.plus,
-                                                            size: 20,
-                                                            color: Colors.black,
+                                                    CompositedTransformTarget(
+                                                      link: _addClipLink,
+                                                      child: Material(
+                                                        color: Colors.white,
+                                                        shape: const CircleBorder(),
+                                                        elevation: 2,
+                                                        child: InkWell(
+                                                          key: const ValueKey(
+                                                            'video-timeline-add-clip',
+                                                          ),
+                                                          customBorder:
+                                                              const CircleBorder(),
+                                                          onTap: _handleAddClipTap,
+                                                          child: const SizedBox(
+                                                            width: 38,
+                                                            height: 38,
+                                                            child: Icon(
+                                                              TablerIcons.plus,
+                                                              size: 20,
+                                                              color: Colors.black,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -735,6 +801,118 @@ class _AddElementsPopover extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(left: 24),
+            child: CustomPaint(
+              size: const Size(14, 7),
+              painter: _PopoverTailPainter(fill: bg, border: border),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddClipPopover extends StatelessWidget {
+  const _AddClipPopover({
+    required this.isDark,
+    required this.onMedia,
+    required this.onCameraRoll,
+    required this.onBlank,
+  });
+
+  final bool isDark;
+  final VoidCallback onMedia;
+  final VoidCallback onCameraRoll;
+  final VoidCallback onBlank;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = isDark ? const Color(0xFF1F2129) : Colors.white;
+    final border = isDark ? const Color(0xFF343742) : const Color(0xFFDDE1E7);
+    final ink = isDark ? const Color(0xFFF3F4F6) : const Color(0xFF111827);
+
+    Widget row({
+      required Key key,
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+    }) => InkWell(
+      key: key,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: ink),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: ink,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Container(
+            key: const ValueKey('video-add-clip-popover'),
+            width: 188,
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: border),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.14),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                row(
+                  key: const ValueKey('video-popover-media'),
+                  icon: TablerIcons.photoVideo,
+                  label: 'Media',
+                  onTap: onMedia,
+                ),
+                row(
+                  key: const ValueKey('video-popover-camera-roll'),
+                  icon: TablerIcons.camera,
+                  label: 'Camera Roll',
+                  onTap: onCameraRoll,
+                ),
+                row(
+                  key: const ValueKey('video-popover-blank'),
+                  icon: TablerIcons.texture,
+                  label: 'Blank',
+                  onTap: onBlank,
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 18),
             child: CustomPaint(
               size: const Size(14, 7),
               painter: _PopoverTailPainter(fill: bg, border: border),

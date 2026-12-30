@@ -115,6 +115,17 @@ void main() {
     expect(find.text('7.0s'), findsOneWidget);
     expect(find.byKey(const ValueKey('video-timeline-add-clip')), findsOneWidget);
 
+    // The timeline `+` opens the Media / Camera Roll / Blank popover.
+    await tester.tap(find.byKey(const ValueKey('video-timeline-add-clip')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('video-add-clip-popover')), findsOneWidget);
+    expect(find.text('Media'), findsOneWidget);
+    expect(find.text('Camera Roll'), findsOneWidget);
+    expect(find.text('Blank'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('video-add-clip-popover')), findsNothing);
+
     // Select the clip from the timeline and verify contextual toolbar actions.
     await tester.tap(find.byKey(const ValueKey('video-clip-vid1')));
     await tester.pumpAndSettle();
@@ -206,7 +217,9 @@ void main() {
               onSelectClip: (_) {},
               onTrimChanged: (_, _, _) {},
               onTrimEnd: () {},
-              onAddClip: () {},
+              onAddMedia: () {},
+              onAddCameraRoll: () {},
+              onAddBlank: () {},
               onAddElements: () {},
               onAddAudio: () {},
             ),

@@ -71,17 +71,35 @@ extension _CanvasVideoExt on _CanvasScreenState {
     _save();
   }
 
-  Future<void> _addVideoClip() async {
+  Future<void> _addVideoClipFromMedia() async {
     _applyState(() {
       _resetToolsFlags();
       _activeTool = null;
     });
     final picked = await CameraRollSheet.pickVideo(context);
     if (picked == null || !mounted) return;
-    final probe = await VideoMetadataService.probe(picked.path, count: 6);
+    await _insertVideoClip(picked.path);
+  }
+
+  Future<void> _addVideoClipFromCameraRoll() async {
+    _applyState(() {
+      _resetToolsFlags();
+      _activeTool = null;
+    });
+    final picked = await CameraRollSheet.show(context, allowVideo: true);
+    if (picked == null || !mounted) return;
+    if (!picked.isVideo) {
+      _addImagePath(picked.path);
+      return;
+    }
+    await _insertVideoClip(picked.path);
+  }
+
+  Future<void> _insertVideoClip(String path) async {
+    final probe = await VideoMetadataService.probe(path, count: 6);
     if (!mounted) return;
     if (probe.thumbnails.isNotEmpty) {
-      _videoThumbs[picked.path] = probe.thumbnails;
+      _videoThumbs[path] = probe.thumbnails;
     }
     final durationMs = probe.durationMs > 0 ? probe.durationMs : 7000;
     final startMs = _videoTotalDurationMs;
@@ -104,7 +122,7 @@ extension _CanvasVideoExt on _CanvasScreenState {
         y: (_draft.height - h) / 2,
         width: w,
         height: h,
-        videoPath: picked.path,
+        videoPath: path,
         videoThumbPath: probe.thumbnails.isNotEmpty
             ? probe.thumbnails.first
             : null,
@@ -269,7 +287,9 @@ extension _CanvasVideoExt on _CanvasScreenState {
         _clampVideoPlayhead();
       },
       onTrimEnd: _endGesture,
-      onAddClip: () => unawaited(_addVideoClip()),
+      onAddMedia: () => unawaited(_addVideoClipFromMedia()),
+      onAddCameraRoll: () => unawaited(_addVideoClipFromCameraRoll()),
+      onAddBlank: _addPage,
       onAddElements: () => unawaited(_handleTool(EditorTool.elements)),
       onAddText: () => unawaited(_handleTool(EditorTool.text)),
       onAddAudio: () => unawaited(_pickTimelineAudio()),
