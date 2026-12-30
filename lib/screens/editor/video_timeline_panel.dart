@@ -1171,54 +1171,43 @@ class _AddBetweenSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ink = theme.colorScheme.onSurface;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Text(
-                  'Add',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Add',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _AddBetweenOption(
+                    key: const ValueKey('video-add-between-blank'),
+                    icon: TablerIcons.texture,
+                    label: 'Blank',
+                    onTap: onBlank,
                   ),
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton(
-                    key: const ValueKey('video-add-between-close'),
-                    icon: Icon(TablerIcons.x, size: 22, color: ink),
-                    onPressed: () => Navigator.of(context).pop(),
+                  const SizedBox(width: 56),
+                  _AddBetweenOption(
+                    key: const ValueKey('video-add-between-transition'),
+                    icon: TablerIcons.chevronsRight,
+                    label: 'Transition',
+                    onTap: onTransition,
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _AddBetweenOption(
-                  key: const ValueKey('video-add-between-blank'),
-                  icon: TablerIcons.texture,
-                  label: 'Blank',
-                  onTap: onBlank,
-                ),
-                const SizedBox(width: 56),
-                _AddBetweenOption(
-                  key: const ValueKey('video-add-between-transition'),
-                  icon: TablerIcons.chevronsRight,
-                  label: 'Transition',
-                  onTap: onTransition,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-          ],
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -1269,6 +1258,7 @@ class _AddBetweenOption extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 13,
               color: ink,
+              decoration: TextDecoration.none,
             ),
           ),
         ],
@@ -1287,55 +1277,45 @@ class _TransitionSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final ink = theme.colorScheme.onSurface;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Text(
-                  'Transition',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Transition',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton(
-                    icon: Icon(TablerIcons.x, size: 22, color: ink),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 8,
-                mainAxisExtent: 82,
               ),
-              itemCount: videoTransitionOptions.length,
-              itemBuilder: (context, index) {
-                final option = videoTransitionOptions[index];
-                return _TransitionOptionTile(
-                  option: option,
-                  selected: option.id == selected,
-                  isDark: isDark,
-                  onTap: () => onSelect(option.id),
-                );
-              },
-            ),
-          ],
+              const SizedBox(height: 14),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 8,
+                  mainAxisExtent: 82,
+                ),
+                itemCount: videoTransitionOptions.length,
+                itemBuilder: (context, index) {
+                  final option = videoTransitionOptions[index];
+                  return _TransitionOptionTile(
+                    option: option,
+                    selected: option.id == selected,
+                    isDark: isDark,
+                    onTap: () => onSelect(option.id),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1400,6 +1380,7 @@ class _TransitionOptionTile extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 color: selected ? accent : ink,
+                decoration: TextDecoration.none,
               ),
             ),
           ),
