@@ -100,16 +100,23 @@ extension _CanvasVideoExt on _CanvasScreenState {
       _resetToolsFlags();
       _activeTool = null;
     });
-    final base = await getApplicationDocumentsDirectory();
-    final uploads = Directory('${base.path}/uploads');
-    if (!await uploads.exists()) await uploads.create(recursive: true);
-    final file = File('${uploads.path}/sajilo_blank_5s.mp4');
-    if (!await file.exists()) {
-      final data = await rootBundle.load('assets/videos/blank_5s.mp4');
-      await file.writeAsBytes(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        flush: true,
-      );
+    final String videoPath;
+    if (kIsWeb) {
+      // Web serves bundled assets by URL; there is no documents directory.
+      videoPath = Uri.base.resolve('assets/videos/blank_5s.mp4').toString();
+    } else {
+      final base = await getApplicationDocumentsDirectory();
+      final uploads = Directory('${base.path}/uploads');
+      if (!await uploads.exists()) await uploads.create(recursive: true);
+      final file = File('${uploads.path}/sajilo_blank_5s.mp4');
+      if (!await file.exists()) {
+        final data = await rootBundle.load('assets/videos/blank_5s.mp4');
+        await file.writeAsBytes(
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          flush: true,
+        );
+      }
+      videoPath = file.path;
     }
     if (!mounted) return;
     final startMs = _videoTotalDurationMs;
@@ -121,7 +128,7 @@ extension _CanvasVideoExt on _CanvasScreenState {
         y: 0,
         width: _draft.width.toDouble(),
         height: _draft.height.toDouble(),
-        videoPath: file.path,
+        videoPath: videoPath,
         videoDurationMs: 5000,
         videoTrimEndMs: 5000,
         timelineStartMs: startMs,
