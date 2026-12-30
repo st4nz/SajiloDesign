@@ -232,6 +232,20 @@ class VideoTimelinePanel extends StatefulWidget {
   static const double _trackHeight = 52.0;
   static const Color _accent = Color(0xFF8B5CF6);
 
+  /// Width of a clip block on the filmstrip track (excluding its trailing
+  /// 4px margin), matching what [_ClipBlock] actually renders.
+  static double clipBlockWidth(EditorElement clip) {
+    if (clip.type == ElementType.image) {
+      final dur = clip.imageDurationMs > 0 ? clip.imageDurationMs : 500;
+      return math.max(76.0, (dur / 1000.0) * pxPerSecond);
+    }
+    final total = math.max(500, clip.videoDurationMs);
+    final startMs = clip.videoTrimStartMs.clamp(0, total - 200);
+    final endMs = clip.effectiveVideoTrimEndMs.clamp(startMs + 200, total);
+    final speed = math.max(0.25, clip.videoSpeed);
+    return math.max(76.0, ((endMs - startMs) / 1000.0 / speed) * pxPerSecond);
+  }
+
   static String formatTime(int ms) {
     final totalSec = math.max(0, ms) ~/ 1000;
     final m = totalSec ~/ 60;
@@ -504,9 +518,18 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
 
     final totalMs = math.max(1000, widget.totalDurationMs);
     final seconds = math.max(2, (totalMs / 1000.0).ceil());
+    var trackRowWidth = 8.0 + 38.0;
+    for (var i = 0; i < widget.clips.length; i++) {
+      trackRowWidth += VideoTimelinePanel.clipBlockWidth(widget.clips[i]) + 4.0;
+      if (i + 1 < widget.clips.length &&
+          _isSequentialClip(widget.clips[i]) &&
+          _isSequentialClip(widget.clips[i + 1])) {
+        trackRowWidth += 30.0;
+      }
+    }
     final trackContentWidth = math.max(
-      260.0,
-      seconds * VideoTimelinePanel.pxPerSecond + 96.0,
+      math.max(260.0, seconds * VideoTimelinePanel.pxPerSecond + 96.0),
+      trackRowWidth,
     );
 
     return RepaintBoundary(
@@ -1579,10 +1602,7 @@ class _ClipBlockState extends State<_ClipBlock> {
     final startMs = clip.videoTrimStartMs.clamp(0, total - 200);
     final endMs = clip.effectiveVideoTrimEndMs.clamp(startMs + 200, total);
     final speed = math.max(0.25, clip.videoSpeed);
-    final width = math.max(
-      76.0,
-      ((endMs - startMs) / 1000.0 / speed) * VideoTimelinePanel.pxPerSecond,
-    );
+    final width = VideoTimelinePanel.clipBlockWidth(clip);
     const handleW = 14.0;
     final durMs = clip.timelineClipDurationMs > 0
         ? clip.timelineClipDurationMs
