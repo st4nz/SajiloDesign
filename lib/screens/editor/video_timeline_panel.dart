@@ -1297,10 +1297,12 @@ class _TransitionSheetState extends State<_TransitionSheet> {
       Navigator.of(context).pop();
       return;
     }
-    setState(() {
-      _selected = option.id;
-      _settingsFor = option.id;
-    });
+    if (_selected == option.id) {
+      setState(() => _settingsFor = option.id);
+      widget.onSelect(option.id, (_durationSec * 1000).round());
+      return;
+    }
+    setState(() => _selected = option.id);
     widget.onSelect(option.id, (_durationSec * 1000).round());
   }
 
