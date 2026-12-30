@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../models/editor_element.dart';
-import '../../widgets/canvas_popup.dart';
-import '../../widgets/editor_slider.dart';
 
 const double defaultGridSpacingRatio = 0.014;
 const double maxGridSpacingRatio = 0.14;
@@ -55,62 +53,5 @@ void layoutGridInBounds(
     cell.width = (right - left).clamp(16.0, clampedW);
     cell.height = (bottom - top).clamp(16.0, clampedH);
     cell.gridSpacingRatio = gapRatio;
-  }
-}
-
-/// Fitted bottom sheet controlling the gap spacing of a multi-cell grid.
-Future<void> showGridSpacingSheet(
-  BuildContext context, {
-  required double initialRatio,
-  required ValueChanged<double> onChangedRatio,
-  required VoidCallback onGestureStart,
-  required VoidCallback onGestureEnd,
-}) async {
-  var spacing =
-      (initialRatio.clamp(0.0, maxGridSpacingRatio) / maxGridSpacingRatio) *
-      100.0;
-  onGestureStart();
-  try {
-    await showCanvasModalPopup<void>(
-      context: context,
-      scrollable: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Grid spacing',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF111214),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                  EditorSlider(
-                    label: 'Spacing',
-                    valueText: '${spacing.round()}',
-                    value: spacing,
-                    min: 0,
-                    max: 100,
-                    defaultValue: 10,
-                    onChanged: (v) {
-                      setSheetState(() => spacing = v);
-                      onChangedRatio((v / 100.0) * maxGridSpacingRatio);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-    );
-  } finally {
-    onGestureEnd();
   }
 }

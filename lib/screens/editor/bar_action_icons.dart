@@ -50,25 +50,6 @@ class StrokeColorGlyph extends StatelessWidget {
   }
 }
 
-/// Custom contextual-bar icon for Eraser: an angled eraser block with a wipe
-/// baseline underneath.
-class EraserGlyph extends StatelessWidget {
-  const EraserGlyph({super.key, this.color, this.size = 22});
-
-  final Color? color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final resolved = color ?? Theme.of(context).colorScheme.onSurface;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(painter: _EraserGlyphPainter(resolved)),
-    );
-  }
-}
-
 /// Custom contextual-bar icon for Shadow: a rounded square with a clear offset
 /// drop shadow behind it (distinct from Layers and Blur).
 class ShadowGlyph extends StatelessWidget {
@@ -88,49 +69,6 @@ class ShadowGlyph extends StatelessWidget {
       width: size,
       height: size,
       child: CustomPaint(painter: _ShadowGlyphPainter(resolved, cardFill)),
-    );
-  }
-}
-
-/// Custom contextual-bar icon for Photo colors: a tiny cluster of real
-/// extracted colors from the selected photo.
-class PhotoColorsGlyph extends StatelessWidget {
-  const PhotoColorsGlyph({super.key, required this.colors});
-
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = colors.isEmpty
-        ? const [Color(0xFFD62828), Color(0xFF2563EB), Color(0xFFF59E0B)]
-        : colors.take(3).toList();
-    return SizedBox(
-      width: 28,
-      height: 24,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          for (var i = 0; i < shown.length; i++)
-            Positioned(
-              left: i * 6.0 + 1,
-              child: Container(
-                width: 15,
-                height: 15,
-                decoration: BoxDecoration(
-                  color: shown[i],
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.16),
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -219,51 +157,6 @@ class _StrokeGlyphPainter extends CustomPainter {
       oldDelegate.color != color ||
       oldDelegate.visible != visible ||
       oldDelegate.ink != ink;
-}
-
-class _EraserGlyphPainter extends CustomPainter {
-  const _EraserGlyphPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width;
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.65
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    // Angled eraser body.
-    canvas.save();
-    canvas.translate(s * 0.5, s * 0.46);
-    canvas.rotate(-0.78);
-    final body = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset.zero, width: s * 0.62, height: s * 0.36),
-      Radius.circular(s * 0.08),
-    );
-    canvas.drawRRect(body, stroke);
-    // Sleeve divider line.
-    canvas.drawLine(
-      Offset(-s * 0.06, -s * 0.18),
-      Offset(-s * 0.06, s * 0.18),
-      stroke,
-    );
-    canvas.restore();
-
-    // Baseline wipe mark.
-    canvas.drawLine(
-      Offset(s * 0.36, s * 0.84),
-      Offset(s * 0.86, s * 0.84),
-      stroke,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _EraserGlyphPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 class _ShadowGlyphPainter extends CustomPainter {
