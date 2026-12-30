@@ -9,6 +9,26 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-30
+
+### Added
+
+- **video:** Add timeline editor, gallery video picker, and Media3 MP4 export (4fa666e)
+- **tools:** Add tools dock, ink menu, motion polish, and audit fixes (e667b53)
+
+### Performance
+
+- **core:** Cache painters, parallelize IO, and dedupe saves without UI changes (77406da)
+- **ui:** Resize thumbnails, cache search/suggestions, and drop off-screen work (24c6f50)
+
+### Documentation
+
+- Sync README and facts with current catalog counts and tools (e716332)
+
+### Maintenance
+
+- **cleanup:** Remove unused editor sheets, glyphs, and helpers (cbca3d6)
+
 ## [0.9.2] - 2026-12-29
 
 ### Added
@@ -693,6 +713,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.9.3]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.3
 [0.9.2]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.2
 [0.9.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.1
 [0.9.0]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.0
