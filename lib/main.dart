@@ -21,6 +21,7 @@ import 'services/brand_kit_store.dart';
 import 'services/canvas_exporter.dart';
 import 'services/draft_store.dart';
 import 'services/font_store.dart';
+import 'services/shared_media_service.dart';
 import 'services/template_favorites_store.dart';
 import 'services/template_interaction_store.dart';
 import 'services/template_share_service.dart';
@@ -327,8 +328,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _loadFavorites();
     _loadInteractions();
     WidgetsBinding.instance.addObserver(this);
+    SharedMediaService.listen(_openSharedMedia);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(UpdatePrompt.checkAndShow(context));
+      if (!mounted) return;
+      unawaited(UpdatePrompt.checkAndShow(context));
+      unawaited(_takeInitialSharedMedia());
     });
   }
 
@@ -472,6 +476,34 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Future<void> _openCameraRoll() async {
     final picked = await CameraRollSheet.show(context, allowVideo: true);
     if (picked == null || !mounted) return;
+    await _openMediaDraft(picked);
+  }
+
+  Future<void> _takeInitialSharedMedia() async {
+    try {
+      final items = await SharedMediaService.takeInitial();
+      if (items.isEmpty || !mounted) return;
+      await _openSharedMedia(items);
+    } catch (_) {
+      // Sharing into the app is best-effort; never block app startup.
+    }
+  }
+
+  Future<void> _openSharedMedia(List<SharedMedia> items) async {
+    if (items.isEmpty || !mounted) return;
+    final item = items.first;
+    await _openMediaDraft(
+      CameraRollSelection(
+        path: item.path,
+        width: item.width > 0 ? item.width : 1080,
+        height: item.height > 0 ? item.height : 1080,
+        title: item.title,
+        isVideo: item.isVideo,
+      ),
+    );
+  }
+
+  Future<void> _openMediaDraft(CameraRollSelection picked) async {
     int srcW = picked.width > 0 ? picked.width : 1080;
     int srcH = picked.height > 0 ? picked.height : 1080;
     VideoProbeResult? probe;

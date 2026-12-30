@@ -3,9 +3,11 @@ package com.sajilodesign.app
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
@@ -18,9 +20,34 @@ class MainActivity : FlutterActivity() {
     private val channelName = "com.sajilodesign.app/updater"
     private val shareChannelName = "com.sajilodesign.app/share"
     private val videoChannelName = "com.sajilodesign.app/video"
+    private val sharedMediaChannelName = "com.sajilodesign.app/shared_media"
+    private var sharedMediaChannel: MethodChannel? = null
+    private var shareIntentHandled = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val mediaChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, sharedMediaChannelName)
+        mediaChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getSharedMedia" -> {
+                    val sharedIntent = intent
+                    if (sharedIntent != null &&
+                        sharedIntent.isMediaShareIntent() &&
+                        !shareIntentHandled
+                    ) {
+                        shareIntentHandled = true
+                        copySharedMedia(sharedIntent) { media ->
+                            runOnUiThread { result.success(media) }
+                        }
+                    } else {
+                        result.success(emptyList<Map<String, Any>>())
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
+        sharedMediaChannel = mediaChannel
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -80,6 +107,124 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (!intent.isMediaShareIntent()) return
+        val channel = sharedMediaChannel
+        if (channel == null) {
+            shareIntentHandled = false
+            return
+        }
+        shareIntentHandled = true
+        copySharedMedia(intent) { media ->
+            runOnUiThread { channel.invokeMethod("onSharedMedia", media) }
+        }
+    }
+
+    private fun Intent.isMediaShareIntent(): Boolean =
+        action == Intent.ACTION_SEND && type?.let {
+            it.startsWith("image/") || it.startsWith("video/")
+        } == true
+
+    private fun copySharedMedia(intent: Intent, onDone: (List<Map<String, Any>>) -> Unit) {
+        @Suppress("DEPRECATION")
+        val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+        if (uri == null) {
+            onDone(emptyList())
+            return
+        }
+        Thread {
+            val media =
+                try {
+                    copySharedUri(uri, intent.type)
+                } catch (_: Exception) {
+                    null
+                }
+            onDone(listOfNotNull(media))
+        }.start()
+    }
+
+    private fun copySharedUri(uri: Uri, declaredMime: String?): Map<String, Any>? {
+        val resolver = contentResolver
+        val mime =
+            declaredMime?.takeIf { it.contains('/') && it != "*/*" }
+                ?: resolver.getType(uri)
+                ?: return null
+        val isVideo = mime.startsWith("video/")
+        if (!isVideo && !mime.startsWith("image/")) return null
+        val uploads = File(filesDir, "uploads").apply { mkdirs() }
+        val rawName = queryDisplayName(uri) ?: uri.lastPathSegment.orEmpty()
+        val stem =
+            rawName.substringBeforeLast('.', rawName)
+                .replace(Regex("[^A-Za-z0-9_-]+"), "_")
+                .trim('_')
+                .take(40)
+                .ifEmpty { if (isVideo) "video" else "photo" }
+        val extension = extensionForMime(mime, isVideo)
+        val dest = File(uploads, "${System.currentTimeMillis() * 1000L}_$stem.$extension")
+        val input = resolver.openInputStream(uri) ?: return null
+        input.use { source ->
+            FileOutputStream(dest).use { sink -> source.copyTo(sink) }
+        }
+        var width = 0
+        var height = 0
+        if (!isVideo) {
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            try {
+                resolver.openInputStream(uri)?.use {
+                    BitmapFactory.decodeStream(it, null, options)
+                }
+                width = options.outWidth.coerceAtLeast(0)
+                height = options.outHeight.coerceAtLeast(0)
+            } catch (_: Exception) {}
+        }
+        return mapOf(
+            "path" to dest.absolutePath,
+            "mimeType" to mime,
+            "width" to width,
+            "height" to height,
+        )
+    }
+
+    private fun queryDisplayName(uri: Uri): String? {
+        return try {
+            contentResolver
+                .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor ->
+                    if (!cursor.moveToFirst()) return@use null
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) cursor.getString(index) else null
+                }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun extensionForMime(mime: String, isVideo: Boolean): String {
+        val lower = mime.lowercase()
+        val byMime =
+            mapOf(
+                "image/jpeg" to "jpg",
+                "image/jpg" to "jpg",
+                "image/png" to "png",
+                "image/webp" to "webp",
+                "image/gif" to "gif",
+                "video/mp4" to "mp4",
+                "video/quicktime" to "mov",
+                "video/webm" to "webm",
+                "video/x-matroska" to "mkv",
+            )
+        byMime[lower]?.let { return it }
+        val subtype =
+            lower
+                .substringAfter('/')
+                .substringBefore(';')
+                .substringBefore('+')
+        return subtype.takeIf { it.matches(Regex("[a-z0-9]+")) }
+            ?: if (isVideo) "mp4" else "jpg"
     }
 
     private fun extractVideoMetadata(path: String, count: Int): Map<String, Any>? {

@@ -22,6 +22,7 @@ Durable facts about me and the project. Update when something becomes true.
 - Toast policy: zero `SnackBar` / `ScaffoldMessenger` calls in `lib/`; feedback uses inline status or `GlassDialog`.
 - Android `applicationId`: `com.sajilodesign.app`.
 - Android media permissions for the custom Camera roll sheet (`photo_manager`): `READ_MEDIA_IMAGES` + `READ_MEDIA_VIDEO` are both required on Android 13+, plus `READ_MEDIA_VISUAL_USER_SELECTED` for Android 14 limited access (without `READ_MEDIA_VIDEO`, gallery videos never appear in the home `+` picker).
+- Android share sheet target: `MainActivity` declares `ACTION_SEND` for `image/*` and `video/*`; shared content URIs are copied into `filesDir/uploads` and sent to Dart via `com.sajilodesign.app/shared_media` (`getSharedMedia` cold start / `onSharedMedia` warm start), which opens a new draft in the editor.
 - Tests: `flutter test` (navigation, draft storage, and editor persistence).
 - Elements category art: full-bleed Canva-style 512×512 JPEGs in `assets/elements/` (`shapes.jpg`, `photos.jpg`, `grids.jpg`; 101 KB total).
 - UI icons: `tabler_icons_plus` (Tabler Icons v3.62.0 webfont, tree-shaken in release builds).
