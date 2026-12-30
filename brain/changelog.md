@@ -9,6 +9,34 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.9.5] - 2026-12-30
+
+### Added
+
+- **video:** Add settings icon to transition cards (d0f8957)
+- **video:** Add downloading sheet and background MP4 export service (d367bb7)
+- **video:** Horizontal transition carousel with duration settings (918b0c9)
+- **video:** Add transitions between sequential timeline clips (85e794a)
+- **video:** Add images to the video timeline as 5s clips (1bbe040)
+- **video:** Add 5s blank video clip from timeline plus menu (38c8fbe)
+- **video:** Add Media/Camera Roll/Blank menu to timeline plus button (672bce7)
+
+### Changed
+
+- **video:** Use theme accent and smaller transition cards (64adc2d)
+
+### Fixed
+
+- **video:** Open transition settings only when tapping the selected transition (0d34c65)
+- **video:** Remove Material-less text underlines and close icon from Add sheet (97673ef)
+- **video:** Size timeline track from actual clip and transition widths (57b7aa5)
+- **video:** Make images sequential timeline clips instead of overlays (f7f5fef)
+- **video:** Open add-clip menu to the right of the plus button (2830fe9)
+- **video:** Keep add-clip popup from moving with timeline scroll (13dd2bc)
+- **video:** Make blank clip white and restore white canvas after deleting clips (f4150da)
+- **video:** Use bundled asset URL for blank clip on web (33b3a2d)
+- **video:** Pause and seek when scrubbing timeline during playback (fe7ece2)
+
 ## [0.9.4] - 2026-12-30
 
 ### Added
@@ -723,6 +751,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.9.5]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.5
 [0.9.4]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.4
 [0.9.3]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.3
 [0.9.2]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.2
