@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
@@ -673,9 +674,10 @@ class _CanvasScreenState extends State<CanvasScreen>
       clearBackgroundImage: _backgroundImagePath == null,
       extraPages: snapshot.extraPages,
     );
+    final snapshotJson = snapshot.toJson();
     _saveQueue = _saveQueue
-        .then((_) => DraftStore.upsert(snapshot))
-        .then((_) => VersionStore.record(snapshot))
+        .then((_) => DraftStore.upsert(snapshot, encodedJson: snapshotJson))
+        .then((_) => VersionStore.record(snapshot, encodedJson: snapshotJson))
         .then((_) {
           _saveFailed = false;
         })
@@ -1723,10 +1725,20 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                   ),
                                                 // Live elements live in the full-stage Stack so they
                                                 // can move freely outside the frame and stay grabbable.
+                                                // Set touchSlop once here so drags feel immediate without
+                                                // wrapping a MediaQuery inside every ElementView.
                                                 Positioned.fill(
-                                                  child: IgnorePointer(
-                                                    ignoring: _viewingMode,
-                                                    child: Stack(
+                                                  child: MediaQuery(
+                                                    data: MediaQuery.of(context)
+                                                        .copyWith(
+                                                          gestureSettings:
+                                                              const DeviceGestureSettings(
+                                                                touchSlop: 4,
+                                                              ),
+                                                        ),
+                                                    child: IgnorePointer(
+                                                      ignoring: _viewingMode,
+                                                      child: Stack(
                                                       clipBehavior: Clip.none,
                                                       children: [
                                                 for (final e in sortedElements)
@@ -1825,6 +1837,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       },
                                                     ),
                                                       ],
+                                                    ),
                                                     ),
                                                   ),
                                                 ),

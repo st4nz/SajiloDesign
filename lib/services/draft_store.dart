@@ -17,17 +17,25 @@ class DraftStore {
   static const _legacyPrefix = 'draft_v2:';
   static final _files = JsonFileStore('drafts');
   static final _queue = SerialQueue();
+  static bool _migrated = false;
 
   /// Moves old shared_preferences drafts into files, then removes them. A
   /// corrupt legacy blob throws so nothing is deleted before it is safely
   /// migrated; a single broken draft is skipped instead.
   static Future<void> _migrateLegacy() async {
+    final isRealStore =
+        JsonFileStore.directoryOverride == null &&
+        JsonFileStore.memoryOverride == null;
+    if (isRealStore && _migrated) return;
     final prefs = await SharedPreferences.getInstance();
     final legacyKeys = prefs
         .getKeys()
         .where((k) => k == _legacyKey || k.startsWith(_legacyPrefix))
         .toList();
-    if (legacyKeys.isEmpty) return;
+    if (legacyKeys.isEmpty) {
+      if (isRealStore) _migrated = true;
+      return;
+    }
     final existingIds = {
       for (final json in (await _files.readAll()).values)
         if (json['id'] is String) json['id'] as String,
@@ -66,6 +74,7 @@ class DraftStore {
       }
       await prefs.remove(key);
     }
+    if (isRealStore) _migrated = true;
   }
 
   /// Reads the stored drafts. Throws when the store itself cannot be read or
@@ -102,8 +111,11 @@ class DraftStore {
   });
 
   /// Inserts or replaces [draft], writing only its own file.
-  static Future<void> upsert(Draft draft) => _queue.run(() async {
+  static Future<void> upsert(
+    Draft draft, {
+    Map<String, dynamic>? encodedJson,
+  }) => _queue.run(() async {
     await _migrateLegacy();
-    await _files.write(draft.id, draft.toJson());
+    await _files.write(draft.id, encodedJson ?? draft.toJson());
   });
 }

@@ -35,6 +35,7 @@ class FontStore {
   static const _key = 'custom_fonts_v1';
   static List<CustomFont> _fonts = [];
   static final Set<String> _loadedFamilies = {};
+  static bool _loaded = false;
 
   static List<CustomFont> get fonts => List.unmodifiable(_fonts);
 
@@ -83,9 +84,14 @@ class FontStore {
 
   /// Loads previously imported fonts from local storage into Flutter.
   /// Concurrent calls share one pass so a second load cannot overwrite a font
-  /// imported while the first was still running.
-  static Future<void> loadAll() =>
-      _loadInFlight ??= _loadAll().whenComplete(() => _loadInFlight = null);
+  /// imported while the first was still running. Subsequent calls after the
+  /// initial load are no-ops unless [force] is true.
+  static Future<void> loadAll({bool force = false}) {
+    if (_loaded && !force) return Future<void>.value();
+    return _loadInFlight ??= _loadAll().whenComplete(() {
+      _loadInFlight = null;
+    });
+  }
 
   static Future<void> _loadAll() async {
     final saved = await _readSaved();
@@ -104,6 +110,7 @@ class FontStore {
     final savedFamilies = {for (final font in saved) font.family};
     valid.addAll(_fonts.where((f) => !savedFamilies.contains(f.family)));
     _fonts = valid;
+    _loaded = true;
     if (valid.length != saved.length) {
       await _writeSaved(valid);
     }

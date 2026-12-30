@@ -26,6 +26,11 @@ class _BgRemovalOverlayState extends State<BgRemovalOverlay>
     duration: const Duration(milliseconds: 300),
   )..forward();
 
+  late final CurvedAnimation _enterFade = CurvedAnimation(
+    parent: _enterCtrl,
+    curve: Curves.easeOutCubic,
+  );
+
   late final AnimationController _scanCtrl = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2100),
@@ -62,6 +67,7 @@ class _BgRemovalOverlayState extends State<BgRemovalOverlay>
 
   @override
   void dispose() {
+    _enterFade.dispose();
     _enterCtrl.dispose();
     _scanCtrl.dispose();
     _ambientCtrl.dispose();
@@ -73,29 +79,30 @@ class _BgRemovalOverlayState extends State<BgRemovalOverlay>
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: ClipRect(
-        child: AnimatedBuilder(
-          animation: Listenable.merge([
-            _enterCtrl,
-            _scanCtrl,
-            _ambientCtrl,
-            _revealCtrl,
-          ]),
-          builder: (context, _) {
-            final enter = Curves.easeOutCubic.transform(_enterCtrl.value);
-            final scan = _scanCtrl.value;
-            final ambient = _ambientCtrl.value;
-            final revealRaw = _revealCtrl.value;
-            final reveal = Curves.easeOutCubic.transform(revealRaw);
-            final isRevealing = widget.revealing;
+        child: FadeTransition(
+          opacity: _enterFade,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([
+              _scanCtrl,
+              _ambientCtrl,
+              _revealCtrl,
+            ]),
+            builder: (context, _) {
+              final scan = _scanCtrl.value;
+              final ambient = _ambientCtrl.value;
+              final revealRaw = _revealCtrl.value;
+              final reveal = Curves.easeOutCubic.transform(revealRaw);
+              final isRevealing = widget.revealing;
 
-            // Overlay fades smoothly out across the tail of the reveal pass.
-            final scrimFade = isRevealing
-                ? (1.0 - Curves.easeInOut.transform(revealRaw)).clamp(0.0, 1.0)
-                : 1.0;
+              // Overlay fades smoothly out across the tail of the reveal pass.
+              final scrimFade = isRevealing
+                  ? (1.0 - Curves.easeInOut.transform(revealRaw)).clamp(
+                      0.0,
+                      1.0,
+                    )
+                  : 1.0;
 
-            return Opacity(
-              opacity: enter,
-              child: Stack(
+              return Stack(
                 fit: StackFit.expand,
                 children: [
                   // Soft darkened frosted wash + drifting iridescent aurora.
@@ -131,9 +138,9 @@ class _BgRemovalOverlayState extends State<BgRemovalOverlay>
                     ),
                   ),
                 ],
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

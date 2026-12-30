@@ -26,16 +26,24 @@ class VersionStore {
   static const _maxPerDraft = 8;
   static final _files = JsonFileStore('versions');
   static final _queue = SerialQueue();
+  static bool _migrated = false;
 
   /// Imports version lists left in shared_preferences and removes them once
   /// written. Unreadable values are kept, never deleted.
   static Future<void> _migrateLegacy() async {
+    final isRealStore =
+        JsonFileStore.directoryOverride == null &&
+        JsonFileStore.memoryOverride == null;
+    if (isRealStore && _migrated) return;
     final prefs = await SharedPreferences.getInstance();
     final legacyKeys = prefs
         .getKeys()
         .where((k) => k == _legacyKey || k.startsWith(_legacyPrefix))
         .toList();
-    if (legacyKeys.isEmpty) return;
+    if (legacyKeys.isEmpty) {
+      if (isRealStore) _migrated = true;
+      return;
+    }
     final existingIds = {
       for (final json in (await _files.readAll()).values)
         if (json['draftId'] is String) json['draftId'] as String,
@@ -67,6 +75,7 @@ class VersionStore {
         // Keep an unreadable legacy value instead of deleting it.
       }
     }
+    if (isRealStore) _migrated = true;
   }
 
   static Future<List<Map<String, dynamic>>> _read(String draftId) async {
@@ -102,9 +111,12 @@ class VersionStore {
   }
 
   /// Records [draft] unless it matches the newest stored version.
-  static Future<void> record(Draft draft) => _queue.run(() async {
+  static Future<void> record(
+    Draft draft, {
+    Map<String, dynamic>? encodedJson,
+  }) => _queue.run(() async {
     final list = await _read(draft.id);
-    final json = draft.toJson();
+    final json = encodedJson ?? draft.toJson();
     final rawLast = list.isEmpty ? null : list.last['draft'];
     final last = rawLast is Map ? Map<String, dynamic>.from(rawLast) : null;
     if (last != null && _sameDesign(last, json)) return;

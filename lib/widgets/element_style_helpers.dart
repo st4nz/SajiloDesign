@@ -85,6 +85,27 @@ class CurvedTextPainter extends CustomPainter {
   final TextStyle style;
   final double curve;
 
+  static const _maxGlyphCache = 256;
+  static final Map<(String, TextStyle), TextPainter> _glyphCache = {};
+
+  static TextPainter _layoutGlyph(String ch, TextStyle style) {
+    final key = (ch, style);
+    final cached = _glyphCache[key];
+    if (cached != null) return cached;
+    if (_glyphCache.length >= _maxGlyphCache) {
+      for (final tp in _glyphCache.values) {
+        tp.dispose();
+      }
+      _glyphCache.clear();
+    }
+    final tp = TextPainter(
+      text: TextSpan(text: ch, style: style),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    _glyphCache[key] = tp;
+    return tp;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final flat = text.replaceAll('\n', ' ');
@@ -96,10 +117,7 @@ class CurvedTextPainter extends CustomPainter {
     var totalWidth = 0.0;
     var maxHeight = 0.0;
     for (final ch in chars) {
-      final tp = TextPainter(
-        text: TextSpan(text: ch, style: style),
-        textDirection: TextDirection.ltr,
-      )..layout();
+      final tp = _layoutGlyph(ch, style);
       painters.add(tp);
       totalWidth += tp.width;
       if (tp.height > maxHeight) maxHeight = tp.height;

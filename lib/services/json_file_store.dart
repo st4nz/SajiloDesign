@@ -54,19 +54,26 @@ class JsonFileStore {
       };
     }
     final dir = await _dir();
-    final out = <String, Map<String, dynamic>>{};
+    final files = <File>[];
     await for (final entity in dir.list()) {
-      if (entity is! File || !entity.path.endsWith('.json')) continue;
-      try {
-        final decoded = jsonDecode(await entity.readAsString());
-        if (decoded is Map<String, dynamic>) {
-          final name = entity.uri.pathSegments.last;
-          out[name.substring(0, name.length - 5)] = decoded;
-        }
-      } catch (_) {
-        // Skip one broken document instead of dropping the rest.
+      if (entity is File && entity.path.endsWith('.json')) {
+        files.add(entity);
       }
     }
+    final out = <String, Map<String, dynamic>>{};
+    await Future.wait(
+      files.map((entity) async {
+        try {
+          final decoded = jsonDecode(await entity.readAsString());
+          if (decoded is Map<String, dynamic>) {
+            final name = entity.uri.pathSegments.last;
+            out[name.substring(0, name.length - 5)] = decoded;
+          }
+        } catch (_) {
+          // Skip one broken document instead of dropping the rest.
+        }
+      }),
+    );
     return out;
   }
 

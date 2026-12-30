@@ -421,16 +421,8 @@ class ElementViewState extends State<ElementView> {
                     top: _pad,
                     width: w,
                     height: h,
-                    child: MediaQuery(
-                      // Lower slop on elements so drags feel immediate and win
-                      // the gesture arena over the outer InteractiveViewer
-                      // (default ScaleGestureRecognizer pan slop is 36px).
-                      data: MediaQuery.of(context).copyWith(
-                        gestureSettings: const DeviceGestureSettings(
-                          touchSlop: 4,
-                        ),
-                      ),
-                      child: GestureDetector(
+                    child: () {
+                      final gesture = GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         dragStartBehavior: DragStartBehavior.down,
                         onTap: widget.onSelect,
@@ -460,8 +452,21 @@ class ElementViewState extends State<ElementView> {
                                 ),
                           e.blendMode,
                         ),
-                      ),
-                    ),
+                      );
+                      // Lower slop when mounted standalone; CanvasScreen already
+                      // sets touchSlop: 4 once around the whole elements Stack.
+                      if (MediaQuery.gestureSettingsOf(context).touchSlop == 4) {
+                        return gesture;
+                      }
+                      return MediaQuery(
+                        data: MediaQuery.of(context).copyWith(
+                          gestureSettings: const DeviceGestureSettings(
+                            touchSlop: 4,
+                          ),
+                        ),
+                        child: gesture,
+                      );
+                    }(),
                   ),
                   if (showFrame) ...[
                     Positioned(

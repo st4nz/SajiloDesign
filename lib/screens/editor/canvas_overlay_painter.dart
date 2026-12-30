@@ -106,19 +106,32 @@ class CanvasOverlayPainter extends CustomPainter {
     }
   }
 
+  static const _maxLabelCache = 64;
+  static final Map<String, TextPainter> _labelCache = {};
+
   void _label(Canvas canvas, String text, Offset at) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: const TextStyle(
-          fontSize: 8,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF4B5563),
-          fontFeatures: [FontFeature.tabularFigures()],
+    var painter = _labelCache[text];
+    if (painter == null) {
+      if (_labelCache.length >= _maxLabelCache) {
+        for (final tp in _labelCache.values) {
+          tp.dispose();
+        }
+        _labelCache.clear();
+      }
+      painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: const TextStyle(
+            fontSize: 8,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF4B5563),
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
         ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
+        textDirection: TextDirection.ltr,
+      )..layout();
+      _labelCache[text] = painter;
+    }
     painter.paint(canvas, at);
   }
 
