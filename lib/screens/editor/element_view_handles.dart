@@ -425,19 +425,83 @@ extension _ElementViewPartsExt on ElementViewState {
 
   Widget _renderGated(EditorElement e, double w, double h) {
     final child = _render(e, w, h);
-    if (e.type != ElementType.image || !e.isTimelineClip) return child;
+    if (!e.isTimelineClip) return child;
     final predicate = widget.videoActivePredicate;
     final playhead = widget.videoPlayheadListenable;
-    if (predicate == null || playhead == null || widget.exporting) return child;
+    if (playhead == null || widget.exporting) return child;
     return ValueListenableBuilder<int>(
       valueListenable: playhead,
       child: child,
-      builder: (context, ms, frame) => Visibility(
-        visible: predicate(ms),
-        maintainState: true,
-        child: frame!,
-      ),
+      builder: (context, ms, frame) {
+        final active = predicate?.call(ms) ?? true;
+        if (!active) {
+          return Visibility(
+            visible: false,
+            maintainState: true,
+            child: frame!,
+          );
+        }
+        final progress = e.transitionProgressAt(ms);
+        final content = progress == null
+            ? frame!
+            : _applyClipTransition(e.transition, progress, frame!);
+        return Visibility(
+          visible: true,
+          maintainState: true,
+          child: content,
+        );
+      },
     );
+  }
+
+  Widget _applyClipTransition(String type, double progress, Widget child) {
+    final t = progress.clamp(0.0, 1.0);
+    switch (type) {
+      case 'dissolve':
+        return Opacity(opacity: t, child: child);
+      case 'slide':
+        return FractionalTranslation(
+          translation: Offset(1 - t, 0),
+          child: child,
+        );
+      case 'circleWipe':
+        return ClipPath(
+          clipper: _CircleRevealClipper(t),
+          child: child,
+        );
+      case 'colorWipe':
+        return _ColorWipeTransition(progress: t, child: child);
+      case 'lineWipe':
+        return ClipPath(
+          clipper: _LineWipeClipper(t),
+          child: child,
+        );
+      case 'matchMove':
+        return Opacity(
+          opacity: t,
+          child: Transform.scale(scale: 0.9 + 0.1 * t, child: child),
+        );
+      case 'flow':
+        return Opacity(
+          opacity: t,
+          child: FractionalTranslation(
+            translation: Offset((1 - t) * 0.7, 0),
+            child: child,
+          ),
+        );
+      case 'stack':
+        return FractionalTranslation(
+          translation: Offset(0, 1 - t),
+          child: child,
+        );
+      case 'chop':
+        return FractionalTranslation(
+          translation: Offset(-(1 - t) * 0.4, 0),
+          child: Transform.scale(scale: 0.96 + 0.04 * t, child: child),
+        );
+      default:
+        return child;
+    }
   }
 
   Widget _render(EditorElement e, double w, double h) {
@@ -666,5 +730,96 @@ extension _ElementViewPartsExt on ElementViewState {
           ),
         );
     }
+  }
+}
+
+class _CircleRevealClipper extends CustomClipper<Path> {
+  const _CircleRevealClipper(this.progress);
+
+  final double progress;
+
+  @override
+  Path getClip(Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final maxRadius = math.sqrt(
+      (size.width / 2) * (size.width / 2) +
+          (size.height / 2) * (size.height / 2),
+    );
+    return Path()
+      ..addOval(Rect.fromCircle(center: center, radius: maxRadius * progress));
+  }
+
+  @override
+  bool shouldReclip(_CircleRevealClipper oldClipper) =>
+      oldClipper.progress != progress;
+}
+
+class _LineWipeClipper extends CustomClipper<Path> {
+  const _LineWipeClipper(this.progress);
+
+  final double progress;
+
+  @override
+  Path getClip(Size size) {
+    final half = size.width / 2;
+    final reveal = half * progress;
+    return Path()
+      ..addRect(Rect.fromLTRB(half - reveal, 0, half + reveal, size.height));
+  }
+
+  @override
+  bool shouldReclip(_LineWipeClipper oldClipper) =>
+      oldClipper.progress != progress;
+}
+
+class _LeftRevealClipper extends CustomClipper<Path> {
+  const _LeftRevealClipper(this.progress);
+
+  final double progress;
+
+  @override
+  Path getClip(Size size) => Path()
+    ..addRect(Rect.fromLTWH(0, 0, size.width * progress, size.height));
+
+  @override
+  bool shouldReclip(_LeftRevealClipper oldClipper) =>
+      oldClipper.progress != progress;
+}
+
+class _ColorWipeTransition extends StatelessWidget {
+  const _ColorWipeTransition({required this.progress, required this.child});
+
+  final double progress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final reveal = width * progress;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ClipPath(
+              clipper: _LeftRevealClipper(progress),
+              child: child,
+            ),
+            if (progress < 1)
+              Positioned(
+                left: math.max(0, reveal - 12),
+                top: 0,
+                bottom: 0,
+                width: 12,
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
   }
 }

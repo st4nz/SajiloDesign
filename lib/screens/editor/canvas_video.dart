@@ -118,29 +118,31 @@ extension _CanvasVideoExt on _CanvasScreenState {
     _applyState(() => _videoTimelineCollapsed = false);
   }
 
+  Future<String> _blankClipPath() async {
+    if (kIsWeb) {
+      // Web serves bundled assets by URL; there is no documents directory.
+      return Uri.base.resolve('assets/videos/blank_5s.mp4').toString();
+    }
+    final base = await getApplicationDocumentsDirectory();
+    final uploads = Directory('${base.path}/uploads');
+    if (!await uploads.exists()) await uploads.create(recursive: true);
+    final file = File('${uploads.path}/sajilo_blank_5s.mp4');
+    if (!await file.exists()) {
+      final data = await rootBundle.load('assets/videos/blank_5s.mp4');
+      await file.writeAsBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        flush: true,
+      );
+    }
+    return file.path;
+  }
+
   Future<void> _addBlankVideoClip() async {
     _applyState(() {
       _resetToolsFlags();
       _activeTool = null;
     });
-    final String videoPath;
-    if (kIsWeb) {
-      // Web serves bundled assets by URL; there is no documents directory.
-      videoPath = Uri.base.resolve('assets/videos/blank_5s.mp4').toString();
-    } else {
-      final base = await getApplicationDocumentsDirectory();
-      final uploads = Directory('${base.path}/uploads');
-      if (!await uploads.exists()) await uploads.create(recursive: true);
-      final file = File('${uploads.path}/sajilo_blank_5s.mp4');
-      if (!await file.exists()) {
-        final data = await rootBundle.load('assets/videos/blank_5s.mp4');
-        await file.writeAsBytes(
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-          flush: true,
-        );
-      }
-      videoPath = file.path;
-    }
+    final videoPath = await _blankClipPath();
     if (!mounted) return;
     final startMs = _videoTotalDurationMs;
     _addElement(
@@ -158,6 +160,34 @@ extension _CanvasVideoExt on _CanvasScreenState {
       ),
     );
     _applyState(() => _videoTimelineCollapsed = false);
+  }
+
+  Future<void> _insertBlankClipAfter(EditorElement before) async {
+    final videoPath = await _blankClipPath();
+    if (!mounted) return;
+    final index = _elements.indexWhere((e) => e.id == before.id);
+    if (index < 0) return;
+    _mutate(() {
+      _elements.insert(
+        index + 1,
+        EditorElement(
+          id: _newId(),
+          type: ElementType.video,
+          x: 0,
+          y: 0,
+          width: _draft.width.toDouble(),
+          height: _draft.height.toDouble(),
+          videoPath: videoPath,
+          videoDurationMs: 5000,
+          videoTrimEndMs: 5000,
+        ),
+      );
+      VideoTimelineMath.repackSequential(_elements);
+    });
+  }
+
+  void _setTransition(EditorElement incoming, String transition) {
+    _mutate(() => incoming.transition = transition);
   }
 
   Future<void> _insertVideoClip(String path) async {
@@ -359,6 +389,9 @@ extension _CanvasVideoExt on _CanvasScreenState {
       onAddMedia: () => unawaited(_addVideoClipFromMedia()),
       onAddCameraRoll: () => unawaited(_addVideoClipFromCameraRoll()),
       onAddBlank: () => unawaited(_addBlankVideoClip()),
+      onAddBlankBetween: (before) =>
+          unawaited(_insertBlankClipAfter(before)),
+      onTransitionChanged: _setTransition,
       onAddElements: () => unawaited(_handleTool(EditorTool.elements)),
       onAddText: () => unawaited(_handleTool(EditorTool.text)),
       onAddAudio: () => unawaited(_pickTimelineAudio()),

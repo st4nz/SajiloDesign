@@ -2,10 +2,49 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/element_image.dart';
+
+/// A transition that can be applied between two sequential timeline clips.
+class VideoTransitionOption {
+  const VideoTransitionOption({
+    required this.id,
+    required this.label,
+    required this.icon,
+  });
+
+  final String id;
+  final String label;
+  final IconData icon;
+}
+
+const videoTransitionOptions = <VideoTransitionOption>[
+  VideoTransitionOption(id: 'none', label: 'None', icon: TablerIcons.ban),
+  VideoTransitionOption(id: 'dissolve', label: 'Dissolve', icon: TablerIcons.blur),
+  VideoTransitionOption(id: 'slide', label: 'Slide', icon: TablerIcons.arrowRight),
+  VideoTransitionOption(
+    id: 'circleWipe',
+    label: 'Circle Wipe',
+    icon: TablerIcons.circle,
+  ),
+  VideoTransitionOption(
+    id: 'colorWipe',
+    label: 'Color Wipe',
+    icon: TablerIcons.colorSwatch,
+  ),
+  VideoTransitionOption(id: 'lineWipe', label: 'Line Wipe', icon: TablerIcons.line),
+  VideoTransitionOption(
+    id: 'matchMove',
+    label: 'Match & Move',
+    icon: TablerIcons.arrowsMove,
+  ),
+  VideoTransitionOption(id: 'flow', label: 'Flow', icon: TablerIcons.waveSine),
+  VideoTransitionOption(id: 'stack', label: 'Stack', icon: TablerIcons.stack),
+  VideoTransitionOption(id: 'chop', label: 'Chop', icon: TablerIcons.cut),
+];
 
 /// Pure timeline math helpers shared by the editor and unit tests.
 class VideoTimelineMath {
@@ -63,9 +102,19 @@ class VideoTimelineMath {
     }
     final seq = allClips.where((c) => !c.videoIsOverlay).toList();
     if (seq.length <= 1) return true;
-    final isLast = identical(seq.last, clip) || seq.last.id == clip.id;
+    final idx = seq.indexWhere((c) => c.id == clip.id);
+    final isLast = idx >= 0
+        ? idx == seq.length - 1
+        : identical(seq.last, clip);
     if (isLast && playheadMs >= start) return true;
-    return playheadMs >= start && playheadMs < end;
+    var effectiveEnd = end;
+    if (idx >= 0 && idx + 1 < seq.length) {
+      final next = seq[idx + 1];
+      if (next.transition != 'none') {
+        effectiveEnd += next.transitionDurationMs;
+      }
+    }
+    return playheadMs >= start && playheadMs < effectiveEnd;
   }
 
   /// Computes splitting [clip] at [playheadMs] (or midpoint when the playhead
@@ -144,6 +193,8 @@ class VideoTimelinePanel extends StatefulWidget {
     required this.onAddMedia,
     required this.onAddCameraRoll,
     required this.onAddBlank,
+    required this.onAddBlankBetween,
+    required this.onTransitionChanged,
     required this.onAddElements,
     this.onAddText,
     required this.onAddAudio,
@@ -167,6 +218,9 @@ class VideoTimelinePanel extends StatefulWidget {
   final VoidCallback onAddMedia;
   final VoidCallback onAddCameraRoll;
   final VoidCallback onAddBlank;
+  final void Function(EditorElement beforeClip) onAddBlankBetween;
+  final void Function(EditorElement incoming, String transition)
+  onTransitionChanged;
   final VoidCallback onAddElements;
   final VoidCallback? onAddText;
   final VoidCallback onAddAudio;
@@ -239,6 +293,45 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
   void _closeAddElementsMenu() {
     _addElementsMenu?.remove();
     _addElementsMenu = null;
+  }
+
+  bool _isSequentialClip(EditorElement clip) =>
+      !(clip.type == ElementType.video && clip.videoIsOverlay);
+
+  Future<void> _showAddBetweenSheet(
+    EditorElement previous,
+    EditorElement incoming,
+  ) async {
+    await GlassModalSheet.show<void>(
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetContext) => _AddBetweenSheet(
+        onBlank: () {
+          Navigator.of(sheetContext).pop();
+          widget.onAddBlankBetween(previous);
+        },
+        onTransition: () {
+          Navigator.of(sheetContext).pop();
+          _showTransitionSheet(incoming);
+        },
+      ),
+    );
+  }
+
+  Future<void> _showTransitionSheet(EditorElement incoming) async {
+    await GlassModalSheet.show<void>(
+      context: context,
+      detents: const {GlassSheetDetent.fitted},
+      surfaceStyle: GlassSurfaceStyle.solid,
+      builder: (sheetContext) => _TransitionSheet(
+        selected: incoming.transition,
+        onSelect: (id) {
+          Navigator.of(sheetContext).pop();
+          widget.onTransitionChanged(incoming, id);
+        },
+      ),
+    );
   }
 
   void _closeAddClipMenu() {
@@ -622,32 +715,61 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
                                                   mainAxisSize:
                                                       MainAxisSize.min,
                                                   children: [
-                                                    for (final clip
-                                                        in widget.clips)
+                                                    for (
+                                                      var i = 0;
+                                                      i < widget.clips.length;
+                                                      i++
+                                                    ) ...[
                                                       _ClipBlock(
                                                         key: ValueKey(
-                                                          'clip-block-${clip.id}',
+                                                          'clip-block-${widget.clips[i].id}',
                                                         ),
-                                                        clip: clip,
+                                                        clip: widget.clips[i],
                                                         selected:
-                                                            clip.id ==
+                                                            widget.clips[i].id ==
                                                             widget.selectedId,
                                                         thumbs:
-                                                            widget.thumbnailsByPath[clip
+                                                            widget.thumbnailsByPath[widget
+                                                                .clips[i]
                                                                 .videoPath] ??
                                                             const [],
-                                                        onTap: () => widget
-                                                            .onSelectClip(clip),
+                                                        onTap: () =>
+                                                            widget.onSelectClip(
+                                                              widget.clips[i],
+                                                            ),
                                                         onTrimChanged: (s, e) =>
                                                             widget
                                                                 .onTrimChanged(
-                                                                  clip,
+                                                                  widget.clips[i],
                                                                   s,
                                                                   e,
                                                                 ),
                                                         onTrimEnd:
                                                             widget.onTrimEnd,
                                                       ),
+                                                      if (i + 1 <
+                                                              widget
+                                                                  .clips
+                                                                  .length &&
+                                                          _isSequentialClip(
+                                                            widget.clips[i],
+                                                          ) &&
+                                                          _isSequentialClip(
+                                                            widget.clips[i + 1],
+                                                          ))
+                                                        _TransitionJoinButton(
+                                                          key: ValueKey(
+                                                            'video-transition-${widget.clips[i + 1].id}',
+                                                          ),
+                                                          incoming:
+                                                              widget.clips[i + 1],
+                                                          onTap: () =>
+                                                              _showAddBetweenSheet(
+                                                                widget.clips[i],
+                                                                widget.clips[i + 1],
+                                                              ),
+                                                        ),
+                                                    ],
                                                     const SizedBox(width: 8),
                                                     CompositedTransformTarget(
                                                       link: _addClipLink,
@@ -962,6 +1084,300 @@ class _AddClipPopover extends StatelessWidget {
             child: CustomPaint(
               size: const Size(14, 7),
               painter: _PopoverTailPainter(fill: bg, border: border),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TransitionJoinButton extends StatelessWidget {
+  const _TransitionJoinButton({super.key, required this.incoming, required this.onTap});
+
+  final EditorElement incoming;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = incoming.transition != 'none';
+    final option = videoTransitionOptions.firstWhere(
+      (o) => o.id == incoming.transition,
+      orElse: () => videoTransitionOptions.first,
+    );
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 30,
+        height: VideoTimelinePanel._trackHeight,
+        child: Center(
+          child: Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: active
+                  ? const Color(0xFF4C1D95)
+                  : const Color(0xFF181922),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: active
+                    ? const Color(0xFFA78BFA)
+                    : Colors.white.withValues(alpha: 0.35),
+                width: 1.1,
+              ),
+            ),
+            child: Icon(
+              active ? option.icon : TablerIcons.plus,
+              size: 13,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddBetweenSheet extends StatelessWidget {
+  const _AddBetweenSheet({required this.onBlank, required this.onTransition});
+
+  final VoidCallback onBlank;
+  final VoidCallback onTransition;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ink = theme.colorScheme.onSurface;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Text(
+                  'Add',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    key: const ValueKey('video-add-between-close'),
+                    icon: Icon(TablerIcons.x, size: 22, color: ink),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _AddBetweenOption(
+                  key: const ValueKey('video-add-between-blank'),
+                  icon: TablerIcons.texture,
+                  label: 'Blank',
+                  onTap: onBlank,
+                ),
+                const SizedBox(width: 56),
+                _AddBetweenOption(
+                  key: const ValueKey('video-add-between-transition'),
+                  icon: TablerIcons.chevronsRight,
+                  label: 'Transition',
+                  onTap: onTransition,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AddBetweenOption extends StatelessWidget {
+  const _AddBetweenOption({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final ink = theme.colorScheme.onSurface;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1C1D22) : Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: isDark
+                    ? const Color(0xFF2B2E36)
+                    : const Color(0xFFE2E5EA),
+              ),
+            ),
+            child: Icon(icon, size: 28, color: ink),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 13,
+              color: ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TransitionSheet extends StatelessWidget {
+  const _TransitionSheet({required this.selected, required this.onSelect});
+
+  final String selected;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final ink = theme.colorScheme.onSurface;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Text(
+                  'Transition',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    icon: Icon(TablerIcons.x, size: 22, color: ink),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 8,
+                mainAxisExtent: 82,
+              ),
+              itemCount: videoTransitionOptions.length,
+              itemBuilder: (context, index) {
+                final option = videoTransitionOptions[index];
+                return _TransitionOptionTile(
+                  option: option,
+                  selected: option.id == selected,
+                  isDark: isDark,
+                  onTap: () => onSelect(option.id),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TransitionOptionTile extends StatelessWidget {
+  const _TransitionOptionTile({
+    required this.option,
+    required this.selected,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final VideoTransitionOption option;
+  final bool selected;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ink = theme.colorScheme.onSurface;
+    final accent = theme.colorScheme.primary;
+    return GestureDetector(
+      key: ValueKey('video-transition-option-${option.id}'),
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isDark ? const Color(0xFF1C1D22) : Colors.white,
+              border: Border.all(
+                color: selected
+                    ? accent
+                    : (isDark
+                          ? const Color(0xFF2B2E36)
+                          : const Color(0xFFE2E5EA)),
+                width: selected ? 2 : 1,
+              ),
+            ),
+            child: Icon(
+              option.icon,
+              size: 22,
+              color: selected ? accent : ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Flexible(
+            child: Text(
+              option.label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                color: selected ? accent : ink,
+              ),
             ),
           ),
         ],

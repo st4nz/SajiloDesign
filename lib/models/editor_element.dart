@@ -315,6 +315,8 @@ class EditorElement {
     this.videoIsOverlay = false,
     this.timelineStartMs = 0,
     this.imageDurationMs = 0,
+    this.transition = 'none',
+    this.transitionDurationMs = 500,
   });
 
   final String id;
@@ -450,9 +452,23 @@ class EditorElement {
   /// timeline rather than a static canvas layer.
   int imageDurationMs;
 
+  /// Incoming transition for a timeline clip: none, dissolve, slide,
+  /// circleWipe, colorWipe, lineWipe, matchMove, flow, stack, chop.
+  String transition;
+  int transitionDurationMs;
+
   bool get isTimelineClip =>
       type == ElementType.video ||
       (type == ElementType.image && imageDurationMs > 0);
+
+  /// Progress (0..1) through this clip's incoming transition, or null when
+  /// the playhead is outside the transition window or the clip has none.
+  double? transitionProgressAt(int playheadMs) {
+    if (transition == 'none' || transitionDurationMs <= 0) return null;
+    final local = playheadMs - timelineStartMs;
+    if (local < 0 || local >= transitionDurationMs) return null;
+    return local / transitionDurationMs;
+  }
 
   int get timelineClipDurationMs =>
       type == ElementType.image ? imageDurationMs : trimmedVideoDurationMs;
@@ -556,6 +572,9 @@ class EditorElement {
     if (imageDurationMs > 0) 'imageDurationMs': imageDurationMs,
     if (imageDurationMs > 0 && timelineStartMs != 0)
       'timelineStartMs': timelineStartMs,
+    if (transition != 'none') 'transition': transition,
+    if (transitionDurationMs != 500)
+      'transitionDurationMs': transitionDurationMs,
     'imageFit': imageFit,
     'imageZoom': imageZoom,
     'imageOffsetX': imageOffsetX,
@@ -719,6 +738,9 @@ class EditorElement {
       imagePath: json['imagePath'] as String?,
       imageRole: json['imageRole'] as String?,
       imageDurationMs: (json['imageDurationMs'] as num?)?.toInt() ?? 0,
+      transition: json['transition'] as String? ?? 'none',
+      transitionDurationMs:
+          (json['transitionDurationMs'] as num?)?.toInt() ?? 500,
       imageFit: json['imageFit'] as String? ?? 'cover',
       imageZoom: (json['imageZoom'] as num?)?.toDouble() ?? 1.0,
       imageOffsetX: (json['imageOffsetX'] as num?)?.toDouble() ?? 0.0,

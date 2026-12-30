@@ -224,6 +224,8 @@ void main() {
               onAddMedia: () {},
               onAddCameraRoll: () {},
               onAddBlank: () {},
+              onAddBlankBetween: (_) {},
+              onTransitionChanged: (_, _) {},
               onAddElements: () {},
               onAddAudio: () {},
             ),
@@ -296,6 +298,8 @@ void main() {
               onAddMedia: () {},
               onAddCameraRoll: () {},
               onAddBlank: () {},
+              onAddBlankBetween: (_) {},
+              onTransitionChanged: (_, _) {},
               onAddElements: () {},
               onAddAudio: () {},
             ),
@@ -439,6 +443,77 @@ void main() {
     expect(visibilityOf('img2').visible, isTrue);
   });
 
+  testWidgets('Transitions can be added between sequential clips', (
+    tester,
+  ) async {
+    final first = EditorElement(
+      id: 'v1',
+      type: ElementType.video,
+      x: 0,
+      y: 0,
+      width: 1080,
+      height: 1080,
+      videoPath: '',
+      videoDurationMs: 2000,
+      videoTrimEndMs: 2000,
+    );
+    final second = EditorElement(
+      id: 'v2',
+      type: ElementType.video,
+      x: 0,
+      y: 0,
+      width: 1080,
+      height: 1080,
+      videoPath: '',
+      videoDurationMs: 2000,
+      videoTrimEndMs: 2000,
+      timelineStartMs: 2000,
+    );
+    final draft = Draft(
+      id: 'transition_test',
+      title: 'Transition Test',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 30),
+      elements: [first, second],
+    );
+    await tester.pumpWidget(wrapCanvas(draft));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('video-transition-v2')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('video-transition-v2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Add'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('video-add-between-blank')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('video-add-between-transition')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey('video-add-between-transition')),
+    );
+    await tester.pumpAndSettle();
+    for (final option in videoTransitionOptions) {
+      expect(
+        find.byKey(ValueKey('video-transition-option-${option.id}')),
+        findsOneWidget,
+      );
+    }
+    await tester.tap(
+      find.byKey(const ValueKey('video-transition-option-dissolve')),
+    );
+    await tester.pumpAndSettle();
+
+    final saved = (await DraftStore.load()).firstWhere(
+      (d) => d.id == 'transition_test',
+    );
+    expect(saved.elements.last.transition, 'dissolve');
+  });
+
   testWidgets('Deleting the last video restores a white canvas', (tester) async {
     final draft = Draft(
       id: 'black_video_bg',
@@ -550,6 +625,33 @@ void main() {
     expect(imgSplit, isNotNull);
     expect(imgSplit!.firstTrimEndMs, 2000);
     expect(imgSplit.second.imageDurationMs, 3000);
+
+    final out = EditorElement(
+      id: 'out',
+      type: ElementType.video,
+      videoDurationMs: 2000,
+      videoTrimEndMs: 2000,
+      timelineStartMs: 0,
+    );
+    final into = EditorElement(
+      id: 'into',
+      type: ElementType.video,
+      videoDurationMs: 2000,
+      videoTrimEndMs: 2000,
+      timelineStartMs: 2000,
+      transition: 'dissolve',
+      transitionDurationMs: 500,
+    );
+    final transitionClips = [out, into];
+    expect(VideoTimelineMath.isClipActiveAt(out, 2300, transitionClips), isTrue);
+    expect(
+      VideoTimelineMath.isClipActiveAt(out, 2501, transitionClips),
+      isFalse,
+    );
+    expect(
+      VideoTimelineMath.isClipActiveAt(into, 2300, transitionClips),
+      isTrue,
+    );
   });
 
   testWidgets('Video is removed from Tools and lives in home Camera roll picker', (
