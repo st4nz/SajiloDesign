@@ -9,6 +9,16 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-30
+
+### Added
+
+- **share:** Accept shared gallery images and videos from Android share sheet (da89379)
+
+### Fixed
+
+- **video:** Declare Android 13+ media video permissions for gallery videos (94fa6ec)
+
 ## [0.9.3] - 2026-12-30
 
 ### Added
@@ -713,6 +723,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.9.4]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.4
 [0.9.3]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.3
 [0.9.2]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.2
 [0.9.1]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.1
