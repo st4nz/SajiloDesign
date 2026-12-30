@@ -6,6 +6,7 @@ import 'package:design_maker/screens/canvas_screen.dart';
 import 'package:design_maker/screens/editor/export_sheet.dart';
 import 'package:design_maker/screens/editor/video_timeline_panel.dart';
 import 'package:design_maker/services/canvas_exporter.dart';
+import 'package:design_maker/services/draft_store.dart';
 import 'package:design_maker/services/json_file_store.dart';
 import 'package:design_maker/services/svg_exporter.dart';
 import 'package:design_maker/widgets/camera_roll_sheet.dart';
@@ -309,6 +310,45 @@ void main() {
     expect(
       File('${tmpDir.path}/uploads/sajilo_blank_5s.mp4').existsSync(),
       isTrue,
+    );
+  });
+
+  testWidgets('Deleting the last video restores a white canvas', (tester) async {
+    final draft = Draft(
+      id: 'black_video_bg',
+      title: 'Black Video Bg',
+      width: 1080,
+      height: 1080,
+      backgroundColor: const Color(0xFF000000),
+      createdAt: DateTime(2026, 12, 30),
+      elements: [
+        EditorElement(
+          id: 'vid1',
+          type: ElementType.video,
+          x: 0,
+          y: 0,
+          width: 1080,
+          height: 1080,
+          videoPath: '',
+          videoDurationMs: 5000,
+          videoTrimEndMs: 5000,
+        ),
+      ],
+    );
+    await tester.pumpWidget(wrapCanvas(draft));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('video-clip-vid1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    final saved = (await DraftStore.load()).singleWhere(
+      (d) => d.id == 'black_video_bg',
+    );
+    expect(
+      saved.backgroundColor.toARGB32(),
+      const Color(0xFFFFFFFF).toARGB32(),
     );
   });
 

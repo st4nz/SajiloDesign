@@ -532,9 +532,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       height: height,
       createdAt: now,
       updatedAt: now,
-      backgroundColor: picked.isVideo
-          ? const Color(0xFF000000)
-          : const Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFFFFFFFF),
       elements: [
         picked.isVideo
             ? EditorElement(

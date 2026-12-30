@@ -515,12 +515,26 @@ extension _CanvasActionsExt on _CanvasScreenState {
     _canvasTick.value++;
   }
 
+  /// Video drafts used to start with a black canvas; when the last video clip
+  /// is deleted, return to a white canvas instead of leaving an empty black page.
+  void _restoreWhiteCanvasWhenVideosGone(
+    Iterable<EditorElement> remaining,
+  ) {
+    if (!_elements.any((e) => e.type == ElementType.video)) return;
+    if (remaining.any((e) => e.type == ElementType.video)) return;
+    if (_background != const Color(0xFF000000)) return;
+    _background = const Color(0xFFFFFFFF);
+    _backgroundGradientEnd = null;
+    _backgroundImagePath = null;
+  }
+
   void _deleteSelected() {
     if (_selectedIds.isEmpty) return;
     _mutate(() {
       final remaining = _elements
           .where((e) => !_selectedIds.contains(e.id))
           .toList();
+      _restoreWhiteCanvasWhenVideosGone(remaining);
       VideoTimelineMath.repackSequential(remaining);
       _draft = _draft.copyWith(elements: remaining);
       _selectedIds.clear();

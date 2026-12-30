@@ -559,9 +559,11 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
                 _mutate(() => e.name = name.isEmpty ? null : name),
             onDuplicate: _duplicateElement,
             onDelete: (e) => _mutate(() {
-              _draft = _draft.copyWith(
-                elements: _elements.where((x) => x.id != e.id).toList(),
-              );
+              final remaining = _elements
+                  .where((x) => x.id != e.id)
+                  .toList();
+              _restoreWhiteCanvasWhenVideosGone(remaining);
+              _draft = _draft.copyWith(elements: remaining);
               _selectedIds.remove(e.id);
             }),
           ),
