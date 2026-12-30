@@ -283,7 +283,7 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
     if (_addElementsMenu != null && _userScrolling) {
       _closeAddElementsMenu();
     }
-    if (_programmaticScroll || widget.playingListenable.value) return;
+    if (_programmaticScroll) return;
     final ms = (_scroll.offset / VideoTimelinePanel.pxPerSecond * 1000)
         .round()
         .clamp(0, math.max(0, widget.totalDurationMs))

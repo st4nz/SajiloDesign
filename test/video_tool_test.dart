@@ -166,6 +166,81 @@ void main() {
     expect(find.byKey(const ValueKey('video-timeline-panel')), findsNothing);
   });
 
+  testWidgets('Timeline scroll seeks to first and last frames while playing', (
+    tester,
+  ) async {
+    final clip = EditorElement(
+      id: 'vid1',
+      type: ElementType.video,
+      width: 880,
+      height: 880,
+      videoPath: '',
+      videoDurationMs: 7000,
+      videoTrimEndMs: 7000,
+    );
+    final playhead = ValueNotifier<int>(0);
+    final playing = ValueNotifier<bool>(false);
+    var lastSeek = -1;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 220,
+            child: VideoTimelinePanel(
+              clips: [clip],
+              selectedId: 'vid1',
+              thumbnailsByPath: const {},
+              playheadListenable: playhead,
+              playingListenable: playing,
+              totalDurationMs: 7000,
+              collapsed: false,
+              onToggleCollapsed: () {},
+              onTogglePlay: () {},
+              onSeek: (ms) {
+                lastSeek = ms;
+                playing.value = false;
+                playhead.value = ms;
+              },
+              onSelectClip: (_) {},
+              onTrimChanged: (_, _, _) {},
+              onTrimEnd: () {},
+              onAddClip: () {},
+              onAddElements: () {},
+              onAddAudio: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    playing.value = true;
+    playhead.value = 2000;
+    await tester.pump();
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(400, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(lastSeek, 0);
+    expect(playhead.value, 0);
+    expect(playing.value, isFalse);
+
+    playing.value = true;
+    playhead.value = 7000;
+    await tester.pump();
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(-600, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(lastSeek, 7000);
+    expect(playhead.value, 7000);
+    expect(playing.value, isFalse);
+  });
+
   test('VideoTimelineMath repacks, splits purely, and gates active clips', () {
     final a = EditorElement(
       id: 'a',

@@ -245,6 +245,7 @@ extension _CanvasVideoExt on _CanvasScreenState {
           _applyState(() => _videoTimelineCollapsed = !_videoTimelineCollapsed),
       onTogglePlay: _toggleVideoPlayback,
       onSeek: (ms) {
+        _stopVideoPlayback();
         if (ms == _videoPlayheadMs.value) return;
         _videoPlayheadMs.value = ms;
       },
