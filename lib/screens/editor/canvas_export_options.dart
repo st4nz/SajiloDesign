@@ -233,17 +233,73 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     final outW = options.outputWidth(_draft.width, _draft.height);
     final outH = options.outputHeight(_draft.height, _draft.width);
     String? overlayPath;
+    final progress = ValueNotifier<double>(0);
+    BuildContext? sheetContext;
+    var sheetOpen = false;
+
+    void dismissSheet() {
+      final ctx = sheetContext;
+      sheetContext = null;
+      sheetOpen = false;
+      if (ctx != null && ctx.mounted) Navigator.of(ctx).pop();
+    }
+
     try {
       if (hasOverlay) {
         overlayPath = await _renderVideoOverlayPng(options);
       }
-      final mp4Path = await VideoMetadataService.exportMp4(
-        clips: clips,
-        outputWidth: outW,
-        outputHeight: outH,
-        overlayPngPath: overlayPath,
+      try {
+        await VideoMetadataService.startExportMp4(
+          clips: clips,
+          outputWidth: outW,
+          outputHeight: outH,
+          overlayPngPath: overlayPath,
+        );
+      } on PlatformException catch (e) {
+        if (e.code != 'busy') rethrow;
+      }
+      if (!mounted) return;
+      sheetOpen = true;
+      unawaited(
+        showDownloadingSheet(
+          context,
+          title: _draft.title,
+          draft: _draft,
+          progress: progress,
+          onClose: dismissSheet,
+          onCancel: () async {
+            await VideoMetadataService.cancelExport();
+            dismissSheet();
+          },
+        ),
       );
-      await CanvasExporter.saveVideoToGallery(mp4Path);
+
+      String? mp4Path;
+      var saved = false;
+      while (mounted) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+        final status = await VideoMetadataService.exportStatus();
+        progress.value = status.progress;
+        if (status.isDone) {
+          mp4Path = status.outputPath;
+          saved = status.savedToGallery;
+          break;
+        }
+        if (status.isFailed) {
+          throw StateError(status.error ?? 'MP4 export failed.');
+        }
+        if (status.isCanceled) {
+          return;
+        }
+      }
+      if (sheetOpen) dismissSheet();
+      if (!mounted) return;
+      if (mp4Path == null || mp4Path.isEmpty) {
+        throw StateError('MP4 export did not produce an output file.');
+      }
+      if (!saved) {
+        await CanvasExporter.saveVideoToGallery(mp4Path);
+      }
       if (!mounted) return;
       await GlassDialog.show<void>(
         context: context,
@@ -257,7 +313,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
               unawaited(
                 CanvasExporter.shareVideoFile(
                   title: _draft.title,
-                  videoPath: mp4Path,
+                  videoPath: mp4Path!,
                 ),
               );
             },
@@ -270,6 +326,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
         ],
       );
     } finally {
+      dismissSheet();
       if (overlayPath != null) {
         try {
           final f = File(overlayPath);

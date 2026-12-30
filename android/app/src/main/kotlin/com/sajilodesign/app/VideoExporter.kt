@@ -4,14 +4,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.audio.SpeedChangingAudioProcessor
 import androidx.media3.common.audio.SpeedProvider
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BitmapOverlay
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.Presentation
@@ -20,38 +17,26 @@ import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
-import androidx.media3.transformer.ExportException
-import androidx.media3.transformer.ExportResult
-import androidx.media3.transformer.Transformer
-import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import kotlin.math.abs
 
 /**
- * Hardware-accelerated MP4 exporter built on Jetpack Media3 Transformer
- * (matching `video_player_android`'s bundled Media3 1.9.2).
+ * Builds the Media3 [Composition] used for MP4 export (matching
+ * `video_player_android`'s bundled Media3 1.9.2).
  *
- * Supports sequential trimmed clips, per-clip mute and speed changes, target
- * output resolution (480p / 720p / 1080p), and an optional transparent PNG
- * canvas overlay composited over every frame.
+ * Supports sequential trimmed video/image clips, per-clip mute and speed
+ * changes, target output resolution (480p / 720p / 1080p), and an optional
+ * transparent PNG canvas overlay composited over every frame.
  */
 @UnstableApi
 object VideoExporter {
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var activeTransformer: Transformer? = null
-
-    fun export(
-        context: Context,
+    fun buildComposition(
         clips: List<Map<String, Any?>>,
         outputWidth: Int,
         outputHeight: Int,
         overlayPngPath: String?,
-        result: MethodChannel.Result,
-    ) {
-        if (clips.isEmpty()) {
-            result.error("no_clips", "No video clips to export.", null)
-            return
-        }
+    ): Composition? {
+        if (clips.isEmpty()) return null
         val safeW = ((outputWidth.coerceIn(240, 2160) + 1) / 2) * 2
         val safeH = ((outputHeight.coerceIn(240, 2160) + 1) / 2) * 2
 
@@ -129,79 +114,17 @@ object VideoExporter {
             )
         }
 
-        if (editedItems.isEmpty()) {
-            overlayBitmap?.recycle()
-            cleanupOverlayFile(overlayPngPath)
-            result.error("missing_files", "Could not find source video files.", null)
-            return
-        }
+        if (editedItems.isEmpty()) return null
 
-        val outDir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val outFile = File(outDir, "sajilo_${System.currentTimeMillis()}.mp4")
         val sequence = EditedMediaItemSequence.withAudioAndVideoFrom(editedItems)
         val compositionBuilder = Composition.Builder(sequence)
         if (overlayEffect != null) {
             compositionBuilder.setEffects(Effects(emptyList(), listOf(overlayEffect)))
         }
-        val composition = compositionBuilder.build()
-
-        mainHandler.post {
-            activeTransformer?.cancel()
-            var settled = false
-            fun finishCleanup() {
-                activeTransformer = null
-                overlayBitmap?.recycle()
-                cleanupOverlayFile(overlayPngPath)
-            }
-
-            val transformer = Transformer.Builder(context)
-                .setVideoMimeType(MimeTypes.VIDEO_H264)
-                .addListener(
-                    object : Transformer.Listener {
-                        override fun onCompleted(
-                            composition: Composition,
-                            exportResult: ExportResult,
-                        ) {
-                            if (settled) return
-                            settled = true
-                            finishCleanup()
-                            result.success(outFile.absolutePath)
-                        }
-
-                        override fun onError(
-                            composition: Composition,
-                            exportResult: ExportResult,
-                            exportException: ExportException,
-                        ) {
-                            if (settled) return
-                            settled = true
-                            finishCleanup()
-                            outFile.delete()
-                            result.error(
-                                "export_failed",
-                                exportException.message ?: "MP4 export failed.",
-                                exportException.errorCodeName,
-                            )
-                        }
-                    },
-                )
-                .build()
-
-            activeTransformer = transformer
-            try {
-                transformer.start(composition, outFile.absolutePath)
-            } catch (e: Exception) {
-                if (!settled) {
-                    settled = true
-                    finishCleanup()
-                    outFile.delete()
-                    result.error("export_start_failed", e.message ?: "Could not start export.", null)
-                }
-            }
-        }
+        return compositionBuilder.build()
     }
 
-    private fun cleanupOverlayFile(path: String?) {
+    fun cleanupOverlayFile(path: String?) {
         if (path.isNullOrEmpty()) return
         try {
             File(path).delete()

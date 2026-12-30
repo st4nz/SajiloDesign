@@ -10,6 +10,7 @@ import 'package:design_maker/services/draft_store.dart';
 import 'package:design_maker/services/json_file_store.dart';
 import 'package:design_maker/services/svg_exporter.dart';
 import 'package:design_maker/widgets/camera_roll_sheet.dart';
+import 'package:design_maker/widgets/downloading_sheet.dart';
 import 'package:design_maker/widgets/editor_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -767,5 +768,41 @@ void main() {
     );
     expect(opt480.outputWidth(1080, 1920), 480);
     expect(opt480.outputHeight(1920, 1080), 854);
+  });
+
+  testWidgets('Downloading sheet shows progress and Cancel', (tester) async {
+    final progress = ValueNotifier<double>(0.4);
+    var canceled = false;
+    final draft = Draft(
+      id: 'downloading_sheet_test',
+      title: 'Untitled Design',
+      width: 1080,
+      height: 1920,
+      createdAt: DateTime(2026, 12, 30),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DownloadingSheet(
+            title: 'Untitled Design',
+            draft: draft,
+            progress: progress,
+            onClose: () {},
+            onCancel: () async => canceled = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Downloading'), findsOneWidget);
+    expect(find.text('Untitled Design'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(canceled, isTrue);
+    progress.value = 0.8;
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 }

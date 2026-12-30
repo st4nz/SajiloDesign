@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -88,21 +89,52 @@ class MainActivity : FlutterActivity() {
                             runOnUiThread { result.success(payload) }
                         }.start()
                     }
-                    "exportMp4" -> {
-                        @Suppress("UNCHECKED_CAST")
-                        val clips = (call.argument<List<Any?>>("clips") ?: emptyList())
-                            .mapNotNull { it as? Map<String, Any?> }
+                    "startExportMp4" -> {
+                        val rawClips = call.argument<List<Any?>>("clips") ?: emptyList()
+                        val clips = rawClips.mapNotNull { entry ->
+                            (entry as? Map<*, *>)?.entries?.associate { (k, v) ->
+                                (k as? String ?: "") to v
+                            }
+                        }
                         val outW = call.argument<Int>("outputWidth") ?: 1080
                         val outH = call.argument<Int>("outputHeight") ?: 1920
                         val overlayPngPath = call.argument<String>("overlayPngPath")
-                        VideoExporter.export(
-                            context = this,
-                            clips = clips,
-                            outputWidth = outW,
-                            outputHeight = outH,
-                            overlayPngPath = overlayPngPath,
-                            result = result,
+                        if (clips.isEmpty()) {
+                            result.error("no_clips", "No clips to export.", null)
+                            return@setMethodCallHandler
+                        }
+                        if (VideoExportState.state == "running") {
+                            result.error("busy", "A download is already running.", null)
+                            return@setMethodCallHandler
+                        }
+                        val outDir = File(cacheDir, "exports").apply { mkdirs() }
+                        val outFile = File(outDir, "sajilo_${System.currentTimeMillis()}.mp4")
+                        ExportRequest.clips = clips
+                        ExportRequest.outputWidth = outW
+                        ExportRequest.outputHeight = outH
+                        ExportRequest.overlayPngPath = overlayPngPath
+                        ExportRequest.outputPath = outFile.absolutePath
+                        VideoExportState.start(outFile.absolutePath)
+                        ContextCompat.startForegroundService(
+                            this,
+                            Intent(this, ExportService::class.java).setAction(ExportService.ACTION_START),
                         )
+                        result.success(true)
+                    }
+                    "getExportStatus" -> {
+                        result.success(
+                            mapOf<String, Any?>(
+                                "state" to VideoExportState.state,
+                                "progress" to VideoExportState.progress.toDouble(),
+                                "outputPath" to VideoExportState.outputPath,
+                                "error" to VideoExportState.error,
+                                "savedToGallery" to VideoExportState.savedToGallery,
+                            ),
+                        )
+                    }
+                    "cancelExport" -> {
+                        VideoExportState.cancel?.invoke()
+                        result.success(true)
                     }
                     else -> result.notImplemented()
                 }

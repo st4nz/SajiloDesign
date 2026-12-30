@@ -25,6 +25,28 @@ class VideoProbeResult {
   final List<String> thumbnails;
 }
 
+/// Status of the background MP4 export job.
+class VideoExportStatus {
+  const VideoExportStatus({
+    required this.state,
+    required this.progress,
+    this.outputPath,
+    this.error,
+    this.savedToGallery = false,
+  });
+
+  final String state;
+  final double progress;
+  final String? outputPath;
+  final String? error;
+  final bool savedToGallery;
+
+  bool get isRunning => state == 'running';
+  bool get isDone => state == 'done';
+  bool get isFailed => state == 'failed';
+  bool get isCanceled => state == 'canceled';
+}
+
 /// Thin wrapper over Android's `MediaMetadataRetriever` channel so filmstrip
 /// thumbnails and durations work offline with zero extra third-party packages.
 class VideoMetadataService {
@@ -75,17 +97,7 @@ class VideoMetadataService {
     }
   }
 
-  /// Exports trimmed sequential [clips] + optional transparent [overlayPngPath]
-  /// to an H.264 MP4 file using Android's Media3 Transformer.
-  static Future<String> exportMp4({
-    required List<EditorElement> clips,
-    required int outputWidth,
-    required int outputHeight,
-    String? overlayPngPath,
-  }) async {
-    if (kIsWeb || !Platform.isAndroid) {
-      throw UnsupportedError('MP4 export is currently supported on Android only.');
-    }
+  static List<Map<String, dynamic>> _clipPayload(List<EditorElement> clips) {
     final payload = <Map<String, dynamic>>[];
     for (final c in clips) {
       if (c.type == ElementType.image) {
@@ -109,19 +121,52 @@ class VideoMetadataService {
         });
       }
     }
+    return payload;
+  }
+
+  /// Starts a background MP4 export via the foreground ExportService.
+  static Future<void> startExportMp4({
+    required List<EditorElement> clips,
+    required int outputWidth,
+    required int outputHeight,
+    String? overlayPngPath,
+  }) async {
+    if (kIsWeb || !Platform.isAndroid) {
+      throw UnsupportedError(
+        'MP4 export is currently supported on Android only.',
+      );
+    }
+    final payload = _clipPayload(clips);
     if (payload.isEmpty) {
       throw StateError('No video clips found to export.');
     }
-    final path = await _channel.invokeMethod<String>('exportMp4', {
+    await _channel.invokeMethod('startExportMp4', {
       'clips': payload,
       'outputWidth': outputWidth,
       'outputHeight': outputHeight,
       'overlayPngPath': overlayPngPath,
     });
-    if (path == null || path.isEmpty) {
-      throw StateError('MP4 export did not produce an output file.');
+  }
+
+  static Future<VideoExportStatus> exportStatus() async {
+    if (kIsWeb || !Platform.isAndroid) {
+      return const VideoExportStatus(state: 'idle', progress: 0);
     }
-    return path;
+    final raw = await _channel.invokeMapMethod<String, dynamic>(
+      'getExportStatus',
+    );
+    return VideoExportStatus(
+      state: raw?['state'] as String? ?? 'idle',
+      progress: ((raw?['progress'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.0),
+      outputPath: raw?['outputPath'] as String?,
+      error: raw?['error'] as String?,
+      savedToGallery: raw?['savedToGallery'] as bool? ?? false,
+    );
+  }
+
+  static Future<void> cancelExport() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    await _channel.invokeMethod('cancelExport');
   }
 }
 
