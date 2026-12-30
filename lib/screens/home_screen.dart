@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
+import '../data/element_catalog.dart';
 import '../data/flag_names.dart';
 import '../models/draft.dart';
 import '../services/recent_searches_store.dart';
@@ -101,6 +101,14 @@ class _HomeScreenState extends State<HomeScreen> {
   late List<Draft> _sortedDrafts = _sortDrafts(widget.drafts);
   List<TemplateItem>? _cachedSuggested;
   String? _cachedSuggestionReason;
+  String? _cachedSearchKey;
+  List<Draft>? _cachedSearchDrafts;
+  List<Draft> _cachedMatchedDrafts = const [];
+  List<TemplateItem> _cachedMatchedTemplates = const [];
+  List<TemplateItem> _cachedMatchedFavorites = const [];
+  List<_IndexedElement> _cachedMatchedElements = const [];
+  Set<String>? _cachedSearchFavs;
+  List<_IndexedElement>? _cachedSearchSourceElements;
 
   static List<Draft> _sortDrafts(List<Draft> drafts) =>
       [...drafts]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -108,6 +116,46 @@ class _HomeScreenState extends State<HomeScreen> {
   void _invalidateSuggestions() {
     _cachedSuggested = null;
     _cachedSuggestionReason = null;
+  }
+
+  void _ensureSearchCached(String trimmedQuery) {
+    if (trimmedQuery.isEmpty) return;
+    if (_cachedSearchKey == trimmedQuery &&
+        identical(_cachedSearchDrafts, _sortedDrafts) &&
+        identical(_cachedSearchFavs, widget.favoriteTemplateKeys) &&
+        identical(_cachedSearchSourceElements, _elements)) {
+      return;
+    }
+    _cachedSearchKey = trimmedQuery;
+    _cachedSearchDrafts = _sortedDrafts;
+    _cachedSearchFavs = widget.favoriteTemplateKeys;
+    _cachedSearchSourceElements = _elements;
+
+    final scoredDrafts = <({Draft draft, int score})>[];
+    for (final d in _sortedDrafts) {
+      final score = fuzzyTextScore(
+        d.title,
+        trimmedQuery,
+        extraTerms: [d.sizeLabel, if (d.category != null) d.category!],
+      );
+      if (score > 0) scoredDrafts.add((draft: d, score: score));
+    }
+    scoredDrafts.sort((a, b) => b.score.compareTo(a.score));
+    _cachedMatchedDrafts = scoredDrafts.map((e) => e.draft).toList();
+
+    final matchedTemplates = searchTemplates(templates, trimmedQuery);
+    _cachedMatchedTemplates = matchedTemplates;
+    _cachedMatchedFavorites = matchedTemplates
+        .where((t) => widget.favoriteTemplateKeys.contains(t.key))
+        .toList();
+
+    final scoredElements = <({_IndexedElement item, int score})>[];
+    for (final e in _elements) {
+      final score = fuzzyTextScore(e.label, trimmedQuery, extraTerms: [e.group]);
+      if (score > 0) scoredElements.add((item: e, score: score));
+    }
+    scoredElements.sort((a, b) => b.score.compareTo(a.score));
+    _cachedMatchedElements = scoredElements.map((e) => e.item).take(24).toList();
   }
 
   @override
@@ -170,8 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadElementIndex() async {
     try {
-      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      final all = manifest.listAssets();
+      final all = await loadAssetManifestPaths();
       const exts = {'.png', '.jpg', '.jpeg', '.webp', '.svg'};
       final items = <_IndexedElement>[];
       void collect(String prefix, String group, String Function(String) label) {
@@ -262,46 +309,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final recentDrafts = _sortedDrafts;
     final trimmedQuery = _query.trim();
     final isSearching = trimmedQuery.isNotEmpty;
-    final matchedDrafts = isSearching
-        ? () {
-            final scored = <({Draft draft, int score})>[];
-            for (final d in recentDrafts) {
-              final score = fuzzyTextScore(
-                d.title,
-                trimmedQuery,
-                extraTerms: [
-                  d.sizeLabel,
-                  if (d.category != null) d.category!,
-                ],
-              );
-              if (score > 0) scored.add((draft: d, score: score));
-            }
-            scored.sort((a, b) => b.score.compareTo(a.score));
-            return scored.map((e) => e.draft).toList();
-          }()
-        : const <Draft>[];
+    if (isSearching) _ensureSearchCached(trimmedQuery);
+    final matchedDrafts = isSearching ? _cachedMatchedDrafts : const <Draft>[];
     final matchedTemplates = isSearching
-        ? searchTemplates(templates, trimmedQuery)
+        ? _cachedMatchedTemplates
         : const <TemplateItem>[];
     final matchedFavorites = isSearching
-        ? matchedTemplates
-              .where((t) => widget.favoriteTemplateKeys.contains(t.key))
-              .toList()
+        ? _cachedMatchedFavorites
         : const <TemplateItem>[];
     final matchedElements = isSearching
-        ? () {
-            final scored = <({_IndexedElement item, int score})>[];
-            for (final e in _elements) {
-              final score = fuzzyTextScore(
-                e.label,
-                trimmedQuery,
-                extraTerms: [e.group],
-              );
-              if (score > 0) scored.add((item: e, score: score));
-            }
-            scored.sort((a, b) => b.score.compareTo(a.score));
-            return scored.map((e) => e.item).take(24).toList();
-          }()
+        ? _cachedMatchedElements
         : const <_IndexedElement>[];
     final visibleDrafts =
         _filter == _HomeSearchFilter.all || _filter == _HomeSearchFilter.drafts
@@ -586,7 +603,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       visibleTemplates.isEmpty &&
                       visibleElements.isEmpty)
                     EmptyStateView(
-                      imageAsset: 'assets/empty/search.png',
+                      imageAsset: 'assets/empty/search.webp',
                       title: 'No results for "$trimmedQuery".',
                       message: 'Try a color, style, logo, flag, or Nepali term.',
                       compact: true,
@@ -622,6 +639,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                   : null,
                               onDuplicate: onDuplicateDraft != null
                                   ? () => onDuplicateDraft(draft)
+                                  : null,
+                              onSaveAsTemplate: onSaveAsTemplateDraft != null
+                                  ? () => onSaveAsTemplateDraft(draft)
+                                  : null,
+                              onShareTemplate: onShareTemplateDraft != null
+                                  ? () => onShareTemplateDraft(draft)
                                   : null,
                               onDelete: onDeleteDraft != null
                                   ? () => onDeleteDraft(draft)

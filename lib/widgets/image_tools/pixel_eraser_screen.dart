@@ -9,6 +9,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
+import '../checkerboard.dart';
 import '../editor_slider.dart';
 
 class _EraserStroke {
@@ -48,6 +49,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
   final List<_EraserStroke> _strokes = [];
   final List<_EraserStroke> _redo = [];
   _EraserStroke? _activeStroke;
+  int _strokeVersion = 0;
   Size _canvasSize = Size.zero;
 
   @override
@@ -107,6 +109,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
         first: norm,
       );
       _strokes.add(_activeStroke!);
+      _strokeVersion++;
     });
   }
 
@@ -120,6 +123,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
           localPos.dy / _canvasSize.height,
         ),
       );
+      _strokeVersion++;
     });
   }
 
@@ -127,12 +131,18 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
 
   void _undo() {
     if (_strokes.isEmpty) return;
-    setState(() => _redo.add(_strokes.removeLast()));
+    setState(() {
+      _redo.add(_strokes.removeLast());
+      _strokeVersion++;
+    });
   }
 
   void _redoStroke() {
     if (_redo.isEmpty) return;
-    setState(() => _strokes.add(_redo.removeLast()));
+    setState(() {
+      _strokes.add(_redo.removeLast());
+      _strokeVersion++;
+    });
   }
 
   void _reset() {
@@ -140,6 +150,7 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
     setState(() {
       _strokes.clear();
       _redo.clear();
+      _strokeVersion++;
     });
   }
 
@@ -273,11 +284,22 @@ class _PixelEraserScreenState extends State<PixelEraserScreen> {
                               onPanEnd: (_) => _endStroke(),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(6),
-                                child: CustomPaint(
-                                  painter: _EraserPreviewPainter(
-                                    image: img,
-                                    strokes: _strokes,
-                                  ),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    const RepaintBoundary(
+                                      child: CustomPaint(
+                                        painter: _CheckerboardBgPainter(),
+                                      ),
+                                    ),
+                                    CustomPaint(
+                                      painter: _EraserPreviewPainter(
+                                        image: img,
+                                        strokes: _strokes,
+                                        version: _strokeVersion,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             );
@@ -452,29 +474,38 @@ void _paintErased(
   canvas.restore();
 }
 
+class _CheckerboardBgPainter extends CustomPainter {
+  const _CheckerboardBgPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) => paintCheckerboard(
+    canvas,
+    size,
+    cell: 12,
+    light: const Color(0xFFFFFFFF),
+    dark: const Color(0xFFE5E7EB),
+  );
+
+  @override
+  bool shouldRepaint(covariant _CheckerboardBgPainter oldDelegate) => false;
+}
+
 class _EraserPreviewPainter extends CustomPainter {
-  const _EraserPreviewPainter({required this.image, required this.strokes});
+  const _EraserPreviewPainter({
+    required this.image,
+    required this.strokes,
+    required this.version,
+  });
 
   final ui.Image image;
   final List<_EraserStroke> strokes;
+  final int version;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    // Transparency checkerboard background.
-    const tile = 12.0;
-    final light = Paint()..color = const Color(0xFFFFFFFF);
-    final dark = Paint()..color = const Color(0xFFE5E7EB);
-    canvas.drawRect(Offset.zero & size, light);
-    for (double y = 0; y < size.height; y += tile) {
-      for (double x = 0; x < size.width; x += tile) {
-        if (((x / tile).floor() + (y / tile).floor()).isOdd) {
-          canvas.drawRect(Rect.fromLTWH(x, y, tile, tile), dark);
-        }
-      }
-    }
-    _paintErased(canvas, size, image, strokes);
-  }
+  void paint(Canvas canvas, Size size) =>
+      _paintErased(canvas, size, image, strokes);
 
   @override
-  bool shouldRepaint(covariant _EraserPreviewPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _EraserPreviewPainter oldDelegate) =>
+      oldDelegate.image != image || oldDelegate.version != version;
 }

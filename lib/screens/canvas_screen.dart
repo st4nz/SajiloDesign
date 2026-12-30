@@ -47,6 +47,7 @@ import '../widgets/pages_overview_sheet.dart';
 import '../widgets/resize_design_sheet.dart';
 import '../widgets/shape_painter.dart';
 import '../widgets/share_sheet.dart';
+import '../widgets/table_painter.dart';
 import '../widgets/template_preview.dart';
 import 'editor/editor_bottom_bar.dart';
 import 'editor/bar_action_icons.dart';
@@ -73,7 +74,9 @@ import 'editor/position_sheet.dart';
 import 'editor/selection_more_sheet.dart';
 import 'editor/templates_sheet.dart';
 import 'editor/text_context_sheets.dart';
+import 'editor/signature_sheet.dart';
 import 'editor/text_sheet.dart';
+import 'editor/tools_strip.dart';
 import 'editor/uploads_sheet.dart';
 import 'editor/version_history_sheet.dart';
 
@@ -191,6 +194,26 @@ class _CanvasScreenState extends State<CanvasScreen>
   bool _colorStripVisible = false;
   bool _strokeColorStripVisible = false;
   bool _fontStripVisible = false;
+  bool _toolsStripVisible = false;
+  bool _toolsShapesQuickOpen = false;
+  bool _toolsLinesOpen = false;
+  bool _toolsStickyOpen = false;
+  bool _drawMode = false;
+  DrawBrush _activeBrush = DrawBrush.marker;
+  bool _drawMenuOpen = false;
+  Color _drawColor = const Color(0xFFEF4444);
+  double _drawWidth = 10.0;
+  final List<CanvasDrawStroke> _drawStrokes = [];
+  CanvasDrawStroke? _activeDrawStroke;
+  final ValueNotifier<int> _drawTick = ValueNotifier<int>(0);
+  int _drawVersion = 0;
+
+  void _resetToolsFlags({bool visible = false}) {
+    _toolsStripVisible = visible;
+    _toolsShapesQuickOpen = false;
+    _toolsLinesOpen = false;
+    _toolsStickyOpen = false;
+  }
   _InlineSliderPanel? _inlineSlider;
   EditorElement? _copiedStyle;
   DraggableScrollableController? _elementsSheetController;
@@ -309,6 +332,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       if (!open &&
           _activeTool != null &&
           _activeTool != EditorTool.elements &&
+          _activeTool != EditorTool.tools &&
           _sheetInsetStack.isEmpty) {
         setState(() => _activeTool = null);
       }
@@ -330,6 +354,7 @@ class _CanvasScreenState extends State<CanvasScreen>
     _pageSwipeAnim.dispose();
     _zoom.dispose();
     _canvasTick.dispose();
+    _drawTick.dispose();
     _pageSwipeDx.dispose();
     _sheetInsetAnim.dispose();
     _sheetInsetFraction.dispose();
@@ -480,7 +505,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   /// Tap on empty space inside the artboard selects the whole canvas page
   /// (Canva-style), exposing page-level background and page actions.
   void _onArtboardTap() {
-    if (_viewingMode) return;
+    if (_viewingMode || _drawMode) return;
     CanvasPopupMetrics.popAll();
     _closeElementsPanel();
     setState(() {
@@ -491,19 +516,29 @@ class _CanvasScreenState extends State<CanvasScreen>
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
       _inlineSlider = null;
+      if (_toolsStripVisible) {
+        _resetToolsFlags();
+        if (_activeTool == EditorTool.tools) _activeTool = null;
+      }
       _canvasSelected = true;
     });
     _canvasTick.value++;
   }
 
   void _onCanvasBackgroundTap() {
+    if (_drawMode) return;
     CanvasPopupMetrics.popAll();
     _closeElementsPanel();
     _colorStripVisible = false;
     _strokeColorStripVisible = false;
     _fontStripVisible = false;
     _inlineSlider = null;
-    if (_selectedIds.isEmpty && _cropId == null && !_canvasSelected) return;
+    if (_selectedIds.isEmpty &&
+        _cropId == null &&
+        !_canvasSelected &&
+        !_toolsStripVisible) {
+      return;
+    }
     setState(() {
       _selectedIds.clear();
       _wholeGridId = null;
@@ -513,6 +548,10 @@ class _CanvasScreenState extends State<CanvasScreen>
       _strokeColorStripVisible = false;
       _fontStripVisible = false;
       _inlineSlider = null;
+      if (_toolsStripVisible) {
+        _resetToolsFlags();
+        if (_activeTool == EditorTool.tools) _activeTool = null;
+      }
     });
     _canvasTick.value++;
   }
@@ -657,6 +696,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   void _pushHistory() => _history.push(_snapshot());
 
   Future<void> _saveQueue = Future<void>.value();
+  int _saveInFlight = 0;
   bool _saveFailed = false;
 
   /// Persists the current draft (all pages). Writes are queued so a fast
@@ -675,6 +715,7 @@ class _CanvasScreenState extends State<CanvasScreen>
       extraPages: snapshot.extraPages,
     );
     final snapshotJson = snapshot.toJson();
+    _saveInFlight++;
     _saveQueue = _saveQueue
         .then((_) => DraftStore.upsert(snapshot, encodedJson: snapshotJson))
         .then((_) => VersionStore.record(snapshot, encodedJson: snapshotJson))
@@ -683,6 +724,9 @@ class _CanvasScreenState extends State<CanvasScreen>
         })
         .catchError((Object _) {
           _reportSaveFailure();
+        })
+        .whenComplete(() {
+          _saveInFlight--;
         });
   }
 
@@ -794,6 +838,32 @@ class _CanvasScreenState extends State<CanvasScreen>
   String _newId() => '${DateTime.now().microsecondsSinceEpoch}_${_idCounter++}';
 
   Future<void> _handleTool(EditorTool tool) async {
+    if (tool == EditorTool.tools) {
+      CanvasPopupMetrics.popAll();
+      if (_activeTool == EditorTool.elements) {
+        _closeElementsPanel();
+      }
+      final nextOpen = !_toolsStripVisible;
+      if (!nextOpen && _drawMode) {
+        unawaited(_finishDrawMode());
+        return;
+      }
+      setState(() {
+        _resetToolsFlags(visible: nextOpen);
+        _colorStripVisible = false;
+        _strokeColorStripVisible = false;
+        _fontStripVisible = false;
+        _inlineSlider = null;
+        _activeTool = nextOpen ? EditorTool.tools : null;
+      });
+      return;
+    }
+    if (_drawMode) {
+      await _finishDrawMode();
+    }
+    if (_toolsStripVisible) {
+      setState(() => _resetToolsFlags());
+    }
     if (tool == EditorTool.elements) {
       CanvasPopupMetrics.popAll();
       if (_activeTool == EditorTool.elements) {
@@ -856,13 +926,229 @@ class _CanvasScreenState extends State<CanvasScreen>
       case EditorTool.uploads:
         await _showUploadsSheet();
         break;
+      case EditorTool.tools:
+        break;
       case EditorTool.layers:
         _showLayersSheet(docked: true);
         break;
     }
   }
 
+  Future<void> _finishDrawMode({bool keepToolsOpen = false}) async {
+    final strokes = List<CanvasDrawStroke>.from(_drawStrokes);
+    setState(() {
+      _drawMode = false;
+      _drawMenuOpen = false;
+      _activeDrawStroke = null;
+      _drawStrokes.clear();
+      _drawVersion++;
+      if (!keepToolsOpen) {
+        _toolsStripVisible = false;
+        if (_activeTool == EditorTool.tools) _activeTool = null;
+      }
+    });
+    _canvasTick.value++;
+    if (strokes.isEmpty) return;
+    final exported = await exportDrawStrokesToPng(
+      strokes: strokes,
+      designWidth: _draft.width.toDouble(),
+      designHeight: _draft.height.toDouble(),
+    );
+    if (exported == null || !mounted) return;
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.image,
+        x: exported.rect.left,
+        y: exported.rect.top,
+        width: exported.rect.width,
+        height: exported.rect.height,
+        imagePath: exported.path,
+        imageRole: 'drawing',
+        imageFit: 'contain',
+      ),
+    );
+    unawaited(_loadUploads());
+  }
+
+  Future<void> _openSignatureTool() async {
+    setState(() {
+      _resetToolsFlags();
+      _activeTool = null;
+    });
+    final path = await showCreateSignatureSheet(context);
+    if (path == null || !mounted) return;
+    _addImagePath(path, imageFit: 'contain', imageRole: 'signature');
+    unawaited(_loadUploads());
+  }
+
+  Future<void> _openTableTool() async {
+    setState(() {
+      _resetToolsFlags();
+      _activeTool = null;
+    });
+    final config = await showTableEditorSheet(context);
+    if (config == null || !mounted) return;
+    final cw = _draft.width * 0.72;
+    final ch = (cw * (config.rows / config.cols) * 0.42).clamp(
+      120.0,
+      _draft.height * 0.68,
+    );
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.table,
+        x: (_draft.width - cw) / 2,
+        y: (_draft.height - ch) / 2,
+        width: cw,
+        height: ch,
+        color: const Color(0xFF111214),
+        strokeColor: config.borderColor,
+        strokeWidth: config.borderWidth,
+        tableRows: config.rows,
+        tableCols: config.cols,
+        tableHeaderRow: config.headerRow,
+        tableHeaderColor: config.headerColor,
+        tableCellColor: config.cellColor,
+        tableCells: config.cells,
+      ),
+    );
+  }
+
+  Future<void> _openTableEditor(EditorElement el) async {
+    _pushHistory();
+    var changed = false;
+    await showTableEditorSheet(
+      context,
+      element: el,
+      onChanged: () {
+        changed = true;
+        _canvasTick.value++;
+        _applyState(() {});
+      },
+    );
+    if (!changed) {
+      _history.discardLast();
+      return;
+    }
+    if (mounted) _save();
+  }
+
   Widget _buildActiveInlineStrip() {
+    if (_toolsStripVisible) {
+      return KeyedSubtree(
+        key: const ValueKey('canvas-tools-strip'),
+        child: ToolsStrip(
+          selectActive:
+              !_drawMode &&
+              !_toolsShapesQuickOpen &&
+              !_toolsLinesOpen &&
+              !_toolsStickyOpen,
+          drawActive: _drawMode,
+          shapesOpen: _toolsShapesQuickOpen,
+          linesOpen: _toolsLinesOpen,
+          stickyOpen: _toolsStickyOpen,
+          activeBrush: _activeBrush,
+          brushMenuOpen: _drawMenuOpen,
+          drawColor: _drawColor,
+          drawWidth: _drawWidth,
+          canUndoDraw: _drawStrokes.isNotEmpty,
+          onSelect: () {
+            if (_drawMode) {
+              unawaited(_finishDrawMode(keepToolsOpen: true));
+            } else {
+              setState(() {
+                _toolsShapesQuickOpen = false;
+                _toolsLinesOpen = false;
+                _toolsStickyOpen = false;
+              });
+            }
+          },
+          onToggleDraw: () {
+            if (_drawMode) {
+              unawaited(_finishDrawMode(keepToolsOpen: true));
+            } else {
+              setState(() {
+                _drawMode = true;
+                _drawMenuOpen = false;
+                _toolsShapesQuickOpen = false;
+                _toolsLinesOpen = false;
+                _toolsStickyOpen = false;
+                _selectedIds.clear();
+                _canvasSelected = false;
+              });
+              _canvasTick.value++;
+            }
+          },
+          onBrushSelected: (brush) => setState(() {
+            _activeBrush = brush;
+            _drawWidth = brush.defaultWidth;
+            if (!brush.isEraser) _drawColor = brush.defaultColor;
+          }),
+          onToggleBrushMenu: () =>
+              setState(() => _drawMenuOpen = !_drawMenuOpen),
+          onToggleShapes: () {
+            if (_drawMode) unawaited(_finishDrawMode(keepToolsOpen: true));
+            setState(() {
+              _toolsShapesQuickOpen = !_toolsShapesQuickOpen;
+              _toolsLinesOpen = false;
+              _toolsStickyOpen = false;
+            });
+          },
+          onToggleLines: () {
+            if (_drawMode) unawaited(_finishDrawMode(keepToolsOpen: true));
+            setState(() {
+              _toolsLinesOpen = !_toolsLinesOpen;
+              _toolsShapesQuickOpen = false;
+              _toolsStickyOpen = false;
+            });
+          },
+          onToggleSticky: () {
+            if (_drawMode) unawaited(_finishDrawMode(keepToolsOpen: true));
+            setState(() {
+              _toolsStickyOpen = !_toolsStickyOpen;
+              _toolsShapesQuickOpen = false;
+              _toolsLinesOpen = false;
+            });
+          },
+          onAddShape: (shape) {
+            setState(() {
+              _resetToolsFlags();
+              _activeTool = null;
+            });
+            _addShape(shape);
+          },
+          onAddStickyNote: _addStickyNote,
+          onAddText: () {
+            setState(() {
+              _resetToolsFlags();
+              _activeTool = null;
+            });
+            _addText();
+          },
+          onOpenSignature: () => unawaited(_openSignatureTool()),
+          onOpenTable: () => unawaited(_openTableTool()),
+          onDrawColorChanged: (c) => setState(() => _drawColor = c),
+          onDrawWidthChanged: (w) => setState(() => _drawWidth = w),
+          onUndoDraw: () {
+            if (_drawStrokes.isEmpty) return;
+            setState(() {
+              _drawStrokes.removeLast();
+              _drawVersion++;
+              _drawTick.value++;
+            });
+          },
+          onClearDraw: () {
+            setState(() {
+              _drawStrokes.clear();
+              _drawVersion++;
+              _drawTick.value++;
+            });
+          },
+          onFinishDraw: () => unawaited(_finishDrawMode()),
+        ),
+      );
+    }
     if (_colorStripVisible && _selectedIds.isEmpty && _canvasSelected) {
       return KeyedSubtree(
         key: const ValueKey('bg-color-swatch-strip'),
@@ -1082,9 +1368,19 @@ class _CanvasScreenState extends State<CanvasScreen>
       child: ValueListenableBuilder<bool>(
         valueListenable: _hasPopup,
         builder: (context, hasPopup, child) => PopScope(
-          canPop: !hasPopup,
+          canPop: !hasPopup && _saveInFlight == 0,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _popupNavKey.currentState?.maybePop();
+            if (didPop) return;
+            if (hasPopup) {
+              _popupNavKey.currentState?.maybePop();
+              return;
+            }
+            // Wait for any pending write so Library always loads the latest save.
+            unawaited(
+              _saveQueue.whenComplete(() {
+                if (context.mounted) Navigator.of(context).pop();
+              }),
+            );
           },
           child: child!,
         ),
@@ -1294,9 +1590,11 @@ class _CanvasScreenState extends State<CanvasScreen>
                                     transformationController: _zoom,
                                     minScale: 0.6,
                                     maxScale: 4,
-                                    panEnabled: _isZoomedIn,
+                                    panEnabled: _isZoomedIn && !_drawMode,
+                                    scaleEnabled: !_drawMode,
                                     onInteractionUpdate: (details) {
-                                      if (!_pagesOverviewOpen &&
+                                      if (!_drawMode &&
+                                          !_pagesOverviewOpen &&
                                           !_pinchOpenedOverview &&
                                           details.pointerCount >= 2 &&
                                           (_currentZoomScale() < 0.88 ||
@@ -1442,7 +1740,8 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       }
                                                     },
                                                     onHorizontalDragStart:
-                                                        _isZoomedIn
+                                                        (_isZoomedIn ||
+                                                            _drawMode)
                                                         ? null
                                                         : (_) {
                                                             _pageSwipeAnim
@@ -1453,7 +1752,8 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                                 false;
                                                           },
                                                     onHorizontalDragUpdate:
-                                                        _isZoomedIn
+                                                        (_isZoomedIn ||
+                                                            _drawMode)
                                                         ? null
                                                         : (details) {
                                                             final threshold =
@@ -1508,7 +1808,8 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                                 rawNext;
                                                           },
                                                     onHorizontalDragEnd:
-                                                        _isZoomedIn
+                                                        (_isZoomedIn ||
+                                                            _drawMode)
                                                         ? null
                                                         : (details) {
                                                             final dx =
@@ -1695,7 +1996,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                                       1,
                                                                     ),
                                                               ),
-                                                            ],
+                                              ],
                                                           ),
                                                     ),
                                                   ),
@@ -1836,7 +2137,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                         _canvasTick.value++;
                                                       },
                                                     ),
-                                                      ],
+                                              ],
                                                     ),
                                                     ),
                                                   ),
@@ -1958,7 +2259,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                         ),
                                                       ),
                                                     ),
-                                                ],
+                                              ],
                                                 for (final guide in _guides)
                                                   Positioned(
                                                     left:
@@ -2085,11 +2386,82 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                                       onGuides:
                                                                           _noopGuides,
                                                                     ),
-                                                              ],
+                                              ],
                                                             ),
                                                           ),
                                                         ),
                                                       ),
+                                                    ),
+                                                  ),
+                                                if (_drawMode)
+                                                  Positioned(
+                                                    left: canvasLeft,
+                                                    top: canvasTop,
+                                                    width: canvasWidth,
+                                                    height: canvasHeight,
+                                                    child: CanvasDrawOverlay(
+                                                      strokes: _drawStrokes,
+                                                      version: _drawVersion,
+                                                      repaintListenable:
+                                                          _drawTick,
+                                                      color: _drawColor,
+                                                      widthRatio:
+                                                          _drawWidth /
+                                                          math.max(
+                                                            1.0,
+                                                            math.min(
+                                                              canvasWidth,
+                                                              canvasHeight,
+                                                            ),
+                                                          ),
+                                                      onStrokeStart: (pt) {
+                                                        final wasEmpty =
+                                                            _drawStrokes
+                                                                .isEmpty;
+                                                        final ratio =
+                                                            _drawWidth /
+                                                            math.max(
+                                                              1.0,
+                                                              math.min(
+                                                                canvasWidth,
+                                                                canvasHeight,
+                                                              ),
+                                                            );
+                                                        _activeDrawStroke =
+                                                            CanvasDrawStroke(
+                                                              color: _drawColor,
+                                                              widthRatio: ratio,
+                                                              opacity: _activeBrush
+                                                                  .opacity,
+                                                              isEraser:
+                                                                  _activeBrush
+                                                                      .isEraser,
+                                                              cap: _activeBrush
+                                                                  .strokeCap,
+                                                              first: pt,
+                                                            );
+                                                        _drawStrokes.add(
+                                                          _activeDrawStroke!,
+                                                        );
+                                                        _drawVersion++;
+                                                        _drawTick.value++;
+                                                        if (wasEmpty) {
+                                                          setState(() {});
+                                                        }
+                                                      },
+                                                      onStrokeUpdate: (pt) {
+                                                        _activeDrawStroke
+                                                            ?.points
+                                                            .add(pt);
+                                                        _drawVersion++;
+                                                        _drawTick.value++;
+                                                      },
+                                                      onStrokeEnd: () =>
+                                                          _activeDrawStroke =
+                                                              null,
+                                                      onStrokeCancel: () =>
+                                                          _activeDrawStroke =
+                                                              null,
                                                     ),
                                                   ),
                                               ],
@@ -2153,10 +2525,12 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                   child: child,
                                                 ),
                                               ),
-                                          child: ElementActionPill(
-                                            onDuplicate: _duplicateSelected,
-                                            onDelete: _deleteSelected,
-                                            onMore: _showSelectionMoreSheet,
+                                          child: RepaintBoundary(
+                                            child: ElementActionPill(
+                                              onDuplicate: _duplicateSelected,
+                                              onDelete: _deleteSelected,
+                                              onMore: _showSelectionMoreSheet,
+                                            ),
                                           ),
                                         ),
                                       );
@@ -2362,7 +2736,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       ),
                                                     ),
                                                   ),
-                                                ],
+                                              ],
                                               ),
                                             ),
                                           );
@@ -2420,83 +2794,106 @@ class _CanvasScreenState extends State<CanvasScreen>
                           ),
                         ),
                       ),
-                      if (_viewingMode)
-                        SafeArea(
-                          top: false,
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 18, top: 8),
-                            child: Center(
-                              child: Material(
-                                color: theme.colorScheme.surfaceContainer,
-                                elevation: 4,
-                                shadowColor: Colors.black.withValues(
-                                  alpha: 0.2,
-                                ),
-                                borderRadius: BorderRadius.circular(999),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 170),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.14),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: RepaintBoundary(child: child),
+                          ),
+                        ),
+                        child: _viewingMode
+                            ? SafeArea(
+                                key: const ValueKey('viewing-pill'),
+                                top: false,
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 8,
+                                  padding: const EdgeInsets.only(bottom: 18, top: 8),
+                                  child: Center(
+                                    child: Material(
+                                      color: theme.colorScheme.surfaceContainer,
+                                      elevation: 4,
+                                      shadowColor: Colors.black.withValues(
+                                        alpha: 0.2,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 8,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              TablerIcons.eye,
+                                              size: 17,
+                                              color:
+                                                  theme.colorScheme.onSurfaceVariant,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              'Viewing',
+                                              style: TextStyle(
+                                                fontFamily: 'Poppins',
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                                color: theme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            SizedBox(
+                                              width: 1,
+                                              height: 16,
+                                              child: ColoredBox(
+                                                color:
+                                                    theme.colorScheme.outlineVariant,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            GestureDetector(
+                                              onTap: () => _setViewingMode(false),
+                                              behavior: HitTestBehavior.opaque,
+                                              child: Text(
+                                                'Edit',
+                                                style: TextStyle(
+                                                  fontFamily: 'Poppins',
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: theme.colorScheme.onSurface,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        TablerIcons.eye,
-                                        size: 17,
-                                        color:
-                                            theme.colorScheme.onSurfaceVariant,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        'Viewing',
-                                        style: TextStyle(
-                                          fontFamily: 'Poppins',
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
-                                          color: theme
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      SizedBox(
-                                        width: 1,
-                                        height: 16,
-                                        child: ColoredBox(
-                                          color:
-                                              theme.colorScheme.outlineVariant,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      GestureDetector(
-                                        onTap: () => _setViewingMode(false),
-                                        behavior: HitTestBehavior.opaque,
-                                        child: Text(
-                                          'Edit',
-                                          style: TextStyle(
-                                            fontFamily: 'Poppins',
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600,
-                                            color: theme.colorScheme.onSurface,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                ),
+                              )
+                            : Builder(
+                                key: ValueKey(
+                                  (_selectedIds.isEmpty && !_canvasSelected)
+                                      ? 'editor-main-bar'
+                                      : 'editor-selection-bar',
+                                ),
+                                builder: (_) => EditorBottomBar(
+                                  activeTool:
+                                      _selectedIds.isEmpty && !_canvasSelected
+                                      ? _activeTool
+                                      : null,
+                                  actions: _selectionBarItems(),
+                                  onTool: (tool) => _handleTool(tool),
                                 ),
                               ),
-                            ),
-                          ),
-                        )
-                      else
-                        EditorBottomBar(
-                          activeTool: _selectedIds.isEmpty && !_canvasSelected
-                              ? _activeTool
-                              : null,
-                          actions: _selectionBarItems(),
-                          onTool: (tool) => _handleTool(tool),
-                        ),
+                      ),
                     ],
                   );
                 },

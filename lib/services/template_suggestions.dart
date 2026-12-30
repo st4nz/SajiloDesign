@@ -394,7 +394,7 @@ class TemplateSuggestions {
         }
         if (d.width == t.width && d.height == t.height) {
           score += dIdx == 0 ? 6 : 2;
-        } else {
+        } else if (d.width > 0 && d.height > 0 && t.width > 0 && t.height > 0) {
           final dAspect = d.width / d.height;
           final tAspect = t.width / t.height;
           if ((dAspect - tAspect).abs() < 0.15) {
@@ -482,15 +482,13 @@ class TemplateSuggestions {
 
   /// Short subtitle explaining why templates are suggested right now.
   static String reason(List<Draft> drafts, {DateTime? now}) {
-    if (now != null) {
-      final festivals = activeFestivals(now);
-      if (festivals.isNotEmpty) {
-        final top = festivals.first;
-        if (festivals.length >= 2) {
-          return '${top.countdownText} · ${festivals[1].countdownText}';
-        }
-        return top.countdownText;
+    final festivals = activeFestivals(now ?? DateTime.now());
+    if (festivals.isNotEmpty) {
+      final top = festivals.first;
+      if (festivals.length >= 2) {
+        return '${top.countdownText} · ${festivals[1].countdownText}';
       }
+      return top.countdownText;
     }
     if (drafts.isEmpty) return 'Fresh picks for today';
     final recent = [...drafts]

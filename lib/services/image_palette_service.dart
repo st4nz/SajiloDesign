@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 
@@ -11,7 +11,15 @@ import 'package:image/image.dart' as img;
 /// publishes [activeCanvasColors] so every color picker suggests colors from
 /// images currently on the canvas.
 abstract final class ImagePaletteService {
+  static const _maxCacheEntries = 64;
   static final Map<String, List<Color>> _cache = {};
+
+  static void _storeCache(String path, List<Color> colors) {
+    if (_cache.length >= _maxCacheEntries && !_cache.containsKey(path)) {
+      _cache.remove(_cache.keys.first);
+    }
+    _cache[path] = colors;
+  }
 
   /// Colors extracted from images on the active canvas page. Updated by the
   /// editor whenever images load, change, or pages switch.
@@ -34,8 +42,11 @@ abstract final class ImagePaletteService {
       final file = File(path);
       if (!await file.exists()) return const [];
       final bytes = await file.readAsBytes();
-      final colors = extractFromBytes(bytes, maxColors: maxColors);
-      _cache[path] = colors;
+      final colors = await compute(
+        _extractColorsJob,
+        (bytes: bytes, maxColors: maxColors),
+      );
+      _storeCache(path, colors);
       return colors;
     } catch (_) {
       return const [];
@@ -134,3 +145,6 @@ class _ColorBucket {
     return count * (1.0 + hsv.saturation * 1.4);
   }
 }
+
+List<Color> _extractColorsJob(({Uint8List bytes, int maxColors}) job) =>
+    ImagePaletteService.extractFromBytes(job.bytes, maxColors: job.maxColors);

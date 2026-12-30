@@ -9,6 +9,7 @@ enum EditorTool {
   brand,
   cameraRoll,
   uploads,
+  tools,
   layers,
 }
 
@@ -100,6 +101,12 @@ class EditorBottomBar extends StatelessWidget {
         'Uploads',
       ),
       (
+        EditorTool.tools,
+        TablerIcons.pencil,
+        TablerIcons.pencil,
+        'Tools',
+      ),
+      (
         EditorTool.layers,
         TablerIcons.stack2,
         TablerIcons.stack2Filled,
@@ -131,6 +138,9 @@ class EditorBottomBar extends StatelessWidget {
                     activeIcon: item.$3,
                     label: item.$4,
                     selected: activeTool == item.$1,
+                    activeAccent: item.$1 == EditorTool.tools
+                        ? const Color(0xFF22C55E)
+                        : null,
                     onTap: () => onTool(item.$1),
                   ),
               ],
@@ -353,6 +363,7 @@ class _BottomTool extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.activeAccent,
   });
 
   final IconData icon;
@@ -360,11 +371,13 @@ class _BottomTool extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final Color? activeAccent;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = isDark ? const Color(0xFFE5E7EB) : Colors.black;
+    final iconColor = (selected && activeAccent != null) ? activeAccent! : color;
     final pillColor = isDark ? const Color(0xFF23252E) : Colors.white;
     return InkWell(
       onTap: onTap,
@@ -382,7 +395,11 @@ class _BottomTool extends StatelessWidget {
                 color: selected ? pillColor : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: Icon(selected ? activeIcon : icon, size: 22, color: color),
+              child: Icon(
+                selected ? activeIcon : icon,
+                size: 22,
+                color: iconColor,
+              ),
             ),
             const SizedBox(height: 3),
             AnimatedDefaultTextStyle(

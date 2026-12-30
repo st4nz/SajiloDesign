@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -78,6 +79,21 @@ class ElementImage extends StatelessWidget {
         gaplessPlayback: true,
         errorBuilder: (_, _, _) => _fallback(),
       );
+    }
+
+    if (p.startsWith('data:image/')) {
+      final comma = p.indexOf(',');
+      if (comma > 0) {
+        return Image.memory(
+          base64Decode(p.substring(comma + 1)),
+          width: width,
+          height: height,
+          fit: fit,
+          cacheWidth: cacheWidth,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => _fallback(),
+        );
+      }
     }
 
     if (kIsWeb) return _fallback();

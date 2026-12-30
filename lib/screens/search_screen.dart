@@ -325,8 +325,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 if (isSearching ? ranked.isEmpty : grouped.isEmpty)
                   EmptyStateView(
                     imageAsset: isSearching
-                        ? 'assets/empty/search.png'
-                        : 'assets/empty/templates.png',
+                        ? 'assets/empty/search.webp'
+                        : 'assets/empty/templates.webp',
                     title: isSearching
                         ? 'No templates match "${activeQuery.trim()}".'
                         : activeCategory == 'All'

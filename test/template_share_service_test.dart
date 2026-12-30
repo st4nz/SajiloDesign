@@ -138,6 +138,79 @@ void main() {
     );
   });
 
+  test('decodeTemplate blocks path traversal keys and unembedded paths', () async {
+    final restoreDir = await Directory.systemTemp.createTemp('sajilo_sec_');
+    addTearDown(() => restoreDir.delete(recursive: true));
+    final payload = jsonEncode({
+      'format': TemplateShareService.format,
+      'version': TemplateShareService.version,
+      'name': 'Untrusted',
+      'width': 1080,
+      'height': 1080,
+      'assets': {
+        '../../escape': {
+          'ext': '.png',
+          'data': base64Encode(const [1, 2, 3, 4]),
+        },
+      },
+      'backgroundImagePath': 'https://evil.example/track.png',
+      'elements': [
+        {
+          'id': 'img_safe',
+          'type': 'image',
+          'x': 0,
+          'y': 0,
+          'width': 100,
+          'height': 100,
+          'imagePath': 'embedded:../../escape',
+        },
+        {
+          'id': 'img_local',
+          'type': 'image',
+          'x': 0,
+          'y': 0,
+          'width': 100,
+          'height': 100,
+          'imagePath': '/etc/passwd',
+        },
+        {
+          'id': 'img_remote',
+          'type': 'image',
+          'x': 0,
+          'y': 0,
+          'width': 100,
+          'height': 100,
+          'imagePath': 'http://evil.example/pixel.png',
+        },
+        {
+          'id': 'img_asset',
+          'type': 'image',
+          'x': 0,
+          'y': 0,
+          'width': 100,
+          'height': 100,
+          'imagePath': 'asset:assets/templates/images/boudhanath_himalaya.webp',
+        },
+      ],
+    });
+
+    final restored = await TemplateShareService.decodeTemplate(
+      payload,
+      uploadsDir: restoreDir,
+      newId: 'sec_1',
+    );
+    final embeddedPath = restored.elements[0].imagePath!;
+    expect(embeddedPath.startsWith(restoreDir.path), isTrue);
+    expect(embeddedPath.contains('..'), isFalse);
+    expect(restored.elements[1].imagePath, isNull);
+    expect(restored.elements[2].imagePath, isNull);
+    expect(restored.backgroundImagePath, isNull);
+    expect(
+      restored.elements[3].imagePath,
+      'asset:assets/templates/images/boudhanath_himalaya.webp',
+    );
+  });
+
   testWidgets('DraftOptionsSheet exposes Share as template action', (
     tester,
   ) async {

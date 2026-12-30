@@ -54,7 +54,7 @@ Future<void> showVersionHistorySheet(
         Expanded(
           child: newestFirst.isEmpty
               ? const EmptyStateView(
-                  imageAsset: 'assets/empty/history.png',
+                  imageAsset: 'assets/empty/history.webp',
                   title: 'No saved versions yet.',
                   message: 'Snapshots save automatically as you edit.',
                   compact: true,

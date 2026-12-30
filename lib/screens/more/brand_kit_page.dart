@@ -35,6 +35,9 @@ class _BrandKitPageState extends State<BrandKitPage> {
     text: BrandKitStore.current.guidelines,
   );
   String? _statusNote;
+  Timer? _statusTimer;
+  Timer? _saveTimer;
+  bool _metaDirty = false;
 
   @override
   void initState() {
@@ -51,6 +54,9 @@ class _BrandKitPageState extends State<BrandKitPage> {
 
   @override
   void dispose() {
+    _statusTimer?.cancel();
+    _saveTimer?.cancel();
+    if (_metaDirty) unawaited(_flushMeta());
     _nameCtrl.dispose();
     _taglineCtrl.dispose();
     _guidelinesCtrl.dispose();
@@ -66,21 +72,31 @@ class _BrandKitPageState extends State<BrandKitPage> {
   }
 
   void _flashStatus(String msg) {
+    _statusTimer?.cancel();
     setState(() => _statusNote = msg);
-    Timer(const Duration(seconds: 3), () {
+    _statusTimer = Timer(const Duration(seconds: 3), () {
       if (mounted && _statusNote == msg) setState(() => _statusNote = null);
     });
   }
 
-  Future<void> _saveMeta() async {
+  Future<void> _flushMeta() {
+    _metaDirty = false;
     final trimmedName = _nameCtrl.text.trim();
-    await BrandKitStore.save(
+    return BrandKitStore.save(
       BrandKitStore.current.copyWith(
         name: trimmedName.isEmpty ? BrandKitStore.current.name : trimmedName,
         tagline: _taglineCtrl.text,
         guidelines: _guidelinesCtrl.text,
       ),
     );
+  }
+
+  void _saveMeta() {
+    _metaDirty = true;
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 300), () {
+      unawaited(_flushMeta());
+    });
   }
 
   Future<void> _createKit() async {
@@ -150,9 +166,10 @@ class _BrandKitPageState extends State<BrandKitPage> {
   }
 
   Future<void> _showLogoActions(BrandLogo logo) async {
+    final scheme = Theme.of(context).colorScheme;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: scheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -170,18 +187,19 @@ class _BrandKitPageState extends State<BrandKitPage> {
                     height: 48,
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8F9FB),
+                      color: scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      border: Border.all(color: scheme.outlineVariant),
                     ),
                     child: ElementImage(path: logo.path, fit: BoxFit.contain),
                   ),
                   const SizedBox(width: 12),
                   Text(
                     logo.label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
                     ),
                   ),
                 ],
@@ -298,7 +316,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: Theme.of(ctx).colorScheme.surfaceContainer,
             title: Text(
               BrandKitStore.kits.length > 1
                   ? 'Delete "${kit.name}"?'
@@ -337,41 +355,46 @@ class _BrandKitPageState extends State<BrandKitPage> {
     }
   }
 
-  Widget _sectionHeader(String title, {Widget? trailing}) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF111214),
+  Widget _sectionHeader(String title, {Widget? trailing}) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: scheme.onSurface,
+              ),
             ),
           ),
-        ),
-        ?trailing,
-      ],
-    ),
-  );
+          ?trailing,
+        ],
+      ),
+    );
+  }
 
-  InputDecoration _flatInputDecoration(String label, String hint) =>
-      InputDecoration(
-        labelText: label,
-        hintText: hint,
-        alignLabelWithHint: true,
-        floatingLabelStyle: const TextStyle(color: Color(0xFF475569)),
-        border: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color(0xFFE5E7EB)),
-        ),
-        enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color(0xFFE5E7EB)),
-        ),
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color(0xFF111214), width: 1.5),
-        ),
-      );
+  InputDecoration _flatInputDecoration(String label, String hint) {
+    final scheme = Theme.of(context).colorScheme;
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      alignLabelWithHint: true,
+      floatingLabelStyle: TextStyle(color: scheme.onSurfaceVariant),
+      border: UnderlineInputBorder(
+        borderSide: BorderSide(color: scheme.outlineVariant),
+      ),
+      enabledBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: scheme.outlineVariant),
+      ),
+      focusedBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: scheme.onSurface, width: 1.5),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -425,7 +448,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
             ),
             PopupMenuButton<String>(
               icon: const Icon(TablerIcons.dotsVertical, size: 20),
-              color: Colors.white,
+              color: theme.colorScheme.surfaceContainer,
               onSelected: (a) => _handleMenuAction(a, BrandKitStore.current),
               itemBuilder: (_) => [
                 const PopupMenuItem(
@@ -500,7 +523,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                               child: Container(
                                 width: 76,
                                 height: 76,
-                                color: const Color(0xFFF3F4F6),
+                                color: theme.colorScheme.surfaceContainerHighest,
                                 padding: const EdgeInsets.all(8),
                                 child: ElementImage(
                                   path: logo.path,
@@ -534,7 +557,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                             width: 76,
                             height: 76,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF3F4F6),
+                              color: theme.colorScheme.surfaceContainerHighest,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Icon(TablerIcons.plus, size: 22, color: ink),
@@ -554,7 +577,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                 ],
               ),
               const SizedBox(height: 26),
-              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              Divider(height: 1, color: theme.colorScheme.outlineVariant),
               const SizedBox(height: 24),
 
               // ── Brand colors (multiple named palettes, borderless) ──────────
@@ -564,7 +587,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.symmetric(horizontal: 6),
-                    foregroundColor: const Color(0xFF111214),
+                    foregroundColor: ink,
                   ),
                   onPressed: _addPalette,
                   icon: const Icon(TablerIcons.plus, size: 15),
@@ -720,10 +743,10 @@ class _BrandKitPageState extends State<BrandKitPage> {
                             children: [
                               Text(
                                 starter.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF111214),
+                                  color: ink,
                                 ),
                               ),
                               const SizedBox(height: 5),
@@ -756,14 +779,14 @@ class _BrandKitPageState extends State<BrandKitPage> {
                 const SizedBox(height: 6),
               ],
               const SizedBox(height: 14),
-              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              Divider(height: 1, color: theme.colorScheme.outlineVariant),
               const SizedBox(height: 24),
 
               // ── Brand fonts (flat hairline rows, no card box) ───────────────
               _sectionHeader('Brand fonts'),
               for (var i = 0; i < BrandTextRole.values.length; i++) ...[
                 if (i > 0)
-                  const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                  Divider(height: 1, color: theme.colorScheme.outlineVariant),
                 () {
                   final role = BrandTextRole.values[i];
                   final spec = kit.styleFor(role);
@@ -790,7 +813,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                 }(),
               ],
               const SizedBox(height: 18),
-              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              Divider(height: 1, color: theme.colorScheme.outlineVariant),
               const SizedBox(height: 24),
 
               // ── Brand graphics / photos ─────────────────────────────────────
@@ -808,7 +831,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                           child: Container(
                             width: 72,
                             height: 72,
-                            color: const Color(0xFFF3F4F6),
+                            color: theme.colorScheme.surfaceContainerHighest,
                             padding: const EdgeInsets.all(6),
                             child: ElementImage(
                               path: path,
@@ -845,7 +868,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F4F6),
+                        color: theme.colorScheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(TablerIcons.plus, size: 22, color: ink),
@@ -854,7 +877,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
                 ],
               ),
               const SizedBox(height: 26),
-              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              Divider(height: 1, color: theme.colorScheme.outlineVariant),
               const SizedBox(height: 24),
 
               // ── Brand identity & voice guidelines (underline inputs) ────────

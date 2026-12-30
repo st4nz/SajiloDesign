@@ -15,6 +15,7 @@ import '../../widgets/grid_placeholder_painter.dart';
 import '../../widgets/image_tools/bg_removal_overlay.dart';
 import '../../widgets/shape_painter.dart';
 import '../../widgets/snap_helper.dart';
+import '../../widgets/table_painter.dart';
 
 part 'element_view_handles.dart';
 

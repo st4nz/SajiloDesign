@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
@@ -286,8 +285,7 @@ class _ElementsSheetState extends State<ElementsSheet> {
     required bool loadSocial,
   }) async {
     try {
-      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      final all = manifest.listAssets();
+      final all = await loadAssetManifestPaths();
       List<String> pick(String prefix) => all
           .where((path) {
             if (!path.startsWith(prefix)) return false;
@@ -710,7 +708,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     key: const ValueKey('elements_photos'),
                     photos: _photos,
                     loading: _loadingPhotos,
-                    lastQuery: _lastPhotoQuery,
                     error: _photoError,
                     downloadingPhotoId: _downloadingPhotoId,
                     searchActive: _query.trim().isNotEmpty,
@@ -721,11 +718,6 @@ class _ElementsSheetState extends State<ElementsSheet> {
                     onSelectRecent: _applyRecent,
                     scrollController: widget.scrollController,
                     scrollPhysics: widget.scrollPhysics,
-                    onTopicSelected: (topic) {
-                      _searchController.text = topic;
-                      _query = topic;
-                      _searchPhotos(topic);
-                    },
                     onRetry: () {
                       final q = _query.trim();
                       if (q.isNotEmpty) {

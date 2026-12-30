@@ -100,9 +100,25 @@ extension _CanvasPagesExt on _CanvasScreenState {
     _isZoomedIn = false;
     try {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute(
+        PageRouteBuilder<void>(
           fullscreenDialog: true,
-          builder: (routeContext) => StatefulBuilder(
+          transitionDuration: const Duration(milliseconds: 220),
+          reverseTransitionDuration: const Duration(milliseconds: 180),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+              reverseCurve: Curves.easeInCubic,
+            );
+            return FadeTransition(
+              opacity: curved,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+                child: child,
+              ),
+            );
+          },
+          pageBuilder: (routeContext, _, _) => StatefulBuilder(
             builder: (context, setModalState) => PagesOverviewScreen(
               pages: _pages,
               currentIndex: _pageIndex,

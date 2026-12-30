@@ -35,7 +35,7 @@ class PhotoSearchService {
   PhotoSearchService({http.Client? client}) : _client = client ?? http.Client();
 
   static const _userAgent =
-      'SajiloDesign/0.7 (+https://github.com/st4nz/SajiloDesign)';
+      'SajiloDesign (+https://github.com/st4nz/SajiloDesign)';
   static const _timeout = Duration(seconds: 12);
   static const _openverseCooldown = Duration(seconds: 60);
   static final _devanagariRe = RegExp(r'[\u0900-\u097F]');

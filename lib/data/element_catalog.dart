@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
 import '../models/editor_element.dart';
 
@@ -81,6 +82,12 @@ const elementShapes = <ShapeDefinition>[
     label: 'Elbow',
     group: 'Lines',
     keywords: ['line', 'connector', 'angle', 'corner', 'flowchart'],
+  ),
+  ShapeDefinition(
+    shape: ShapeType.curvedLine,
+    label: 'Curved',
+    group: 'Lines',
+    keywords: ['line', 'connector', 'curve', 'bend', 'arc'],
   ),
 
   // ── Basic shapes ───────────────────────────────────────────────────────────
@@ -904,3 +911,15 @@ GridDefinition? findGridDefinition(String id) {
   }
   return null;
 }
+
+Future<List<String>>? _cachedManifestPaths;
+
+/// Loads the bundled asset manifest list once per session so Home and Elements
+/// share a single parsed index.
+Future<List<String>> loadAssetManifestPaths() =>
+    _cachedManifestPaths ??= AssetManifest.loadFromAssetBundle(rootBundle)
+        .then((manifest) => List<String>.unmodifiable(manifest.listAssets()))
+        .catchError((Object e) {
+          _cachedManifestPaths = null;
+          throw e;
+        });

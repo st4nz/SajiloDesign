@@ -59,7 +59,9 @@ class BgRemovalService {
       final pngBytes = await compute(
         _applyMaskAndEncode,
         _PostProcessInput(
-          sourceBytes: rawBytes,
+          rgbaBytes: prepared.rgbaBytes,
+          imageWidth: prepared.imageWidth,
+          imageHeight: prepared.imageHeight,
           rawMask: rawMask,
           width: inputSize,
           height: inputSize,
@@ -109,7 +111,6 @@ class BgRemovalService {
     Interpreter interpreter,
     Float32List inputFlat,
   ) {
-    final input = _reshapeInput(inputFlat, inputSize, inputSize);
     final signatures = interpreter.signatureKeys;
 
     if (signatures.contains('serving_default')) {
@@ -123,7 +124,7 @@ class BgRemovalService {
           final tensor = runner.getOutputTensor(name);
           outputs[name] = _allocateTensorBuffer(tensor.shape);
         }
-        runner.run({inputKey: input}, outputs);
+        runner.run({inputKey: inputFlat}, outputs);
         final targetKey = outputs.containsKey(_fusedOutputKey)
             ? _fusedOutputKey
             : outputs.keys.first;
@@ -142,26 +143,8 @@ class BgRemovalService {
         fusedIndex = i;
       }
     }
-    interpreter.runForMultipleInputs([input], outputs);
+    interpreter.runForMultipleInputs([inputFlat], outputs);
     return _flattenOutput(outputs[fusedIndex]!);
-  }
-
-  static List<List<List<List<double>>>> _reshapeInput(
-    Float32List flat,
-    int height,
-    int width,
-  ) {
-    var offset = 0;
-    return [
-      List.generate(height, (_) {
-        return List.generate(width, (_) {
-          final r = flat[offset++];
-          final g = flat[offset++];
-          final b = flat[offset++];
-          return [r, g, b];
-        });
-      }),
-    ];
   }
 
   static Float32List _allocateTensorBuffer(List<int> shape) {
@@ -317,19 +300,32 @@ class BgRemovalService {
 }
 
 class _PreparedInput {
-  const _PreparedInput({required this.inputTensor});
+  const _PreparedInput({
+    required this.inputTensor,
+    required this.rgbaBytes,
+    required this.imageWidth,
+    required this.imageHeight,
+  });
+
   final Float32List inputTensor;
+  final Uint8List rgbaBytes;
+  final int imageWidth;
+  final int imageHeight;
 }
 
 class _PostProcessInput {
   const _PostProcessInput({
-    required this.sourceBytes,
+    required this.rgbaBytes,
+    required this.imageWidth,
+    required this.imageHeight,
     required this.rawMask,
     required this.width,
     required this.height,
   });
 
-  final Uint8List sourceBytes;
+  final Uint8List rgbaBytes;
+  final int imageWidth;
+  final int imageHeight;
   final Float32List rawMask;
   final int width;
   final int height;
@@ -340,20 +336,26 @@ _PreparedInput _decodeAndPreprocess(Uint8List bytes) {
   if (decoded == null) {
     throw const BgRemovalException('Unsupported or corrupted image.');
   }
-  // Re-encoding drops EXIF, so apply its rotation now to keep the cutout
-  // oriented the way Flutter displayed the original photo.
-  final upright = img.bakeOrientation(decoded);
+  // Re-encoding drops EXIF, so apply its rotation once and reuse the upright
+  // RGBA buffer for both preprocessing and final masking.
+  final upright = img.bakeOrientation(decoded).convert(numChannels: 4);
   return _PreparedInput(
     inputTensor: BgRemovalService.preprocessImage(upright),
+    rgbaBytes: Uint8List.fromList(upright.toUint8List()),
+    imageWidth: upright.width,
+    imageHeight: upright.height,
   );
 }
 
 Uint8List _applyMaskAndEncode(_PostProcessInput args) {
-  final decoded = img.decodeImage(args.sourceBytes);
-  if (decoded == null) {
-    throw const BgRemovalException('Unsupported or corrupted image.');
-  }
-  final upright = img.bakeOrientation(decoded);
+  final upright = img.Image.fromBytes(
+    width: args.imageWidth,
+    height: args.imageHeight,
+    bytes: args.rgbaBytes.buffer,
+    bytesOffset: args.rgbaBytes.offsetInBytes,
+    numChannels: 4,
+    order: img.ChannelOrder.rgba,
+  );
   final normalized = BgRemovalService.normalizeMask(args.rawMask);
   final masked = BgRemovalService.applyAlphaMask(
     upright,

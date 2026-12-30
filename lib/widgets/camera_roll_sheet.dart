@@ -539,7 +539,13 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                       return _AssetThumbTile(
                         asset: asset,
                         cachedBytes: _thumbCache[asset.id],
-                        onLoaded: (bytes) => _thumbCache[asset.id] = bytes,
+                        onLoaded: (bytes) {
+                          if (_thumbCache.length >= 150 &&
+                              !_thumbCache.containsKey(asset.id)) {
+                            _thumbCache.remove(_thumbCache.keys.first);
+                          }
+                          _thumbCache[asset.id] = bytes;
+                        },
                         onTap: () => _pickAsset(asset),
                       );
                     },

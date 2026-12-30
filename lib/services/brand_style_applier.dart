@@ -86,6 +86,11 @@ abstract final class BrandStyleApplier {
               ),
           ];
           chartIdx++;
+        case ElementType.table:
+          el.color = textPrimary;
+          el.tableHeaderColor = accents[shapeIdx % accents.length];
+          el.strokeColor = bestForeground(background, rotated);
+          shapeIdx++;
         case ElementType.image:
           if (el.strokeWidth > 0 && el.strokeColor != null) {
             el.strokeColor = accents[shapeIdx % accents.length];

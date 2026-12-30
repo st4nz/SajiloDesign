@@ -175,7 +175,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyStateView(
-                imageAsset: 'assets/empty/search.png',
+                imageAsset: 'assets/empty/search.webp',
                 title: 'No items match "${_query.trim()}".',
                 message: 'Try a different keyword or size.',
                 compact: true,
@@ -241,12 +241,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                   children: [
                                     Container(
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: theme.colorScheme.surface,
                                         borderRadius: BorderRadius.circular(16),
                                         border: Border.all(
-                                          color: Colors.black.withValues(
-                                            alpha: .06,
-                                          ),
+                                          color:
+                                              theme.colorScheme.outlineVariant,
                                         ),
                                         boxShadow: [
                                           BoxShadow(
@@ -367,7 +366,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: Colors.black.withValues(alpha: .06),
+                                    color: theme.colorScheme.outlineVariant,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
@@ -863,7 +862,7 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EmptyStateView(
-      imageAsset: 'assets/empty/drafts.png',
+      imageAsset: 'assets/empty/drafts.webp',
       title: 'No drafts yet',
       message: 'Designs you create are saved on this phone\nand show up here.',
       action: Wrap(

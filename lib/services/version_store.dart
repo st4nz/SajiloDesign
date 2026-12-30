@@ -103,7 +103,9 @@ class VersionStore {
   }
 
   static bool _sameDesign(Map<String, dynamic> a, Map<String, dynamic> b) {
-    return jsonEncode(a['elements']) == jsonEncode(b['elements']) &&
+    return a['width'] == b['width'] &&
+        a['height'] == b['height'] &&
+        jsonEncode(a['elements']) == jsonEncode(b['elements']) &&
         jsonEncode(a['extraPages']) == jsonEncode(b['extraPages']) &&
         a['backgroundColor'] == b['backgroundColor'] &&
         a['backgroundGradientEnd'] == b['backgroundGradientEnd'] &&

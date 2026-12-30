@@ -6,6 +6,7 @@ import '../../models/editor_element.dart';
 import '../../widgets/chart_painter.dart';
 import '../../widgets/element_image.dart';
 import '../../widgets/shape_painter.dart';
+import '../../widgets/table_painter.dart';
 
 /// Bottom sheet listing every layer, top of the stack first. The canvas stays
 /// the owner of element state: every action is reported through a callback.
@@ -52,6 +53,7 @@ class _LayersSheetState extends State<LayersSheet> {
       ElementType.image => 'Image',
       ElementType.shape => e.shape?.name ?? 'Shape',
       ElementType.chart => findChartDefinition(e.chartType).label,
+      ElementType.table => 'Table (${e.tableRows}×${e.tableCols})',
     };
   }
 
@@ -78,6 +80,20 @@ class _LayersSheetState extends State<LayersSheet> {
             data: e.chartData ?? defaultChartData,
             showLabels: false,
             showValues: false,
+          ),
+        ),
+      ),
+      ElementType.table => Padding(
+        padding: const EdgeInsets.all(4),
+        child: CustomPaint(
+          size: const Size(size - 8, size - 8),
+          painter: TablePainter(
+            rows: e.tableRows,
+            cols: e.tableCols,
+            headerRow: e.tableHeaderRow,
+            headerColor: e.tableHeaderColor ?? const Color(0xFFE2E8F0),
+            cellColor: e.tableCellColor ?? const Color(0xFFFFFFFF),
+            borderColor: e.strokeColor ?? const Color(0xFF334155),
           ),
         ),
       ),

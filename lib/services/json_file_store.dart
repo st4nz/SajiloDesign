@@ -25,6 +25,7 @@ class JsonFileStore {
 
   /// Web has no documents directory, so documents live in memory there.
   static final Map<String, Map<String, dynamic>> _webMemory = {};
+  static int _tmpSeq = 0;
 
   static Map<String, Map<String, dynamic>>? get _memory =>
       memoryOverride ?? (kIsWeb ? _webMemory : null);
@@ -99,7 +100,7 @@ class JsonFileStore {
     }
     final dir = await _dir();
     final file = File('${dir.path}/${_safeKey(key)}.json');
-    final tmp = File('${file.path}.tmp');
+    final tmp = File('${file.path}.${_tmpSeq++}.tmp');
     await tmp.writeAsString(jsonEncode(json), flush: true);
     await tmp.rename(file.path);
   }
@@ -113,5 +114,20 @@ class JsonFileStore {
     final dir = await _dir();
     final file = File('${dir.path}/${_safeKey(key)}.json');
     if (await file.exists()) await file.delete();
+  }
+
+  /// Deletes every `.json` document in this folder without reading or parsing.
+  Future<void> removeAll() async {
+    final memory = _memory;
+    if (memory != null) {
+      memory.removeWhere((k, _) => k.startsWith(_memoryPrefix));
+      return;
+    }
+    final dir = await _dir();
+    await for (final entity in dir.list()) {
+      if (entity is File && entity.path.endsWith('.json')) {
+        await entity.delete();
+      }
+    }
   }
 }

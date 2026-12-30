@@ -14,10 +14,8 @@ class ElementsPhotosView extends StatelessWidget {
     super.key,
     required this.photos,
     required this.loading,
-    required this.lastQuery,
     required this.error,
     required this.downloadingPhotoId,
-    required this.onTopicSelected,
     required this.onRetry,
     required this.onSelectPhoto,
     required this.onPickGallery,
@@ -33,10 +31,8 @@ class ElementsPhotosView extends StatelessWidget {
 
   final List<RemotePhoto> photos;
   final bool loading;
-  final String lastQuery;
   final String? error;
   final String? downloadingPhotoId;
-  final ValueChanged<String> onTopicSelected;
   final VoidCallback onRetry;
   final ValueChanged<RemotePhoto> onSelectPhoto;
   final VoidCallback onPickGallery;

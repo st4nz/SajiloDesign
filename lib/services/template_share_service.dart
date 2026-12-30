@@ -138,9 +138,11 @@ class TemplateShareService {
     if (decoded['format'] != format) {
       throw const FormatException('Not a valid SajiloDesign template file.');
     }
+    const maxSide = 8192;
+    const maxTotalAssetBytes = 25 * 1024 * 1024;
     final width = (decoded['width'] as num?)?.toInt() ?? 0;
     final height = (decoded['height'] as num?)?.toInt() ?? 0;
-    if (width <= 0 || height <= 0) {
+    if (width <= 0 || height <= 0 || width > maxSide || height > maxSide) {
       throw const FormatException('Template has invalid canvas dimensions.');
     }
 
@@ -150,19 +152,26 @@ class TemplateShareService {
       final targetDir = uploadsDir ?? await _defaultUploadsDir();
       await targetDir.create(recursive: true);
       final stamp = (now ?? DateTime.now()).microsecondsSinceEpoch;
+      var restoredIndex = 0;
+      var totalBytes = 0;
       for (final entry in rawAssets.entries) {
         final assetMap = entry.value;
         if (assetMap is! Map<String, dynamic>) continue;
         final data = assetMap['data'];
         if (data is! String || data.isEmpty) continue;
+        final decodedBytes = base64Decode(data);
+        totalBytes += decodedBytes.length;
+        if (totalBytes > maxTotalAssetBytes) {
+          throw const FormatException('Template embedded images are too large.');
+        }
         final rawExt = (assetMap['ext'] as String?) ?? '.png';
         final ext = RegExp(r'^\.[a-z0-9]{1,5}$').hasMatch(rawExt.toLowerCase())
             ? rawExt.toLowerCase()
             : '.png';
         final outFile = File(
-          '${targetDir.path}/tpl_${stamp}_${entry.key}$ext',
+          '${targetDir.path}/tpl_${stamp}_img_${restoredIndex++}$ext',
         );
-        await outFile.writeAsBytes(base64Decode(data), flush: true);
+        await outFile.writeAsBytes(decodedBytes, flush: true);
         restoredPaths['$_embeddedPrefix${entry.key}'] = outFile.path;
       }
     }
@@ -172,7 +181,11 @@ class TemplateShareService {
       if (value.startsWith(_embeddedPrefix)) {
         return restoredPaths[value];
       }
-      return value;
+      if (value.startsWith('asset:')) {
+        return value;
+      }
+      // Drop arbitrary local paths and remote URLs from untrusted templates.
+      return null;
     }
 
     List<EditorElement> restoreElements(Object? raw) {

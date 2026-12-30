@@ -72,6 +72,47 @@ class CanvasExporter {
   static const _maxOutputPixels = 24000000;
   static const _maxOutputSide = 8192;
 
+  static Future<ui.Image> _captureImage({
+    required RenderRepaintBoundary boundary,
+    required int designWidth,
+    required ExportOptions options,
+  }) {
+    final targetWidth = options.outputWidth(designWidth).toDouble();
+    final size = boundary.size;
+    if (size.width <= 0 || size.height <= 0) {
+      throw StateError('Canvas has no size to export.');
+    }
+    var pixelRatio = targetWidth / size.width;
+    pixelRatio = math.min(
+      pixelRatio,
+      math.min(
+        math.sqrt(_maxOutputPixels / (size.width * size.height)),
+        _maxOutputSide / math.max(size.width, size.height),
+      ),
+    );
+    if (pixelRatio < 0.25) pixelRatio = 0.25;
+    return boundary.toImage(pixelRatio: pixelRatio);
+  }
+
+  static Future<Uint8List> _encodeImageToJpeg(
+    ui.Image image,
+    ExportOptions options,
+  ) async {
+    final rgba = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (rgba == null) throw StateError('Failed to read image pixels.');
+    // Pure-Dart JPEG encoding takes seconds on a large canvas; run it on a
+    // worker isolate so the editor keeps responding.
+    return compute(
+      _encodeJpeg,
+      _JpegJob(
+        bytes: rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes),
+        width: image.width,
+        height: image.height,
+        quality: options.quality.clamp(1, 100),
+      ),
+    );
+  }
+
   /// Captures [boundary] at exact [designWidth] * [options.scale] resolution,
   /// limited only by what the device can actually allocate.
   static Future<Uint8List> encodeBoundary({
@@ -79,20 +120,11 @@ class CanvasExporter {
     required int designWidth,
     required ExportOptions options,
   }) async {
-    final targetWidth = options.outputWidth(designWidth).toDouble();
-    final size = boundary.size;
-    var pixelRatio = targetWidth / size.width;
-    if (size.width > 0 && size.height > 0) {
-      pixelRatio = math.min(
-        pixelRatio,
-        math.min(
-          math.sqrt(_maxOutputPixels / (size.width * size.height)),
-          _maxOutputSide / math.max(size.width, size.height),
-        ),
-      );
-    }
-    if (pixelRatio < 0.25) pixelRatio = 0.25;
-    final image = await boundary.toImage(pixelRatio: pixelRatio);
+    final image = await _captureImage(
+      boundary: boundary,
+      designWidth: designWidth,
+      options: options,
+    );
     try {
       return await encodeImage(image, options);
     } finally {
@@ -110,20 +142,7 @@ class CanvasExporter {
       if (data == null) throw StateError('Failed to encode PNG.');
       return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     }
-
-    final rgba = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    if (rgba == null) throw StateError('Failed to read image pixels.');
-    // Pure-Dart JPEG encoding takes seconds on a large canvas; run it on a
-    // worker isolate so the editor keeps responding.
-    final jpegBytes = await compute(
-      _encodeJpeg,
-      _JpegJob(
-        bytes: rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes),
-        width: image.width,
-        height: image.height,
-        quality: options.quality.clamp(1, 100),
-      ),
-    );
+    final jpegBytes = await _encodeImageToJpeg(image, options);
     if (options.format == ExportFormat.pdf) {
       return buildSinglePagePdf(
         jpegBytes,
@@ -143,32 +162,13 @@ class CanvasExporter {
     required int designWidth,
     required ExportOptions options,
   }) async {
-    final targetWidth = options.outputWidth(designWidth).toDouble();
-    final size = boundary.size;
-    var pixelRatio = targetWidth / size.width;
-    if (size.width > 0 && size.height > 0) {
-      pixelRatio = math.min(
-        pixelRatio,
-        math.min(
-          math.sqrt(_maxOutputPixels / (size.width * size.height)),
-          _maxOutputSide / math.max(size.width, size.height),
-        ),
-      );
-    }
-    if (pixelRatio < 0.25) pixelRatio = 0.25;
-    final image = await boundary.toImage(pixelRatio: pixelRatio);
+    final image = await _captureImage(
+      boundary: boundary,
+      designWidth: designWidth,
+      options: options,
+    );
     try {
-      final rgba = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      if (rgba == null) throw StateError('Failed to read image pixels.');
-      final jpegBytes = await compute(
-        _encodeJpeg,
-        _JpegJob(
-          bytes: rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes),
-          width: image.width,
-          height: image.height,
-          quality: options.quality.clamp(1, 100),
-        ),
-      );
+      final jpegBytes = await _encodeImageToJpeg(image, options);
       return (jpegBytes: jpegBytes, widthPx: image.width, heightPx: image.height);
     } finally {
       image.dispose();

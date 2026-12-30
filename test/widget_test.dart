@@ -11,6 +11,7 @@ import 'package:design_maker/screens/editor/bar_action_icons.dart';
 import 'package:design_maker/screens/editor/editor_bottom_bar.dart';
 import 'package:design_maker/services/canvas_exporter.dart';
 import 'package:design_maker/services/draft_store.dart';
+import 'package:design_maker/services/template_suggestions.dart';
 import 'package:design_maker/widgets/download_complete_sheet.dart';
 import 'package:design_maker/widgets/editor_slider.dart';
 import 'package:design_maker/widgets/elements_sheet.dart';
@@ -701,12 +702,17 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Start designing'), findsOneWidget);
+    final expectedReason = TemplateSuggestions.activeFestivals(
+      DateTime.now(),
+    ).isNotEmpty
+        ? TemplateSuggestions.reason(const [])
+        : 'Matched to your 1080 × 1350 canvas';
     await tester.scrollUntilVisible(
-      find.text('Matched to your 1080 × 1350 canvas'),
+      find.text(expectedReason),
       250,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Matched to your 1080 × 1350 canvas'), findsOneWidget);
+    expect(find.text(expectedReason), findsOneWidget);
 
     // Tapping Sports under Browse template categories opens Templates pre-filtered.
     await tester.scrollUntilVisible(

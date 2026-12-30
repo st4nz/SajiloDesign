@@ -87,10 +87,10 @@ class UpdateService {
           )
           .timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) return null;
-      await prefs.setInt(_lastCheckKey, now);
 
       final decoded = jsonDecode(response.body);
       if (decoded is! List) return null;
+      await prefs.setInt(_lastCheckKey, now);
       final releases = decoded.whereType<Map<String, dynamic>>().toList();
       final missed = newerReleases(releases, info.version);
       if (missed.isEmpty) {
@@ -170,14 +170,14 @@ class UpdateService {
     void Function(double)? onProgress,
   }) async {
     final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/${update.apkName}');
+    final file = File('${dir.path}/sajilo_update.apk');
     if (await file.exists()) await file.delete();
 
     final client = http.Client();
     try {
-      final response = await client.send(
-        http.Request('GET', Uri.parse(update.apkUrl)),
-      );
+      final response = await client
+          .send(http.Request('GET', Uri.parse(update.apkUrl)))
+          .timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) {
         throw HttpException('Download failed (${response.statusCode})');
       }
@@ -185,7 +185,9 @@ class UpdateService {
       var received = 0;
       final sink = file.openWrite();
       try {
-        await for (final chunk in response.stream) {
+        await for (final chunk in response.stream.timeout(
+          const Duration(seconds: 30),
+        )) {
           sink.add(chunk);
           received += chunk.length;
           if (total > 0) onProgress?.call(received / total);

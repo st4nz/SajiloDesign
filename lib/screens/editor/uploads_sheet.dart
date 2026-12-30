@@ -123,7 +123,7 @@ class _UploadsSheetState extends State<UploadsSheet> {
               child: uploads.isEmpty && q.isNotEmpty
                   ? SingleChildScrollView(
                       child: EmptyStateView(
-                        imageAsset: 'assets/empty/search.png',
+                        imageAsset: 'assets/empty/search.webp',
                         title: 'No uploads match "${_query.text}"',
                         compact: true,
                       ),
@@ -165,7 +165,7 @@ class _UploadsSheetState extends State<UploadsSheet> {
                           const Padding(
                             padding: EdgeInsets.only(top: 12),
                             child: EmptyStateView(
-                              imageAsset: 'assets/empty/uploads.png',
+                              imageAsset: 'assets/empty/uploads.webp',
                               title: 'No uploads yet',
                               compact: true,
                             ),

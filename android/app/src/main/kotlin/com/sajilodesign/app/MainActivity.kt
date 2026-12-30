@@ -1,4 +1,4 @@
-package com.example.design_maker
+package com.sajilodesign.app
 
 import android.content.Intent
 import android.content.pm.PackageManager

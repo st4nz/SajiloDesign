@@ -13,6 +13,7 @@ import 'element_image.dart';
 import 'element_style_helpers.dart';
 import 'grid_placeholder_painter.dart';
 import 'shape_painter.dart';
+import 'table_painter.dart';
 
 export 'shape_painter.dart' show buildSmoothFadeGradient;
 
@@ -404,6 +405,21 @@ class _PreviewLayer extends StatelessWidget {
             showLabels: e.chartShowLabels,
             showValues: e.chartShowValues,
             textColor: e.color,
+            scale: scale,
+          ),
+        );
+      case ElementType.table:
+        return CustomPaint(
+          painter: TablePainter(
+            rows: e.tableRows,
+            cols: e.tableCols,
+            headerRow: e.tableHeaderRow,
+            cells: e.tableCells,
+            headerColor: e.tableHeaderColor ?? const Color(0xFFE2E8F0),
+            cellColor: e.tableCellColor ?? const Color(0xFFFFFFFF),
+            borderColor: e.strokeColor ?? const Color(0xFF334155),
+            textColor: e.color,
+            borderWidth: e.strokeWidth > 0 ? e.strokeWidth : 2.0,
             scale: scale,
           ),
         );

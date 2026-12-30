@@ -16,6 +16,7 @@ enum _InlineSliderPanel {
 enum _SelKind {
   editText,
   editChart,
+  editTable,
   color,
   stroke,
   font,
@@ -101,6 +102,22 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         _SelKind.done,
       ];
     }
+    if (el.imageRole != null) {
+      return const [
+        _SelKind.flip,
+        _SelKind.shadow,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.position,
+        _SelKind.nudge,
+        _SelKind.lockSize,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
     final isImage = el.type == ElementType.image;
     final isGridSlot = el.gridId != null;
     if (isGridSlot) {
@@ -167,6 +184,22 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         _SelKind.done,
       ];
     }
+    if (el.type == ElementType.table) {
+      return const [
+        _SelKind.editTable,
+        _SelKind.color,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.position,
+        _SelKind.nudge,
+        _SelKind.lockSize,
+        _SelKind.front,
+        _SelKind.back,
+        _SelKind.duplicate,
+        _SelKind.delete,
+        _SelKind.done,
+      ];
+    }
     if (el.type == ElementType.text) {
       return const [
         _SelKind.editText,
@@ -213,6 +246,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
   static const _barKinds = {
     _SelKind.editText,
     _SelKind.editChart,
+    _SelKind.editTable,
     _SelKind.color,
     _SelKind.stroke,
     _SelKind.font,
@@ -248,6 +282,7 @@ extension _CanvasSelectionExt on _CanvasScreenState {
   static const _sheetKinds = {
     _SelKind.editText,
     _SelKind.editChart,
+    _SelKind.editTable,
     _SelKind.color,
     _SelKind.font,
     _SelKind.fontSize,
@@ -409,6 +444,11 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             icon: TablerIcons.chartColumn,
             label: 'Edit chart',
             onTap: () => _openChartEditor(el!),
+          ),
+          _SelKind.editTable => EditorBarAction(
+            icon: TablerIcons.table,
+            label: 'Edit table',
+            onTap: () => _openTableEditor(el!),
           ),
           _SelKind.replace => EditorBarAction(
             icon: TablerIcons.photoUp,
@@ -644,6 +684,14 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               onTap: () {
                 close();
                 _openChartEditor(el!);
+              },
+            ),
+            _SelKind.editTable => MoreAction(
+              icon: TablerIcons.table,
+              label: 'Edit table',
+              onTap: () {
+                close();
+                _openTableEditor(el!);
               },
             ),
             _SelKind.replace => MoreAction(

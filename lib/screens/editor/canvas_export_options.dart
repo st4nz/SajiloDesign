@@ -17,8 +17,36 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
   }
 
 
+  Future<void> _precachePageImages(CanvasPage page) async {
+    final paths = <String>{
+      if (page.backgroundImagePath != null &&
+          page.backgroundImagePath!.isNotEmpty)
+        page.backgroundImagePath!,
+      for (final el in page.elements)
+        if (el.visible &&
+            el.type == ElementType.image &&
+            el.imagePath != null &&
+            el.imagePath!.isNotEmpty)
+          el.imagePath!,
+    };
+    for (final path in paths) {
+      if (!mounted) return;
+      final provider = path.startsWith('asset:')
+          ? AssetImage(path.substring(6)) as ImageProvider
+          : FileImage(File(path));
+      try {
+        await precacheImage(provider, context);
+      } catch (_) {
+        // Missing/corrupt image shouldn't abort exporting the rest of the page.
+      }
+    }
+  }
+
   Future<Uint8List> _renderExport(ExportOptions options) async {
     final prevSelected = Set<String>.from(_selectedIds);
+    final prevCanvasSelected = _canvasSelected;
+    final prevZoom = Matrix4.copy(_zoom.value);
+    final prevIsZoomedIn = _isZoomedIn;
     final prevTransparent = _exportTransparent;
     final prevPageIndex = _pageIndex;
     _syncActivePage();
@@ -40,11 +68,12 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
       if (options.format == ExportFormat.svg) {
         final target = targetPages.first;
         final page = _pages[target];
-        return SvgExporter.buildSvgBytes(
+        return await SvgExporter.buildSvgBytesAsync(
           width: _draft.width,
           height: _draft.height,
           backgroundColor: page.backgroundColor,
           backgroundGradientEnd: page.backgroundGradientEnd,
+          backgroundImagePath: page.backgroundImagePath,
           elements: page.elements,
           transparentBackground: options.transparentBackground,
         );
@@ -57,6 +86,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
           if (_pageIndex != pageIdx) {
             _applyState(() => _loadPageIntoActive(pageIdx));
           }
+          await _precachePageImages(_pages[pageIdx]);
           await WidgetsBinding.instance.endOfFrame;
           if (!mounted) throw StateError('Editor closed during export.');
           final boundary =
@@ -83,6 +113,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
       final onlyPage = targetPages.first;
       if (_pageIndex != onlyPage) {
         _applyState(() => _loadPageIntoActive(onlyPage));
+        await _precachePageImages(_pages[onlyPage]);
       }
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) throw StateError('Editor closed during export.');
@@ -103,6 +134,9 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
           if (_pageIndex != prevPageIndex) {
             _loadPageIntoActive(prevPageIndex);
           }
+          _zoom.value = prevZoom;
+          _isZoomedIn = prevIsZoomedIn;
+          _canvasSelected = prevCanvasSelected;
           _selectedIds
             ..clear()
             ..addAll(prevSelected);
@@ -215,22 +249,8 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
 
   Future<void> _duplicateCurrentDraft() async {
     _syncActivePage();
-    final now = DateTime.now();
-    final base = Draft.fromPages(_draft, _pages, updatedAt: now);
-    final copy = Draft(
-      id: now.microsecondsSinceEpoch.toString(),
-      title: '${base.title} (Copy)',
-      width: base.width,
-      height: base.height,
-      createdAt: now,
-      updatedAt: now,
-      category: base.category,
-      elements: base.elements.map((e) => e.copy()).toList(),
-      backgroundColor: base.backgroundColor,
-      backgroundGradientEnd: base.backgroundGradientEnd,
-      backgroundImagePath: base.backgroundImagePath,
-      extraPages: base.extraPages.map((p) => p.copy()).toList(),
-    );
+    final base = Draft.fromPages(_draft, _pages, updatedAt: DateTime.now());
+    final copy = base.duplicate(title: '${base.title} (Copy)');
     await DraftStore.upsert(copy);
     if (!mounted) return;
     await Navigator.of(context).push(
@@ -256,6 +276,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
       ],
     );
     if (confirmed != true || !mounted) return;
+    await _saveQueue;
     _syncActivePage();
     final snapshot = Draft.fromPages(_draft, _pages, updatedAt: DateTime.now());
     await TrashStore.upsert(snapshot);
@@ -290,24 +311,19 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
   _findTextMatches(String query) {
     if (query.isEmpty) return const [];
     _syncActivePage();
-    final lower = query.toLowerCase();
+    final pattern = RegExp(RegExp.escape(query), caseSensitive: false);
     final matches = <({int pageIndex, String elementId, int start, int end})>[];
     for (var pageIdx = 0; pageIdx < _pages.length; pageIdx++) {
       final page = _pages[pageIdx];
       for (final el in page.elements) {
         if (el.type != ElementType.text) continue;
-        final text = el.text.toLowerCase();
-        var start = 0;
-        while (true) {
-          final idx = text.indexOf(lower, start);
-          if (idx == -1) break;
+        for (final m in pattern.allMatches(el.text)) {
           matches.add((
             pageIndex: pageIdx,
             elementId: el.id,
-            start: idx,
-            end: idx + lower.length,
+            start: m.start,
+            end: m.end,
           ));
-          start = idx + lower.length;
         }
       }
     }

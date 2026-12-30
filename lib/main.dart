@@ -27,6 +27,7 @@ import 'services/template_share_service.dart';
 import 'services/theme_store.dart';
 import 'services/trash_store.dart';
 import 'services/user_templates_store.dart';
+import 'services/version_store.dart';
 import 'widgets/camera_roll_sheet.dart';
 import 'widgets/glass_surface.dart';
 import 'widgets/template_preview.dart';
@@ -324,7 +325,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _loadTrash();
     _loadFavorites();
     _loadInteractions();
-    unawaited(FontStore.loadAll());
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(UpdatePrompt.checkAndShow(context));
@@ -582,21 +582,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   Future<void> _duplicateDraft(Draft draft) async {
-    final now = DateTime.now();
-    final copy = Draft(
-      id: now.microsecondsSinceEpoch.toString(),
-      title: '${draft.title} copy',
-      width: draft.width,
-      height: draft.height,
-      category: draft.category,
-      backgroundColor: draft.backgroundColor,
-      backgroundGradientEnd: draft.backgroundGradientEnd,
-      backgroundImagePath: draft.backgroundImagePath,
-      createdAt: now,
-      updatedAt: now,
-      elements: draft.elements.map((e) => e.copy()).toList(),
-      extraPages: draft.extraPages.map((p) => p.copy()).toList(),
-    );
+    final copy = draft.duplicate(title: '${draft.title} copy');
     await DraftStore.upsert(copy);
     await _loadDrafts();
   }
@@ -714,8 +700,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       _drafts = _drafts.where((d) => d.id != draft.id).toList();
       _trash = [draft, ..._trash.where((d) => d.id != draft.id)];
     });
-    await DraftStore.remove(draft.id);
     await TrashStore.upsert(draft);
+    await DraftStore.remove(draft.id);
   }
 
   Future<void> _restoreDraft(Draft draft) async {
@@ -723,13 +709,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       _trash = _trash.where((d) => d.id != draft.id).toList();
       _drafts = [draft, ..._drafts.where((d) => d.id != draft.id)];
     });
-    await TrashStore.remove(draft.id);
     await DraftStore.upsert(draft);
+    await TrashStore.remove(draft.id);
   }
 
   Future<void> _deleteForever(Draft draft) async {
     setState(() => _trash = _trash.where((d) => d.id != draft.id).toList());
     await TrashStore.remove(draft.id);
+    await VersionStore.clear(draft.id);
   }
 
   Future<bool> _emptyTrash() async {
@@ -750,8 +737,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       ],
     );
     if (confirmed != true || !mounted) return false;
+    final ids = [for (final d in _trash) d.id];
     setState(() => _trash = const []);
     await TrashStore.clear();
+    await Future.wait(ids.map(VersionStore.clear));
     return true;
   }
 
@@ -844,7 +833,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       resizeToAvoidBottomInset: false,
       body: GlassScaffold(
         background: const GlassBackdrop(),
-        body: IndexedStack(
+        body: _SmoothTabStack(
           index: _tab,
           children: [
             HomeScreen(
@@ -1026,6 +1015,95 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             child: bar,
           );
         }(),
+      ),
+    );
+  }
+}
+
+/// Keeps all tabs mounted like [IndexedStack] while sliding the outgoing and
+/// incoming tabs horizontally (left or right based on tab order) using pure
+/// GPU-composited translation.
+class _SmoothTabStack extends StatefulWidget {
+  const _SmoothTabStack({required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_SmoothTabStack> createState() => _SmoothTabStackState();
+}
+
+class _SmoothTabStackState extends State<_SmoothTabStack>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+    value: 1.0,
+  )..addStatusListener((status) {
+    if (status == AnimationStatus.completed && _prevIndex != null && mounted) {
+      setState(() => _prevIndex = null);
+    }
+  });
+  late final Animation<double> _curved = CurvedAnimation(
+    parent: _ctrl,
+    curve: Curves.easeOutQuart,
+  );
+  int? _prevIndex;
+  double _direction = 1.0;
+
+  @override
+  void didUpdateWidget(covariant _SmoothTabStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index) {
+      _prevIndex = oldWidget.index;
+      _direction = widget.index > oldWidget.index ? 1.0 : -1.0;
+      _ctrl.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prev = _prevIndex;
+    final active = widget.index;
+    final inOffset = Tween<Offset>(
+      begin: Offset(_direction, 0),
+      end: Offset.zero,
+    ).animate(_curved);
+    final outOffset = Tween<Offset>(
+      begin: Offset.zero,
+      end: Offset(-_direction, 0),
+    ).animate(_curved);
+
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var i = 0; i < widget.children.length; i++)
+            Offstage(
+              key: ValueKey('tab_$i'),
+              offstage: i != active && i != prev,
+              child: TickerMode(
+                enabled: i == active || i == prev,
+                child: IgnorePointer(
+                  ignoring: i != active,
+                  child: SlideTransition(
+                    position: (i == active && prev != null)
+                        ? inOffset
+                        : (i == prev)
+                        ? outOffset
+                        : const AlwaysStoppedAnimation(Offset.zero),
+                    child: RepaintBoundary(child: widget.children[i]),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

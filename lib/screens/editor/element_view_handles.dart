@@ -614,6 +614,25 @@ extension _ElementViewPartsExt on ElementViewState {
             ),
           ),
         );
+      case ElementType.table:
+        return SizedBox(
+          width: w,
+          height: h,
+          child: CustomPaint(
+            painter: TablePainter(
+              rows: e.tableRows,
+              cols: e.tableCols,
+              headerRow: e.tableHeaderRow,
+              cells: e.tableCells,
+              headerColor: e.tableHeaderColor ?? const Color(0xFFE2E8F0),
+              cellColor: e.tableCellColor ?? const Color(0xFFFFFFFF),
+              borderColor: e.strokeColor ?? const Color(0xFF334155),
+              textColor: e.color,
+              borderWidth: e.strokeWidth > 0 ? e.strokeWidth : 2.0,
+              scale: widget.scale,
+            ),
+          ),
+        );
     }
   }
 }

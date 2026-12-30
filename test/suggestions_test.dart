@@ -53,7 +53,7 @@ void main() {
     expect(ranked[1].name, 'Sports B');
     expect(ranked.last.name, 'News A');
     expect(
-      TemplateSuggestions.reason(drafts),
+      TemplateSuggestions.reason(drafts, now: DateTime(2026, 6, 15)),
       'Based on your recent Sports designs',
     );
   });
@@ -80,7 +80,7 @@ void main() {
       isTrue,
     );
     expect(
-      TemplateSuggestions.reason(drafts),
+      TemplateSuggestions.reason(drafts, now: DateTime(2026, 6, 15)),
       'Matched to your 1080 × 1080 canvas',
     );
   });

@@ -31,9 +31,5 @@ class TrashStore {
 
   static Future<void> remove(String id) => _queue.run(() => _files.remove(id));
 
-  static Future<void> clear() => _queue.run(() async {
-    for (final id in (await _files.readAll()).keys) {
-      await _files.remove(id);
-    }
-  });
+  static Future<void> clear() => _queue.run(_files.removeAll);
 }

@@ -252,6 +252,24 @@ void paintEditorShape(
         paint,
       );
       return;
+    case ShapeType.curvedLine:
+      final paint = Paint()
+        ..color = color
+        ..strokeWidth = lineWidth
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+      canvas.drawPath(
+        Path()
+          ..moveTo(lineWidth / 2, size.height * 0.85)
+          ..quadraticBezierTo(
+            size.width * 0.22,
+            size.height * 0.15,
+            size.width - lineWidth / 2,
+            size.height * 0.15,
+          ),
+        paint,
+      );
+      return;
     case ShapeType.cloudOutline:
       final path = _cloudPath(size, style: 0);
       final outlineW = scaledStroke > 0 ? scaledStroke : math.max(size.shortestSide * 0.08, 2.0 * scale);
@@ -768,6 +786,7 @@ Path buildShapePath(ShapeType shape, Size size, {int sides = 4}) {
     case ShapeType.dottedLine:
     case ShapeType.doubleArrowLine:
     case ShapeType.elbowLine:
+    case ShapeType.curvedLine:
     case ShapeType.arrowRight:
       return Path()
         ..moveTo(0, h * 0.3)
@@ -1076,7 +1095,8 @@ bool isLineShape(ShapeType shape) =>
     shape == ShapeType.dottedLine ||
     shape == ShapeType.arrowLine ||
     shape == ShapeType.doubleArrowLine ||
-    shape == ShapeType.elbowLine;
+    shape == ShapeType.elbowLine ||
+    shape == ShapeType.curvedLine;
 
 /// Compact live thumbnail widget for any [ShapeType] in the Elements picker.
 class ShapeIconPreview extends StatelessWidget {

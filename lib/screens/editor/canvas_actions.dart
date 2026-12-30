@@ -360,6 +360,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
   void _addImagePath(
     String path, {
     String imageFit = 'cover',
+    String? imageRole,
     bool square = false,
   }) {
     final w = _draft.width.toDouble();
@@ -376,10 +377,11 @@ extension _CanvasActionsExt on _CanvasScreenState {
         width: ew,
         height: eh,
         imagePath: path,
+        imageRole: imageRole,
         imageFit: imageFit,
       ),
     );
-    unawaited(_syncPhotoColors());
+    if (imageRole == null) unawaited(_syncPhotoColors());
   }
 
   void _applyTemplate(TemplateItem template, {bool keepExisting = false}) {
@@ -461,6 +463,56 @@ extension _CanvasActionsExt on _CanvasScreenState {
         color: Colors.black,
       ),
     );
+  }
+
+  /// Adds a grouped sticky note (rounded card + editable centered text).
+  void _addStickyNote([Color color = const Color(0xFFFFD60A)]) {
+    final w = _draft.width.toDouble();
+    final h = _draft.height.toDouble();
+    final side = (math.min(w, h) * 0.34).clamp(160.0, 420.0);
+    final x = (w - side) / 2;
+    final y = (h - side) / 2;
+    final groupId = 'sticky_${_newId()}';
+    _mutate(() {
+      var nextZ = _elements.isEmpty
+          ? 0
+          : _elements.map((e) => e.zIndex).reduce(math.max) + 1;
+      final card = EditorElement(
+        id: _newId(),
+        type: ElementType.shape,
+        x: x,
+        y: y,
+        width: side,
+        height: side,
+        shape: ShapeType.roundedRect,
+        color: color,
+        borderRadius: side * 0.08,
+        shadowBlur: 12,
+        shadowOffsetY: 4,
+        groupId: groupId,
+        zIndex: nextZ++,
+      );
+      final note = EditorElement(
+        id: _newId(),
+        type: ElementType.text,
+        x: x + side * 0.1,
+        y: y + side * 0.14,
+        width: side * 0.8,
+        height: side * 0.72,
+        text: 'Sticky note',
+        fontSize: (side * 0.13).clamp(16.0, 48.0),
+        color: const Color(0xFF1F2937),
+        groupId: groupId,
+        zIndex: nextZ,
+      );
+      _draft = _draft.copyWith(elements: [..._elements, card, note]);
+      _resetToolsFlags();
+      _activeTool = null;
+      _selectedIds
+        ..clear()
+        ..addAll([card.id, note.id]);
+    });
+    _canvasTick.value++;
   }
 
   void _deleteSelected() {

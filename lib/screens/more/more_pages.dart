@@ -203,7 +203,7 @@ class _FontsPageState extends State<_FontsPage> {
                     const SizedBox(height: 22),
                     if (customFonts.isEmpty && bundled.isEmpty)
                       EmptyStateView(
-                        imageAsset: 'assets/empty/search.png',
+                        imageAsset: 'assets/empty/search.webp',
                         title: 'No fonts match "${_query.trim()}".',
                         message: 'Try another font name.',
                         compact: true,
@@ -225,7 +225,7 @@ class _FontsPageState extends State<_FontsPage> {
                             Divider(
                               height: 1,
                               thickness: 0.7,
-                              color: Colors.black.withValues(alpha: .07),
+                              color: theme.colorScheme.outlineVariant,
                             ),
                         ],
                         const SizedBox(height: 28),
@@ -243,7 +243,7 @@ class _FontsPageState extends State<_FontsPage> {
                             Divider(
                               height: 1,
                               thickness: 0.7,
-                              color: Colors.black.withValues(alpha: .07),
+                              color: theme.colorScheme.outlineVariant,
                             ),
                         ],
                       ],
@@ -473,7 +473,7 @@ class _UploadsPageState extends State<_UploadsPage> {
                 const SliverFillRemaining(
                   hasScrollBody: false,
                   child: EmptyStateView(
-                    imageAsset: 'assets/empty/uploads.png',
+                    imageAsset: 'assets/empty/uploads.webp',
                     title: 'No uploads yet',
                     message: 'Photos you add in the editor show up here.',
                   ),
@@ -482,7 +482,7 @@ class _UploadsPageState extends State<_UploadsPage> {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: EmptyStateView(
-                    imageAsset: 'assets/empty/search.png',
+                    imageAsset: 'assets/empty/search.webp',
                     title: 'No uploads match "${_query.trim()}".',
                     message: 'Try a different filename.',
                     compact: true,
@@ -504,7 +504,7 @@ class _UploadsPageState extends State<_UploadsPage> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: Colors.black.withValues(alpha: .06),
+                              color: theme.colorScheme.outlineVariant,
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -703,7 +703,7 @@ class _TrashPageState extends State<_TrashPage> {
                 const SliverFillRemaining(
                   hasScrollBody: false,
                   child: EmptyStateView(
-                    imageAsset: 'assets/empty/trash.png',
+                    imageAsset: 'assets/empty/trash.webp',
                     title: 'Trash is empty',
                     message:
                         'Deleted designs appear here so you can restore them.',

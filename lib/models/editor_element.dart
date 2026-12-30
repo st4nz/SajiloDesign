@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum ElementType { text, shape, image, chart }
+enum ElementType { text, shape, image, chart, table }
 
 /// Visual style for [ElementType.chart] elements.
 enum ChartType {
@@ -204,6 +204,7 @@ enum ShapeType {
   quarterCircle,
   crescent,
   wave,
+  curvedLine,
 }
 
 class EditorElement {
@@ -279,6 +280,7 @@ class EditorElement {
     this.shape = ShapeType.rectangle,
     this.sides = 4,
     this.imagePath,
+    this.imageRole,
     this.imageFit = 'cover',
     this.imageZoom = 1.0,
     this.imageOffsetX = 0.0,
@@ -296,6 +298,12 @@ class EditorElement {
     this.chartData,
     this.chartShowLabels = true,
     this.chartShowValues = true,
+    this.tableRows = 3,
+    this.tableCols = 3,
+    this.tableHeaderRow = true,
+    this.tableCells,
+    this.tableHeaderColor,
+    this.tableCellColor,
   });
 
   final String id;
@@ -371,6 +379,10 @@ class EditorElement {
   /// Number of sides used when [shape] is [ShapeType.polygon] (3..17).
   int sides;
   String? imagePath;
+
+  /// Optional role for non-photo PNG layers (`'drawing'`, `'signature'`).
+  /// Keeps photo-only contextual actions hidden while reusing image layout.
+  String? imageRole;
   String imageFit;
   double imageZoom;
   double imageOffsetX;
@@ -401,6 +413,14 @@ class EditorElement {
   List<ChartDatum>? chartData;
   bool chartShowLabels;
   bool chartShowValues;
+
+  /// Table configuration used when [type] is [ElementType.table].
+  int tableRows;
+  int tableCols;
+  bool tableHeaderRow;
+  List<String>? tableCells;
+  Color? tableHeaderColor;
+  Color? tableCellColor;
 
   /// Deep copy through the JSON form, so a new field can never be forgotten
   /// here (duplicate and undo depend on this being complete).
@@ -485,6 +505,7 @@ class EditorElement {
     'shape': shape?.name,
     'sides': sides,
     'imagePath': imagePath,
+    if (imageRole != null) 'imageRole': imageRole,
     'imageFit': imageFit,
     'imageZoom': imageZoom,
     'imageOffsetX': imageOffsetX,
@@ -513,6 +534,15 @@ class EditorElement {
         'chartData': [for (final d in chartData!) d.toJson()],
       if (!chartShowLabels) 'chartShowLabels': chartShowLabels,
       if (!chartShowValues) 'chartShowValues': chartShowValues,
+    },
+    if (type == ElementType.table || tableCells != null) ...{
+      'tableRows': tableRows,
+      'tableCols': tableCols,
+      if (!tableHeaderRow) 'tableHeaderRow': tableHeaderRow,
+      if (tableCells != null) 'tableCells': tableCells,
+      if (tableHeaderColor != null)
+        'tableHeaderColor': tableHeaderColor!.toARGB32(),
+      if (tableCellColor != null) 'tableCellColor': tableCellColor!.toARGB32(),
     },
   };
 
@@ -625,6 +655,7 @@ class EditorElement {
             ),
       sides: ((json['sides'] as num?)?.toInt() ?? 4).clamp(3, 17),
       imagePath: json['imagePath'] as String?,
+      imageRole: json['imageRole'] as String?,
       imageFit: json['imageFit'] as String? ?? 'cover',
       imageZoom: (json['imageZoom'] as num?)?.toDouble() ?? 1.0,
       imageOffsetX: (json['imageOffsetX'] as num?)?.toDouble() ?? 0.0,
@@ -678,6 +709,18 @@ class EditorElement {
           : null,
       chartShowLabels: json['chartShowLabels'] as bool? ?? true,
       chartShowValues: json['chartShowValues'] as bool? ?? true,
+      tableRows: ((json['tableRows'] as num?)?.toInt() ?? 3).clamp(1, 12),
+      tableCols: ((json['tableCols'] as num?)?.toInt() ?? 3).clamp(1, 12),
+      tableHeaderRow: json['tableHeaderRow'] as bool? ?? true,
+      tableCells: json['tableCells'] is List
+          ? [for (final v in json['tableCells'] as List) v?.toString() ?? '']
+          : null,
+      tableHeaderColor: json['tableHeaderColor'] == null
+          ? null
+          : Color(json['tableHeaderColor'] as int),
+      tableCellColor: json['tableCellColor'] == null
+          ? null
+          : Color(json['tableCellColor'] as int),
     );
   }
 }

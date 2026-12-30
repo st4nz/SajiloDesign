@@ -115,6 +115,25 @@ class Draft {
     );
   }
 
+  /// Returns an independent deep copy with a fresh id and timestamps.
+  Draft duplicate({String? id, String? title, DateTime? now}) {
+    final stamp = now ?? DateTime.now();
+    return Draft(
+      id: id ?? stamp.microsecondsSinceEpoch.toString(),
+      title: title ?? this.title,
+      width: width,
+      height: height,
+      category: category,
+      createdAt: stamp,
+      updatedAt: stamp,
+      backgroundColor: backgroundColor,
+      backgroundGradientEnd: backgroundGradientEnd,
+      backgroundImagePath: backgroundImagePath,
+      elements: elements.map((e) => e.copy()).toList(),
+      extraPages: extraPages.map((p) => p.copy()).toList(),
+    );
+  }
+
   Draft copyWith({
     String? title,
     int? width,

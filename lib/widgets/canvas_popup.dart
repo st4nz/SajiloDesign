@@ -403,7 +403,7 @@ class SmoothTabView extends StatelessWidget {
         ),
         transitionBuilder: (child, animation) => FadeTransition(
           opacity: animation,
-          child: child,
+          child: RepaintBoundary(child: child),
         ),
         child: child,
       ),

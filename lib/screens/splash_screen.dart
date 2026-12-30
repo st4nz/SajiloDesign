@@ -73,69 +73,71 @@ class SplashScreen extends StatelessWidget {
                   builder: (context, child) {
                     final scale = 0.86 + 0.14 * entrance.value;
                     final dy = 18.0 * (1.0 - entrance.value.clamp(0.0, 1.0));
-                    return Opacity(
-                      opacity: fade.value.clamp(0.0, 1.0),
+                    return FadeTransition(
+                      opacity: fade,
                       child: Transform.translate(
                         offset: Offset(0, dy),
                         child: Transform.scale(scale: scale, child: child),
                       ),
                     );
                   },
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Transform.rotate(
-                            angle: -0.04,
-                            child: Text(
-                              'सजिलो',
-                              style: TextStyle(
-                                fontFamily: 'Kalam',
-                                fontWeight: FontWeight.w700,
-                                fontSize: 54,
-                                height: 1.05,
-                                color: Colors.white,
-                                shadows: [
-                                  Shadow(
-                                    color: Colors.black.withValues(alpha: 0.18),
-                                    blurRadius: 18,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
+                  child: RepaintBoundary(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Transform.rotate(
+                              angle: -0.04,
+                              child: Text(
+                                'सजिलो',
+                                style: TextStyle(
+                                  fontFamily: 'Kalam',
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 54,
+                                  height: 1.05,
+                                  color: Colors.white,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black.withValues(alpha: 0.18),
+                                      blurRadius: 18,
+                                      offset: const Offset(0, 6),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          AnimatedBuilder(
-                            animation: dotPop,
-                            builder: (context, child) => Transform.scale(
-                              scale: 0.90 + 0.10 * dotPop.value,
-                              child: child,
-                            ),
-                            child: Text(
-                              'Design.',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontWeight: FontWeight.w700,
-                                fontSize: 44,
-                                letterSpacing: -1.0,
-                                color: Colors.white,
-                                shadows: [
-                                  Shadow(
-                                    color: Colors.black.withValues(alpha: 0.16),
-                                    blurRadius: 14,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
+                            const SizedBox(width: 10),
+                            AnimatedBuilder(
+                              animation: dotPop,
+                              builder: (context, child) => Transform.scale(
+                                scale: 0.90 + 0.10 * dotPop.value,
+                                child: child,
+                              ),
+                              child: Text(
+                                'Design.',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 44,
+                                  letterSpacing: -1.0,
+                                  color: Colors.white,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black.withValues(alpha: 0.16),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -192,6 +194,20 @@ class _SplashGateState extends State<SplashGate>
 
   @override
   Widget build(BuildContext context) {
-    return _done ? widget.child : SplashScreen(animation: _controller);
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 280),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: child,
+      ),
+      child: _done
+          ? KeyedSubtree(key: const ValueKey('app'), child: widget.child)
+          : KeyedSubtree(
+              key: const ValueKey('splash'),
+              child: SplashScreen(animation: _controller),
+            ),
+    );
   }
 }
