@@ -21,6 +21,7 @@ Durable facts about me and the project. Update when something becomes true.
 - Template categories: `News`, `Sports`, `Marriage Invitation`, `Birthdays`, `Resume` with 512×512 JPEG preview strips in `assets/categories/`; Quick sizes ("Start designing") use 512×512 JPEGs in `assets/sizes/`; empty states (`trash`, `uploads`, `drafts`, `templates`, `search`, `history`) use transparent 512×512 WebP images in `assets/empty/` rendered via `EmptyStateView`.
 - Toast policy: zero `SnackBar` / `ScaffoldMessenger` calls in `lib/`; feedback uses inline status or `GlassDialog`.
 - Android `applicationId`: `com.sajilodesign.app`.
+- Android media permissions for the custom Camera roll sheet (`photo_manager`): `READ_MEDIA_IMAGES` + `READ_MEDIA_VIDEO` are both required on Android 13+, plus `READ_MEDIA_VISUAL_USER_SELECTED` for Android 14 limited access (without `READ_MEDIA_VIDEO`, gallery videos never appear in the home `+` picker).
 - Tests: `flutter test` (navigation, draft storage, and editor persistence).
 - Elements category art: full-bleed Canva-style 512×512 JPEGs in `assets/elements/` (`shapes.jpg`, `photos.jpg`, `grids.jpg`; 101 KB total).
 - UI icons: `tabler_icons_plus` (Tabler Icons v3.62.0 webfont, tree-shaken in release builds).
