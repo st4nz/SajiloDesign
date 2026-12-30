@@ -11,9 +11,10 @@ import '../../widgets/element_image.dart';
 class VideoTimelineMath {
   static const int minClipDurationMs = 250;
 
-  /// Returns video clips sorted by `timelineStartMs` (stable tie-break by id).
+  /// Returns timeline clips (videos + timed image clips) sorted by
+  /// `timelineStartMs` (stable tie-break by id).
   static List<EditorElement> sortedClips(Iterable<EditorElement> elements) {
-    final clips = elements.where((e) => e.type == ElementType.video).toList();
+    final clips = elements.where((e) => e.isTimelineClip).toList();
     clips.sort((a, b) {
       final cmp = a.timelineStartMs.compareTo(b.timelineStartMs);
       return cmp != 0 ? cmp : a.id.compareTo(b.id);
@@ -21,26 +22,26 @@ class VideoTimelineMath {
     return clips;
   }
 
-  /// Packs non-overlay video clips back-to-back starting at `0ms` so trimming,
-  /// splitting, deleting, or toggling Overlay never leaves stray gaps or
-  /// visual/timing mismatch.
+  /// Packs non-overlay timeline clips back-to-back starting at `0ms` so
+  /// trimming, splitting, deleting, or toggling Overlay never leaves stray
+  /// gaps or visual/timing mismatch.
   static void repackSequential(Iterable<EditorElement> elements) {
     var cursor = 0;
     for (final clip in sortedClips(elements)) {
-      if (clip.videoIsOverlay) continue;
+      if (clip.type == ElementType.video && clip.videoIsOverlay) continue;
       clip.timelineStartMs = cursor;
-      final dur = clip.trimmedVideoDurationMs > 0
-          ? clip.trimmedVideoDurationMs
+      final dur = clip.timelineClipDurationMs > 0
+          ? clip.timelineClipDurationMs
           : clip.videoDurationMs;
       cursor += math.max(minClipDurationMs, dur);
     }
   }
 
-  /// Returns the total timeline duration across all video clips (ms).
+  /// Returns the total timeline duration across all timeline clips (ms).
   static int totalDurationMs(Iterable<EditorElement> elements) {
     var total = 0;
     for (final c in elements) {
-      if (c.type != ElementType.video) continue;
+      if (!c.isTimelineClip) continue;
       total = math.max(total, c.timelineEndMs);
     }
     return total;
@@ -76,6 +77,20 @@ class VideoTimelineMath {
     required String newId,
     required int nextZIndex,
   }) {
+    if (clip.type == ElementType.image) {
+      final total = clip.imageDurationMs;
+      if (total < minClipDurationMs * 2 + 100) return null;
+      final local = playheadMs - clip.timelineStartMs;
+      final splitMs =
+          (local > minClipDurationMs && local < total - minClipDurationMs)
+          ? local
+          : total ~/ 2;
+      final second = clip.copy(id: newId)
+        ..imageDurationMs = total - splitMs
+        ..timelineStartMs = clip.timelineStartMs + splitMs
+        ..zIndex = nextZIndex;
+      return (firstTrimEndMs: splitMs, second: second);
+    }
     final start = clip.videoTrimStartMs;
     final end = clip.effectiveVideoTrimEndMs;
     final totalClipMs = clip.trimmedVideoDurationMs;
@@ -1105,6 +1120,14 @@ class _ClipBlockState extends State<_ClipBlock> {
   }
 
   Widget _buildFilmstrip(double width) {
+    final clip = widget.clip;
+    if (clip.type == ElementType.image) {
+      final path = clip.imagePath;
+      if (path != null && path.isNotEmpty) {
+        return ElementImage(path: path, fit: BoxFit.cover, cacheWidth: 240);
+      }
+      return const ColoredBox(color: Color(0xFF27272A));
+    }
     final thumbs = widget.thumbs;
     if (thumbs.isNotEmpty) {
       const tileW = 48.0;
@@ -1145,9 +1168,10 @@ class _ClipBlockState extends State<_ClipBlock> {
       ((endMs - startMs) / 1000.0 / speed) * VideoTimelinePanel.pxPerSecond,
     );
     const handleW = 14.0;
-    final durLabel = VideoTimelinePanel.formatSecondsShort(
-      clip.trimmedVideoDurationMs > 0 ? clip.trimmedVideoDurationMs : total,
-    );
+    final durMs = clip.timelineClipDurationMs > 0
+        ? clip.timelineClipDurationMs
+        : total;
+    final durLabel = VideoTimelinePanel.formatSecondsShort(durMs);
     final speedLabel = (speed - 1.0).abs() > 0.05
         ? ' · ${speed == speed.roundToDouble() ? speed.toInt() : speed}×'
         : '';
@@ -1214,7 +1238,7 @@ class _ClipBlockState extends State<_ClipBlock> {
                   ),
                 ),
               ),
-              if (widget.selected) ...[
+              if (widget.selected && clip.type == ElementType.video) ...[
                 // Left trim handle.
                 Positioned(
                   left: 0,

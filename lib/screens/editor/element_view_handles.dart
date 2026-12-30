@@ -423,6 +423,23 @@ extension _ElementViewPartsExt on ElementViewState {
     );
   }
 
+  Widget _renderGated(EditorElement e, double w, double h) {
+    final child = _render(e, w, h);
+    if (e.type != ElementType.image || !e.isTimelineClip) return child;
+    final predicate = widget.videoActivePredicate;
+    final playhead = widget.videoPlayheadListenable;
+    if (predicate == null || playhead == null || widget.exporting) return child;
+    return ValueListenableBuilder<int>(
+      valueListenable: playhead,
+      child: child,
+      builder: (context, ms, frame) => Visibility(
+        visible: predicate(ms),
+        maintainState: true,
+        child: frame!,
+      ),
+    );
+  }
+
   Widget _render(EditorElement e, double w, double h) {
     switch (e.type) {
       case ElementType.text:

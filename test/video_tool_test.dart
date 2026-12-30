@@ -379,6 +379,66 @@ void main() {
     );
   });
 
+  testWidgets('Image clips are sequential timeline clips, not canvas overlays', (
+    tester,
+  ) async {
+    final first = EditorElement(
+      id: 'img1',
+      type: ElementType.image,
+      x: 0,
+      y: 0,
+      width: 1080,
+      height: 1080,
+      imagePath: '',
+      imageDurationMs: 5000,
+      timelineStartMs: 0,
+    );
+    final second = EditorElement(
+      id: 'img2',
+      type: ElementType.image,
+      x: 0,
+      y: 0,
+      width: 1080,
+      height: 1080,
+      imagePath: '',
+      imageDurationMs: 5000,
+      timelineStartMs: 5000,
+    );
+    final draft = Draft(
+      id: 'image_timeline_test',
+      title: 'Image Timeline',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 30),
+      elements: [first, second],
+    );
+    await tester.pumpWidget(wrapCanvas(draft));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('video-timeline-panel')), findsOneWidget);
+    expect(find.text('0:00 / 0:10'), findsOneWidget);
+
+    Visibility visibilityOf(String id) => tester.widget<Visibility>(
+      find
+          .descendant(
+            of: find.byKey(ValueKey('element-$id')),
+            matching: find.byType(Visibility),
+            skipOffstage: false,
+          )
+          .first,
+    );
+
+    expect(visibilityOf('img1').visible, isTrue);
+    expect(visibilityOf('img2').visible, isFalse);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('video-clip-img2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('video-clip-img2')));
+    await tester.pumpAndSettle();
+    expect(visibilityOf('img1').visible, isFalse);
+    expect(visibilityOf('img2').visible, isTrue);
+  });
+
   testWidgets('Deleting the last video restores a white canvas', (tester) async {
     final draft = Draft(
       id: 'black_video_bg',
@@ -467,6 +527,29 @@ void main() {
     expect(split!.firstTrimEndMs, 1200);
     expect(split.second.videoTrimStartMs, 1200);
     expect(split.second.videoTrimEndMs, 4000);
+
+    final img = EditorElement(
+      id: 'img',
+      type: ElementType.image,
+      imagePath: '/tmp/photo.png',
+      imageDurationMs: 5000,
+      timelineStartMs: 12000,
+    );
+    final imageClips = [b, img];
+    VideoTimelineMath.repackSequential(imageClips);
+    expect(b.timelineStartMs, 0);
+    expect(img.timelineStartMs, 5000);
+    expect(VideoTimelineMath.totalDurationMs(imageClips), 10000);
+    expect(VideoTimelineMath.sortedClips(imageClips), [b, img]);
+    final imgSplit = VideoTimelineMath.splitClip(
+      img,
+      playheadMs: 7000,
+      newId: 'img2',
+      nextZIndex: 4,
+    );
+    expect(imgSplit, isNotNull);
+    expect(imgSplit!.firstTrimEndMs, 2000);
+    expect(imgSplit.second.imageDurationMs, 3000);
   });
 
   testWidgets('Video is removed from Tools and lives in home Camera roll picker', (

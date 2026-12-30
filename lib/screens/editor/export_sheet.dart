@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/draft.dart';
-import '../../models/editor_element.dart';
 import '../../services/canvas_exporter.dart';
 import '../../widgets/editor_slider.dart';
 
@@ -56,9 +55,9 @@ class _ExportSheetState extends State<ExportSheet> {
   static const _prefsVideoQualityKey = 'export_video_quality_v1';
 
   bool get _hasVideo =>
-      widget.draft.elements.any((e) => e.type == ElementType.video) ||
+      widget.draft.elements.any((e) => e.isTimelineClip) ||
       widget.draft.pages.any(
-        (p) => p.elements.any((e) => e.type == ElementType.video),
+        (p) => p.elements.any((e) => e.isTimelineClip),
       );
 
   late ExportFormat _format = _hasVideo ? ExportFormat.mp4 : ExportFormat.png;

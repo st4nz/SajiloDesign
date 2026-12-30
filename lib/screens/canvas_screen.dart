@@ -2102,14 +2102,13 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                       videoPlayheadListenable:
                                                           _videoPlayheadMs,
                                                       videoActivePredicate:
-                                                          e.type ==
-                                                              ElementType.video
+                                                          e.isTimelineClip
                                                           ? (ms) =>
-                                                              VideoTimelineMath.isClipActiveAt(
-                                                                e,
-                                                                ms,
-                                                                _videoClips,
-                                                              )
+                                                                VideoTimelineMath.isClipActiveAt(
+                                                                  e,
+                                                                  ms,
+                                                                  _videoClips,
+                                                                )
                                                           : null,
                                                       onVideoMetadata:
                                                           e.type ==
@@ -2836,7 +2835,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                       ),
                       if (!_viewingMode &&
                           !_elementsMounted &&
-                          _elements.any((e) => e.type == ElementType.video))
+                          _elements.any((e) => e.isTimelineClip))
                         ValueListenableBuilder<bool>(
                           valueListenable: _hasPopup,
                           builder: (context, hasPopup, _) => hasPopup

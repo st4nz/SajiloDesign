@@ -520,8 +520,8 @@ extension _CanvasActionsExt on _CanvasScreenState {
   void _restoreWhiteCanvasWhenVideosGone(
     Iterable<EditorElement> remaining,
   ) {
-    if (!_elements.any((e) => e.type == ElementType.video)) return;
-    if (remaining.any((e) => e.type == ElementType.video)) return;
+    if (!_elements.any((e) => e.isTimelineClip)) return;
+    if (remaining.any((e) => e.isTimelineClip)) return;
     if (_background != const Color(0xFF000000)) return;
     _background = const Color(0xFFFFFFFF);
     _backgroundGradientEnd = null;
@@ -551,7 +551,7 @@ extension _CanvasActionsExt on _CanvasScreenState {
 
   void _duplicateElement(EditorElement sel) {
     final copy = sel.copy(id: _newId());
-    if (copy.type == ElementType.video) {
+    if (copy.isTimelineClip) {
       copy.timelineStartMs = _videoTotalDurationMs;
     } else {
       copy.x += 20;

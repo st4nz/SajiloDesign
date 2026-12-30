@@ -96,13 +96,26 @@ extension _CanvasVideoExt on _CanvasScreenState {
       await _insertVideoClip(picked.path);
       return;
     }
-    final clipPath = await VideoMetadataService.imageToClip(picked.path);
-    if (!mounted) return;
-    if (clipPath == null) {
-      _addImagePath(picked.path);
-      return;
-    }
-    await _insertVideoClip(clipPath);
+    _insertTimelineImage(picked.path);
+  }
+
+  void _insertTimelineImage(String path) {
+    final startMs = _videoTotalDurationMs;
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.image,
+        x: 0,
+        y: 0,
+        width: _draft.width.toDouble(),
+        height: _draft.height.toDouble(),
+        imagePath: path,
+        imageFit: 'cover',
+        imageDurationMs: 5000,
+        timelineStartMs: startMs,
+      ),
+    );
+    _applyState(() => _videoTimelineCollapsed = false);
   }
 
   Future<void> _addBlankVideoClip() async {
@@ -219,7 +232,11 @@ extension _CanvasVideoExt on _CanvasScreenState {
     );
     if (split == null) return;
     _mutate(() {
-      el.videoTrimEndMs = split.firstTrimEndMs;
+      if (el.type == ElementType.image) {
+        el.imageDurationMs = split.firstTrimEndMs;
+      } else {
+        el.videoTrimEndMs = split.firstTrimEndMs;
+      }
       _elements.add(split.second);
       VideoTimelineMath.repackSequential(_elements);
       _selectOnly(split.second.id);

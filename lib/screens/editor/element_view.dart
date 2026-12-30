@@ -458,12 +458,12 @@ class ElementViewState extends State<ElementView> {
                           e.opacity >= 0.999
                               ? (_editing
                                     ? _buildTextEditor(e, w, h)
-                                    : _render(e, w, h))
+                                    : _renderGated(e, w, h))
                               : Opacity(
                                   opacity: e.opacity,
                                   child: _editing
                                       ? _buildTextEditor(e, w, h)
-                                      : _render(e, w, h),
+                                      : _renderGated(e, w, h),
                                 ),
                           e.blendMode,
                         ),

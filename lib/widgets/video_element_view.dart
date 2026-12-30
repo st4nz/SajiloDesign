@@ -75,25 +75,6 @@ class VideoMetadataService {
     }
   }
 
-  /// Renders a still image into a silent [durationMs] MP4 clip on Android.
-  static Future<String?> imageToClip(
-    String imagePath, {
-    int durationMs = 5000,
-  }) async {
-    if (kIsWeb || !Platform.isAndroid) return null;
-    try {
-      final result = await _channel.invokeMethod<String>('imageToClip', {
-        'path': imagePath,
-        'durationMs': durationMs,
-      });
-      return result != null && result.isNotEmpty ? result : null;
-    } on MissingPluginException {
-      return null;
-    } on PlatformException {
-      return null;
-    }
-  }
-
   /// Exports trimmed sequential [clips] + optional transparent [overlayPngPath]
   /// to an H.264 MP4 file using Android's Media3 Transformer.
   static Future<String> exportMp4({
@@ -105,17 +86,29 @@ class VideoMetadataService {
     if (kIsWeb || !Platform.isAndroid) {
       throw UnsupportedError('MP4 export is currently supported on Android only.');
     }
-    final payload = <Map<String, dynamic>>[
-      for (final c in clips)
-        if (c.videoPath != null && c.videoPath!.isNotEmpty)
-          {
-            'path': c.videoPath,
-            'trimStartMs': c.videoTrimStartMs,
-            'trimEndMs': c.effectiveVideoTrimEndMs,
-            'muted': c.videoMuted,
-            'speed': c.videoSpeed,
-          },
-    ];
+    final payload = <Map<String, dynamic>>[];
+    for (final c in clips) {
+      if (c.type == ElementType.image) {
+        final path = c.imagePath;
+        if (path == null || path.isEmpty || c.imageDurationMs <= 0) continue;
+        payload.add({
+          'path': path,
+          'image': true,
+          'trimStartMs': 0,
+          'trimEndMs': c.imageDurationMs,
+          'muted': true,
+          'speed': 1.0,
+        });
+      } else if (c.videoPath != null && c.videoPath!.isNotEmpty) {
+        payload.add({
+          'path': c.videoPath,
+          'trimStartMs': c.videoTrimStartMs,
+          'trimEndMs': c.effectiveVideoTrimEndMs,
+          'muted': c.videoMuted,
+          'speed': c.videoSpeed,
+        });
+      }
+    }
     if (payload.isEmpty) {
       throw StateError('No video clips found to export.');
     }

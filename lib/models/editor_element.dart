@@ -314,6 +314,7 @@ class EditorElement {
     this.videoSpeed = 1.0,
     this.videoIsOverlay = false,
     this.timelineStartMs = 0,
+    this.imageDurationMs = 0,
   });
 
   final String id;
@@ -445,6 +446,17 @@ class EditorElement {
   bool videoIsOverlay;
   int timelineStartMs;
 
+  /// When > 0 on an image element, the image is a timed clip on the video
+  /// timeline rather than a static canvas layer.
+  int imageDurationMs;
+
+  bool get isTimelineClip =>
+      type == ElementType.video ||
+      (type == ElementType.image && imageDurationMs > 0);
+
+  int get timelineClipDurationMs =>
+      type == ElementType.image ? imageDurationMs : trimmedVideoDurationMs;
+
   int get effectiveVideoTrimEndMs =>
       videoTrimEndMs > videoTrimStartMs ? videoTrimEndMs : videoDurationMs;
 
@@ -455,7 +467,7 @@ class EditorElement {
     return (raw / spd).round();
   }
 
-  int get timelineEndMs => timelineStartMs + trimmedVideoDurationMs;
+  int get timelineEndMs => timelineStartMs + timelineClipDurationMs;
 
   /// Deep copy through the JSON form, so a new field can never be forgotten
   /// here (duplicate and undo depend on this being complete).
@@ -541,6 +553,9 @@ class EditorElement {
     'sides': sides,
     'imagePath': imagePath,
     if (imageRole != null) 'imageRole': imageRole,
+    if (imageDurationMs > 0) 'imageDurationMs': imageDurationMs,
+    if (imageDurationMs > 0 && timelineStartMs != 0)
+      'timelineStartMs': timelineStartMs,
     'imageFit': imageFit,
     'imageZoom': imageZoom,
     'imageOffsetX': imageOffsetX,
@@ -703,6 +718,7 @@ class EditorElement {
       sides: ((json['sides'] as num?)?.toInt() ?? 4).clamp(3, 17),
       imagePath: json['imagePath'] as String?,
       imageRole: json['imageRole'] as String?,
+      imageDurationMs: (json['imageDurationMs'] as num?)?.toInt() ?? 0,
       imageFit: json['imageFit'] as String? ?? 'cover',
       imageZoom: (json['imageZoom'] as num?)?.toDouble() ?? 1.0,
       imageOffsetX: (json['imageOffsetX'] as num?)?.toDouble() ?? 0.0,

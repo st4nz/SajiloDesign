@@ -160,7 +160,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
     final prevTransparent = _exportTransparent;
     final hiddenIds = <String>[];
     for (final el in _elements) {
-      if (el.type == ElementType.video && el.visible) {
+      if (el.isTimelineClip && el.visible) {
         el.visible = false;
         hiddenIds.add(el.id);
       }
@@ -228,7 +228,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
       throw StateError('No video clips found on this page.');
     }
     final hasOverlay = _elements.any(
-      (e) => e.visible && e.type != ElementType.video,
+      (e) => e.visible && !e.isTimelineClip,
     );
     final outW = options.outputWidth(_draft.width, _draft.height);
     final outH = options.outputHeight(_draft.height, _draft.width);
