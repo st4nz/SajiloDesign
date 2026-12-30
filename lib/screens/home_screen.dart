@@ -98,6 +98,17 @@ class _HomeScreenState extends State<HomeScreen> {
   List<String> _recentSearches = const [];
   List<_IndexedElement> _elements = const [];
   bool _searchFocused = false;
+  late List<Draft> _sortedDrafts = _sortDrafts(widget.drafts);
+  List<TemplateItem>? _cachedSuggested;
+  String? _cachedSuggestionReason;
+
+  static List<Draft> _sortDrafts(List<Draft> drafts) =>
+      [...drafts]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+  void _invalidateSuggestions() {
+    _cachedSuggested = null;
+    _cachedSuggestionReason = null;
+  }
 
   @override
   void initState() {
@@ -105,6 +116,18 @@ class _HomeScreenState extends State<HomeScreen> {
     _searchFocus.addListener(_onSearchFocusChanged);
     unawaited(_loadRecentSearches());
     unawaited(_loadElementIndex());
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.drafts != widget.drafts) {
+      _sortedDrafts = _sortDrafts(widget.drafts);
+      _invalidateSuggestions();
+    } else if (oldWidget.favoriteTemplateKeys != widget.favoriteTemplateKeys ||
+        oldWidget.interactions != widget.interactions) {
+      _invalidateSuggestions();
+    }
   }
 
   void _onSearchFocusChanged() {
@@ -116,18 +139,33 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadRecentSearches() async {
     final loaded = await RecentSearchesStore.load();
-    if (mounted) setState(() => _recentSearches = loaded);
+    if (mounted) {
+      setState(() {
+        _recentSearches = loaded;
+        _invalidateSuggestions();
+      });
+    }
   }
 
   Future<void> _recordSearch(String query) async {
     if (query.trim().isEmpty) return;
     final next = await RecentSearchesStore.record(query);
-    if (mounted) setState(() => _recentSearches = next);
+    if (mounted) {
+      setState(() {
+        _recentSearches = next;
+        _invalidateSuggestions();
+      });
+    }
   }
 
   Future<void> _clearRecentSearches() async {
     await RecentSearchesStore.clear();
-    if (mounted) setState(() => _recentSearches = const []);
+    if (mounted) {
+      setState(() {
+        _recentSearches = const [];
+        _invalidateSuggestions();
+      });
+    }
   }
 
   Future<void> _loadElementIndex() async {
@@ -207,7 +245,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final drafts = widget.drafts;
     final onUseTemplate = widget.onUseTemplate;
     final onOpenDraft = widget.onOpenDraft;
     final onRenameDraft = widget.onRenameDraft;
@@ -222,36 +259,26 @@ class _HomeScreenState extends State<HomeScreen> {
     final onCreateCustom = widget.onCreateCustom;
     final onOpenTemplates = widget.onOpenTemplates;
     final onOpenCategory = widget.onOpenCategory;
-    final recentDrafts = [...drafts]
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final recentDrafts = _sortedDrafts;
     final trimmedQuery = _query.trim();
     final isSearching = trimmedQuery.isNotEmpty;
     final matchedDrafts = isSearching
-        ? ([
-            for (final d in recentDrafts)
-              if (fuzzyTextScore(
-                    d.title,
-                    trimmedQuery,
-                    extraTerms: [
-                      d.sizeLabel,
-                      if (d.category != null) d.category!,
-                    ],
-                  ) >
-                  0)
-                (
-                  draft: d,
-                  score: fuzzyTextScore(
-                    d.title,
-                    trimmedQuery,
-                    extraTerms: [
-                      d.sizeLabel,
-                      if (d.category != null) d.category!,
-                    ],
-                  ),
-                ),
-          ]..sort((a, b) => b.score.compareTo(a.score)))
-              .map((e) => e.draft)
-              .toList()
+        ? () {
+            final scored = <({Draft draft, int score})>[];
+            for (final d in recentDrafts) {
+              final score = fuzzyTextScore(
+                d.title,
+                trimmedQuery,
+                extraTerms: [
+                  d.sizeLabel,
+                  if (d.category != null) d.category!,
+                ],
+              );
+              if (score > 0) scored.add((draft: d, score: score));
+            }
+            scored.sort((a, b) => b.score.compareTo(a.score));
+            return scored.map((e) => e.draft).toList();
+          }()
         : const <Draft>[];
     final matchedTemplates = isSearching
         ? searchTemplates(templates, trimmedQuery)
@@ -262,26 +289,19 @@ class _HomeScreenState extends State<HomeScreen> {
               .toList()
         : const <TemplateItem>[];
     final matchedElements = isSearching
-        ? ([
-            for (final e in _elements)
-              if (fuzzyTextScore(
-                    e.label,
-                    trimmedQuery,
-                    extraTerms: [e.group],
-                  ) >
-                  0)
-                (
-                  item: e,
-                  score: fuzzyTextScore(
-                    e.label,
-                    trimmedQuery,
-                    extraTerms: [e.group],
-                  ),
-                ),
-          ]..sort((a, b) => b.score.compareTo(a.score)))
-              .map((e) => e.item)
-              .take(24)
-              .toList()
+        ? () {
+            final scored = <({_IndexedElement item, int score})>[];
+            for (final e in _elements) {
+              final score = fuzzyTextScore(
+                e.label,
+                trimmedQuery,
+                extraTerms: [e.group],
+              );
+              if (score > 0) scored.add((item: e, score: score));
+            }
+            scored.sort((a, b) => b.score.compareTo(a.score));
+            return scored.map((e) => e.item).take(24).toList();
+          }()
         : const <_IndexedElement>[];
     final visibleDrafts =
         _filter == _HomeSearchFilter.all || _filter == _HomeSearchFilter.drafts
@@ -298,14 +318,20 @@ class _HomeScreenState extends State<HomeScreen> {
             _filter == _HomeSearchFilter.elements
         ? matchedElements
         : const <_IndexedElement>[];
-    final suggested = TemplateSuggestions.ranked(
-      templates,
-      recentDrafts,
-      favoriteKeys: widget.favoriteTemplateKeys,
-      interactions: widget.interactions,
-      recentSearches: _recentSearches,
-    );
-    final suggestionReason = TemplateSuggestions.reason(recentDrafts);
+    final suggested = isSearching
+        ? const <TemplateItem>[]
+        : (_cachedSuggested ??= TemplateSuggestions.ranked(
+            templates,
+            recentDrafts,
+            favoriteKeys: widget.favoriteTemplateKeys,
+            interactions: widget.interactions,
+            recentSearches: _recentSearches,
+          ));
+    final suggestionReason = isSearching
+        ? ''
+        : (_cachedSuggestionReason ??= TemplateSuggestions.reason(
+            recentDrafts,
+          ));
 
     return SafeArea(
       bottom: false,
@@ -490,7 +516,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              0,
+              20,
+              isSearching && visibleTemplates.isNotEmpty ? 0 : 112,
+            ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 if (!isSearching &&
@@ -646,6 +677,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                       child: ElementImage(
                                         path: 'asset:${item.assetPath}',
                                         fit: BoxFit.contain,
+                                        cacheWidth:
+                                            (72 *
+                                                    MediaQuery.devicePixelRatioOf(
+                                                      context,
+                                                    ))
+                                                .round()
+                                                .clamp(96, 320),
                                       ),
                                     ),
                                     const SizedBox(height: 6),
@@ -669,7 +707,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 24),
                     ],
-                    if (visibleTemplates.isNotEmpty) ...[
+                    if (visibleTemplates.isNotEmpty)
                       Text(
                         _filter == _HomeSearchFilter.favorites
                             ? 'Favorites'
@@ -678,38 +716,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: visibleTemplates.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 14,
-                              childAspectRatio: 0.78,
-                            ),
-                        itemBuilder: (context, i) {
-                          final template = visibleTemplates[i];
-                          final onToggle = widget.onToggleFavoriteTemplate;
-                          return _SuggestedTemplateCard(
-                            width: null,
-                            template: template,
-                            onTap: () {
-                              unawaited(_recordSearch(trimmedQuery));
-                              onUseTemplate(template);
-                            },
-                            isFavorite: widget.favoriteTemplateKeys.contains(
-                              template.key,
-                            ),
-                            onToggleFavorite: onToggle == null
-                                ? null
-                                : () => onToggle(template),
-                          );
-                        },
-                      ),
-                    ],
                   ],
                 ] else ...[
                 // 1. Recently opened strip or Start creating hero.
@@ -884,6 +890,36 @@ class _HomeScreenState extends State<HomeScreen> {
               ]),
             ),
           ),
+          if (isSearching && visibleTemplates.isNotEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 112),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 14,
+                  childAspectRatio: 0.78,
+                ),
+                delegate: SliverChildBuilderDelegate((context, i) {
+                  final template = visibleTemplates[i];
+                  final onToggle = widget.onToggleFavoriteTemplate;
+                  return _SuggestedTemplateCard(
+                    width: null,
+                    template: template,
+                    onTap: () {
+                      unawaited(_recordSearch(trimmedQuery));
+                      onUseTemplate(template);
+                    },
+                    isFavorite: widget.favoriteTemplateKeys.contains(
+                      template.key,
+                    ),
+                    onToggleFavorite: onToggle == null
+                        ? null
+                        : () => onToggle(template),
+                  );
+                }, childCount: visibleTemplates.length),
+              ),
+            ),
         ],
       ),
     );

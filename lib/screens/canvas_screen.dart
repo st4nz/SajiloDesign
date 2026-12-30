@@ -1051,7 +1051,16 @@ class _CanvasScreenState extends State<CanvasScreen>
           : null,
       image: transparent || image == null
           ? null
-          : DecorationImage(image: FileImage(File(image)), fit: BoxFit.cover),
+          : DecorationImage(
+              image: forExport
+                  ? FileImage(File(image)) as ImageProvider
+                  : ResizeImage.resizeIfNeeded(
+                      _draft.width.clamp(256, 1440),
+                      null,
+                      FileImage(File(image)),
+                    ),
+              fit: BoxFit.cover,
+            ),
     );
   }
 
@@ -1059,10 +1068,13 @@ class _CanvasScreenState extends State<CanvasScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     // Built once per frame; each element view excludes itself while snapping.
-    final snapRects = [
-      for (final e in _elements)
-        if (e.visible) Rect.fromLTWH(e.x, e.y, e.width, e.height),
-    ];
+    // During active gestures _cachedSnapTargets is used instead.
+    final snapRects = _gestureOpen
+        ? const <Rect>[]
+        : [
+            for (final e in _elements)
+              if (e.visible) Rect.fromLTWH(e.x, e.y, e.width, e.height),
+          ];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: ValueListenableBuilder<bool>(
@@ -1379,12 +1391,25 @@ class _CanvasScreenState extends State<CanvasScreen>
                                         child: ValueListenableBuilder<int>(
                                           valueListenable: _canvasTick,
                                           builder: (context, _, _) {
-                                            final sortedElements =
-                                                [..._elements]..sort(
-                                                  (a, b) => a.zIndex.compareTo(
-                                                    b.zIndex,
-                                                  ),
-                                                );
+                                            final rawElements = _elements;
+                                            var needsSort = false;
+                                            for (
+                                              var i = 1;
+                                              i < rawElements.length;
+                                              i++
+                                            ) {
+                                              if (rawElements[i].zIndex <
+                                                  rawElements[i - 1].zIndex) {
+                                                needsSort = true;
+                                                break;
+                                              }
+                                            }
+                                            final sortedElements = needsSort
+                                                ? ([...rawElements]..sort(
+                                                    (a, b) => a.zIndex
+                                                        .compareTo(b.zIndex),
+                                                  ))
+                                                : rawElements;
                                             final activeTargets = _gestureOpen
                                                 ? _cachedSnapTargets
                                                 : snapRects;

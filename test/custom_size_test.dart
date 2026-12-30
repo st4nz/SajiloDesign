@@ -180,8 +180,8 @@ void main() {
       expect(find.byType(EmptyStateView), findsNothing);
       expect(searchTemplates(templates, '1080×1350').length, 19);
       expect(find.text('1080×1350'), findsOneWidget);
-      final grid1080 = tester.widget<GridView>(find.byType(GridView));
-      expect(grid1080.semanticChildCount, 19);
+      final grid1080 = tester.widget<SliverGrid>(find.byType(SliverGrid));
+      expect(grid1080.delegate.estimatedChildCount, 19);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -197,8 +197,8 @@ void main() {
       expect(find.byType(EmptyStateView), findsNothing);
       expect(searchTemplates(templates, '2480×3508').length, 2);
       expect(find.text('2480×3508'), findsOneWidget);
-      final gridPoster = tester.widget<GridView>(find.byType(GridView));
-      expect(gridPoster.semanticChildCount, 2);
+      final gridPoster = tester.widget<SliverGrid>(find.byType(SliverGrid));
+      expect(gridPoster.delegate.estimatedChildCount, 2);
 
       await tester.pumpWidget(
         MaterialApp(

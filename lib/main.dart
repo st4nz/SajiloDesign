@@ -772,7 +772,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               height: previewH,
               child: RepaintBoundary(
                 key: key,
-                child: DraftPreview(draft: draft),
+                child: DraftPreview(draft: draft, fullResolution: true),
               ),
             ),
           ),

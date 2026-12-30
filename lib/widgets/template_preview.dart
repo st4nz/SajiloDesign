@@ -67,10 +67,12 @@ class DraftPreview extends StatelessWidget {
     super.key,
     required this.draft,
     this.borderRadius = BorderRadius.zero,
+    this.fullResolution = false,
   });
 
   final Draft draft;
   final BorderRadius borderRadius;
+  final bool fullResolution;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +84,7 @@ class DraftPreview extends StatelessWidget {
       backgroundImagePath: draft.backgroundImagePath,
       elements: draft.elements,
       borderRadius: borderRadius,
+      fullResolution: fullResolution,
     );
   }
 }
@@ -97,6 +100,7 @@ class DesignPreview extends StatelessWidget {
     this.backgroundGradientEnd,
     this.backgroundImagePath,
     this.borderRadius = BorderRadius.zero,
+    this.fullResolution = false,
   });
 
   final double width;
@@ -106,43 +110,65 @@ class DesignPreview extends StatelessWidget {
   final String? backgroundImagePath;
   final List<EditorElement> elements;
   final BorderRadius borderRadius;
+  final bool fullResolution;
+
+  static List<EditorElement> _sortedByZ(List<EditorElement> elements) {
+    for (var i = 1; i < elements.length; i++) {
+      if (elements[i].zIndex < elements[i - 1].zIndex) {
+        return [...elements]..sort((a, b) => a.zIndex.compareTo(b.zIndex));
+      }
+    }
+    return elements;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final sorted = [...elements]..sort((a, b) => a.zIndex.compareTo(b.zIndex));
+    final sorted = _sortedByZ(elements);
     final imagePath = backgroundImagePath;
     final hasImage = imagePath != null && imagePath.isNotEmpty;
     final gradient = backgroundGradientEnd;
     final hasGradient = !hasImage && gradient != null;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: Container(
-          decoration: BoxDecoration(
-            color: hasGradient ? null : backgroundColor,
-            gradient: hasGradient
-                ? LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [backgroundColor, gradient],
-                  )
-                : null,
-            image: hasImage
-                ? DecorationImage(
-                    image: FileImage(File(imagePath)),
-                    fit: BoxFit.cover,
-                    onError: (_, _) {},
-                  )
-                : null,
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final scaleX = constraints.maxWidth / width;
-              final scaleY = constraints.maxHeight / height;
-              final scale = scaleX < scaleY ? scaleX : scaleY;
-              final offsetX = (constraints.maxWidth - width * scale) / 2;
-              final offsetY = (constraints.maxHeight - height * scale) / 2;
-              return Stack(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final scaleX = constraints.maxWidth / width;
+            final scaleY = constraints.maxHeight / height;
+            final scale = scaleX < scaleY ? scaleX : scaleY;
+            final offsetX = (constraints.maxWidth - width * scale) / 2;
+            final offsetY = (constraints.maxHeight - height * scale) / 2;
+            final bgProvider = hasImage
+                ? (fullResolution
+                      ? FileImage(File(imagePath)) as ImageProvider
+                      : ResizeImage.resizeIfNeeded(
+                          (constraints.maxWidth * dpr)
+                              .round()
+                              .clamp(128, 1080),
+                          null,
+                          FileImage(File(imagePath)),
+                        ))
+                : null;
+            return Container(
+              decoration: BoxDecoration(
+                color: hasGradient ? null : backgroundColor,
+                gradient: hasGradient
+                    ? LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [backgroundColor, gradient],
+                      )
+                    : null,
+                image: bgProvider != null
+                    ? DecorationImage(
+                        image: bgProvider,
+                        fit: BoxFit.cover,
+                        onError: (_, _) {},
+                      )
+                    : null,
+              ),
+              child: Stack(
                 fit: StackFit.expand,
                 children: [
                   Positioned(
@@ -160,9 +186,8 @@ class DesignPreview extends StatelessWidget {
                                 top: e.y * scale,
                                 width: e.width * scale,
                                 height: e.height * scale,
-                                child: Transform.rotate(
-                                  angle: e.rotation,
-                                  child: applyElementBlendMode(
+                                child: () {
+                                  final layer = applyElementBlendMode(
                                     e.opacity >= 0.999
                                         ? _PreviewLayer(element: e, scale: scale)
                                         : Opacity(
@@ -173,17 +198,23 @@ class DesignPreview extends StatelessWidget {
                                             ),
                                           ),
                                     e.blendMode,
-                                  ),
-                                ),
+                                  );
+                                  return e.rotation.abs() < 1e-4
+                                      ? layer
+                                      : Transform.rotate(
+                                          angle: e.rotation,
+                                          child: layer,
+                                        );
+                                }(),
                               ),
                         ],
                       ),
                     ),
                   ),
                 ],
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

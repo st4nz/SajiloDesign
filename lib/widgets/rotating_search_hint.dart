@@ -57,7 +57,11 @@ class _RotatingSearchHintState extends State<RotatingSearchHint>
     vsync: this,
     duration: const Duration(milliseconds: 560),
     value: 1,
-  );
+  )..addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted && _prevIndex != null) {
+        setState(() => _prevIndex = null);
+      }
+    });
   late final Animation<double> _progress = CurvedAnimation(
     parent: _anim,
     curve: Curves.easeInOutCubic,
@@ -70,6 +74,14 @@ class _RotatingSearchHintState extends State<RotatingSearchHint>
     parent: _anim,
     curve: const Interval(0.32, 1.0, curve: Curves.easeOutCubic),
   );
+  late final Animation<Offset> _outSlide = Tween<Offset>(
+    begin: Offset.zero,
+    end: const Offset(0, -0.45),
+  ).animate(_progress);
+  late final Animation<Offset> _inSlide = Tween<Offset>(
+    begin: const Offset(0, 0.45),
+    end: Offset.zero,
+  ).animate(_progress);
 
   int _index = 0;
   int? _prevIndex;
@@ -121,6 +133,9 @@ class _RotatingSearchHintState extends State<RotatingSearchHint>
         _timer = null;
         return;
       }
+      // Skip advancing hidden IndexedStack tabs or covered routes so they
+      // don't churn setState every few seconds off-screen.
+      if (!TickerMode.valuesOf(context).enabled) return;
       setState(() {
         _prevIndex = _index % widget.hints.length;
         _index = (_index + 1) % widget.hints.length;
@@ -150,46 +165,40 @@ class _RotatingSearchHintState extends State<RotatingSearchHint>
       valueListenable: widget.controller,
       builder: (context, value, _) {
         if (value.text.isNotEmpty) return const SizedBox.shrink();
+        final showPrev = prevHint != null;
         return IgnorePointer(
           child: ClipRect(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
-              child: AnimatedBuilder(
-                animation: _anim,
-                builder: (context, _) {
-                  final p = _progress.value;
-                  final showPrev = prevHint != null && _anim.value < 1;
-                  return Stack(
-                    alignment: Alignment.centerLeft,
-                    children: [
-                      if (showPrev)
-                        Opacity(
-                          opacity: _outOpacity.value,
-                          child: Transform.translate(
-                            offset: Offset(0, -10.0 * p),
-                            child: Text(
-                              prevHint,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: widget.style,
-                            ),
-                          ),
-                        ),
-                      Opacity(
-                        opacity: showPrev ? _inOpacity.value : 1.0,
-                        child: Transform.translate(
-                          offset: Offset(0, showPrev ? 10.0 * (1.0 - p) : 0),
-                          child: Text(
-                            currentHint,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: widget.style,
-                          ),
+              child: Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  if (showPrev)
+                    FadeTransition(
+                      opacity: _outOpacity,
+                      child: SlideTransition(
+                        position: _outSlide,
+                        child: Text(
+                          prevHint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: widget.style,
                         ),
                       ),
-                    ],
-                  );
-                },
+                    ),
+                  FadeTransition(
+                    opacity: _inOpacity,
+                    child: SlideTransition(
+                      position: _inSlide,
+                      child: Text(
+                        currentHint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: widget.style,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

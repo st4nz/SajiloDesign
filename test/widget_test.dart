@@ -851,10 +851,11 @@ void main() {
     );
     final imageDecoration = previewDecoration();
     expect(imageDecoration.image, isNotNull);
-    expect(
-      (imageDecoration.image!.image as FileImage).file.path,
-      '/tmp/preview_bg.png',
-    );
+    final rawProvider = imageDecoration.image!.image;
+    final fileProvider = rawProvider is ResizeImage
+        ? rawProvider.imageProvider as FileImage
+        : rawProvider as FileImage;
+    expect(fileProvider.file.path, '/tmp/preview_bg.png');
   });
 
   testWidgets('deleting a text layer while inline editing does not crash', (

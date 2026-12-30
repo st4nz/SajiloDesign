@@ -145,26 +145,27 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
-  List<String> get _categories => [
+  late final List<String> _categories = [
     ...{...templateCategories, for (final t in templates) t.category},
   ];
 
-  List<TemplateItem> get _rankedResults =>
-      searchTemplates(templates, _activeQuery, category: _activeCategory);
+  String? _cachedKey;
+  List<TemplateItem>? _cachedRanked;
+  Map<String, List<TemplateItem>>? _cachedGrouped;
 
-  static bool _isNewYearTemplate(TemplateItem t) =>
-      t.name.toLowerCase().contains('new year') ||
-      t.keywords.any((k) => k.toLowerCase() == 'new year');
-
-  static bool _isTamuLhosarTemplate(TemplateItem t) =>
-      t.name.toLowerCase().contains('lhosar') ||
-      t.keywords.any((k) => k.toLowerCase().contains('lhosar'));
-
-  Map<String, List<TemplateItem>> get _groupedResults {
-    final filtered = _rankedResults;
+  void _ensureResultsCached() {
+    final key = '$_activeCategory\x00$_activeQuery';
+    if (_cachedKey == key && _cachedRanked != null) return;
+    _cachedKey = key;
+    final ranked = searchTemplates(
+      templates,
+      _activeQuery,
+      category: _activeCategory,
+    );
+    _cachedRanked = ranked;
     final grouped = <String, List<TemplateItem>>{};
     for (final cat in _categories) {
-      final items = filtered.where((t) => t.category == cat).toList();
+      final items = ranked.where((t) => t.category == cat).toList();
       if (items.isEmpty) continue;
       if (cat == 'Festivals') {
         final newYear = items.where(_isNewYearTemplate).toList();
@@ -181,7 +182,25 @@ class _SearchScreenState extends State<SearchScreen> {
         grouped[cat] = items;
       }
     }
-    return grouped;
+    _cachedGrouped = grouped;
+  }
+
+  List<TemplateItem> get _rankedResults {
+    _ensureResultsCached();
+    return _cachedRanked!;
+  }
+
+  static bool _isNewYearTemplate(TemplateItem t) =>
+      t.name.toLowerCase().contains('new year') ||
+      t.keywords.any((k) => k.toLowerCase() == 'new year');
+
+  static bool _isTamuLhosarTemplate(TemplateItem t) =>
+      t.name.toLowerCase().contains('lhosar') ||
+      t.keywords.any((k) => k.toLowerCase().contains('lhosar'));
+
+  Map<String, List<TemplateItem>> get _groupedResults {
+    _ensureResultsCached();
+    return _cachedGrouped!;
   }
 
   @override
@@ -219,7 +238,12 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 112),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              10,
+              20,
+              isSearching && ranked.isNotEmpty ? 0 : 112,
+            ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 if (!isSearching &&
@@ -314,36 +338,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     compact: true,
                   )
                 else if (isSearching)
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: ranked.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 14,
-                          childAspectRatio: 0.78,
-                        ),
-                    itemBuilder: (context, i) {
-                      final template = ranked[i];
-                      final onToggle = widget.onToggleFavoriteTemplate;
-                      return _TemplateCard(
-                        width: null,
-                        template: template,
-                        onTap: () {
-                          unawaited(_recordSearch(activeQuery));
-                          widget.onUseTemplate(template);
-                        },
-                        isFavorite: widget.favoriteTemplateKeys.contains(
-                          template.key,
-                        ),
-                        onToggleFavorite: onToggle == null
-                            ? null
-                            : () => onToggle(template),
-                      );
-                    },
-                  )
+                  const SizedBox.shrink()
                 else
                   for (final entry in grouped.entries) ...[
                     Text(
@@ -381,6 +376,36 @@ class _SearchScreenState extends State<SearchScreen> {
               ]),
             ),
           ),
+          if (isSearching && ranked.isNotEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 14,
+                  childAspectRatio: 0.78,
+                ),
+                delegate: SliverChildBuilderDelegate((context, i) {
+                  final template = ranked[i];
+                  final onToggle = widget.onToggleFavoriteTemplate;
+                  return _TemplateCard(
+                    width: null,
+                    template: template,
+                    onTap: () {
+                      unawaited(_recordSearch(activeQuery));
+                      widget.onUseTemplate(template);
+                    },
+                    isFavorite: widget.favoriteTemplateKeys.contains(
+                      template.key,
+                    ),
+                    onToggleFavorite: onToggle == null
+                        ? null
+                        : () => onToggle(template),
+                  );
+                }, childCount: ranked.length),
+              ),
+            ),
         ],
       ),
     );

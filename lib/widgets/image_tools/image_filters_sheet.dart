@@ -79,8 +79,17 @@ class _ImageFiltersSheetState extends State<ImageFiltersSheet> {
                     final preset = imageFilterPresets[i];
                     final selected = _matchesPreset(preset, e);
                     final matrix = presetColorMatrix(preset);
+                    final thumbCacheWidth =
+                        (74 * MediaQuery.devicePixelRatioOf(context))
+                            .round()
+                            .clamp(96, 512);
                     Widget thumb = path != null && path.isNotEmpty
-                        ? ElementImage(path: path, width: 74, height: 74)
+                        ? ElementImage(
+                            path: path,
+                            width: 74,
+                            height: 74,
+                            cacheWidth: thumbCacheWidth,
+                          )
                         : Container(
                             width: 74,
                             height: 74,
