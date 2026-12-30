@@ -1128,6 +1128,7 @@ class _TransitionJoinButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
     final active = incoming.transition != 'none';
     final option = videoTransitionOptions.firstWhere(
       (o) => o.id == incoming.transition,
@@ -1144,13 +1145,11 @@ class _TransitionJoinButton extends StatelessWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: active
-                  ? const Color(0xFF4C1D95)
-                  : const Color(0xFF181922),
+              color: active ? accent : const Color(0xFF181922),
               shape: BoxShape.circle,
               border: Border.all(
                 color: active
-                    ? const Color(0xFFA78BFA)
+                    ? accent
                     : Colors.white.withValues(alpha: 0.35),
                 width: 1.1,
               ),
@@ -1365,13 +1364,13 @@ class _TransitionSheetState extends State<_TransitionSheet> {
         ),
         const SizedBox(height: 8),
         SizedBox(
-          height: 196,
+          height: 160,
           child: ListView.separated(
             key: const ValueKey('video-transition-list'),
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: videoTransitionOptions.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 14),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final option = videoTransitionOptions[index];
               return _TransitionCard(
@@ -1494,7 +1493,7 @@ class _TransitionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final ink = theme.colorScheme.onSurface;
     final muted = theme.colorScheme.onSurfaceVariant;
-    const accent = Color(0xFF8B5CF6);
+    final accent = theme.colorScheme.primary;
     return GestureDetector(
       key: ValueKey('video-transition-option-${option.id}'),
       onTap: onTap,
@@ -1503,14 +1502,14 @@ class _TransitionCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 150,
-            height: 150,
+            width: 118,
+            height: 118,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected
-                  ? const Color(0xFF241D40)
+                  ? accent.withValues(alpha: 0.16)
                   : (isDark ? const Color(0xFF17181D) : Colors.white),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: selected
                     ? accent
@@ -1521,29 +1520,29 @@ class _TransitionCard extends StatelessWidget {
               ),
             ),
             child: Container(
-              width: 96,
-              height: 62,
+              width: 76,
+              height: 48,
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF33354A)
-                    : const Color(0xFFF1F2F6),
-                borderRadius: BorderRadius.circular(10),
+                color: accent.withValues(alpha: isDark ? 0.20 : 0.10),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 option.icon,
-                size: 30,
-                color: selected ? const Color(0xFFB69CFF) : accent,
+                size: 24,
+                color: selected
+                    ? accent
+                    : accent.withValues(alpha: 0.78),
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             option.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: 'Poppins',
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: selected ? ink : muted,
               decoration: TextDecoration.none,
