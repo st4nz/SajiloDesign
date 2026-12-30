@@ -530,8 +530,12 @@ void main() {
     await tester.pumpAndSettle();
     // First tap selects the transition and stays on the carousel.
     expect(find.byType(SajiloSlider), findsNothing);
+    expect(
+      find.byKey(const ValueKey('video-transition-settings-dissolve')),
+      findsOneWidget,
+    );
     await tester.tap(
-      find.byKey(const ValueKey('video-transition-option-dissolve')),
+      find.byKey(const ValueKey('video-transition-settings-dissolve')),
     );
     await tester.pumpAndSettle();
 

@@ -1298,11 +1298,18 @@ class _TransitionSheetState extends State<_TransitionSheet> {
       return;
     }
     if (_selected == option.id) {
-      setState(() => _settingsFor = option.id);
-      widget.onSelect(option.id, (_durationSec * 1000).round());
+      _openSettings(option);
       return;
     }
     setState(() => _selected = option.id);
+    widget.onSelect(option.id, (_durationSec * 1000).round());
+  }
+
+  void _openSettings(VideoTransitionOption option) {
+    setState(() {
+      _selected = option.id;
+      _settingsFor = option.id;
+    });
     widget.onSelect(option.id, (_durationSec * 1000).round());
   }
 
@@ -1380,6 +1387,7 @@ class _TransitionSheetState extends State<_TransitionSheet> {
                 selected: option.id == _selected,
                 isDark: isDark,
                 onTap: () => _tapOption(option),
+                onSettings: () => _openSettings(option),
               );
             },
           ),
@@ -1483,12 +1491,14 @@ class _TransitionCard extends StatelessWidget {
     required this.selected,
     required this.isDark,
     required this.onTap,
+    required this.onSettings,
   });
 
   final VideoTransitionOption option;
   final bool selected;
   final bool isDark;
   final VoidCallback onTap;
+  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -1521,20 +1531,57 @@ class _TransitionCard extends StatelessWidget {
                 width: selected ? 2.5 : 1.5,
               ),
             ),
-            child: Container(
-              width: 76,
-              height: 48,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: isDark ? 0.20 : 0.10),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                option.icon,
-                size: 24,
-                color: selected
-                    ? accent
-                    : accent.withValues(alpha: 0.78),
-              ),
+            child: Stack(
+              fit: StackFit.expand,
+              alignment: Alignment.center,
+              children: [
+                Center(
+                  child: Container(
+                    width: 76,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: isDark ? 0.20 : 0.10),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      option.icon,
+                      size: 24,
+                      color: selected
+                          ? accent
+                          : accent.withValues(alpha: 0.78),
+                    ),
+                  ),
+                ),
+                if (option.id != 'none')
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: GestureDetector(
+                      key: ValueKey(
+                        'video-transition-settings-${option.id}',
+                      ),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onSettings,
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: selected
+                              ? accent
+                              : (isDark
+                                    ? const Color(0xFF262833)
+                                    : const Color(0xFFF1F2F6)),
+                        ),
+                        child: Icon(
+                          TablerIcons.adjustments,
+                          size: 14,
+                          color: selected ? Colors.white : accent,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: 8),
