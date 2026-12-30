@@ -95,6 +95,41 @@ extension _CanvasVideoExt on _CanvasScreenState {
     await _insertVideoClip(picked.path);
   }
 
+  Future<void> _addBlankVideoClip() async {
+    _applyState(() {
+      _resetToolsFlags();
+      _activeTool = null;
+    });
+    final base = await getApplicationDocumentsDirectory();
+    final uploads = Directory('${base.path}/uploads');
+    if (!await uploads.exists()) await uploads.create(recursive: true);
+    final file = File('${uploads.path}/sajilo_blank_5s.mp4');
+    if (!await file.exists()) {
+      final data = await rootBundle.load('assets/videos/blank_5s.mp4');
+      await file.writeAsBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        flush: true,
+      );
+    }
+    if (!mounted) return;
+    final startMs = _videoTotalDurationMs;
+    _addElement(
+      EditorElement(
+        id: _newId(),
+        type: ElementType.video,
+        x: 0,
+        y: 0,
+        width: _draft.width.toDouble(),
+        height: _draft.height.toDouble(),
+        videoPath: file.path,
+        videoDurationMs: 5000,
+        videoTrimEndMs: 5000,
+        timelineStartMs: startMs,
+      ),
+    );
+    _applyState(() => _videoTimelineCollapsed = false);
+  }
+
   Future<void> _insertVideoClip(String path) async {
     final probe = await VideoMetadataService.probe(path, count: 6);
     if (!mounted) return;
@@ -289,7 +324,7 @@ extension _CanvasVideoExt on _CanvasScreenState {
       onTrimEnd: _endGesture,
       onAddMedia: () => unawaited(_addVideoClipFromMedia()),
       onAddCameraRoll: () => unawaited(_addVideoClipFromCameraRoll()),
-      onAddBlank: _addPage,
+      onAddBlank: () => unawaited(_addBlankVideoClip()),
       onAddElements: () => unawaited(_handleTool(EditorTool.elements)),
       onAddText: () => unawaited(_handleTool(EditorTool.text)),
       onAddAudio: () => unawaited(_pickTimelineAudio()),

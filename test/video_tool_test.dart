@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:design_maker/models/draft.dart';
 import 'package:design_maker/models/editor_element.dart';
 import 'package:design_maker/screens/canvas_screen.dart';
@@ -8,6 +10,7 @@ import 'package:design_maker/services/json_file_store.dart';
 import 'package:design_maker/services/svg_exporter.dart';
 import 'package:design_maker/widgets/camera_roll_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -252,6 +255,61 @@ void main() {
     expect(lastSeek, 7000);
     expect(playhead.value, 7000);
     expect(playing.value, isFalse);
+  });
+
+  testWidgets('Timeline plus Blank adds a 5s blank video clip', (tester) async {
+    final tmpDir = Directory.systemTemp.createTempSync('blank_clip_test');
+    addTearDown(() => tmpDir.deleteSync(recursive: true));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (_) async => tmpDir.path,
+        );
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            null,
+          ),
+    );
+
+    final clip = EditorElement(
+      id: 'vid1',
+      type: ElementType.video,
+      x: 100,
+      y: 100,
+      width: 880,
+      height: 880,
+      videoPath: '',
+      videoDurationMs: 7000,
+      videoTrimEndMs: 7000,
+    );
+    final draft = Draft(
+      id: 'blank_clip_test',
+      title: 'Blank Clip Test',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 30),
+      elements: [clip],
+    );
+    await tester.pumpWidget(wrapCanvas(draft));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('video-timeline-add-clip')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('video-popover-blank')));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('5.0s'), findsOneWidget);
+    expect(find.text('0:00 / 0:12'), findsOneWidget);
+    expect(
+      File('${tmpDir.path}/uploads/sajilo_blank_5s.mp4').existsSync(),
+      isTrue,
+    );
   });
 
   test('VideoTimelineMath repacks, splits purely, and gates active clips', () {

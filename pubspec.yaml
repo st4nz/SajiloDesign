@@ -79,6 +79,7 @@ flutter:
     - assets/npl_logos/
     - assets/premier_league/
     - assets/sizes/
+    - assets/videos/
     - assets/social/
     - assets/templates/images/
     - assets/models/u2netp.tflite
