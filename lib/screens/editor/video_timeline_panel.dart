@@ -235,6 +235,9 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
       _closeAddClipMenu();
       return;
     }
+    if (widget.playingListenable.value) {
+      widget.onTogglePlay();
+    }
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final overlay = Overlay.maybeOf(context);
     if (overlay == null) {
@@ -342,7 +345,9 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
   }
 
   void _onScroll() {
-    if (_userScrolling) {
+    if (!_programmaticScroll) {
+      // Menus are anchored to the moving track; dismiss them as soon as the
+      // timeline scrolls so they never drift away from the plus button.
       if (_addElementsMenu != null) _closeAddElementsMenu();
       if (_addClipMenu != null) _closeAddClipMenu();
     }

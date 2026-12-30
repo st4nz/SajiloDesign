@@ -258,6 +258,72 @@ void main() {
     expect(playing.value, isFalse);
   });
 
+  testWidgets('Add clip menu pauses playback and closes when timeline scrolls', (
+    tester,
+  ) async {
+    final clip = EditorElement(
+      id: 'vid1',
+      type: ElementType.video,
+      width: 880,
+      height: 880,
+      videoPath: '',
+      videoDurationMs: 2000,
+      videoTrimEndMs: 2000,
+    );
+    final playhead = ValueNotifier<int>(0);
+    final playing = ValueNotifier<bool>(true);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 220,
+            child: VideoTimelinePanel(
+              clips: [clip],
+              selectedId: 'vid1',
+              thumbnailsByPath: const {},
+              playheadListenable: playhead,
+              playingListenable: playing,
+              totalDurationMs: 2000,
+              collapsed: false,
+              onToggleCollapsed: () {},
+              onTogglePlay: () => playing.value = !playing.value,
+              onSeek: (ms) => playhead.value = ms,
+              onSelectClip: (_) {},
+              onTrimChanged: (_, _, _) {},
+              onTrimEnd: () {},
+              onAddMedia: () {},
+              onAddCameraRoll: () {},
+              onAddBlank: () {},
+              onAddElements: () {},
+              onAddAudio: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('video-timeline-add-clip')));
+    await tester.pumpAndSettle();
+    expect(playing.value, isFalse);
+    expect(
+      find.byKey(const ValueKey('video-add-clip-popover')),
+      findsOneWidget,
+    );
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(-200, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('video-add-clip-popover')),
+      findsNothing,
+    );
+  });
+
   testWidgets('Timeline plus Blank adds a 5s blank video clip', (tester) async {
     final tmpDir = Directory.systemTemp.createTempSync('blank_clip_test');
     addTearDown(() => tmpDir.deleteSync(recursive: true));
