@@ -6,6 +6,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
+import '../../widgets/editor_slider.dart';
 import '../../widgets/element_image.dart';
 
 /// A transition that can be applied between two sequential timeline clips.
@@ -219,7 +220,11 @@ class VideoTimelinePanel extends StatefulWidget {
   final VoidCallback onAddCameraRoll;
   final VoidCallback onAddBlank;
   final void Function(EditorElement beforeClip) onAddBlankBetween;
-  final void Function(EditorElement incoming, String transition)
+  final void Function(
+    EditorElement incoming,
+    String transition,
+    int durationMs,
+  )
   onTransitionChanged;
   final VoidCallback onAddElements;
   final VoidCallback? onAddText;
@@ -340,9 +345,9 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
       surfaceStyle: GlassSurfaceStyle.solid,
       builder: (sheetContext) => _TransitionSheet(
         selected: incoming.transition,
-        onSelect: (id) {
-          Navigator.of(sheetContext).pop();
-          widget.onTransitionChanged(incoming, id);
+        durationMs: incoming.transitionDurationMs,
+        onSelect: (transition, durationMs) {
+          widget.onTransitionChanged(incoming, transition, durationMs);
         },
       ),
     );
@@ -1267,63 +1272,212 @@ class _AddBetweenOption extends StatelessWidget {
   }
 }
 
-class _TransitionSheet extends StatelessWidget {
-  const _TransitionSheet({required this.selected, required this.onSelect});
+class _TransitionSheet extends StatefulWidget {
+  const _TransitionSheet({
+    required this.selected,
+    required this.durationMs,
+    required this.onSelect,
+  });
 
   final String selected;
-  final ValueChanged<String> onSelect;
+  final int durationMs;
+  final void Function(String transition, int durationMs) onSelect;
+
+  @override
+  State<_TransitionSheet> createState() => _TransitionSheetState();
+}
+
+class _TransitionSheetState extends State<_TransitionSheet> {
+  late String _selected = widget.selected;
+  late double _durationSec = (widget.durationMs / 1000).clamp(0.1, 5.0);
+  String? _settingsFor;
+
+  void _tapOption(VideoTransitionOption option) {
+    if (option.id == 'none') {
+      widget.onSelect('none', (_durationSec * 1000).round());
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      _selected = option.id;
+      _settingsFor = option.id;
+    });
+    widget.onSelect(option.id, (_durationSec * 1000).round());
+  }
+
+  void _onDurationChanged(double value) {
+    final clamped = value.clamp(0.1, 5.0);
+    setState(() => _durationSec = clamped);
+    widget.onSelect(_settingsFor ?? _selected, (clamped * 1000).round());
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final ink = theme.colorScheme.onSurface;
+    final option = _settingsFor == null
+        ? null
+        : videoTransitionOptions.firstWhere(
+            (o) => o.id == _settingsFor,
+            orElse: () => videoTransitionOptions.first,
+          );
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Transition',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 14),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 8,
-                  mainAxisExtent: 82,
-                ),
-                itemCount: videoTransitionOptions.length,
-                itemBuilder: (context, index) {
-                  final option = videoTransitionOptions[index];
-                  return _TransitionOptionTile(
-                    option: option,
-                    selected: option.id == selected,
-                    isDark: isDark,
-                    onTap: () => onSelect(option.id),
-                  );
-                },
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 20),
+          child: option == null
+              ? _buildOptions(context, theme, ink)
+              : _buildSettings(context, theme, ink, option),
         ),
       ),
     );
   }
+
+  Widget _buildOptions(BuildContext context, ThemeData theme, Color ink) {
+    final isDark = theme.brightness == Brightness.dark;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Text(
+                'Transitions',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: ink,
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: 'Close',
+                  icon: Icon(TablerIcons.x, size: 26, color: ink),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 196,
+          child: ListView.separated(
+            key: const ValueKey('video-transition-list'),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: videoTransitionOptions.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 14),
+            itemBuilder: (context, index) {
+              final option = videoTransitionOptions[index];
+              return _TransitionCard(
+                option: option,
+                selected: option.id == _selected,
+                isDark: isDark,
+                onTap: () => _tapOption(option),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSettings(
+    BuildContext context,
+    ThemeData theme,
+    Color ink,
+    VideoTransitionOption option,
+  ) {
+    final isDark = theme.brightness == Brightness.dark;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Text(
+                option.label,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: ink,
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  tooltip: 'Back',
+                  icon: Icon(TablerIcons.arrowLeft, size: 24, color: ink),
+                  onPressed: () => setState(() => _settingsFor = null),
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: 'Close',
+                  icon: Icon(TablerIcons.x, size: 26, color: ink),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: SajiloSlider(
+                  value: _durationSec,
+                  min: 0.1,
+                  max: 5.0,
+                  divisions: 49,
+                  onChanged: _onDurationChanged,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Container(
+                width: 62,
+                height: 62,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1C1D22) : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFF34363F)
+                        : const Color(0xFFE2E5EA),
+                  ),
+                ),
+                child: Text(
+                  _durationSec.toStringAsFixed(1),
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 20,
+                    fontWeight: FontWeight.w500,
+                    color: ink,
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
 }
 
-class _TransitionOptionTile extends StatelessWidget {
-  const _TransitionOptionTile({
+class _TransitionCard extends StatelessWidget {
+  const _TransitionCard({
     required this.option,
     required this.selected,
     required this.isDark,
@@ -1339,7 +1493,8 @@ class _TransitionOptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ink = theme.colorScheme.onSurface;
-    final accent = theme.colorScheme.primary;
+    final muted = theme.colorScheme.onSurfaceVariant;
+    const accent = Color(0xFF8B5CF6);
     return GestureDetector(
       key: ValueKey('video-transition-option-${option.id}'),
       onTap: onTap,
@@ -1348,40 +1503,50 @@ class _TransitionOptionTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 150,
+            height: 150,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF1C1D22) : Colors.white,
+              color: selected
+                  ? const Color(0xFF241D40)
+                  : (isDark ? const Color(0xFF17181D) : Colors.white),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: selected
                     ? accent
                     : (isDark
-                          ? const Color(0xFF2B2E36)
+                          ? const Color(0xFF34363F)
                           : const Color(0xFFE2E5EA)),
-                width: selected ? 2 : 1,
+                width: selected ? 2.5 : 1.5,
               ),
             ),
-            child: Icon(
-              option.icon,
-              size: 22,
-              color: selected ? accent : ink,
+            child: Container(
+              width: 96,
+              height: 62,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF33354A)
+                    : const Color(0xFFF1F2F6),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                option.icon,
+                size: 30,
+                color: selected ? const Color(0xFFB69CFF) : accent,
+              ),
             ),
           ),
-          const SizedBox(height: 6),
-          Flexible(
-            child: Text(
-              option.label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 11,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? accent : ink,
-                decoration: TextDecoration.none,
-              ),
+          const SizedBox(height: 10),
+          Text(
+            option.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 15,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected ? ink : muted,
+              decoration: TextDecoration.none,
             ),
           ),
         ],

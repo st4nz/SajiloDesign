@@ -10,6 +10,7 @@ import 'package:design_maker/services/draft_store.dart';
 import 'package:design_maker/services/json_file_store.dart';
 import 'package:design_maker/services/svg_exporter.dart';
 import 'package:design_maker/widgets/camera_roll_sheet.dart';
+import 'package:design_maker/widgets/editor_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -225,7 +226,7 @@ void main() {
               onAddCameraRoll: () {},
               onAddBlank: () {},
               onAddBlankBetween: (_) {},
-              onTransitionChanged: (_, _) {},
+              onTransitionChanged: (_, _, _) {},
               onAddElements: () {},
               onAddAudio: () {},
             ),
@@ -299,7 +300,7 @@ void main() {
               onAddCameraRoll: () {},
               onAddBlank: () {},
               onAddBlankBetween: (_) {},
-              onTransitionChanged: (_, _) {},
+              onTransitionChanged: (_, _, _) {},
               onAddElements: () {},
               onAddAudio: () {},
             ),
@@ -497,16 +498,41 @@ void main() {
       find.byKey(const ValueKey('video-add-between-transition')),
     );
     await tester.pumpAndSettle();
-    for (final option in videoTransitionOptions) {
+    expect(find.byKey(const ValueKey('video-transition-list')), findsOneWidget);
+    for (final id in ['none', 'dissolve', 'slide']) {
       expect(
-        find.byKey(ValueKey('video-transition-option-${option.id}')),
+        find.byKey(ValueKey('video-transition-option-$id')),
         findsOneWidget,
       );
     }
+    final transitionScrollable = find.descendant(
+      of: find.byKey(const ValueKey('video-transition-list')),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('video-transition-option-chop')),
+      300,
+      scrollable: transitionScrollable,
+    );
+    expect(
+      find.byKey(const ValueKey('video-transition-option-chop')),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('video-transition-option-dissolve')),
+      -300,
+      scrollable: transitionScrollable,
+    );
     await tester.tap(
       find.byKey(const ValueKey('video-transition-option-dissolve')),
     );
     await tester.pumpAndSettle();
+
+    expect(find.byType(SajiloSlider), findsOneWidget);
+    final slider = tester.widget<SajiloSlider>(find.byType(SajiloSlider));
+    expect(slider.min, 0.1);
+    expect(slider.max, 5.0);
+    expect(find.text('0.5'), findsOneWidget);
 
     final saved = (await DraftStore.load()).firstWhere(
       (d) => d.id == 'transition_test',

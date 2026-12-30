@@ -186,8 +186,15 @@ extension _CanvasVideoExt on _CanvasScreenState {
     });
   }
 
-  void _setTransition(EditorElement incoming, String transition) {
-    _mutate(() => incoming.transition = transition);
+  void _setTransition(
+    EditorElement incoming,
+    String transition,
+    int durationMs,
+  ) {
+    _mutate(() {
+      incoming.transition = transition;
+      incoming.transitionDurationMs = durationMs.clamp(100, 5000);
+    });
   }
 
   Future<void> _insertVideoClip(String path) async {
