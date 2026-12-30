@@ -602,6 +602,10 @@ extension _CanvasToolSheetsExt on _CanvasScreenState {
           unawaited(_showShareSheet());
         },
         onDownload: (options) async {
+          if (options.format == ExportFormat.mp4) {
+            await _exportVideoMp4(options);
+            return;
+          }
           final bytes = await _renderExport(options);
           await CanvasExporter.saveToGallery(
             title: _draft.title,

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -76,7 +78,10 @@ import 'editor/templates_sheet.dart';
 import 'editor/text_context_sheets.dart';
 import 'editor/signature_sheet.dart';
 import 'editor/text_sheet.dart';
+import 'package:file_picker/file_picker.dart';
+import '../widgets/video_element_view.dart';
 import 'editor/tools_strip.dart';
+import 'editor/video_timeline_panel.dart';
 import 'editor/uploads_sheet.dart';
 import 'editor/version_history_sheet.dart';
 
@@ -85,6 +90,7 @@ part 'editor/canvas_export_options.dart';
 part 'editor/canvas_pages.dart';
 part 'editor/canvas_selection.dart';
 part 'editor/canvas_tool_sheets.dart';
+part 'editor/canvas_video.dart';
 
 class CanvasScreen extends StatefulWidget {
   const CanvasScreen({super.key, required this.draft});
@@ -207,6 +213,12 @@ class _CanvasScreenState extends State<CanvasScreen>
   CanvasDrawStroke? _activeDrawStroke;
   final ValueNotifier<int> _drawTick = ValueNotifier<int>(0);
   int _drawVersion = 0;
+  final ValueNotifier<bool> _videoPlaying = ValueNotifier<bool>(false);
+  final ValueNotifier<int> _videoPlayheadMs = ValueNotifier<int>(0);
+  bool _videoTimelineCollapsed = false;
+  Ticker? _videoTicker;
+  int _videoStartPlayheadMs = 0;
+  final Map<String, List<String>> _videoThumbs = {};
 
   void _resetToolsFlags({bool visible = false}) {
     _toolsStripVisible = visible;
@@ -355,6 +367,9 @@ class _CanvasScreenState extends State<CanvasScreen>
     _zoom.dispose();
     _canvasTick.dispose();
     _drawTick.dispose();
+    _videoTicker?.dispose();
+    _videoPlaying.dispose();
+    _videoPlayheadMs.dispose();
     _pageSwipeDx.dispose();
     _sheetInsetAnim.dispose();
     _sheetInsetFraction.dispose();
@@ -2082,6 +2097,31 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                           _editTextId == e.id
                                                           ? _editTextToken
                                                           : 0,
+                                                      videoPlayingListenable:
+                                                          _videoPlaying,
+                                                      videoPlayheadListenable:
+                                                          _videoPlayheadMs,
+                                                      videoActivePredicate:
+                                                          e.type ==
+                                                              ElementType.video
+                                                          ? (ms) =>
+                                                              VideoTimelineMath.isClipActiveAt(
+                                                                e,
+                                                                ms,
+                                                                _videoClips,
+                                                              )
+                                                          : null,
+                                                      onVideoMetadata:
+                                                          e.type ==
+                                                              ElementType.video
+                                                          ? (d, w, h) =>
+                                                              _syncVideoMetadata(
+                                                                e,
+                                                                d,
+                                                                w,
+                                                                h,
+                                                              )
+                                                          : null,
                                                       selectionCount:
                                                           _selectedIds.length,
                                                       canvasSize: Size(
@@ -2794,6 +2834,15 @@ class _CanvasScreenState extends State<CanvasScreen>
                           ),
                         ),
                       ),
+                      if (!_viewingMode &&
+                          !_elementsMounted &&
+                          _elements.any((e) => e.type == ElementType.video))
+                        ValueListenableBuilder<bool>(
+                          valueListenable: _hasPopup,
+                          builder: (context, hasPopup, _) => hasPopup
+                              ? const SizedBox.shrink()
+                              : _buildVideoTimelinePanel(),
+                        ),
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 170),
                         switchInCurve: Curves.easeOutCubic,

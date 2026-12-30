@@ -11,18 +11,27 @@ class CanvasPage {
     this.backgroundColor = const Color(0xFFFFFFFF),
     this.backgroundGradientEnd,
     this.backgroundImagePath,
+    this.audioPath,
+    this.audioLabel,
+    this.audioVolume = 1.0,
   });
 
   final List<EditorElement> elements;
   final Color backgroundColor;
   final Color? backgroundGradientEnd;
   final String? backgroundImagePath;
+  final String? audioPath;
+  final String? audioLabel;
+  final double audioVolume;
 
   CanvasPage copy() => CanvasPage(
     elements: elements.map((e) => e.copy()).toList(),
     backgroundColor: backgroundColor,
     backgroundGradientEnd: backgroundGradientEnd,
     backgroundImagePath: backgroundImagePath,
+    audioPath: audioPath,
+    audioLabel: audioLabel,
+    audioVolume: audioVolume,
   );
 
   factory CanvasPage.fromJson(Map<String, dynamic> json) => CanvasPage(
@@ -34,6 +43,12 @@ class CanvasPage {
         ? null
         : Color(json['backgroundGradientEnd'] as int),
     backgroundImagePath: json['backgroundImagePath'] as String?,
+    audioPath: json['audioPath'] as String?,
+    audioLabel: json['audioLabel'] as String?,
+    audioVolume: ((json['audioVolume'] as num?)?.toDouble() ?? 1.0).clamp(
+      0.0,
+      1.0,
+    ),
   );
 
   Map<String, dynamic> toJson() => {
@@ -42,6 +57,9 @@ class CanvasPage {
     if (backgroundGradientEnd != null)
       'backgroundGradientEnd': backgroundGradientEnd!.toARGB32(),
     if (backgroundImagePath != null) 'backgroundImagePath': backgroundImagePath,
+    if (audioPath != null) 'audioPath': audioPath,
+    if (audioLabel != null) 'audioLabel': audioLabel,
+    if (audioVolume != 1.0) 'audioVolume': audioVolume,
   };
 }
 
@@ -58,6 +76,9 @@ class Draft {
     this.backgroundColor = const Color(0xFFFFFFFF),
     this.backgroundGradientEnd,
     this.backgroundImagePath,
+    this.audioPath,
+    this.audioLabel,
+    this.audioVolume = 1.0,
     this.extraPages = const [],
     this.starred = false,
   }) : updatedAt = updatedAt ?? createdAt;
@@ -75,6 +96,9 @@ class Draft {
   final Color backgroundColor;
   final Color? backgroundGradientEnd;
   final String? backgroundImagePath;
+  final String? audioPath;
+  final String? audioLabel;
+  final double audioVolume;
   final List<CanvasPage> extraPages;
   final bool starred;
 
@@ -88,6 +112,9 @@ class Draft {
       backgroundColor: backgroundColor,
       backgroundGradientEnd: backgroundGradientEnd,
       backgroundImagePath: backgroundImagePath,
+      audioPath: audioPath,
+      audioLabel: audioLabel,
+      audioVolume: audioVolume,
     ),
     ...extraPages,
   ];
@@ -111,6 +138,10 @@ class Draft {
       clearBackgroundGradient: first.backgroundGradientEnd == null,
       backgroundImagePath: first.backgroundImagePath,
       clearBackgroundImage: first.backgroundImagePath == null,
+      audioPath: first.audioPath,
+      audioLabel: first.audioLabel,
+      audioVolume: first.audioVolume,
+      clearAudio: first.audioPath == null,
       extraPages: rest,
     );
   }
@@ -146,6 +177,10 @@ class Draft {
     bool clearBackgroundGradient = false,
     String? backgroundImagePath,
     bool clearBackgroundImage = false,
+    String? audioPath,
+    String? audioLabel,
+    double? audioVolume,
+    bool clearAudio = false,
     List<CanvasPage>? extraPages,
     bool? starred,
   }) => Draft(
@@ -164,6 +199,9 @@ class Draft {
     backgroundImagePath: clearBackgroundImage
         ? null
         : backgroundImagePath ?? this.backgroundImagePath,
+    audioPath: clearAudio ? null : audioPath ?? this.audioPath,
+    audioLabel: clearAudio ? null : audioLabel ?? this.audioLabel,
+    audioVolume: clearAudio ? 1.0 : audioVolume ?? this.audioVolume,
     extraPages: extraPages ?? this.extraPages,
     starred: starred ?? this.starred,
   );
@@ -195,6 +233,12 @@ class Draft {
           ? null
           : Color(json['backgroundGradientEnd'] as int),
       backgroundImagePath: json['backgroundImagePath'] as String?,
+      audioPath: json['audioPath'] as String?,
+      audioLabel: json['audioLabel'] as String?,
+      audioVolume: ((json['audioVolume'] as num?)?.toDouble() ?? 1.0).clamp(
+        0.0,
+        1.0,
+      ),
       extraPages: extraPages,
       starred: json['starred'] as bool? ?? false,
     );
@@ -213,6 +257,9 @@ class Draft {
     if (backgroundGradientEnd != null)
       'backgroundGradientEnd': backgroundGradientEnd!.toARGB32(),
     if (backgroundImagePath != null) 'backgroundImagePath': backgroundImagePath,
+    if (audioPath != null) 'audioPath': audioPath,
+    if (audioLabel != null) 'audioLabel': audioLabel,
+    if (audioVolume != 1.0) 'audioVolume': audioVolume,
     if (extraPages.isNotEmpty)
       'extraPages': extraPages.map((p) => p.toJson()).toList(),
     if (starred) 'starred': true,

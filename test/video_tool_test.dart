@@ -1,0 +1,308 @@
+import 'package:design_maker/models/draft.dart';
+import 'package:design_maker/models/editor_element.dart';
+import 'package:design_maker/screens/canvas_screen.dart';
+import 'package:design_maker/screens/editor/export_sheet.dart';
+import 'package:design_maker/screens/editor/video_timeline_panel.dart';
+import 'package:design_maker/services/canvas_exporter.dart';
+import 'package:design_maker/services/json_file_store.dart';
+import 'package:design_maker/services/svg_exporter.dart';
+import 'package:design_maker/widgets/camera_roll_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    JsonFileStore.memoryOverride = {};
+  });
+
+  tearDown(() {
+    JsonFileStore.memoryOverride = null;
+  });
+
+  Widget wrapCanvas(Draft draft) => LiquidGlassWidgets.wrap(
+    theme: const GlassThemeData.minimal(),
+    brightnessResolver: Theme.maybeBrightnessOf,
+    child: MaterialApp(home: CanvasScreen(draft: draft)),
+  );
+
+  test('video element and page audio round-trip cleanly through JSON', () {
+    final clip = EditorElement(
+      id: 'vid1',
+      type: ElementType.video,
+      width: 1080,
+      height: 1920,
+      videoPath: '/tmp/clip.mp4',
+      videoDurationMs: 7000,
+      videoTrimStartMs: 1000,
+      videoTrimEndMs: 5000,
+      videoVolume: 0.6,
+      videoMuted: true,
+      videoSpeed: 1.5,
+      videoIsOverlay: true,
+      timelineStartMs: 2500,
+    );
+    final copied = clip.copy();
+    expect(copied.type, ElementType.video);
+    expect(copied.videoPath, '/tmp/clip.mp4');
+    expect(copied.videoDurationMs, 7000);
+    expect(copied.videoTrimStartMs, 1000);
+    expect(copied.videoTrimEndMs, 5000);
+    expect(copied.videoVolume, 0.6);
+    expect(copied.videoMuted, isTrue);
+    expect(copied.videoSpeed, 1.5);
+    expect(copied.videoIsOverlay, isTrue);
+    expect(copied.timelineStartMs, 2500);
+    expect(copied.trimmedVideoDurationMs, (4000 / 1.5).round());
+
+    final plainPage = CanvasPage();
+    expect(plainPage.toJson().containsKey('audioPath'), isFalse);
+
+    final audioPage = CanvasPage.fromJson(
+      CanvasPage(
+        audioPath: '/tmp/song.mp3',
+        audioLabel: 'song.mp3',
+        audioVolume: 0.75,
+      ).toJson(),
+    );
+    expect(audioPage.audioPath, '/tmp/song.mp3');
+    expect(audioPage.audioLabel, 'song.mp3');
+    expect(audioPage.audioVolume, 0.75);
+
+    final svg = SvgExporter.buildSvg(
+      width: 1080,
+      height: 1920,
+      backgroundColor: Colors.black,
+      elements: [clip],
+    );
+    expect(svg, contains('<rect '));
+  });
+
+  testWidgets('Video timeline panel and contextual bar render and split clips', (
+    tester,
+  ) async {
+    final clip = EditorElement(
+      id: 'vid1',
+      type: ElementType.video,
+      x: 100,
+      y: 100,
+      width: 880,
+      height: 880,
+      videoPath: '',
+      videoDurationMs: 7000,
+      videoTrimEndMs: 7000,
+    );
+    final draft = Draft(
+      id: 'video_test',
+      title: 'Video Test',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 30),
+      elements: [clip],
+    );
+    await tester.pumpWidget(wrapCanvas(draft));
+    await tester.pumpAndSettle();
+
+    // Timeline panel appears automatically when a video exists on the page.
+    expect(find.byKey(const ValueKey('video-timeline-panel')), findsOneWidget);
+    expect(find.text('0:00 / 0:07'), findsOneWidget);
+    expect(find.text('Add elements'), findsOneWidget);
+    expect(find.text('Add audio'), findsOneWidget);
+    expect(find.text('7.0s'), findsOneWidget);
+    expect(find.byKey(const ValueKey('video-timeline-add-clip')), findsOneWidget);
+
+    // Select the clip from the timeline and verify contextual toolbar actions.
+    await tester.tap(find.byKey(const ValueKey('video-clip-vid1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Replace'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+    expect(find.text('Trim'), findsOneWidget);
+    expect(find.text('Split'), findsOneWidget);
+    expect(find.text('Overlay'), findsOneWidget);
+
+    // Split creates two 3.5s clips.
+    await tester.tap(find.text('Split'));
+    await tester.pumpAndSettle();
+    expect(find.text('3.5s'), findsNWidgets(2));
+
+    // Undo restores the single 7.0s clip.
+    await tester.tap(find.byTooltip('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('7.0s'), findsOneWidget);
+
+    // Collapse chevron hides the timeline tracks cleanly.
+    await tester.tap(find.byKey(const ValueKey('video-timeline-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Add elements'), findsNothing);
+    expect(find.byType(VideoTimelinePanel), findsOneWidget);
+
+    // Re-expand and verify Add elements popover shows Elements + Text.
+    await tester.tap(find.byKey(const ValueKey('video-timeline-toggle')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('video-lane-elements')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('video-add-elements-popover')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('video-popover-elements')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('video-popover-text')), findsOneWidget);
+
+    // Tapping Elements opens the Elements sheet and hides the timeline.
+    await tester.tap(find.byKey(const ValueKey('video-popover-elements')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('video-add-elements-popover')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('elements-sheet')), findsOneWidget);
+    expect(find.byKey(const ValueKey('video-timeline-panel')), findsNothing);
+  });
+
+  test('VideoTimelineMath repacks, splits purely, and gates active clips', () {
+    final a = EditorElement(
+      id: 'a',
+      type: ElementType.video,
+      videoDurationMs: 6000,
+      videoTrimEndMs: 4000,
+      timelineStartMs: 500,
+    );
+    final b = EditorElement(
+      id: 'b',
+      type: ElementType.video,
+      videoDurationMs: 5000,
+      videoTrimEndMs: 5000,
+      timelineStartMs: 9000,
+    );
+    final overlay = EditorElement(
+      id: 'o',
+      type: ElementType.video,
+      videoDurationMs: 2000,
+      videoTrimEndMs: 2000,
+      videoIsOverlay: true,
+      timelineStartMs: 1500,
+    );
+    final list = [a, b, overlay];
+    VideoTimelineMath.repackSequential(list);
+    expect(a.timelineStartMs, 0);
+    expect(b.timelineStartMs, 4000);
+    expect(overlay.timelineStartMs, 1500);
+    expect(VideoTimelineMath.totalDurationMs(list), 9000);
+
+    final sorted = VideoTimelineMath.sortedClips(list);
+    expect(VideoTimelineMath.isClipActiveAt(a, 1000, sorted), isTrue);
+    expect(VideoTimelineMath.isClipActiveAt(b, 1000, sorted), isFalse);
+    expect(VideoTimelineMath.isClipActiveAt(b, 4000, sorted), isTrue);
+    expect(VideoTimelineMath.isClipActiveAt(b, 9000, sorted), isTrue);
+    expect(VideoTimelineMath.isClipActiveAt(overlay, 1000, sorted), isFalse);
+    expect(VideoTimelineMath.isClipActiveAt(overlay, 2000, sorted), isTrue);
+
+    final split = VideoTimelineMath.splitClip(
+      a,
+      playheadMs: 1200,
+      newId: 'a2',
+      nextZIndex: 3,
+    );
+    expect(split, isNotNull);
+    expect(a.videoTrimEndMs, 4000); // pure: original clip not mutated
+    expect(split!.firstTrimEndMs, 1200);
+    expect(split.second.videoTrimStartMs, 1200);
+    expect(split.second.videoTrimEndMs, 4000);
+  });
+
+  testWidgets('Video is removed from Tools and lives in home Camera roll picker', (
+    tester,
+  ) async {
+    final draft = Draft(
+      id: 'tools_no_video',
+      title: 'Tools No Video',
+      width: 1080,
+      height: 1080,
+      createdAt: DateTime(2026, 12, 30),
+    );
+    await tester.pumpWidget(wrapCanvas(draft));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Tools'));
+    await tester.tap(find.text('Tools'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('canvas-tool-video')), findsNothing);
+
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: const MaterialApp(
+          home: Scaffold(body: CameraRollSheet(allowVideo: true)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Gallery'), findsOneWidget);
+    expect(find.text('Video'), findsNothing);
+  });
+
+  testWidgets('ExportSheet shows MP4 Video + 480p/720p/1080p for video drafts', (
+    tester,
+  ) async {
+    final videoDraft = Draft(
+      id: 'vid_export',
+      title: 'Video Export',
+      width: 1080,
+      height: 1920,
+      createdAt: DateTime(2026, 12, 30),
+      elements: [
+        EditorElement(
+          id: 'v1',
+          type: ElementType.video,
+          width: 1080,
+          height: 1920,
+          videoDurationMs: 7000,
+          videoTrimEndMs: 7000,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.minimal(),
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ExportSheet(
+              draft: videoDraft,
+              onDownload: (_) async {},
+              onShare: (_) async {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('MP4 Video'), findsOneWidget);
+    expect(find.text('Suggested'), findsOneWidget);
+    expect(find.text('Quality • 1,080 × 1,920 px'), findsOneWidget);
+    expect(find.text('480p'), findsOneWidget);
+    expect(find.text('720p'), findsOneWidget);
+    expect(find.text('1080p'), findsOneWidget);
+
+    await tester.tap(find.text('720p'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quality • 720 × 1,280 px'), findsOneWidget);
+
+    const opt480 = ExportOptions(
+      format: ExportFormat.mp4,
+      videoQuality: VideoQuality.p480,
+    );
+    expect(opt480.outputWidth(1080, 1920), 480);
+    expect(opt480.outputHeight(1920, 1080), 854);
+  });
+}

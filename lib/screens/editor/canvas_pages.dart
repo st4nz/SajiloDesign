@@ -18,11 +18,15 @@ extension _CanvasPagesExt on _CanvasScreenState {
 
 
   void _syncActivePage() {
+    final current = _pages[_pageIndex];
     _pages[_pageIndex] = CanvasPage(
       elements: _elements.map((e) => e.copy()).toList(),
       backgroundColor: _background,
       backgroundGradientEnd: _backgroundGradientEnd,
       backgroundImagePath: _backgroundImagePath,
+      audioPath: current.audioPath,
+      audioLabel: current.audioLabel,
+      audioVolume: current.audioVolume,
     );
   }
 
@@ -51,6 +55,8 @@ extension _CanvasPagesExt on _CanvasScreenState {
     _guides = const [];
     _zoom.value = Matrix4.identity();
     _isZoomedIn = false;
+    _stopVideoPlayback();
+    _videoPlayheadMs.value = 0;
     unawaited(_syncPhotoColors());
   }
 

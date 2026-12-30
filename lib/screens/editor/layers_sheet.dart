@@ -54,6 +54,7 @@ class _LayersSheetState extends State<LayersSheet> {
       ElementType.shape => e.shape?.name ?? 'Shape',
       ElementType.chart => findChartDefinition(e.chartType).label,
       ElementType.table => 'Table (${e.tableRows}×${e.tableCols})',
+      ElementType.video => 'Video',
     };
   }
 
@@ -67,6 +68,20 @@ class _LayersSheetState extends State<LayersSheet> {
         fit: BoxFit.cover,
         cacheWidth: 120,
       ),
+      ElementType.video => e.videoThumbPath != null && e.videoThumbPath!.isNotEmpty
+          ? ElementImage(
+              path: e.videoThumbPath,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              cacheWidth: 120,
+            )
+          : const ColoredBox(
+              color: Color(0xFF18181B),
+              child: Center(
+                child: Icon(TablerIcons.video, size: 18, color: Colors.white),
+              ),
+            ),
       ElementType.shape => CustomPaint(
         size: const Size(size, size),
         painter: EditorShapePainter(e, 1),

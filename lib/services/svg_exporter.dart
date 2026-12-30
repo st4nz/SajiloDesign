@@ -54,8 +54,12 @@ class SvgExporter {
 
     if (!transparentBackground) await preload(backgroundImagePath);
     for (final e in elements) {
-      if (!e.visible || e.type != ElementType.image) continue;
-      await preload(e.imagePath);
+      if (!e.visible) continue;
+      if (e.type == ElementType.image) {
+        await preload(e.imagePath);
+      } else if (e.type == ElementType.video) {
+        await preload(e.videoThumbPath);
+      }
     }
     return Uint8List.fromList(
       utf8.encode(
@@ -141,6 +145,20 @@ class SvgExporter {
           _writeChart(body, e);
         case ElementType.table:
           _writeTable(body, e);
+        case ElementType.video:
+          if (e.videoThumbPath != null) {
+            _writeImage(
+              body,
+              e.copy()..imagePath = e.videoThumbPath,
+              preloadedImages,
+            );
+          } else {
+            body.writeln(
+              '<rect x="${_fmt(e.x)}" y="${_fmt(e.y)}" '
+              'width="${_fmt(e.width)}" height="${_fmt(e.height)}" '
+              'fill="#18181B"/>',
+            );
+          }
       }
       body.writeln('</g>');
     }

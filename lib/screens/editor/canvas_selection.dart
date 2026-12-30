@@ -17,6 +17,13 @@ enum _SelKind {
   editText,
   editChart,
   editTable,
+  replaceVideo,
+  deleteVideo,
+  trimVideo,
+  splitVideo,
+  overlayVideo,
+  videoVolume,
+  videoSpeed,
   color,
   stroke,
   font,
@@ -184,6 +191,24 @@ extension _CanvasSelectionExt on _CanvasScreenState {
         _SelKind.done,
       ];
     }
+    if (el.type == ElementType.video) {
+      return const [
+        _SelKind.replaceVideo,
+        _SelKind.deleteVideo,
+        _SelKind.trimVideo,
+        _SelKind.splitVideo,
+        _SelKind.overlayVideo,
+        _SelKind.videoVolume,
+        _SelKind.videoSpeed,
+        _SelKind.transparency,
+        _SelKind.layers,
+        _SelKind.position,
+        _SelKind.nudge,
+        _SelKind.lockSize,
+        _SelKind.duplicate,
+        _SelKind.done,
+      ];
+    }
     if (el.type == ElementType.table) {
       return const [
         _SelKind.editTable,
@@ -247,6 +272,13 @@ extension _CanvasSelectionExt on _CanvasScreenState {
     _SelKind.editText,
     _SelKind.editChart,
     _SelKind.editTable,
+    _SelKind.replaceVideo,
+    _SelKind.deleteVideo,
+    _SelKind.trimVideo,
+    _SelKind.splitVideo,
+    _SelKind.overlayVideo,
+    _SelKind.videoVolume,
+    _SelKind.videoSpeed,
     _SelKind.color,
     _SelKind.stroke,
     _SelKind.font,
@@ -283,6 +315,12 @@ extension _CanvasSelectionExt on _CanvasScreenState {
     _SelKind.editText,
     _SelKind.editChart,
     _SelKind.editTable,
+    _SelKind.replaceVideo,
+    _SelKind.trimVideo,
+    _SelKind.splitVideo,
+    _SelKind.overlayVideo,
+    _SelKind.videoVolume,
+    _SelKind.videoSpeed,
     _SelKind.color,
     _SelKind.font,
     _SelKind.fontSize,
@@ -449,6 +487,48 @@ extension _CanvasSelectionExt on _CanvasScreenState {
             icon: TablerIcons.table,
             label: 'Edit table',
             onTap: () => _openTableEditor(el!),
+          ),
+          _SelKind.replaceVideo => EditorBarAction(
+            icon: TablerIcons.refresh,
+            label: 'Replace',
+            onTap: () => unawaited(_replaceVideo(el!)),
+          ),
+          _SelKind.deleteVideo => EditorBarAction(
+            icon: TablerIcons.trash,
+            label: 'Delete',
+            onTap: _deleteSelected,
+          ),
+          _SelKind.trimVideo => EditorBarAction(
+            icon: TablerIcons.scissors,
+            label: 'Trim',
+            active: !_videoTimelineCollapsed,
+            onTap: () => _applyState(() => _videoTimelineCollapsed = false),
+          ),
+          _SelKind.splitVideo => EditorBarAction(
+            icon: TablerIcons.layoutColumns,
+            label: 'Split',
+            onTap: () => _splitVideoAtPlayhead(el!),
+          ),
+          _SelKind.overlayVideo => EditorBarAction(
+            icon: TablerIcons.layersIntersect,
+            label: 'Overlay',
+            active: el!.videoIsOverlay,
+            onTap: () => _mutate(() {
+              el.videoIsOverlay = !el.videoIsOverlay;
+              VideoTimelineMath.repackSequential(_elements);
+            }),
+          ),
+          _SelKind.videoVolume => EditorBarAction(
+            icon: el!.videoMuted
+                ? TablerIcons.volumeOff
+                : TablerIcons.volume,
+            label: el.videoMuted ? 'Muted' : 'Volume',
+            onTap: () => _mutate(() => el.videoMuted = !el.videoMuted),
+          ),
+          _SelKind.videoSpeed => EditorBarAction(
+            icon: TablerIcons.gauge,
+            label: '${el!.videoSpeed == el.videoSpeed.roundToDouble() ? el.videoSpeed.toInt() : el.videoSpeed}×',
+            onTap: () => _cycleVideoSpeed(el),
           ),
           _SelKind.replace => EditorBarAction(
             icon: TablerIcons.photoUp,
@@ -692,6 +772,57 @@ extension _CanvasSelectionExt on _CanvasScreenState {
               onTap: () {
                 close();
                 _openTableEditor(el!);
+              },
+            ),
+            _SelKind.replaceVideo => MoreAction(
+              icon: TablerIcons.refresh,
+              label: 'Replace',
+              onTap: () {
+                close();
+                unawaited(_replaceVideo(el!));
+              },
+            ),
+            _SelKind.trimVideo => MoreAction(
+              icon: TablerIcons.scissors,
+              label: 'Trim',
+              onTap: () {
+                close();
+                _applyState(() => _videoTimelineCollapsed = false);
+              },
+            ),
+            _SelKind.splitVideo => MoreAction(
+              icon: TablerIcons.layoutColumns,
+              label: 'Split',
+              onTap: () {
+                close();
+                _splitVideoAtPlayhead(el!);
+              },
+            ),
+            _SelKind.overlayVideo => MoreAction(
+              icon: TablerIcons.layersIntersect,
+              label: 'Overlay',
+              onTap: () {
+                close();
+                _mutate(() {
+                  el!.videoIsOverlay = !el.videoIsOverlay;
+                  VideoTimelineMath.repackSequential(_elements);
+                });
+              },
+            ),
+            _SelKind.videoVolume => MoreAction(
+              icon: el!.videoMuted ? TablerIcons.volumeOff : TablerIcons.volume,
+              label: el.videoMuted ? 'Unmute' : 'Mute',
+              onTap: () {
+                close();
+                _mutate(() => el.videoMuted = !el.videoMuted);
+              },
+            ),
+            _SelKind.videoSpeed => MoreAction(
+              icon: TablerIcons.gauge,
+              label: 'Speed (${el!.videoSpeed}×)',
+              onTap: () {
+                close();
+                _cycleVideoSpeed(el);
               },
             ),
             _SelKind.replace => MoreAction(

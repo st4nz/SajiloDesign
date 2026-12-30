@@ -65,6 +65,11 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
           options.transparentBackground;
     });
     try {
+      if (options.format == ExportFormat.mp4) {
+        throw StateError(
+          'Use MP4 Download to export video with Media3.',
+        );
+      }
       if (options.format == ExportFormat.svg) {
         final target = targetPages.first;
         final page = _pages[target];
@@ -143,6 +148,133 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
           _exporting = false;
           _exportTransparent = prevTransparent;
         });
+      }
+    }
+  }
+
+  Future<String> _renderVideoOverlayPng(ExportOptions options) async {
+    final prevSelected = Set<String>.from(_selectedIds);
+    final prevCanvasSelected = _canvasSelected;
+    final prevZoom = Matrix4.copy(_zoom.value);
+    final prevIsZoomedIn = _isZoomedIn;
+    final prevTransparent = _exportTransparent;
+    final hiddenIds = <String>[];
+    for (final el in _elements) {
+      if (el.type == ElementType.video && el.visible) {
+        el.visible = false;
+        hiddenIds.add(el.id);
+      }
+    }
+    _applyState(() {
+      _selectedIds.clear();
+      _exporting = true;
+      _exportTransparent = true;
+    });
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) throw StateError('Editor closed during export.');
+      final boundary =
+          _canvasKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      if (boundary == null) {
+        throw StateError('Canvas is not ready to export.');
+      }
+      final outW = options.outputWidth(_draft.width, _draft.height);
+      final pngBytes = await CanvasExporter.encodeBoundary(
+        boundary: boundary,
+        designWidth: _draft.width,
+        options: ExportOptions(
+          format: ExportFormat.png,
+          scale: outW / math.max(1, _draft.width),
+          transparentBackground: true,
+        ),
+      );
+      final dir = await getTemporaryDirectory();
+      final file = File(
+        '${dir.path}/sajilo_overlay_${DateTime.now().microsecondsSinceEpoch}.png',
+      );
+      await file.writeAsBytes(pngBytes, flush: true);
+      return file.path;
+    } finally {
+      for (final el in _elements) {
+        if (hiddenIds.contains(el.id)) el.visible = true;
+      }
+      if (mounted) {
+        _applyState(() {
+          _zoom.value = prevZoom;
+          _isZoomedIn = prevIsZoomedIn;
+          _canvasSelected = prevCanvasSelected;
+          _selectedIds
+            ..clear()
+            ..addAll(prevSelected);
+          _exporting = false;
+          _exportTransparent = prevTransparent;
+        });
+      }
+    }
+  }
+
+  Future<void> _exportVideoMp4(ExportOptions options) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      throw UnsupportedError(
+        'MP4 video export is supported on Android devices. On web, choose PNG, JPG, or PDF.',
+      );
+    }
+    _stopVideoPlayback();
+    final allClips = VideoTimelineMath.sortedClips(_elements);
+    final seqClips = allClips.where((c) => !c.videoIsOverlay).toList();
+    final clips = seqClips.isNotEmpty ? seqClips : allClips;
+    if (clips.isEmpty) {
+      throw StateError('No video clips found on this page.');
+    }
+    final hasOverlay = _elements.any(
+      (e) => e.visible && e.type != ElementType.video,
+    );
+    final outW = options.outputWidth(_draft.width, _draft.height);
+    final outH = options.outputHeight(_draft.height, _draft.width);
+    String? overlayPath;
+    try {
+      if (hasOverlay) {
+        overlayPath = await _renderVideoOverlayPng(options);
+      }
+      final mp4Path = await VideoMetadataService.exportMp4(
+        clips: clips,
+        outputWidth: outW,
+        outputHeight: outH,
+        overlayPngPath: overlayPath,
+      );
+      await CanvasExporter.saveVideoToGallery(mp4Path);
+      if (!mounted) return;
+      await GlassDialog.show<void>(
+        context: context,
+        title: 'Video saved',
+        message: 'Saved to gallery (${options.videoQuality.label}).',
+        actions: [
+          GlassDialogAction(
+            label: 'Share',
+            onPressed: () {
+              Navigator.of(context).pop();
+              unawaited(
+                CanvasExporter.shareVideoFile(
+                  title: _draft.title,
+                  videoPath: mp4Path,
+                ),
+              );
+            },
+          ),
+          GlassDialogAction(
+            label: 'Done',
+            isPrimary: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    } finally {
+      if (overlayPath != null) {
+        try {
+          final f = File(overlayPath);
+          if (await f.exists()) await f.delete();
+        } catch (_) {}
       }
     }
   }

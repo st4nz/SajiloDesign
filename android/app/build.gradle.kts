@@ -71,3 +71,10 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Matches video_player_android 2.13.1's exact Media3 version to avoid conflicts.
+    val media3Version = "1.9.2"
+    implementation("androidx.media3:media3-transformer:$media3Version")
+    implementation("androidx.media3:media3-effect:$media3Version")
+}

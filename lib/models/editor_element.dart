@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum ElementType { text, shape, image, chart, table }
+enum ElementType { text, shape, image, chart, table, video }
 
 /// Visual style for [ElementType.chart] elements.
 enum ChartType {
@@ -304,6 +304,16 @@ class EditorElement {
     this.tableCells,
     this.tableHeaderColor,
     this.tableCellColor,
+    this.videoPath,
+    this.videoThumbPath,
+    this.videoDurationMs = 0,
+    this.videoTrimStartMs = 0,
+    this.videoTrimEndMs = 0,
+    this.videoVolume = 1.0,
+    this.videoMuted = false,
+    this.videoSpeed = 1.0,
+    this.videoIsOverlay = false,
+    this.timelineStartMs = 0,
   });
 
   final String id;
@@ -421,6 +431,31 @@ class EditorElement {
   List<String>? tableCells;
   Color? tableHeaderColor;
   Color? tableCellColor;
+
+  /// Video configuration used when [type] is [ElementType.video].
+  String? videoPath;
+  String? videoThumbPath;
+  int videoDurationMs;
+  int videoTrimStartMs;
+  /// `0` means "use full [videoDurationMs]".
+  int videoTrimEndMs;
+  double videoVolume;
+  bool videoMuted;
+  double videoSpeed;
+  bool videoIsOverlay;
+  int timelineStartMs;
+
+  int get effectiveVideoTrimEndMs =>
+      videoTrimEndMs > videoTrimStartMs ? videoTrimEndMs : videoDurationMs;
+
+  int get trimmedVideoDurationMs {
+    final end = effectiveVideoTrimEndMs;
+    final raw = (end - videoTrimStartMs).clamp(0, 1 << 30);
+    final spd = videoSpeed <= 0 ? 1.0 : videoSpeed;
+    return (raw / spd).round();
+  }
+
+  int get timelineEndMs => timelineStartMs + trimmedVideoDurationMs;
 
   /// Deep copy through the JSON form, so a new field can never be forgotten
   /// here (duplicate and undo depend on this being complete).
@@ -543,6 +578,18 @@ class EditorElement {
       if (tableHeaderColor != null)
         'tableHeaderColor': tableHeaderColor!.toARGB32(),
       if (tableCellColor != null) 'tableCellColor': tableCellColor!.toARGB32(),
+    },
+    if (type == ElementType.video || videoPath != null) ...{
+      if (videoPath != null) 'videoPath': videoPath,
+      if (videoThumbPath != null) 'videoThumbPath': videoThumbPath,
+      if (videoDurationMs != 0) 'videoDurationMs': videoDurationMs,
+      if (videoTrimStartMs != 0) 'videoTrimStartMs': videoTrimStartMs,
+      if (videoTrimEndMs != 0) 'videoTrimEndMs': videoTrimEndMs,
+      if (videoVolume != 1.0) 'videoVolume': videoVolume,
+      if (videoMuted) 'videoMuted': videoMuted,
+      if (videoSpeed != 1.0) 'videoSpeed': videoSpeed,
+      if (videoIsOverlay) 'videoIsOverlay': videoIsOverlay,
+      if (timelineStartMs != 0) 'timelineStartMs': timelineStartMs,
     },
   };
 
@@ -721,6 +768,22 @@ class EditorElement {
       tableCellColor: json['tableCellColor'] == null
           ? null
           : Color(json['tableCellColor'] as int),
+      videoPath: json['videoPath'] as String?,
+      videoThumbPath: json['videoThumbPath'] as String?,
+      videoDurationMs: (json['videoDurationMs'] as num?)?.toInt() ?? 0,
+      videoTrimStartMs: (json['videoTrimStartMs'] as num?)?.toInt() ?? 0,
+      videoTrimEndMs: (json['videoTrimEndMs'] as num?)?.toInt() ?? 0,
+      videoVolume: ((json['videoVolume'] as num?)?.toDouble() ?? 1.0).clamp(
+        0.0,
+        1.0,
+      ),
+      videoMuted: json['videoMuted'] as bool? ?? false,
+      videoSpeed: ((json['videoSpeed'] as num?)?.toDouble() ?? 1.0).clamp(
+        0.25,
+        4.0,
+      ),
+      videoIsOverlay: json['videoIsOverlay'] as bool? ?? false,
+      timelineStartMs: (json['timelineStartMs'] as num?)?.toInt() ?? 0,
     );
   }
 }

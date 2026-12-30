@@ -518,9 +518,11 @@ extension _CanvasActionsExt on _CanvasScreenState {
   void _deleteSelected() {
     if (_selectedIds.isEmpty) return;
     _mutate(() {
-      _draft = _draft.copyWith(
-        elements: _elements.where((e) => !_selectedIds.contains(e.id)).toList(),
-      );
+      final remaining = _elements
+          .where((e) => !_selectedIds.contains(e.id))
+          .toList();
+      VideoTimelineMath.repackSequential(remaining);
+      _draft = _draft.copyWith(elements: remaining);
       _selectedIds.clear();
       _wholeGridId = null;
       _cropId = null;
@@ -529,13 +531,18 @@ extension _CanvasActionsExt on _CanvasScreenState {
       _fontStripVisible = false;
       _inlineSlider = null;
     });
+    _clampVideoPlayhead();
     unawaited(_syncPhotoColors());
   }
 
   void _duplicateElement(EditorElement sel) {
-    final copy = sel.copy(id: _newId())
-      ..x += 20
-      ..y += 20;
+    final copy = sel.copy(id: _newId());
+    if (copy.type == ElementType.video) {
+      copy.timelineStartMs = _videoTotalDurationMs;
+    } else {
+      copy.x += 20;
+      copy.y += 20;
+    }
     if (copy.gridId != null) {
       copy.gridId = 'grid_${_newId()}';
     }

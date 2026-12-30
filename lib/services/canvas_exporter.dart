@@ -12,7 +12,17 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-enum ExportFormat { png, jpg, pdf, svg }
+enum ExportFormat { png, jpg, pdf, svg, mp4 }
+
+enum VideoQuality {
+  p480(480, '480p'),
+  p720(720, '720p'),
+  p1080(1080, '1080p');
+
+  const VideoQuality(this.shortSide, this.label);
+  final int shortSide;
+  final String label;
+}
 
 class ExportOptions {
   const ExportOptions({
@@ -21,6 +31,7 @@ class ExportOptions {
     this.quality = 90,
     this.transparentBackground = false,
     this.cropMarks = false,
+    this.videoQuality = VideoQuality.p1080,
     this.pageIndices,
   });
 
@@ -32,6 +43,9 @@ class ExportOptions {
   /// Adds a print bleed margin and hairline corner crop marks to PDF pages.
   final bool cropMarks;
 
+  /// Target short-side resolution for [ExportFormat.mp4] exports.
+  final VideoQuality videoQuality;
+
   /// Zero-based pages to export. Null exports only the currently open page.
   final List<int>? pageIndices;
 
@@ -40,19 +54,44 @@ class ExportOptions {
     ExportFormat.jpg => 'jpg',
     ExportFormat.pdf => 'pdf',
     ExportFormat.svg => 'svg',
+    ExportFormat.mp4 => 'mp4',
   };
   String get mimeType => switch (format) {
     ExportFormat.png => 'image/png',
     ExportFormat.jpg => 'image/jpeg',
     ExportFormat.pdf => 'application/pdf',
     ExportFormat.svg => 'image/svg+xml',
+    ExportFormat.mp4 => 'video/mp4',
   };
 
-  int outputWidth(int designWidth) => (designWidth * scale).round();
-  int outputHeight(int designHeight) => (designHeight * scale).round();
+  int _even(double v) => math.max(2, (v / 2).round() * 2);
+
+  ({int width, int height}) _videoSize(int designWidth, int designHeight) {
+    final w = math.max(1, designWidth);
+    final h = math.max(1, designHeight);
+    final short = videoQuality.shortSide.toDouble();
+    if (w <= h) {
+      return (width: _even(short), height: _even(short * h / w));
+    }
+    return (width: _even(short * w / h), height: _even(short));
+  }
+
+  int outputWidth(int designWidth, [int? designHeight]) {
+    if (format == ExportFormat.mp4 && designHeight != null) {
+      return _videoSize(designWidth, designHeight).width;
+    }
+    return (designWidth * scale).round();
+  }
+
+  int outputHeight(int designHeight, [int? designWidth]) {
+    if (format == ExportFormat.mp4 && designWidth != null) {
+      return _videoSize(designWidth, designHeight).height;
+    }
+    return (designHeight * scale).round();
+  }
 
   String sizeLabel(int designWidth, int designHeight) =>
-      '${outputWidth(designWidth)} × ${outputHeight(designHeight)} px';
+      '${outputWidth(designWidth, designHeight)} × ${outputHeight(designHeight, designWidth)} px';
 }
 
 /// Off-screen PNG/JPG encoder and local save/share helpers.
@@ -369,6 +408,24 @@ class CanvasExporter {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: options.mimeType)],
+        text: title,
+      ),
+    );
+  }
+
+  /// Saves an exported MP4 file into the device gallery (`SajiloDesign` album).
+  static Future<void> saveVideoToGallery(String videoPath) async {
+    await Gal.putVideo(videoPath, album: 'SajiloDesign');
+  }
+
+  /// Opens the system share sheet for an exported MP4 file.
+  static Future<void> shareVideoFile({
+    required String title,
+    required String videoPath,
+  }) async {
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(videoPath, mimeType: 'video/mp4')],
         text: title,
       ),
     );

@@ -74,7 +74,9 @@ class _DownloadCompleteSheetState extends State<_DownloadCompleteSheet> {
     final scheme = Theme.of(context).colorScheme;
     final ink = scheme.onSurface;
     final muted = scheme.onSurfaceVariant;
-    final isImage = widget.options.format != ExportFormat.pdf;
+    final isImage =
+        widget.options.format != ExportFormat.pdf &&
+        widget.options.format != ExportFormat.mp4;
     final preview = (isImage && widget.bytes.isNotEmpty)
         ? Image.memory(widget.bytes, fit: BoxFit.contain)
         : (widget.previewFallback ??

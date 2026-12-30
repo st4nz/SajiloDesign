@@ -633,6 +633,21 @@ extension _ElementViewPartsExt on ElementViewState {
             ),
           ),
         );
+      case ElementType.video:
+        return SizedBox(
+          width: w,
+          height: h,
+          child: VideoElementView(
+            element: e,
+            playing: widget.videoPlaying,
+            playheadMs: widget.videoPlayheadMs,
+            playingListenable: widget.videoPlayingListenable,
+            playheadListenable: widget.videoPlayheadListenable,
+            isActive: widget.videoActivePredicate,
+            onMetadataReady: widget.onVideoMetadata,
+            exporting: widget.exporting,
+          ),
+        );
     }
   }
 }

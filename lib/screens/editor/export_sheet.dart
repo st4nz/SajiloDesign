@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/draft.dart';
+import '../../models/editor_element.dart';
 import '../../services/canvas_exporter.dart';
 import '../../widgets/editor_slider.dart';
 
@@ -52,10 +53,18 @@ class _ExportSheetState extends State<ExportSheet> {
   static const _prefsPdfPresetKey = 'export_pdf_preset_v1';
   static const _prefsPdfCompressKey = 'export_pdf_compress_v1';
   static const _prefsPdfCropMarksKey = 'export_pdf_crop_marks_v1';
+  static const _prefsVideoQualityKey = 'export_video_quality_v1';
 
-  ExportFormat _format = ExportFormat.png;
+  bool get _hasVideo =>
+      widget.draft.elements.any((e) => e.type == ElementType.video) ||
+      widget.draft.pages.any(
+        (p) => p.elements.any((e) => e.type == ElementType.video),
+      );
+
+  late ExportFormat _format = _hasVideo ? ExportFormat.mp4 : ExportFormat.png;
   int _scaleIndex = 1; // 1x default
   _JpgQuality _jpgQuality = _JpgQuality.medium;
+  VideoQuality _videoQuality = VideoQuality.p1080;
   bool _transparent = false;
   _PdfPreset _pdfPreset = _PdfPreset.digital;
   bool _compressPdf = false;
@@ -82,14 +91,19 @@ class _ExportSheetState extends State<ExportSheet> {
     setState(() {
       _saveSettings = true;
       final formatIdx = prefs.getInt(_prefsFormatKey) ?? 0;
-      _format =
+      final loaded =
           ExportFormat.values[formatIdx.clamp(0, ExportFormat.values.length - 1)];
+      _format = (!_hasVideo && loaded == ExportFormat.mp4)
+          ? ExportFormat.png
+          : loaded;
       _scaleIndex = (prefs.getInt(_prefsScaleIdxKey) ?? 1).clamp(
         0,
         _scales.length - 1,
       );
       final qIdx = prefs.getInt(_prefsJpgQualityKey) ?? 1;
       _jpgQuality = _JpgQuality.values[qIdx.clamp(0, 2)];
+      final vqIdx = prefs.getInt(_prefsVideoQualityKey) ?? VideoQuality.p1080.index;
+      _videoQuality = VideoQuality.values[vqIdx.clamp(0, VideoQuality.values.length - 1)];
       _transparent = prefs.getBool(_prefsTransparentKey) ?? false;
       final pIdx = prefs.getInt(_prefsPdfPresetKey) ?? 0;
       _pdfPreset = _PdfPreset.values[pIdx.clamp(0, 1)];
@@ -110,6 +124,7 @@ class _ExportSheetState extends State<ExportSheet> {
       prefs.setInt(_prefsPdfPresetKey, _pdfPreset.index),
       prefs.setBool(_prefsPdfCompressKey, _compressPdf),
       prefs.setBool(_prefsPdfCropMarksKey, _cropMarks),
+      prefs.setInt(_prefsVideoQualityKey, _videoQuality.index),
     ]);
   }
 
@@ -125,7 +140,7 @@ class _ExportSheetState extends State<ExportSheet> {
       },
       ExportFormat.pdf =>
         _compressPdf ? 45 : (_pdfPreset == _PdfPreset.print ? 95 : 85),
-      ExportFormat.png || ExportFormat.svg => 100,
+      ExportFormat.png || ExportFormat.svg || ExportFormat.mp4 => 100,
     };
     final pageIndices = widget.pageCount <= 1
         ? null
@@ -143,6 +158,7 @@ class _ExportSheetState extends State<ExportSheet> {
           (_format == ExportFormat.png || _format == ExportFormat.svg) &&
           _transparent,
       cropMarks: _format == ExportFormat.pdf && _cropMarks,
+      videoQuality: _videoQuality,
       pageIndices: pageIndices,
     );
   }
@@ -182,6 +198,11 @@ class _ExportSheetState extends State<ExportSheet> {
           isDark ? const Color(0xFFC4B5FD) : const Color(0xFF7C3AED),
           isDark ? const Color(0xFF2E1065) : const Color(0xFFF3E8FF),
         ),
+        ExportFormat.mp4 => (
+          TablerIcons.video,
+          isDark ? const Color(0xFFC4B5FD) : const Color(0xFF7C3AED),
+          isDark ? const Color(0xFF2E1065) : const Color(0xFFF3E8FF),
+        ),
       };
 
   Future<void> _pickFileType() async {
@@ -191,7 +212,8 @@ class _ExportSheetState extends State<ExportSheet> {
       showDragHandle: false,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (sheetContext) => _FileTypePickerSheet(selected: _format),
+      builder: (sheetContext) =>
+          _FileTypePickerSheet(selected: _format, hasVideo: _hasVideo),
     );
     if (picked == null || picked == _format || !mounted) return;
     setState(() => _format = picked);
@@ -236,8 +258,8 @@ class _ExportSheetState extends State<ExportSheet> {
     final ink = scheme.onSurface;
     final muted = scheme.onSurfaceVariant;
     final options = _options;
-    final outW = options.outputWidth(widget.draft.width);
-    final outH = options.outputHeight(widget.draft.height);
+    final outW = options.outputWidth(widget.draft.width, widget.draft.height);
+    final outH = options.outputHeight(widget.draft.height, widget.draft.width);
     final (icon, iconFg, iconBg) = _formatIconStyle(_format, isDark);
 
     return Material(
@@ -355,15 +377,19 @@ class _ExportSheetState extends State<ExportSheet> {
                             Row(
                               children: [
                                 Text(
-                                  _format.name.toUpperCase(),
+                                  _format == ExportFormat.mp4
+                                      ? 'MP4 Video'
+                                      : _format.name.toUpperCase(),
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
                                     color: ink,
                                   ),
                                 ),
-                                if (_format == ExportFormat.png ||
-                              _format == ExportFormat.svg) ...[
+                                if ((_hasVideo &&
+                                        _format == ExportFormat.mp4) ||
+                                    (!_hasVideo &&
+                                        _format == ExportFormat.png)) ...[
                                   const SizedBox(width: 8),
                                   const _SuggestedBadge(),
                                 ],
@@ -380,6 +406,8 @@ class _ExportSheetState extends State<ExportSheet> {
                                   'Print-ready document (bleed/crop marks)',
                                 ExportFormat.svg =>
                                   'Scalable vector XML for web & design',
+                                ExportFormat.mp4 =>
+                                  'High-quality video for sharing',
                               },
                               style: TextStyle(
                                 fontSize: 12,
@@ -406,8 +434,44 @@ class _ExportSheetState extends State<ExportSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (_format == ExportFormat.mp4) ...[
+                      _SettingsCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Quality • ${_formatSize(outW, outH)}',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: ink,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            _PillSegmented<VideoQuality>(
+                              value: _videoQuality,
+                              items: const [
+                                (VideoQuality.p480, '480p'),
+                                (VideoQuality.p720, '720p'),
+                                (VideoQuality.p1080, '1080p'),
+                              ],
+                              onChanged: _busy
+                                  ? null
+                                  : (v) {
+                                      setState(() => _videoQuality = v);
+                                      if (_saveSettings) {
+                                        unawaited(_persistSettings());
+                                      }
+                                    },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     if (_format != ExportFormat.pdf &&
-                        _format != ExportFormat.svg) ...[
+                        _format != ExportFormat.svg &&
+                        _format != ExportFormat.mp4) ...[
                       _SettingsCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

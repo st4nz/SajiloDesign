@@ -423,6 +423,21 @@ class _PreviewLayer extends StatelessWidget {
             scale: scale,
           ),
         );
+      case ElementType.video:
+        if (e.videoThumbPath != null && e.videoThumbPath!.isNotEmpty) {
+          return ElementImage(
+            path: e.videoThumbPath,
+            width: e.width * scale,
+            height: e.height * scale,
+            fit: BoxFit.cover,
+          );
+        }
+        return const ColoredBox(
+          color: Color(0xFF18181B),
+          child: Center(
+            child: Icon(Icons.play_arrow_rounded, color: Colors.white70),
+          ),
+        );
     }
   }
 }

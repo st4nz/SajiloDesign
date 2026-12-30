@@ -10,29 +10,38 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 
-/// Selected photo returned from [CameraRollSheet].
+/// Selected photo or video returned from [CameraRollSheet].
 class CameraRollSelection {
   const CameraRollSelection({
     required this.path,
     this.width = 1080,
     this.height = 1080,
     this.title = 'Photo design',
+    this.isVideo = false,
+    this.durationMs = 0,
   });
 
   final String path;
   final int width;
   final int height;
   final String title;
+  final bool isVideo;
+  final int durationMs;
 }
 
 /// Custom Canva-style Camera roll modal sheet shared by the bottom bar `+`
 /// button and the editor's Camera roll tool.
 class CameraRollSheet extends StatefulWidget {
-  const CameraRollSheet({super.key});
+  const CameraRollSheet({super.key, this.allowVideo = false});
 
-  /// Opens the Camera roll sheet and returns the chosen local photo, or null
-  /// when dismissed.
-  static Future<CameraRollSelection?> show(BuildContext context) {
+  final bool allowVideo;
+
+  /// Opens the Camera roll sheet and returns the chosen local photo (or video
+  /// when [allowVideo] is true), or null when dismissed.
+  static Future<CameraRollSelection?> show(
+    BuildContext context, {
+    bool allowVideo = false,
+  }) {
     return showModalBottomSheet<CameraRollSelection>(
       context: context,
       isScrollControlled: true,
@@ -42,9 +51,9 @@ class CameraRollSheet extends StatefulWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => const FractionallySizedBox(
+      builder: (_) => FractionallySizedBox(
         heightFactor: 0.94,
-        child: CameraRollSheet(),
+        child: CameraRollSheet(allowVideo: allowVideo),
       ),
     );
   }
@@ -86,10 +95,15 @@ class CameraRollSheet extends StatefulWidget {
     }
   }
 
-  static Future<String> _saveLocalCopy(
-    Uint8List bytes,
-    String originalName,
-  ) async {
+  static const _videoExts = {'mp4', 'mov', 'm4v', 'webm', 'mkv'};
+  static const _imageExts = {'jpg', 'jpeg', 'png', 'webp', 'gif'};
+
+  static Future<File> _uploadsDest(
+    String originalName, {
+    required Set<String> allowedExts,
+    required String defaultExt,
+    required String fallbackStem,
+  }) async {
     final base = await getApplicationDocumentsDirectory();
     final dir = Directory('${base.path}/uploads');
     if (!await dir.exists()) await dir.create(recursive: true);
@@ -97,17 +111,81 @@ class CameraRollSheet extends StatefulWidget {
     final rawExt = dot >= 0
         ? originalName.substring(dot + 1).toLowerCase()
         : '';
-    final ext = const {'jpg', 'jpeg', 'png', 'webp', 'gif'}.contains(rawExt)
-        ? rawExt
-        : 'jpg';
+    final ext = allowedExts.contains(rawExt) ? rawExt : defaultExt;
     final stem = (dot >= 0 ? originalName.substring(0, dot) : originalName)
         .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
         .replaceAll(RegExp(r'^_+|_+$'), '');
     final suffix = stem.isEmpty
-        ? 'photo'
+        ? fallbackStem
         : stem.substring(0, math.min(stem.length, 40));
-    final id = DateTime.now().microsecondsSinceEpoch;
-    final dest = File('${dir.path}/${id}_$suffix.$ext');
+    return File(
+      '${dir.path}/${DateTime.now().microsecondsSinceEpoch}_$suffix.$ext',
+    );
+  }
+
+  static Future<String> _copyVideoLocally(
+    String sourcePath,
+    String originalName,
+  ) async {
+    final dest = await _uploadsDest(
+      originalName,
+      allowedExts: _videoExts,
+      defaultExt: 'mp4',
+      fallbackStem: 'video',
+    );
+    await File(sourcePath).copy(dest.path);
+    return dest.path;
+  }
+
+  /// Picks a local video clip and copies it into `uploads/` on mobile so
+  /// drafts stay offline-readable.
+  static Future<CameraRollSelection?> pickVideo(BuildContext context) async {
+    try {
+      final picked = await ImagePicker().pickVideo(source: ImageSource.gallery);
+      if (picked == null) return null;
+      final name = picked.name.isNotEmpty ? picked.name : picked.path;
+      if (kIsWeb) {
+        return CameraRollSelection(
+          path: picked.path,
+          title: _cleanTitle(name),
+          isVideo: true,
+        );
+      }
+      final localPath = await _copyVideoLocally(picked.path, name);
+      return CameraRollSelection(
+        path: localPath,
+        title: _cleanTitle(name),
+        isVideo: true,
+      );
+    } catch (e) {
+      if (context.mounted) {
+        await GlassDialog.show<void>(
+          context: context,
+          title: 'Could not open video',
+          message: '$e',
+          actions: [
+            GlassDialogAction(
+              label: 'OK',
+              isPrimary: true,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        );
+      }
+      return null;
+    }
+  }
+
+  static Future<String> _saveLocalCopy(
+    Uint8List bytes,
+    String originalName,
+  ) async {
+    final dest = await _uploadsDest(
+      originalName,
+      allowedExts: _imageExts,
+      defaultExt: 'jpg',
+      fallbackStem: 'photo',
+    );
     await dest.writeAsBytes(bytes, flush: true);
     return dest.path;
   }
@@ -170,10 +248,11 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
       return;
     }
     try {
+      final reqType = widget.allowVideo ? RequestType.common : RequestType.image;
       final perm = await PhotoManager.requestPermissionExtend(
-        requestOption: const PermissionRequestOption(
+        requestOption: PermissionRequestOption(
           androidPermission: AndroidPermission(
-            type: RequestType.image,
+            type: reqType,
             mediaLocation: false,
           ),
         ),
@@ -187,7 +266,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
         return;
       }
       final albums = await PhotoManager.getAssetPathList(
-        type: RequestType.image,
+        type: reqType,
         filterOption: FilterOptionGroup(
           orders: const [
             OrderOption(type: OrderOptionType.createDate, asc: false),
@@ -252,9 +331,15 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
     try {
       final file = await asset.originFile ?? await asset.file;
       if (file == null) return;
-      final bytes = await file.readAsBytes();
       final name = asset.title ?? file.uri.pathSegments.last;
-      final localPath = await CameraRollSheet._saveLocalCopy(bytes, name);
+      final isVideo = asset.type == AssetType.video;
+      final String localPath;
+      if (isVideo) {
+        localPath = await CameraRollSheet._copyVideoLocally(file.path, name);
+      } else {
+        final bytes = await file.readAsBytes();
+        localPath = await CameraRollSheet._saveLocalCopy(bytes, name);
+      }
       if (!mounted) return;
       final w = asset.width > 0 ? asset.width : 1080;
       final h = asset.height > 0 ? asset.height : 1080;
@@ -264,6 +349,8 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
           width: w,
           height: h,
           title: CameraRollSheet._cleanTitle(name),
+          isVideo: isVideo,
+          durationMs: isVideo ? asset.duration * 1000 : 0,
         ),
       );
     } catch (e) {
@@ -289,32 +376,46 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
     if (_busySelecting) return;
     setState(() => _busySelecting = true);
     try {
-      final picked = await _picker.pickImage(source: source);
+      final XFile? picked = (source == ImageSource.gallery && widget.allowVideo)
+          ? await _picker.pickMedia()
+          : await _picker.pickImage(source: source);
       if (picked == null || !mounted) return;
+      final name = picked.name.isNotEmpty ? picked.name : picked.path;
+      final dot = name.lastIndexOf('.');
+      final ext = dot >= 0 ? name.substring(dot + 1).toLowerCase() : '';
+      final isVideo = widget.allowVideo &&
+          ((picked.mimeType?.startsWith('video/') ?? false) ||
+              CameraRollSheet._videoExts.contains(ext));
       if (kIsWeb) {
         Navigator.of(context).pop(
           CameraRollSelection(
             path: picked.path,
-            title: CameraRollSheet._cleanTitle(picked.name),
+            title: CameraRollSheet._cleanTitle(name),
+            isVideo: isVideo,
           ),
         );
         return;
       }
-      final bytes = await picked.readAsBytes();
-      final name = picked.name.isNotEmpty ? picked.name : picked.path;
-      final localPath = await CameraRollSheet._saveLocalCopy(bytes, name);
+      final String localPath;
+      if (isVideo) {
+        localPath = await CameraRollSheet._copyVideoLocally(picked.path, name);
+      } else {
+        final bytes = await picked.readAsBytes();
+        localPath = await CameraRollSheet._saveLocalCopy(bytes, name);
+      }
       if (!mounted) return;
       Navigator.of(context).pop(
         CameraRollSelection(
           path: localPath,
           title: CameraRollSheet._cleanTitle(name),
+          isVideo: isVideo,
         ),
       );
     } catch (e) {
       if (!mounted) return;
       await GlassDialog.show<void>(
         context: context,
-        title: 'Could not open camera',
+        title: 'Could not open media',
         message: '$e',
         actions: [
           GlassDialogAction(
@@ -359,6 +460,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
                   _AlbumOptionRow(
                     album: album,
                     selected: album.id == _selectedAlbum?.id,
+                    allowVideo: widget.allowVideo,
                     onTap: () => Navigator.of(sheetCtx).pop(album),
                   ),
               ],
@@ -639,15 +741,46 @@ class _AssetThumbTileState extends State<_AssetThumbTile> {
   @override
   Widget build(BuildContext context) {
     final bytes = _bytes;
+    final isVideo = widget.asset.type == AssetType.video;
+    final dur = widget.asset.duration;
+    final durLabel = '${dur ~/ 60}:${(dur % 60).toString().padLeft(2, '0')}';
     return GestureDetector(
       onTap: widget.onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(10),
         child: Container(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          child: bytes != null
-              ? Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true)
-              : const SizedBox.shrink(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (bytes != null)
+                Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true),
+              if (isVideo)
+                Positioned(
+                  right: 6,
+                  bottom: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.68),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Text(
+                      durLabel,
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -659,11 +792,13 @@ class _AlbumOptionRow extends StatefulWidget {
     required this.album,
     required this.selected,
     required this.onTap,
+    this.allowVideo = false,
   });
 
   final AssetPathEntity album;
   final bool selected;
   final VoidCallback onTap;
+  final bool allowVideo;
 
   @override
   State<_AlbumOptionRow> createState() => _AlbumOptionRowState();
@@ -687,7 +822,9 @@ class _AlbumOptionRowState extends State<_AlbumOptionRow> {
         : widget.album.name;
     return GlassListTile(
       title: Text(name),
-      subtitle: _count != null ? Text('$_count photos') : null,
+      subtitle: _count != null
+          ? Text('$_count ${widget.allowVideo ? 'items' : 'photos'}')
+          : null,
       trailing: widget.selected ? const Icon(TablerIcons.check) : null,
       onTap: widget.onTap,
     );

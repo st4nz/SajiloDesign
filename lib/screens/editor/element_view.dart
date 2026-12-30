@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import '../../widgets/image_tools/bg_removal_overlay.dart';
 import '../../widgets/shape_painter.dart';
 import '../../widgets/snap_helper.dart';
 import '../../widgets/table_painter.dart';
+import '../../widgets/video_element_view.dart';
 
 part 'element_view_handles.dart';
 
@@ -47,6 +49,12 @@ class ElementView extends StatefulWidget {
     this.revealingBg = false,
     this.exporting = false,
     this.editToken = 0,
+    this.videoPlaying = false,
+    this.videoPlayheadMs = 0,
+    this.videoPlayingListenable,
+    this.videoPlayheadListenable,
+    this.videoActivePredicate,
+    this.onVideoMetadata,
   });
 
   static double _defaultZoomScale() => 1.0;
@@ -94,6 +102,12 @@ class ElementView extends StatefulWidget {
 
   /// Incremented by the editor to trigger inline text editing from the bar.
   final int editToken;
+  final bool videoPlaying;
+  final int videoPlayheadMs;
+  final ValueListenable<bool>? videoPlayingListenable;
+  final ValueListenable<int>? videoPlayheadListenable;
+  final bool Function(int playheadMs)? videoActivePredicate;
+  final void Function(int durationMs, int width, int height)? onVideoMetadata;
 
   @override
   State<ElementView> createState() => ElementViewState();

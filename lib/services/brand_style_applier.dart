@@ -92,6 +92,7 @@ abstract final class BrandStyleApplier {
           el.strokeColor = bestForeground(background, rotated);
           shapeIdx++;
         case ElementType.image:
+        case ElementType.video:
           if (el.strokeWidth > 0 && el.strokeColor != null) {
             el.strokeColor = accents[shapeIdx % accents.length];
             shapeIdx++;

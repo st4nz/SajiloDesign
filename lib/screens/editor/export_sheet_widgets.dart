@@ -209,15 +209,25 @@ class _PillSegmented<T> extends StatelessWidget {
 }
 
 class _FileTypePickerSheet extends StatelessWidget {
-  const _FileTypePickerSheet({required this.selected});
+  const _FileTypePickerSheet({required this.selected, this.hasVideo = false});
 
   final ExportFormat selected;
+  final bool hasVideo;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final entries = <(ExportFormat, String, String, IconData, Color, Color)>[
+      if (hasVideo)
+        (
+          ExportFormat.mp4,
+          'MP4 Video',
+          'High-quality video for sharing',
+          TablerIcons.video,
+          isDark ? const Color(0xFFC4B5FD) : const Color(0xFF7C3AED),
+          isDark ? const Color(0xFF2E1065) : const Color(0xFFF3E8FF),
+        ),
       (
         ExportFormat.jpg,
         'JPG',
@@ -329,7 +339,11 @@ class _FileTypePickerSheet extends StatelessWidget {
                                           color: scheme.onSurface,
                                         ),
                                       ),
-                                      if (entry.$1 == ExportFormat.png) ...[
+                                      if ((hasVideo &&
+                                              entry.$1 == ExportFormat.mp4) ||
+                                          (!hasVideo &&
+                                              entry.$1 ==
+                                                  ExportFormat.png)) ...[
                                         const SizedBox(width: 8),
                                         const _SuggestedBadge(),
                                       ],

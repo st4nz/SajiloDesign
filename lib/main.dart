@@ -29,6 +29,7 @@ import 'services/trash_store.dart';
 import 'services/user_templates_store.dart';
 import 'services/version_store.dart';
 import 'widgets/camera_roll_sheet.dart';
+import 'widgets/video_element_view.dart';
 import 'widgets/glass_surface.dart';
 import 'widgets/template_preview.dart';
 import 'widgets/update_prompt.dart';
@@ -469,15 +470,29 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   Future<void> _openCameraRoll() async {
-    final picked = await CameraRollSheet.show(context);
+    final picked = await CameraRollSheet.show(context, allowVideo: true);
     if (picked == null || !mounted) return;
-    final srcW = picked.width > 0 ? picked.width : 1080;
-    final srcH = picked.height > 0 ? picked.height : 1080;
+    int srcW = picked.width > 0 ? picked.width : 1080;
+    int srcH = picked.height > 0 ? picked.height : 1080;
+    VideoProbeResult? probe;
+    if (picked.isVideo) {
+      probe = await VideoMetadataService.probe(picked.path, count: 6);
+      if (!mounted) return;
+      if (probe.width > 0 && probe.height > 0) {
+        srcW = probe.width;
+        srcH = probe.height;
+      }
+    }
     final scale = 1080.0 / (srcW > srcH ? srcW : srcH);
     final width = (srcW * scale).round().clamp(400, 1440);
     final height = (srcH * scale).round().clamp(400, 1440);
     final now = DateTime.now();
     final id = now.microsecondsSinceEpoch.toString();
+    final durationMs = picked.isVideo
+        ? (probe != null && probe.durationMs > 0
+              ? probe.durationMs
+              : (picked.durationMs > 0 ? picked.durationMs : 7000))
+        : 0;
     final draft = Draft(
       id: id,
       title: Draft.untitledTitle,
@@ -485,17 +500,35 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       height: height,
       createdAt: now,
       updatedAt: now,
-      backgroundColor: const Color(0xFFFFFFFF),
+      backgroundColor: picked.isVideo
+          ? const Color(0xFF000000)
+          : const Color(0xFFFFFFFF),
       elements: [
-        EditorElement(
-          id: '${id}_0',
-          type: ElementType.image,
-          x: 0,
-          y: 0,
-          width: width.toDouble(),
-          height: height.toDouble(),
-          imagePath: picked.path,
-        ),
+        picked.isVideo
+            ? EditorElement(
+                id: '${id}_0',
+                type: ElementType.video,
+                x: 0,
+                y: 0,
+                width: width.toDouble(),
+                height: height.toDouble(),
+                videoPath: picked.path,
+                videoThumbPath:
+                    probe != null && probe.thumbnails.isNotEmpty
+                    ? probe.thumbnails.first
+                    : null,
+                videoDurationMs: durationMs,
+                videoTrimEndMs: durationMs,
+              )
+            : EditorElement(
+                id: '${id}_0',
+                type: ElementType.image,
+                x: 0,
+                y: 0,
+                width: width.toDouble(),
+                height: height.toDouble(),
+                imagePath: picked.path,
+              ),
       ],
     );
     setState(() => _drafts = [draft, ..._drafts]);
