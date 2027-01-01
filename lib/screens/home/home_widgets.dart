@@ -418,63 +418,66 @@ void _showStartFromSheet(
       final theme = Theme.of(sheetContext);
       final scheme = theme.colorScheme;
       final meta = _quickSizeMeta(index);
-      return ColoredBox(
-        color: scheme.surfaceContainer,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: scheme.outlineVariant),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
                   child: Image.asset(
                     meta.$2,
-                    width: 34,
-                    height: 34,
+                    width: 44,
+                    height: 44,
                     fit: BoxFit.cover,
                     cacheWidth: 128,
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'Start from',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: scheme.onSurface,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.3,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Start from',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: scheme.onSurface,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StartFromOptionCard(
+                      icon: TablerIcons.copyPlus,
+                      label: 'Blank design',
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        onBlankDesign();
+                      },
+                    ),
                   ),
-                ),
-                const SizedBox(height: 22),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StartFromOptionCard(
-                        icon: TablerIcons.copyPlus,
-                        label: 'Blank design',
-                        onTap: () {
-                          Navigator.of(sheetContext).pop();
-                          onBlankDesign();
-                        },
-                      ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _StartFromOptionCard(
+                      icon: TablerIcons.layoutBoard,
+                      label: 'Templates',
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        onBrowseTemplates();
+                      },
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _StartFromOptionCard(
-                        icon: TablerIcons.layoutBoard,
-                        label: 'Templates',
-                        onTap: () {
-                          Navigator.of(sheetContext).pop();
-                          onBrowseTemplates();
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       );
@@ -497,39 +500,35 @@ class _StartFromOptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Material(
-            color: scheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(18),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: onTap,
-              child: SizedBox(
-                height: 118,
-                width: double.infinity,
-                child: Center(
-                  child: Icon(icon, size: 32, color: scheme.onSurface),
+    return Material(
+      color: scheme.surfaceContainerHighest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: 104,
+          width: double.infinity,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 26, color: scheme.onSurface),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: scheme.onSurface,
                 ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: scheme.onSurface,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
