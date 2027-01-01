@@ -46,27 +46,27 @@ class SplashScreen extends StatelessWidget {
 
     final arrowFly = CurvedAnimation(
       parent: t,
-      curve: const Interval(0.0, 0.38, curve: Curves.easeOutCubic),
+      curve: const Interval(0.08, 0.44, curve: Curves.easeInOutCubic),
     );
     final cropAssemble = CurvedAnimation(
       parent: t,
-      curve: const Interval(0.36, 0.50, curve: Curves.easeOutBack),
+      curve: const Interval(0.42, 0.56, curve: Curves.easeOutBack),
     );
     final markLift = CurvedAnimation(
       parent: t,
-      curve: const Interval(0.46, 0.62, curve: Curves.easeOutCubic),
+      curve: const Interval(0.52, 0.66, curve: Curves.easeOutCubic),
     );
     final iReveal = CurvedAnimation(
       parent: t,
-      curve: const Interval(0.48, 0.58, curve: Curves.easeOutCubic),
+      curve: const Interval(0.54, 0.64, curve: Curves.easeOutCubic),
     );
     final wordWipe = CurvedAnimation(
       parent: t,
-      curve: const Interval(0.50, 0.70, curve: Curves.easeOutCubic),
+      curve: const Interval(0.56, 0.74, curve: Curves.easeOutCubic),
     );
     final swooshDraw = CurvedAnimation(
       parent: t,
-      curve: const Interval(0.72, 0.92, curve: Curves.easeInOutCubic),
+      curve: const Interval(0.75, 0.93, curve: Curves.easeInOutCubic),
     );
 
     // Pre-build static text widgets once so animation frames never re-layout glyphs.
@@ -149,7 +149,8 @@ class SplashScreen extends StatelessWidget {
               animation: t,
               builder: (context, _) {
                 final rawT = t.value;
-                final showFlyingArrow = rawT < 0.382;
+                final showFlyingArrow = rawT >= 0.08 && rawT < 0.442;
+                final rawArrow = ((rawT - 0.08) / 0.36).clamp(0.0, 1.0);
                 final assembleT = cropAssemble.value;
                 final liftT = markLift.value;
                 final iT = iReveal.value;
@@ -164,7 +165,7 @@ class SplashScreen extends StatelessWidget {
                         child: CustomPaint(
                           painter: _FlyingArrowPainter(
                             progress: arrowFly.value,
-                            rawProgress: rawT / 0.38,
+                            rawProgress: rawArrow,
                             redColor: _red,
                             deepColor: _redDeep,
                           ),
@@ -220,7 +221,7 @@ class SplashScreen extends StatelessWidget {
                                               child: dotlessI,
                                             ),
                                           ),
-                                          if (!showFlyingArrow)
+                                          if (rawT >= 0.442)
                                             Positioned(
                                               top: -20 + markDropY,
                                               child: Transform.translate(
@@ -295,9 +296,9 @@ class _FlyingArrowPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = progress.clamp(0.0, 1.0);
-    final start = Offset(size.width * 0.94, -36);
+    final start = Offset(size.width * 0.96, -42);
     final end = Offset(size.width * 0.525, size.height * 0.50 - 20);
-    final control = Offset(size.width * 0.78, size.height * 0.22);
+    final control = Offset(size.width * 0.78, size.height * 0.18);
 
     Offset pointAt(double u) {
       final inv = 1.0 - u;
@@ -319,7 +320,7 @@ class _FlyingArrowPainter extends CustomPainter {
       return Offset(-dy / len, dx / len);
     }
 
-    final tailLen = (0.42 * (1.0 - rawProgress * 0.72)).clamp(0.08, 0.42);
+    final tailLen = (0.58 * (1.0 - rawProgress * 0.65)).clamp(0.10, 0.58);
     final tailStart = (p - tailLen).clamp(0.0, 1.0);
     const steps = 22;
     final upper = <Offset>[];
@@ -624,7 +625,7 @@ class SplashGate extends StatefulWidget {
   const SplashGate({
     super.key,
     required this.child,
-    this.duration = const Duration(milliseconds: 2600),
+    this.duration = const Duration(milliseconds: 2900),
   });
 
   final Widget child;
@@ -647,8 +648,12 @@ class _SplashGateState extends State<SplashGate>
         if (status == AnimationStatus.completed && mounted) {
           setState(() => _done = true);
         }
-      })
-      ..forward();
+      });
+    // Wait until the first frame actually paints so Android launch / shader
+    // warm-up never eats the opening arrow dive from the top edge.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _controller.forward();
+    });
   }
 
   @override
