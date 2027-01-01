@@ -601,7 +601,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 12),
                       SizedBox(
-                        height: 178,
+                        height: _RecentDraftTile.cardHeight + 52,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: visibleDrafts.length,
@@ -610,6 +610,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             final draft = visibleDrafts[i];
                             return _RecentDraftTile(
                               draft: draft,
+                              showDetails: true,
                               onTap: () {
                                 unawaited(_recordSearch(trimmedQuery));
                                 onOpenDraft(draft);
@@ -724,16 +725,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                   ],
                 ] else ...[
-                // 1. Recently opened strip (hidden when there are no drafts yet).
+                // 1. Continue Designing strip (hidden when there are no drafts yet).
                 if (recentDrafts.isNotEmpty) ...[
                   _SectionHeader(
-                    title: 'Recently opened',
+                    title: 'Continue Designing',
                     action: 'See all',
                     onAction: onOpenDrafts,
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: 178,
+                    height: _RecentDraftTile.cardHeight,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: recentDrafts.length.clamp(0, 6),
@@ -742,6 +743,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         final draft = recentDrafts[i];
                         return _RecentDraftTile(
                           draft: draft,
+                          showDetails: false,
                           onTap: () => onOpenDraft(draft),
                           onRename: onRenameDraft != null
                               ? (next) => onRenameDraft(draft, next)

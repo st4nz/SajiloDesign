@@ -673,7 +673,7 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    // Create a draft so Home shows the Recently opened strip.
+    // Create a draft so Home shows the Continue Designing strip.
     await tester.tap(find.text('Instagram Post'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Blank design'));
@@ -688,8 +688,12 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Recently opened'), findsOneWidget);
+    expect(find.text('Continue Designing'), findsOneWidget);
+    expect(find.textContaining('Edited '), findsNothing);
     expect(find.byTooltip('Draft options'), findsOneWidget);
+    final previewSize = tester.getSize(find.byType(DraftPreview).first);
+    expect(previewSize.height, closeTo(136, 2));
+    expect(previewSize.width, closeTo(136 * (1080 / 1350), 2));
     await tester.tap(find.byTooltip('Draft options'));
     await tester.pumpAndSettle();
     expect(find.text('Download'), findsOneWidget);

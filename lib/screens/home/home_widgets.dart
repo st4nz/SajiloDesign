@@ -205,6 +205,7 @@ class _RecentDraftTile extends StatelessWidget {
   const _RecentDraftTile({
     required this.draft,
     required this.onTap,
+    this.showDetails = false,
     this.onRename,
     this.onDownload,
     this.onDuplicate,
@@ -213,8 +214,20 @@ class _RecentDraftTile extends StatelessWidget {
     this.onDelete,
   });
 
+  static const double cardHeight = 136;
+  static const double _minCardWidth = 76;
+  static const double _maxCardWidth = 244;
+
+  static double normalizedWidth(Draft draft) {
+    final aspect = (draft.width > 0 && draft.height > 0)
+        ? draft.width / draft.height
+        : 1.0;
+    return (cardHeight * aspect).clamp(_minCardWidth, _maxCardWidth);
+  }
+
   final Draft draft;
   final VoidCallback onTap;
+  final bool showDetails;
   final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
   final VoidCallback? onDuplicate;
@@ -225,6 +238,7 @@ class _RecentDraftTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cardWidth = normalizedWidth(draft);
     final hasMenu =
         onRename != null ||
         onDownload != null ||
@@ -233,60 +247,64 @@ class _RecentDraftTile extends StatelessWidget {
         onShareTemplate != null ||
         onDelete != null;
 
+    final card = Container(
+      height: cardHeight,
+      width: cardWidth,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(15),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: DraftPreview(
+                draft: draft,
+                borderRadius: BorderRadius.circular(15),
+              ),
+            ),
+            if (hasMenu)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: DraftOptionsButton(
+                  onTap: () => showDraftOptionsSheet(
+                    context,
+                    draft: draft,
+                    onRename: onRename,
+                    onDownload: onDownload,
+                    onDuplicate: onDuplicate,
+                    onSaveAsTemplate: onSaveAsTemplate,
+                    onShareTemplate: onShareTemplate,
+                    onDelete: onDelete,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    if (!showDetails) {
+      return GestureDetector(onTap: onTap, child: card);
+    }
+
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        width: 152,
+        width: cardWidth,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 126,
-              width: 152,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: theme.colorScheme.outlineVariant),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: .06),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: DraftPreview(
-                        draft: draft,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                    ),
-                    // Floating white rounded-square overflow menu button.
-                    if (hasMenu)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: DraftOptionsButton(
-                          onTap: () => showDraftOptionsSheet(
-                            context,
-                            draft: draft,
-                            onRename: onRename,
-                            onDownload: onDownload,
-                            onDuplicate: onDuplicate,
-                            onSaveAsTemplate: onSaveAsTemplate,
-                            onShareTemplate: onShareTemplate,
-                            onDelete: onDelete,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+            card,
             const SizedBox(height: 9),
             Text(
               draft.title,
