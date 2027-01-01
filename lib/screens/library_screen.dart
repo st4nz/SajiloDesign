@@ -217,21 +217,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: kNormalizedDesignCardHeight + 26,
+                  height: 204,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
                     itemCount: filteredUserTemplates.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 10),
+                    separatorBuilder: (_, _) => const SizedBox(width: 14),
                     itemBuilder: (context, i) {
                       final template = filteredUserTemplates[i];
-                      final cardWidth = normalizedDesignCardWidth(
-                        template.width,
-                        template.height,
-                      );
                       return SizedBox(
-                        width: cardWidth,
+                        width: 156,
                         child: GestureDetector(
                           onTap: widget.onUseUserTemplate == null
                               ? null
@@ -239,19 +235,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SizedBox(
-                                height: kNormalizedDesignCardHeight,
-                                width: cardWidth,
+                              Expanded(
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
                                     Container(
                                       decoration: BoxDecoration(
+                                        color: theme.colorScheme.surface,
                                         borderRadius: BorderRadius.circular(16),
                                         border: Border.all(
                                           color:
                                               theme.colorScheme.outlineVariant,
                                         ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: .07,
+                                            ),
+                                            blurRadius: 14,
+                                            offset: const Offset(0, 6),
+                                          ),
+                                        ],
                                       ),
                                       child: DraftPreview(
                                         draft: template,
@@ -338,23 +342,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: kNormalizedDesignCardHeight,
+                  height: 198,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
                     itemCount: filteredSaved.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 10),
+                    separatorBuilder: (_, _) => const SizedBox(width: 14),
                     itemBuilder: (context, i) {
                       final template = filteredSaved[i];
                       final onUse = widget.onUseTemplate;
                       final onToggle = widget.onToggleFavoriteTemplate;
-                      final cardWidth = normalizedDesignCardWidth(
-                        template.width,
-                        template.height,
-                      );
                       return SizedBox(
-                        width: cardWidth,
+                        width: 156,
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -368,6 +368,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                   border: Border.all(
                                     color: theme.colorScheme.outlineVariant,
                                   ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: .07,
+                                      ),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 6),
+                                    ),
+                                  ],
                                 ),
                                 child: TemplatePreview(
                                   template: template,
@@ -444,61 +453,36 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
-                sliver: SliverLayoutBuilder(
-                  builder: (context, constraints) {
-                    const gap = 10.0;
-                    final rows = _buildDraftRows(
-                      filtered,
-                      constraints.crossAxisExtent,
-                      gap: gap,
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: .96,
+                  ),
+                  delegate: SliverChildBuilderDelegate((context, i) {
+                    final draft = filtered[i];
+                    return _DraftGridCard(
+                      draft: draft,
+                      onOpen: () => widget.onOpen(draft),
+                      onRename: widget.onRename == null
+                          ? null
+                          : (next) => widget.onRename!(draft, next),
+                      onDownload: widget.onDownload == null
+                          ? null
+                          : () => widget.onDownload!(draft),
+                      onDuplicate: widget.onDuplicate == null
+                          ? null
+                          : () => widget.onDuplicate!(draft),
+                      onSaveAsTemplate: widget.onSaveAsTemplate == null
+                          ? null
+                          : () => widget.onSaveAsTemplate!(draft),
+                      onShareTemplate: widget.onShareTemplate == null
+                          ? null
+                          : () => widget.onShareTemplate!(draft),
+                      onDelete: () => widget.onDelete(draft),
                     );
-                    return SliverList.separated(
-                      itemCount: rows.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 16),
-                      itemBuilder: (context, rowIndex) {
-                        final row = rows[rowIndex];
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (var j = 0; j < row.drafts.length; j++) ...[
-                              if (j > 0) const SizedBox(width: gap),
-                              _DraftGridCard(
-                                draft: row.drafts[j],
-                                cardHeight: row.height,
-                                cardWidth: normalizedDesignCardWidth(
-                                  row.drafts[j].width,
-                                  row.drafts[j].height,
-                                  cardHeight: row.height,
-                                ),
-                                onOpen: () => widget.onOpen(row.drafts[j]),
-                                onRename: widget.onRename == null
-                                    ? null
-                                    : (next) =>
-                                          widget.onRename!(row.drafts[j], next),
-                                onDownload: widget.onDownload == null
-                                    ? null
-                                    : () => widget.onDownload!(row.drafts[j]),
-                                onDuplicate: widget.onDuplicate == null
-                                    ? null
-                                    : () => widget.onDuplicate!(row.drafts[j]),
-                                onSaveAsTemplate:
-                                    widget.onSaveAsTemplate == null
-                                    ? null
-                                    : () => widget.onSaveAsTemplate!(
-                                        row.drafts[j],
-                                      ),
-                                onShareTemplate: widget.onShareTemplate == null
-                                    ? null
-                                    : () =>
-                                          widget.onShareTemplate!(row.drafts[j]),
-                                onDelete: () => widget.onDelete(row.drafts[j]),
-                              ),
-                            ],
-                          ],
-                        );
-                      },
-                    );
-                  },
+                  }, childCount: filtered.length),
                 ),
               ),
             ],
@@ -767,59 +751,9 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
-double _draftAspect(Draft draft) =>
-    (draft.width > 0 && draft.height > 0 ? draft.width / draft.height : 1.0)
-        .clamp(0.54, 1.78);
-
-List<({List<Draft> drafts, double height})> _buildDraftRows(
-  List<Draft> drafts,
-  double maxRowWidth, {
-  double gap = 10,
-  double targetHeight = kNormalizedDesignCardHeight,
-  double maxRowHeight = 216,
-}) {
-  if (drafts.isEmpty || maxRowWidth <= 0) return const [];
-  final rows = <({List<Draft> drafts, double height})>[];
-  var current = <Draft>[];
-  var ratioSum = 0.0;
-
-  void flush({required bool isLast}) {
-    if (current.isEmpty) return;
-    final available = maxRowWidth - gap * (current.length - 1) - 0.5;
-    final rawHeight = available > 0 && ratioSum > 0
-        ? available / ratioSum
-        : targetHeight;
-    final height = (current.length == 1 || isLast)
-        ? rawHeight.clamp(1.0, targetHeight)
-        : rawHeight.clamp(1.0, maxRowHeight);
-    rows.add((drafts: current, height: height));
-    current = <Draft>[];
-    ratioSum = 0.0;
-  }
-
-  for (final draft in drafts) {
-    final aspect = _draftAspect(draft);
-    final nextRatioSum = ratioSum + aspect;
-    final nextRowWidth = nextRatioSum * targetHeight + gap * current.length;
-    final nextScaledHeight =
-        (maxRowWidth - gap * current.length - 0.5) / nextRatioSum;
-    final fitsComfortably =
-        current.isEmpty ||
-        nextRowWidth <= maxRowWidth ||
-        nextScaledHeight >= targetHeight * 0.80;
-    if (!fitsComfortably) flush(isLast: false);
-    current.add(draft);
-    ratioSum += aspect;
-  }
-  flush(isLast: true);
-  return rows;
-}
-
 class _DraftGridCard extends StatelessWidget {
   const _DraftGridCard({
     required this.draft,
-    required this.cardHeight,
-    required this.cardWidth,
     required this.onOpen,
     required this.onDelete,
     this.onRename,
@@ -830,8 +764,6 @@ class _DraftGridCard extends StatelessWidget {
   });
 
   final Draft draft;
-  final double cardHeight;
-  final double cardWidth;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
   final ValueChanged<String>? onRename;
@@ -845,62 +777,54 @@ class _DraftGridCard extends StatelessWidget {
     final theme = Theme.of(context);
     return GestureDetector(
       onTap: onOpen,
-      child: SizedBox(
-        width: cardWidth,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: cardHeight,
-              width: cardWidth,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant,
-                      ),
-                    ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                GlassSurface(
+                  borderRadius: 18,
+                  padding: const EdgeInsets.all(8),
+                  child: SizedBox.expand(
                     child: DraftPreview(
                       draft: draft,
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: DraftOptionsButton(
-                      onTap: () => showDraftOptionsSheet(
-                        context,
-                        draft: draft,
-                        onRename: onRename,
-                        onDownload: onDownload,
-                        onDuplicate: onDuplicate,
-                        onSaveAsTemplate: onSaveAsTemplate,
-                        onShareTemplate: onShareTemplate,
-                        onDelete: onDelete,
-                      ),
+                ),
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: DraftOptionsButton(
+                    onTap: () => showDraftOptionsSheet(
+                      context,
+                      draft: draft,
+                      onRename: onRename,
+                      onDownload: onDownload,
+                      onDuplicate: onDuplicate,
+                      onSaveAsTemplate: onSaveAsTemplate,
+                      onShareTemplate: onShareTemplate,
+                      onDelete: onDelete,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              draft.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall,
-            ),
-            const SizedBox(height: 1),
-            EditedTimeText(
-              updatedAt: draft.updatedAt,
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            draft.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 1),
+          EditedTimeText(
+            updatedAt: draft.updatedAt,
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ),
     );
   }

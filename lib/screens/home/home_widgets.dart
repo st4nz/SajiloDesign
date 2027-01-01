@@ -215,12 +215,14 @@ class _RecentDraftTile extends StatelessWidget {
     this.onDelete,
   });
 
-  static const double defaultCardHeight = kNormalizedDesignCardHeight;
+  static const double defaultCardHeight = 196;
 
-  static double normalizedWidth(
-    Draft draft, {
-    double height = defaultCardHeight,
-  }) => normalizedDesignCardWidth(draft.width, draft.height, cardHeight: height);
+  static double normalizedWidth(Draft draft, {double height = defaultCardHeight}) {
+    final aspect = (draft.width > 0 && draft.height > 0)
+        ? draft.width / draft.height
+        : 1.0;
+    return (height * aspect).clamp(height * 0.54, height * 1.78);
+  }
 
   final Draft draft;
   final VoidCallback onTap;
