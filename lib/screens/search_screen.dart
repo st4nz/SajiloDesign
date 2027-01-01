@@ -8,6 +8,7 @@ import '../data/catalog.dart';
 import '../services/recent_searches_store.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/recent_searches_strip.dart';
 import '../widgets/rotating_search_hint.dart';
 import '../widgets/template_options_sheet.dart';
@@ -511,38 +512,10 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
                       child: Container(
                         key: const ValueKey('templates_search_bar'),
                         padding: const EdgeInsets.fromLTRB(18, 2, 10, 2),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainer
-                              .withValues(alpha: searchAlpha),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: (searchFocused
-                                    ? theme.colorScheme.onSurface
-                                    : theme.colorScheme.outlineVariant)
-                                .withValues(
-                                  alpha:
-                                      (searchFocused ? 0.28 : 1.0) *
-                                      searchAlpha,
-                                ),
-                            width: searchFocused ? 1.25 : 1.0,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(
-                                alpha:
-                                    (searchFocused ? 0.09 : 0.06) * searchAlpha,
-                              ),
-                              blurRadius: searchFocused ? 28 : 22,
-                              offset: const Offset(0, 8),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withValues(
-                                alpha: 0.03 * searchAlpha,
-                              ),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                        decoration: glowSearchBarDecoration(
+                          theme,
+                          focused: searchFocused,
+                          alpha: searchAlpha,
                         ),
                         child: Row(
                           children: [

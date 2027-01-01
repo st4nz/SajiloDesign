@@ -169,3 +169,6 @@ How decisions get made on this project, and the record of ones already made.
 
 - **2027-01-01 — Bundle all raster art as WebP (`cwebp -q 86 -m 6 -alpha_q 100`).**
   Because the PNG/JPEG template art, category tiles, and quick-size previews compressed from 1.31 MB to 567 KB (-57%). Template image references now use `.webp`, and `migrateTemplateImagePath` rewrites `asset:assets/templates/images/*.(png|jpg|jpeg)` paths from old drafts, backgrounds, and recent elements to `.webp` on load so existing designs keep working. `assets/branding/app_icon.png` stays PNG (launcher icon source).
+
+- **2027-01-01 — Shader-free dual-corner brand gradient glow on `GlassBackdrop`, Home headline, and pill search bars.**
+  Matches the Canva-style light/dark glowing header aesthetic in SajiloDesign's warm-coral ↔ crimson palette (`#FFAA80`/`#EF4444` light, `#9A3412`/`#DC2626` dark) using `DecoratedBox` radial gradients inside a `RepaintBoundary` (zero fragment shaders, zero `Opacity` `saveLayer`). Shared `brandHeadlineGradient` powers the Home `ShaderMask` headline, and `glowSearchBarDecoration` gives Home, Templates, and Library search pills a matching subtle crimson border and even outer halo.

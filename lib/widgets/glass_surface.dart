@@ -10,8 +10,72 @@ const appGlassSettings = LiquidGlassSettings(
   ambientStrength: 0.25,
 );
 
-/// Soft atmospheric backdrop behind [GlassScaffold] screens so floating
-/// glass chrome refracts subtle crimson/slate light instead of flat solid fill.
+/// Shared horizontal brand gradient for the Home headline (analogous to Canva's
+/// glowing header type, tuned to SajiloDesign's crimson palette).
+LinearGradient brandHeadlineGradient(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+  return LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: isDark
+        ? const [
+            Color(0xFFFF8A65),
+            Color(0xFFEF4444),
+            Color(0xFFFB7185),
+          ]
+        : const [
+            Color(0xFFE04F26),
+            Color(0xFFD62828),
+            Color(0xFF9F1239),
+          ],
+  );
+}
+
+/// Pill search bar decoration with a subtle crimson border and soft outer glow.
+/// Multiply alphas directly via [alpha] so scroll-collapsing headers avoid
+/// allocating an offscreen `Opacity` layer.
+BoxDecoration glowSearchBarDecoration(
+  ThemeData theme, {
+  bool focused = false,
+  double alpha = 1.0,
+}) {
+  final isDark = theme.brightness == Brightness.dark;
+  final primary = theme.colorScheme.primary;
+  final borderAlpha = isDark
+      ? (focused ? 0.72 : 0.48)
+      : (focused ? 0.48 : 0.28);
+  final glowAlpha = isDark
+      ? (focused ? 0.40 : 0.30)
+      : (focused ? 0.20 : 0.14);
+  final depthAlpha = isDark
+      ? (focused ? 0.26 : 0.18)
+      : (focused ? 0.06 : 0.04);
+
+  return BoxDecoration(
+    color: theme.colorScheme.surfaceContainer.withValues(alpha: alpha),
+    borderRadius: BorderRadius.circular(999),
+    border: Border.all(
+      color: primary.withValues(alpha: borderAlpha * alpha),
+      width: focused ? 1.35 : 1.05,
+    ),
+    boxShadow: [
+      BoxShadow(
+        color: primary.withValues(alpha: glowAlpha * alpha),
+        blurRadius: focused ? 26 : 22,
+        spreadRadius: focused ? 1.0 : 0.4,
+      ),
+      BoxShadow(
+        color: Colors.black.withValues(alpha: depthAlpha * alpha),
+        blurRadius: 10,
+        offset: const Offset(0, 3),
+      ),
+    ],
+  );
+}
+
+/// Ambient atmospheric backdrop behind [GlassScaffold] screens with dual
+/// top-corner crimson/warm-coral radial glows fading smoothly into the surface.
+/// Pure `DecoratedBox` gradients inside a `RepaintBoundary` (zero shaders).
 class GlassBackdrop extends StatelessWidget {
   const GlassBackdrop({super.key, this.child});
 
@@ -20,28 +84,94 @@ class GlassBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? const [
-                  Color(0xFF1A1214),
-                  Color(0xFF141518),
-                  Color(0xFF101114),
-                  Color(0xFF181214),
-                ]
-              : const [
-                  Color(0xFFFDF2F2),
-                  Color(0xFFF4F5F8),
-                  Color(0xFFEFF1F7),
-                  Color(0xFFF8F2F3),
-                ],
-          stops: const [0.0, 0.35, 0.72, 1.0],
-        ),
+    return RepaintBoundary(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: isDark
+                    ? const [
+                        Color(0xFF141518),
+                        Color(0xFF141518),
+                        Color(0xFF101114),
+                      ]
+                    : const [
+                        Color(0xFFFFF8F6),
+                        Color(0xFFFFFFFF),
+                        Color(0xFFF6F7FA),
+                      ],
+                stops: const [0.0, 0.42, 1.0],
+              ),
+            ),
+          ),
+          // Top-left warm coral-ember glow.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(-1.0, -1.0),
+                radius: 1.15,
+                colors: isDark
+                    ? const [
+                        Color(0x9E9A3412),
+                        Color(0x457C2D12),
+                        Color(0x00141518),
+                      ]
+                    : const [
+                        Color(0x88FFAA80),
+                        Color(0x36FFD6C4),
+                        Color(0x00FFFFFF),
+                      ],
+                stops: const [0.0, 0.46, 0.92],
+              ),
+            ),
+          ),
+          // Top-right SajiloDesign crimson-rose glow.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(1.0, -0.96),
+                radius: 1.15,
+                colors: isDark
+                    ? const [
+                        Color(0x96DC2626),
+                        Color(0x428F1D1D),
+                        Color(0x00141518),
+                      ]
+                    : const [
+                        Color(0x60EF4444),
+                        Color(0x28FCA5A5),
+                        Color(0x00FFFFFF),
+                      ],
+                stops: const [0.0, 0.48, 0.94],
+              ),
+            ),
+          ),
+          // Subtle top-center bridge so both corners blend seamlessly.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0.0, -1.12),
+                radius: 0.95,
+                colors: isDark
+                    ? const [
+                        Color(0x388F1D1D),
+                        Color(0x00141518),
+                      ]
+                    : const [
+                        Color(0x45FFE4E6),
+                        Color(0x00FFFFFF),
+                      ],
+                stops: const [0.0, 0.88],
+              ),
+            ),
+          ),
+          ?child,
+        ],
       ),
-      child: child ?? const SizedBox.expand(),
     );
   }
 }

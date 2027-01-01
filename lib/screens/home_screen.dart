@@ -18,6 +18,7 @@ import '../widgets/edited_time_text.dart';
 import '../widgets/element_image.dart';
 import '../widgets/elements_sheet.dart' show formatNplLogoLabel;
 import '../widgets/empty_state_view.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/recent_searches_strip.dart';
 import '../widgets/rotating_search_hint.dart';
 import '../widgets/template_options_sheet.dart';
@@ -377,27 +378,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Centered greeting headline above the search bar.
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          const TextSpan(text: 'What are you '),
-                          TextSpan(
-                            text: 'designing',
-                            style: TextStyle(
-                              color: theme.colorScheme.primary,
-                              decoration: TextDecoration.underline,
-                              decorationStyle: TextDecorationStyle.wavy,
-                              decorationColor: theme.colorScheme.primary,
-                              decorationThickness: 2,
+                    child: ShaderMask(
+                      blendMode: BlendMode.srcIn,
+                      shaderCallback: (bounds) =>
+                          brandHeadlineGradient(theme.brightness)
+                              .createShader(bounds),
+                      child: Text.rich(
+                        const TextSpan(
+                          children: [
+                            TextSpan(text: 'What are you '),
+                            TextSpan(
+                              text: 'designing',
+                              style: TextStyle(
+                                decoration: TextDecoration.underline,
+                                decorationStyle: TextDecorationStyle.wavy,
+                                decorationColor: Colors.white,
+                                decorationThickness: 2,
+                              ),
                             ),
-                          ),
-                          const TextSpan(text: ' today?'),
-                        ],
-                      ),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontSize: 24,
-                        height: 1.22,
+                            TextSpan(text: ' today?'),
+                          ],
+                        ),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontSize: 24,
+                          height: 1.22,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -417,29 +424,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 curve: Curves.easeOutCubic,
                 constraints: const BoxConstraints(minHeight: 54),
                 padding: const EdgeInsets.fromLTRB(18, 2, 10, 2),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: _searchFocused
-                        ? theme.colorScheme.onSurface.withValues(alpha: 0.28)
-                        : theme.colorScheme.outlineVariant,
-                    width: _searchFocused ? 1.25 : 1.0,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: _searchFocused ? 0.09 : 0.06,
-                      ),
-                      blurRadius: _searchFocused ? 28 : 22,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                decoration: glowSearchBarDecoration(
+                  theme,
+                  focused: _searchFocused,
                 ),
                 child: Row(
                   children: [
