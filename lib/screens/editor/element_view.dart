@@ -460,7 +460,17 @@ class ElementViewState extends State<ElementView> {
                       final gesture = GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         dragStartBehavior: DragStartBehavior.down,
-                        onTap: widget.onSelect,
+                        onTap: () {
+                          if (!_editing &&
+                              widget.selected &&
+                              widget.selectionCount == 1 &&
+                              e.type == ElementType.text &&
+                              !e.locked) {
+                            _beginEdit();
+                          } else {
+                            widget.onSelect();
+                          }
+                        },
                         onLongPress: _editing ? null : widget.onLongPress,
                         onDoubleTap: _editing
                             ? null
