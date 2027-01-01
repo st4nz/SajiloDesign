@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show FontVariation, lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -387,6 +387,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               fontFamily: 'DancingScript',
                               fontSize: 31,
                               fontWeight: FontWeight.w700,
+                              fontVariations: const [FontVariation('wght', 700)],
                               letterSpacing: 0,
                               height: 1.0,
                               color: theme.colorScheme.primary,
