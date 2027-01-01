@@ -25,6 +25,7 @@ import 'services/shared_media_service.dart';
 import 'services/template_favorites_store.dart';
 import 'services/template_interaction_store.dart';
 import 'services/template_share_service.dart';
+import 'services/telemetry_service.dart';
 import 'services/theme_store.dart';
 import 'services/trash_store.dart';
 import 'services/user_templates_store.dart';
@@ -271,14 +272,16 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
   );
 }
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
-  runApp(const DesignMakerApp());
-  // Local stores warm up after the first frame so the splash paints at once
-  // instead of waiting on disk and shared_preferences reads.
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(_warmUpStores());
+  await TelemetryService.runAppGuarded(() {
+    runApp(const DesignMakerApp());
+    // Local stores warm up after the first frame so the splash paints at once
+    // instead of waiting on disk and shared_preferences reads.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_warmUpStores());
+    });
   });
 }
 
@@ -287,6 +290,7 @@ Future<void> _warmUpStores() async {
     FontStore.loadAll(),
     BrandKitStore.load(),
     ThemeStore.load(),
+    TelemetryService.load(),
     LiquidGlassWidgets.initialize(),
   ]);
 }

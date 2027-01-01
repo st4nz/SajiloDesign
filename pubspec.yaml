@@ -46,6 +46,7 @@ dependencies:
   flutter_svg: ^2.6.0
   tabler_icons_plus: ^3.62.0
   video_player: ^2.14.1
+  sentry_flutter: ^10.10.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

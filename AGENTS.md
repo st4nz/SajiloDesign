@@ -15,10 +15,12 @@ this repository. Read it before making changes.
 ## Hard rules
 
 1. **Local-first.** Drafts persist via `shared_preferences` only; no
-   accounts, analytics, ads, tracking, or backend. The two allowed network
-   calls are the in-app updater (this repo's GitHub Releases API) and
-   Elements photo search (Wikimedia Commons / Openverse; selected photos
-   are downloaded locally on mobile so drafts stay offline-readable).
+   accounts, analytics, ads, behavioral tracking, or backend. The allowed
+   network calls are the in-app updater (this repo's GitHub Releases API),
+   Elements photo search (Wikimedia Commons / Openverse; selected photos are
+   downloaded locally on mobile so drafts stay offline-readable), and opt-out
+   anonymous Sentry crash/session reporting (off when `SENTRY_DSN` is unset or
+   toggled off in `More → Preferences`).
 2. **No backend.** Do not introduce servers, auth, or cloud sync.
 3. **Android-first.** iOS/web are optional later; do not break Android builds.
 4. **Conventional Commits.** Every change is committed with a conventional
@@ -65,6 +67,6 @@ this repository. Read it before making changes.
 
 ## Out of scope (do not add without explicit request)
 
-- Cloud sync, user accounts, telemetry, ads.
+- Cloud sync, user accounts, behavioral analytics/ads.
 - iOS/web platform scaffolding.
 - New dependencies beyond what's needed for a task.

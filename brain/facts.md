@@ -13,9 +13,9 @@ Durable facts about me and the project. Update when something becomes true.
 - Repo: https://github.com/st4nz/SajiloDesign
 - Package name: `design_maker`; product name: SajiloDesign.
 - Flutter app, Android only for now, Material 3.
-- Local-first: no accounts, no backend, no ads, no tracking (allowed network
-  calls: GitHub Releases updater and Wikimedia Commons / Openverse photo
-  search inside Elements).
+- Local-first: no accounts, no backend, no ads, no behavioral tracking (allowed network
+  calls: GitHub Releases updater, Wikimedia Commons / Openverse photo
+  search inside Elements, and opt-out anonymous Sentry crash/session reporting via `SENTRY_DSN`).
 - Drafts stored with `shared_preferences` under key `drafts_v1`.
 - Bottom bar: Home · Templates · Create (+) · Library · More (drafts moved to Library; deleted drafts go to local `TrashStore` under `trash/`).
 - Template categories: `News`, `Sports`, `Marriage Invitation`, `Birthdays`, `Resume` with 512×512 WebP preview strips in `assets/categories/`; Quick sizes ("Start designing") use 512×512 WebP in `assets/sizes/`; empty states (`trash`, `uploads`, `drafts`, `templates`, `search`, `history`) use transparent 512×512 WebP images in `assets/empty/` rendered via `EmptyStateView`. All bundled raster art (templates, categories, sizes, elements, mockups, empty) is WebP; only `assets/branding/app_icon.png` stays PNG (launcher icon source).

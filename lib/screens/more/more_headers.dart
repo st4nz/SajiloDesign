@@ -450,13 +450,17 @@ class _MenuRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.subtitle,
     this.trailingText,
+    this.trailing,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final String? subtitle;
   final String? trailingText;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -470,36 +474,58 @@ class _MenuRow extends StatelessWidget {
         splashColor: ink.withValues(alpha: .06),
         borderRadius: BorderRadius.circular(10),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 2),
+          padding: EdgeInsets.symmetric(
+            vertical: trailing != null ? 10 : 16,
+            horizontal: 2,
+          ),
           child: Row(
             children: [
               SizedBox(width: 24, child: Icon(icon, size: 21, color: ink)),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(
-                  label,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: ink,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.1,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: ink,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: -0.1,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (trailingText != null) ...[
-                Text(
-                  trailingText!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
+              if (trailing != null)
+                trailing!
+              else ...[
+                if (trailingText != null) ...[
+                  Text(
+                    trailingText!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
+                  const SizedBox(width: 8),
+                ],
+                Icon(
+                  TablerIcons.chevronRight,
+                  size: 14,
+                  color: ink.withValues(alpha: .7),
                 ),
-                const SizedBox(width: 8),
               ],
-              Icon(
-                TablerIcons.chevronRight,
-                size: 14,
-                color: ink.withValues(alpha: .7),
-              ),
             ],
           ),
         ),

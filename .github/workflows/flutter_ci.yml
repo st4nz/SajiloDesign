@@ -93,8 +93,17 @@ jobs:
 
       # One smaller APK per CPU architecture: armeabi-v7a, arm64-v8a, x86_64.
       # --split-debug-info keeps DWARF symbols out of libapp.so (~1.5 MB/ABI).
+      # SENTRY_DSN is optional; when unset, TelemetryService is a no-op.
       - name: Build release APKs (split per ABI)
-        run: flutter build apk --release --split-per-abi --split-debug-info=build/symbols
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          if [ -n "$SENTRY_DSN" ]; then
+            flutter build apk --release --split-per-abi --split-debug-info=build/symbols --dart-define=SENTRY_DSN="$SENTRY_DSN"
+          else
+            echo "::warning::SENTRY_DSN secret not set; building without anonymous telemetry."
+            flutter build apk --release --split-per-abi --split-debug-info=build/symbols
+          fi
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4

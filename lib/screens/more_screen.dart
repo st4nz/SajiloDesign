@@ -12,6 +12,7 @@ import '../models/draft.dart';
 import '../services/brand_kit_store.dart';
 import '../services/font_store.dart';
 import '../services/template_suggestions.dart';
+import '../services/telemetry_service.dart';
 import '../services/theme_store.dart';
 import '../widgets/draft_options_sheet.dart';
 import '../widgets/element_image.dart';
@@ -427,6 +428,22 @@ class _MoreScreenState extends State<MoreScreen> {
                     label: 'Appearance',
                     trailingText: ThemeStore.labelFor(mode),
                     onTap: _showAppearanceSheet,
+                  ),
+                ),
+                const _RowDivider(),
+                ValueListenableBuilder<bool>(
+                  valueListenable: TelemetryService.enabled,
+                  builder: (context, isEnabled, _) => _MenuRow(
+                    icon: TablerIcons.activityHeartbeat,
+                    label: 'Anonymous telemetry',
+                    subtitle: 'Crash reports & active user count only',
+                    onTap: () => TelemetryService.setEnabled(!isEnabled),
+                    trailing: Switch(
+                      value: isEnabled,
+                      onChanged: TelemetryService.setEnabled,
+                      activeTrackColor: theme.colorScheme.primary,
+                      activeThumbColor: Colors.white,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 30),

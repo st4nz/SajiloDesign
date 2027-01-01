@@ -35,7 +35,7 @@ What I like, what I don't, and where the project is heading.
 - Bottom `SnackBar` / toast popups (e.g. "You're on the latest version."). Prefer inline status or `GlassDialog`.
 
 - Cloud requirements for something that can be local.
-- Accounts, analytics, ads, tracking.
+- Accounts, behavioral analytics, ads, tracking (opt-out anonymous crash + unique-user counts only are OK).
 - Speculative abstraction and "just in case" config.
 - Red tests committed, or a "fix" that hides a failing test.
 - Long commit messages that describe the diff instead of the reason.

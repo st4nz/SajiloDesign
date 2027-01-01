@@ -97,6 +97,11 @@ void main() {
     expect(find.text('My uploads'), findsOneWidget);
     expect(find.text('Trash'), findsOneWidget);
     expect(find.text('Help & feedback'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Privacy policy'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Privacy policy'), findsOneWidget);
 
     await tester.scrollUntilVisible(
