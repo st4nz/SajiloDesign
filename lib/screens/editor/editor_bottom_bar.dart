@@ -519,22 +519,22 @@ class InlineTextEditBar extends StatelessWidget {
       groupId: kInlineTextEditTapGroup,
       child: ExcludeFocus(
         child: Container(
-          height: 50,
-          margin: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+          height: 48,
+          margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
               color: scheme.outlineVariant.withValues(
-                alpha: isDark ? 0.9 : 0.75,
+                alpha: isDark ? 0.85 : 0.65,
               ),
-              width: 1,
+              width: 0.8,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.09),
-                blurRadius: 14,
-                offset: const Offset(0, 3),
+                color: Colors.black.withValues(alpha: isDark ? 0.32 : 0.07),
+                blurRadius: 12,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -544,7 +544,7 @@ class InlineTextEditBar extends StatelessWidget {
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.only(left: 12, right: 6),
+                  padding: const EdgeInsets.only(left: 10, right: 6),
                   child: Row(
                     children: [
                       labelAction(
@@ -559,7 +559,7 @@ class InlineTextEditBar extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w500,
                                 height: 1.0,
                                 color: ink,
                               ),
@@ -567,7 +567,7 @@ class InlineTextEditBar extends StatelessWidget {
                             const SizedBox(height: 2),
                             Container(
                               width: 18,
-                              height: 3.5,
+                              height: 3,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(2),
                                 gradient: const LinearGradient(
@@ -592,7 +592,7 @@ class InlineTextEditBar extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: ink,
                           ),
                         ),
@@ -605,7 +605,7 @@ class InlineTextEditBar extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             fontFeatures: const [FontFeature.tabularFigures()],
                             color: ink,
                           ),
@@ -620,8 +620,8 @@ class InlineTextEditBar extends StatelessWidget {
                           'B',
                           style: TextStyle(
                             fontFamily: 'Poppins',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
                             color: ink,
                           ),
                         ),
@@ -636,7 +636,7 @@ class InlineTextEditBar extends StatelessWidget {
                             fontFamily: 'Lora',
                             fontSize: 17,
                             fontStyle: FontStyle.italic,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w400,
                             color: ink,
                           ),
                         ),
@@ -650,10 +650,10 @@ class InlineTextEditBar extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 15.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w400,
                             decoration: TextDecoration.underline,
                             decorationColor: ink,
-                            decorationThickness: 1.6,
+                            decorationThickness: 1.15,
                             color: ink,
                           ),
                         ),
@@ -667,10 +667,10 @@ class InlineTextEditBar extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 15.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w400,
                             decoration: TextDecoration.lineThrough,
                             decorationColor: ink,
-                            decorationThickness: 1.6,
+                            decorationThickness: 1.15,
                             color: ink,
                           ),
                         ),
@@ -681,9 +681,9 @@ class InlineTextEditBar extends StatelessWidget {
               ),
               Container(
                 width: 1,
-                height: 22,
+                height: 20,
                 margin: const EdgeInsets.only(right: 6),
-                color: scheme.outlineVariant.withValues(alpha: 0.7),
+                color: scheme.outlineVariant.withValues(alpha: 0.65),
               ),
               Tooltip(
                 message: 'Done',
@@ -691,20 +691,20 @@ class InlineTextEditBar extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: onDone,
                   child: Container(
-                    width: 38,
-                    height: 38,
+                    width: 36,
+                    height: 36,
                     margin: const EdgeInsets.only(right: 6),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: bg,
                       border: Border.all(
                         color: scheme.outlineVariant.withValues(
-                          alpha: isDark ? 0.9 : 0.85,
+                          alpha: isDark ? 0.85 : 0.75,
                         ),
-                        width: 1,
+                        width: 0.9,
                       ),
                     ),
-                    child: Icon(TablerIcons.check, size: 20, color: ink),
+                    child: Icon(TablerIcons.check, size: 18, color: ink),
                   ),
                 ),
               ),
