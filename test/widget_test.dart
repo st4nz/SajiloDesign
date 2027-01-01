@@ -898,6 +898,7 @@ void main() {
     // resize/rotate handles are hidden, and existing text is selected all.
     expect(find.byType(EditorBottomBar), findsNothing);
     expect(find.byType(ElementActionPill), findsNothing);
+    expect(find.byKey(const ValueKey('page-indicator-slot')), findsNothing);
     expect(find.byIcon(TablerIcons.trash), findsNothing);
     expect(find.byKey(const ValueKey('element-resize-topLeft')), findsNothing);
     final field = tester.widget<TextField>(find.byType(TextField));

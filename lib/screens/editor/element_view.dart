@@ -432,7 +432,7 @@ class ElementViewState extends State<ElementView> {
         e.locked &&
         e.type == ElementType.shape &&
         (e.gradientEndColor != null || e.color.a == 0);
-    final showFrame = !_editing && widget.selected && !e.locked;
+    final showFrame = widget.selected && !e.locked;
     // Handles sit half outside the element, so the whole view is padded to
     // keep their hit boxes inside this Stack (a Stack only hit-tests its
     // own bounds, even with clipBehavior none).

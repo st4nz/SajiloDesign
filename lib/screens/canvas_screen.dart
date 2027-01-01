@@ -2630,17 +2630,18 @@ class _CanvasScreenState extends State<CanvasScreen>
                                   ),
                                   // Canva-style page dots + count floating below the
                                   // canvas behind open panels (no layout height cost).
-                                  Positioned(
-                                    key: const ValueKey('page-indicator-slot'),
-                                    left: 0,
-                                    right: 0,
-                                    bottom: 4,
-                                    child: PageIndicatorBar(
-                                      pageCount: _pages.length,
-                                      currentIndex: _pageIndex,
-                                      onTap: _openPagesOverview,
+                                  if (_editingTextId == null)
+                                    Positioned(
+                                      key: const ValueKey('page-indicator-slot'),
+                                      left: 0,
+                                      right: 0,
+                                      bottom: 4,
+                                      child: PageIndicatorBar(
+                                        pageCount: _pages.length,
+                                        currentIndex: _pageIndex,
+                                        onTap: _openPagesOverview,
+                                      ),
                                     ),
-                                  ),
                                   // Floating contextual inline panels (color,
                                   // stroke color, font, nudge, 1–2 sliders):
                                   // share one SmoothTabView so switching tabs
