@@ -9,6 +9,47 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.9.7] - 2027-01-01
+
+### Added
+
+- Match SplashScreen to app icon DMSans style and smooth playback (b8d0006)
+- Match SplashScreen arrow dive, wipe reveal, and tapered swoosh to video (f35df54)
+- Rebuild SplashScreen with pure-Flutter Sajilo crop-mark animation (2fdbf42)
+- Use SVG and Tabler icon badges in Start from popup (4c64acb)
+- Switch app UI font to static Inter 400-700 weights (584c4ab)
+- Remove pixel size subtitles from Home Start designing chips (eb34e0c)
+- Apply aspect-normalized border-only cards to Library (48ba7ba)
+- Hide draft options button on Home Continue Designing cards (df358df)
+- Enlarge Home Continue Designing cards to Canva proportions (5e18463)
+- Switch Home recent strip to aspect-normalized Continue Designing cards (0b51b14)
+- **editor:** Add Canva-style InlineTextEditBar above keyboard (e04633c)
+- **editor:** Open inline text edit on single tap when already selected (0f4f27e)
+
+### Changed
+
+- Revert "feat: apply aspect-normalized border-only cards to Library" (dc18d31)
+- **editor:** Redesign Text styles sheet with open Canva hierarchy (1d3065e)
+- **editor:** Make contextual selection bar slim with SafeArea outside pill (2e6d576)
+- **editor:** Use true Regular Poppins weight on InlineTextEditBar (ec77931)
+- **editor:** Refine InlineTextEditBar to lighter Canva weights (94c6964)
+
+### Fixed
+
+- Start SplashGate after first frame so arrow dive plays from top (f37daf3)
+- Give Start from sheet handle clearance and cleaner option cards (663077e)
+- **editor:** Open color strip after text edit and remove single-tap delay (7da2b1b)
+- **editor:** Center Text styles header and fix row hierarchy & fit (b7a625a)
+- **editor:** Keep blue frame on editing text and hide page indicator (ac12d23)
+- **editor:** Hide selection chrome and highlight text when editing inline (1ed3d75)
+- **editor:** Lift toolbar and shrink canvas above keyboard during text edit (bea407a)
+- **android:** Enable edge-to-edge and clear grey status bar scrim (021f7c1)
+- **headers:** Extend solid scrolled top bars behind status bar (b4a2fc7)
+
+### Maintenance
+
+- Update app icon and regenerate Android launcher mipmaps (13bb8bf)
+
 ## [0.9.6] - 2027-01-01
 
 ### Added
@@ -788,6 +829,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.9.7]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.7
 [0.9.6]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.6
 [0.9.5]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.5
 [0.9.4]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.4
