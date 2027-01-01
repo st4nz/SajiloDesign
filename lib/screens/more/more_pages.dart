@@ -80,19 +80,18 @@ class _FontsPageState extends State<_FontsPage> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
-          bottom: false,
-          child: CustomScrollView(
-            controller: _scrollCtrl,
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _SubPageHeaderDelegate(
-                  theme: theme,
-                  title: 'My fonts',
+        body: CustomScrollView(
+          controller: _scrollCtrl,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SubPageHeaderDelegate(
+                theme: theme,
+                title: 'My fonts',
+                topInset: MediaQuery.paddingOf(context).top,
                   onBack: () => Navigator.of(context).pop(),
                   searchController: _searchCtrl,
                   searchFocus: _searchFocus,
@@ -253,7 +252,6 @@ class _FontsPageState extends State<_FontsPage> {
               ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -431,19 +429,18 @@ class _UploadsPageState extends State<_UploadsPage> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
-          bottom: false,
-          child: CustomScrollView(
-            controller: _scrollCtrl,
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _SubPageHeaderDelegate(
-                  theme: theme,
-                  title: 'My uploads',
+        body: CustomScrollView(
+          controller: _scrollCtrl,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SubPageHeaderDelegate(
+                theme: theme,
+                title: 'My uploads',
+                topInset: MediaQuery.paddingOf(context).top,
                   onBack: () => Navigator.of(context).pop(),
                   searchController: _searchCtrl,
                   searchFocus: _searchFocus,
@@ -530,7 +527,6 @@ class _UploadsPageState extends State<_UploadsPage> {
                 ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -666,19 +662,18 @@ class _TrashPageState extends State<_TrashPage> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
-          bottom: false,
-          child: CustomScrollView(
-            controller: _scrollCtrl,
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _SubPageHeaderDelegate(
-                  theme: theme,
-                  title: 'Trash',
+        body: CustomScrollView(
+          controller: _scrollCtrl,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SubPageHeaderDelegate(
+                theme: theme,
+                title: 'Trash',
+                topInset: MediaQuery.paddingOf(context).top,
                   onBack: () => Navigator.of(context).pop(),
                   trailingAction: _items.isNotEmpty
                       ? TextButton(
@@ -776,7 +771,6 @@ class _TrashPageState extends State<_TrashPage> {
                 ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -795,21 +789,20 @@ class _InfoPage extends StatelessWidget {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
-          bottom: false,
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _SubPageHeaderDelegate(
-                  theme: theme,
-                  title: title,
-                  onBack: () => Navigator.of(context).pop(),
-                ),
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SubPageHeaderDelegate(
+                theme: theme,
+                title: title,
+                onBack: () => Navigator.of(context).pop(),
+                topInset: MediaQuery.paddingOf(context).top,
               ),
+            ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
                 sliver: SliverList(
@@ -850,7 +843,6 @@ class _InfoPage extends StatelessWidget {
               ),
             ],
           ),
-        ),
       ),
     );
   }

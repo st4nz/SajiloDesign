@@ -2,16 +2,23 @@ part of '../more_screen.dart';
 
 /// Scroll-morphing pinned header for the main More tab.
 class _MoreHeaderDelegate extends SliverPersistentHeaderDelegate {
-  _MoreHeaderDelegate({required this.theme, required this.scrollController});
+  _MoreHeaderDelegate({
+    required this.theme,
+    required this.scrollController,
+    this.topInset = 0,
+  });
 
   final ThemeData theme;
   final ScrollController scrollController;
+  final double topInset;
+
+  static const double _baseMinExtent = 54.0;
 
   @override
-  double get maxExtent => 60.0;
+  double get maxExtent => 60.0 + topInset;
 
   @override
-  double get minExtent => 54.0;
+  double get minExtent => _baseMinExtent + topInset;
 
   @override
   Widget build(
@@ -32,14 +39,12 @@ class _MoreHeaderDelegate extends SliverPersistentHeaderDelegate {
             final barAlpha = Curves.easeInOutCubic.transform(raw);
 
             final titleScale = lerpDouble(1.0, 0.74, ease)!;
-            final titleTop = lerpDouble(8.0, 0.0, ease)!;
-            final titleHeight = lerpDouble(46.0, minExtent, ease)!;
+            final titleTop = topInset + lerpDouble(8.0, 0.0, ease)!;
+            final titleHeight = lerpDouble(46.0, _baseMinExtent, ease)!;
 
             return DecoratedBox(
               decoration: BoxDecoration(
-                color: theme.colorScheme.surface.withValues(
-                  alpha: 0.96 * barAlpha,
-                ),
+                color: theme.colorScheme.surface.withValues(alpha: barAlpha),
                 border: Border(
                   bottom: BorderSide(
                     color: theme.colorScheme.outlineVariant.withValues(
@@ -89,7 +94,8 @@ class _MoreHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _MoreHeaderDelegate oldDelegate) {
     return oldDelegate.theme != theme ||
-        oldDelegate.scrollController != scrollController;
+        oldDelegate.scrollController != scrollController ||
+        oldDelegate.topInset != topInset;
   }
 }
 
@@ -108,6 +114,7 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
     this.onQueryChanged,
     this.onClear,
     this.onSearchTap,
+    this.topInset = 0,
   });
 
   final ThemeData theme;
@@ -121,14 +128,17 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
   final ValueChanged<String>? onQueryChanged;
   final VoidCallback? onClear;
   final VoidCallback? onSearchTap;
+  final double topInset;
+
+  static const double _baseMinExtent = 54.0;
 
   bool get _hasSearch => searchController != null;
 
   @override
-  double get maxExtent => _hasSearch ? 158.0 : 98.0;
+  double get maxExtent => (_hasSearch ? 158.0 : 98.0) + topInset;
 
   @override
-  double get minExtent => 54.0;
+  double get minExtent => _baseMinExtent + topInset;
 
   @override
   Widget build(
@@ -143,14 +153,14 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
     );
 
     final titleLeft = lerpDouble(20.0, 52.0, ease)!;
-    final titleTop = lerpDouble(50.0, 0.0, ease)!;
-    final titleHeight = lerpDouble(38.0, minExtent, ease)!;
+    final titleTop = topInset + lerpDouble(50.0, 0.0, ease)!;
+    final titleHeight = lerpDouble(38.0, _baseMinExtent, ease)!;
     final titleScale = lerpDouble(1.0, 0.72, ease)!;
 
     final searchLinear = (1.0 - (t / 0.55)).clamp(0.0, 1.0);
     final searchAlpha = Curves.easeOut.transform(searchLinear);
     final searchScale = lerpDouble(0.95, 1.0, searchAlpha)!;
-    final searchTop = lerpDouble(98.0, 74.0, t)!;
+    final searchTop = topInset + lerpDouble(98.0, 74.0, t)!;
 
     final iconLinear = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
     final iconAlpha = Curves.easeOutCubic.transform(iconLinear);
@@ -160,7 +170,7 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
       child: ClipRect(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface.withValues(alpha: 0.96 * barAlpha),
+            color: theme.colorScheme.surface.withValues(alpha: barAlpha),
             border: Border(
               bottom: BorderSide(
                 color: theme.colorScheme.outlineVariant.withValues(
@@ -279,7 +289,7 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
               // Always-accessible back button.
               Positioned(
                 left: 4,
-                top: 3,
+                top: topInset + 3,
                 width: 48,
                 height: 48,
                 child: IconButton(
@@ -314,7 +324,7 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
               // Optional trailing actions (search icon + Import / Clear / Empty).
               Positioned(
                 right: 8,
-                top: 3,
+                top: topInset + 3,
                 height: 48,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -360,7 +370,8 @@ class _SubPageHeaderDelegate extends SliverPersistentHeaderDelegate {
         oldDelegate.title != title ||
         oldDelegate.query != query ||
         oldDelegate.trailingAction != trailingAction ||
-        oldDelegate.searchController != searchController;
+        oldDelegate.searchController != searchController ||
+        oldDelegate.topInset != topInset;
   }
 }
 

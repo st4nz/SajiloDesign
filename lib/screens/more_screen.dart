@@ -353,21 +353,21 @@ class _MoreScreenState extends State<MoreScreen> {
     final customFontsCount = FontStore.fonts.length;
     final uploadsCount = _uploads.length;
 
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        controller: _scrollCtrl,
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _MoreHeaderDelegate(
-              theme: theme,
-              scrollController: _scrollCtrl,
-            ),
+    final topInset = MediaQuery.paddingOf(context).top;
+    return CustomScrollView(
+      controller: _scrollCtrl,
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: [
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _MoreHeaderDelegate(
+            theme: theme,
+            scrollController: _scrollCtrl,
+            topInset: topInset,
           ),
+        ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 112),
             sliver: SliverList(
@@ -463,8 +463,7 @@ class _MoreScreenState extends State<MoreScreen> {
               ]),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }

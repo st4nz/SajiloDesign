@@ -350,22 +350,22 @@ class _HomeScreenState extends State<HomeScreen> {
             recentDrafts,
           ));
 
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        controller: _scrollCtrl,
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _HomeHeaderDelegate(
-              theme: theme,
-              scrollController: _scrollCtrl,
-              onSearchTap: _jumpToSearch,
-            ),
+    final topInset = MediaQuery.paddingOf(context).top;
+    return CustomScrollView(
+      controller: _scrollCtrl,
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: [
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _HomeHeaderDelegate(
+            theme: theme,
+            scrollController: _scrollCtrl,
+            onSearchTap: _jumpToSearch,
+            topInset: topInset,
           ),
+        ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
             sliver: SliverToBoxAdapter(
@@ -921,8 +921,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 }, childCount: visibleTemplates.length),
               ),
             ),
-        ],
-      ),
+      ],
     );
   }
 }

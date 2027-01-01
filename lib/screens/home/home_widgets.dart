@@ -5,17 +5,21 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.theme,
     required this.scrollController,
     required this.onSearchTap,
+    this.topInset = 0,
   });
 
   final ThemeData theme;
   final ScrollController scrollController;
   final VoidCallback onSearchTap;
+  final double topInset;
+
+  static const double _baseMinExtent = 54.0;
 
   @override
-  double get maxExtent => 60.0;
+  double get maxExtent => 60.0 + topInset;
 
   @override
-  double get minExtent => 54.0;
+  double get minExtent => _baseMinExtent + topInset;
 
   @override
   Widget build(
@@ -42,14 +46,12 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                 0.72 + 0.28 * Curves.easeOutBack.transform(iconRaw);
 
             final wordmarkScale = lerpDouble(1.0, 0.76, headerT)!;
-            final wordmarkTop = lerpDouble(8.0, 0.0, headerT)!;
-            final wordmarkHeight = lerpDouble(46.0, minExtent, headerT)!;
+            final wordmarkTop = topInset + lerpDouble(8.0, 0.0, headerT)!;
+            final wordmarkHeight = lerpDouble(46.0, _baseMinExtent, headerT)!;
 
             return DecoratedBox(
               decoration: BoxDecoration(
-                color: theme.colorScheme.surface.withValues(
-                  alpha: 0.96 * barAlpha,
-                ),
+                color: theme.colorScheme.surface.withValues(alpha: barAlpha),
                 border: Border(
                   bottom: BorderSide(
                     color: theme.colorScheme.outlineVariant.withValues(
@@ -109,7 +111,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                   ),
                   Positioned(
                     right: 8,
-                    top: 3,
+                    top: topInset + 3,
                     width: 48,
                     height: 48,
                     child: IgnorePointer(
@@ -148,7 +150,8 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _HomeHeaderDelegate oldDelegate) {
     return oldDelegate.theme != theme ||
-        oldDelegate.scrollController != scrollController;
+        oldDelegate.scrollController != scrollController ||
+        oldDelegate.topInset != topInset;
   }
 }
 

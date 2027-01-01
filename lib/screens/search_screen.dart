@@ -213,31 +213,31 @@ class _SearchScreenState extends State<SearchScreen> {
     final ranked = isSearching ? _rankedResults : const <TemplateItem>[];
     final grouped = isSearching ? const <String, List<TemplateItem>>{} : _groupedResults;
 
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        controller: _scrollCtrl,
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _TemplatesHeaderDelegate(
-              theme: theme,
-              searchController: _searchCtrl,
-              searchFocus: _searchFocus,
-              searchFocused: _searchFocused,
-              query: activeQuery,
-              onQueryChanged: _setQuery,
-              onSubmitted: (v) => unawaited(_recordSearch(v)),
-              onClear: () {
-                _searchCtrl.clear();
-                _setQuery('');
-              },
-              onSearchTap: _jumpToSearch,
-            ),
+    final topInset = MediaQuery.paddingOf(context).top;
+    return CustomScrollView(
+      controller: _scrollCtrl,
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: [
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _TemplatesHeaderDelegate(
+            theme: theme,
+            searchController: _searchCtrl,
+            searchFocus: _searchFocus,
+            searchFocused: _searchFocused,
+            query: activeQuery,
+            onQueryChanged: _setQuery,
+            onSubmitted: (v) => unawaited(_recordSearch(v)),
+            onClear: () {
+              _searchCtrl.clear();
+              _setQuery('');
+            },
+            onSearchTap: _jumpToSearch,
+            topInset: topInset,
           ),
+        ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
               20,
@@ -407,8 +407,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 }, childCount: ranked.length),
               ),
             ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -426,6 +425,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.onSubmitted,
     required this.onClear,
     required this.onSearchTap,
+    this.topInset = 0,
   });
 
   final ThemeData theme;
@@ -437,12 +437,15 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
   final ValueChanged<String> onSubmitted;
   final VoidCallback onClear;
   final VoidCallback onSearchTap;
+  final double topInset;
+
+  static const double _baseMinExtent = 54.0;
 
   @override
-  double get maxExtent => 136.0;
+  double get maxExtent => 136.0 + topInset;
 
   @override
-  double get minExtent => 54.0;
+  double get minExtent => _baseMinExtent + topInset;
 
   @override
   Widget build(
@@ -460,7 +463,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
     final searchLinear = (1.0 - (t / 0.55)).clamp(0.0, 1.0);
     final searchAlpha = Curves.easeOut.transform(searchLinear);
     final searchScale = lerpDouble(0.95, 1.0, searchAlpha)!;
-    final searchTop = lerpDouble(64.0, 44.0, t)!;
+    final searchTop = topInset + lerpDouble(64.0, 44.0, t)!;
 
     // Compact search icon slides & softly pops into the right slot.
     final iconLinear = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
@@ -469,14 +472,14 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
 
     // Single shared title morphs from 28px large title down to ~19px compact.
     final titleScale = lerpDouble(1.0, 0.70, ease)!;
-    final titleHeight = lerpDouble(38.0, minExtent, ease)!;
-    final titleTop = lerpDouble(12.0, 0.0, ease)!;
+    final titleHeight = lerpDouble(38.0, _baseMinExtent, ease)!;
+    final titleTop = topInset + lerpDouble(12.0, 0.0, ease)!;
 
     return RepaintBoundary(
       child: ClipRect(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface.withValues(alpha: 0.96 * barAlpha),
+            color: theme.colorScheme.surface.withValues(alpha: barAlpha),
             border: Border(
               bottom: BorderSide(
                 color: theme.colorScheme.outlineVariant.withValues(
@@ -635,7 +638,7 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
               // Compact top-right search button that glides in as search collapses.
               Positioned(
                 right: 8,
-                top: 3,
+                top: topInset + 3,
                 width: 48,
                 height: 48,
                 child: IgnorePointer(
@@ -675,7 +678,8 @@ class _TemplatesHeaderDelegate extends SliverPersistentHeaderDelegate {
         oldDelegate.query != query ||
         oldDelegate.searchController != searchController ||
         oldDelegate.searchFocus != searchFocus ||
-        oldDelegate.searchFocused != searchFocused;
+        oldDelegate.searchFocused != searchFocused ||
+        oldDelegate.topInset != topInset;
   }
 }
 

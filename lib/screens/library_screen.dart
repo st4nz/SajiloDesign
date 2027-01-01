@@ -137,30 +137,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
         allSaved.isNotEmpty ||
         widget.userTemplates.isNotEmpty;
 
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        controller: _scrollCtrl,
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _LibraryHeaderDelegate(
-              theme: theme,
-              searchController: _searchCtrl,
-              searchFocus: _searchFocus,
-              searchFocused: _searchFocused,
-              query: _query,
-              onQueryChanged: (v) => setState(() => _query = v),
-              onClear: () {
-                _searchCtrl.clear();
-                setState(() => _query = '');
-              },
-              onSearchTap: _jumpToSearch,
-            ),
+    final topInset = MediaQuery.paddingOf(context).top;
+    return CustomScrollView(
+      controller: _scrollCtrl,
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: [
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _LibraryHeaderDelegate(
+            theme: theme,
+            searchController: _searchCtrl,
+            searchFocus: _searchFocus,
+            searchFocused: _searchFocused,
+            query: _query,
+            onQueryChanged: (v) => setState(() => _query = v),
+            onClear: () {
+              _searchCtrl.clear();
+              setState(() => _query = '');
+            },
+            onSearchTap: _jumpToSearch,
+            topInset: topInset,
           ),
+        ),
           if (!hasAnyContent)
             SliverFillRemaining(
               hasScrollBody: false,
@@ -487,8 +487,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ],
           ],
-        ],
-      ),
+      ],
     );
   }
 }
@@ -505,6 +504,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.onQueryChanged,
     required this.onClear,
     required this.onSearchTap,
+    this.topInset = 0,
   });
 
   final ThemeData theme;
@@ -515,12 +515,15 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
   final ValueChanged<String> onQueryChanged;
   final VoidCallback onClear;
   final VoidCallback onSearchTap;
+  final double topInset;
+
+  static const double _baseMinExtent = 54.0;
 
   @override
-  double get maxExtent => 136.0;
+  double get maxExtent => 136.0 + topInset;
 
   @override
-  double get minExtent => 54.0;
+  double get minExtent => _baseMinExtent + topInset;
 
   @override
   Widget build(
@@ -537,21 +540,21 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
     final searchLinear = (1.0 - (t / 0.55)).clamp(0.0, 1.0);
     final searchAlpha = Curves.easeOut.transform(searchLinear);
     final searchScale = lerpDouble(0.95, 1.0, searchAlpha)!;
-    final searchTop = lerpDouble(64.0, 44.0, t)!;
+    final searchTop = topInset + lerpDouble(64.0, 44.0, t)!;
 
     final iconLinear = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
     final iconAlpha = Curves.easeOutCubic.transform(iconLinear);
     final iconScale = 0.72 + 0.28 * Curves.easeOutBack.transform(iconLinear);
 
     final titleScale = lerpDouble(1.0, 0.70, ease)!;
-    final titleHeight = lerpDouble(38.0, minExtent, ease)!;
-    final titleTop = lerpDouble(12.0, 0.0, ease)!;
+    final titleHeight = lerpDouble(38.0, _baseMinExtent, ease)!;
+    final titleTop = topInset + lerpDouble(12.0, 0.0, ease)!;
 
     return RepaintBoundary(
       child: ClipRect(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface.withValues(alpha: 0.96 * barAlpha),
+            color: theme.colorScheme.surface.withValues(alpha: barAlpha),
             border: Border(
               bottom: BorderSide(
                 color: theme.colorScheme.outlineVariant.withValues(
@@ -703,7 +706,7 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
               ),
               Positioned(
                 right: 8,
-                top: 3,
+                top: topInset + 3,
                 width: 48,
                 height: 48,
                 child: IgnorePointer(
@@ -743,7 +746,8 @@ class _LibraryHeaderDelegate extends SliverPersistentHeaderDelegate {
         oldDelegate.query != query ||
         oldDelegate.searchController != searchController ||
         oldDelegate.searchFocus != searchFocus ||
-        oldDelegate.searchFocused != searchFocused;
+        oldDelegate.searchFocused != searchFocused ||
+        oldDelegate.topInset != topInset;
   }
 }
 
