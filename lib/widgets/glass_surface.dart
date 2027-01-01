@@ -42,13 +42,13 @@ BoxDecoration glowSearchBarDecoration(
   final isDark = theme.brightness == Brightness.dark;
   final primary = theme.colorScheme.primary;
   final borderAlpha = isDark
-      ? (focused ? 0.72 : 0.48)
+      ? (focused ? 0.56 : 0.34)
       : (focused ? 0.48 : 0.28);
   final glowAlpha = isDark
-      ? (focused ? 0.40 : 0.30)
+      ? (focused ? 0.26 : 0.16)
       : (focused ? 0.20 : 0.14);
   final depthAlpha = isDark
-      ? (focused ? 0.26 : 0.18)
+      ? (focused ? 0.24 : 0.18)
       : (focused ? 0.06 : 0.04);
 
   return BoxDecoration(
@@ -61,8 +61,8 @@ BoxDecoration glowSearchBarDecoration(
     boxShadow: [
       BoxShadow(
         color: primary.withValues(alpha: glowAlpha * alpha),
-        blurRadius: focused ? 26 : 22,
-        spreadRadius: focused ? 1.0 : 0.4,
+        blurRadius: isDark ? (focused ? 22 : 18) : (focused ? 26 : 22),
+        spreadRadius: isDark ? 0.0 : (focused ? 1.0 : 0.4),
       ),
       BoxShadow(
         color: Colors.black.withValues(alpha: depthAlpha * alpha),
@@ -113,11 +113,11 @@ class GlassBackdrop extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 center: const Alignment(-1.0, -1.0),
-                radius: 1.15,
+                radius: isDark ? 1.05 : 1.15,
                 colors: isDark
                     ? const [
-                        Color(0x9E9A3412),
-                        Color(0x457C2D12),
+                        Color(0x619A3412),
+                        Color(0x267C2D12),
                         Color(0x00141518),
                       ]
                     : const [
@@ -134,11 +134,11 @@ class GlassBackdrop extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 center: const Alignment(1.0, -0.96),
-                radius: 1.15,
+                radius: isDark ? 1.05 : 1.15,
                 colors: isDark
                     ? const [
-                        Color(0x96DC2626),
-                        Color(0x428F1D1D),
+                        Color(0x5CDC2626),
+                        Color(0x248F1D1D),
                         Color(0x00141518),
                       ]
                     : const [
@@ -155,10 +155,10 @@ class GlassBackdrop extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 center: const Alignment(0.0, -1.12),
-                radius: 0.95,
+                radius: isDark ? 0.85 : 0.95,
                 colors: isDark
                     ? const [
-                        Color(0x388F1D1D),
+                        Color(0x1F8F1D1D),
                         Color(0x00141518),
                       ]
                     : const [
