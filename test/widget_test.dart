@@ -894,6 +894,23 @@ void main() {
     await tester.tap(find.text('Double-tap to edit'));
     await tester.pumpAndSettle();
 
+    // While editing inline: contextual bar, floating pill (Delete), and
+    // resize/rotate handles are hidden, and existing text is selected all.
+    expect(find.byType(EditorBottomBar), findsNothing);
+    expect(find.byType(ElementActionPill), findsNothing);
+    expect(find.byIcon(TablerIcons.trash), findsNothing);
+    expect(find.byKey(const ValueKey('element-resize-topLeft')), findsNothing);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(
+      field.controller?.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 18),
+    );
+
+    // Unfocusing ends inline editing and brings the controls back cleanly.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    expect(find.byType(EditorBottomBar), findsOneWidget);
+    expect(find.byType(ElementActionPill), findsOneWidget);
     await tester.tap(find.byIcon(TablerIcons.trash).first);
     await tester.pumpAndSettle();
     expect(find.text('Element deleted'), findsNothing);

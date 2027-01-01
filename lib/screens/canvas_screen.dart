@@ -235,6 +235,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   double _sheetInsetTo = 0;
   bool _elementsMounted = false;
   bool _elementsSheetSliding = false;
+  String? _editingTextId;
   double _elementsSheetSlideFrom = _elementsInitialExtent;
   final List<_SheetInsetEntry> _sheetInsetStack = [];
   final ValueNotifier<double> _sheetInsetFraction = ValueNotifier<double>(0);
@@ -1527,7 +1528,10 @@ class _CanvasScreenState extends State<CanvasScreen>
                         final maxWidth = constraints.maxWidth - 36;
                         final maxHeight = math.max(
                           100.0,
-                          constraints.maxHeight - (keyboardOpen ? 88 : 160),
+                          constraints.maxHeight -
+                              (keyboardOpen
+                                  ? (_editingTextId != null ? 24 : 88)
+                                  : 160),
                         );
                         final aspect = _draft.width / _draft.height;
                         final closedCanvasWidth = math.min(
@@ -2103,6 +2107,23 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                             active;
                                                         _canvasTick.value++;
                                                       },
+                                                      onEditingChanged: (active) {
+                                                        final next = active
+                                                            ? e.id
+                                                            : (_editingTextId ==
+                                                                      e.id
+                                                                  ? null
+                                                                  : _editingTextId);
+                                                        if (_editingTextId ==
+                                                            next) {
+                                                          return;
+                                                        }
+                                                        if (!mounted) return;
+                                                        setState(
+                                                          () => _editingTextId =
+                                                              next,
+                                                        );
+                                                      },
                                                       selected: !_viewingMode &&
                                                           _selectedIds
                                                               .contains(e.id),
@@ -2555,6 +2576,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                       // of alignment.
                                       if (pillRect == null ||
                                           _elementTransforming ||
+                                          _editingTextId != null ||
                                           _sheetInsetFraction.value > 0.0005) {
                                         return const SizedBox.shrink();
                                       }
@@ -2953,6 +2975,10 @@ class _CanvasScreenState extends State<CanvasScreen>
                                     ),
                                   ),
                                 ),
+                              )
+                            : _editingTextId != null
+                            ? const SizedBox.shrink(
+                                key: ValueKey('editing-hidden-bar'),
                               )
                             : MediaQuery.removePadding(
                                 context: context,

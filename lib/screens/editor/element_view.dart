@@ -45,6 +45,7 @@ class ElementView extends StatefulWidget {
     this.origin = Offset.zero,
     this.getZoomScale = _defaultZoomScale,
     this.onTransforming,
+    this.onEditingChanged,
     this.removingBg = false,
     this.revealingBg = false,
     this.exporting = false,
@@ -90,6 +91,9 @@ class ElementView extends StatefulWidget {
 
   /// Fires true while dragging, resizing, or rotating (not while inline editing).
   final ValueChanged<bool>? onTransforming;
+
+  /// Fires true when inline text editing begins and false when it ends.
+  final ValueChanged<bool>? onEditingChanged;
 
   /// Shows the animated scanning overlay while background removal runs.
   final bool removingBg;
@@ -167,6 +171,12 @@ class ElementViewState extends State<ElementView> {
     if (_editing) {
       _editing = false;
       widget.onGestureEnd();
+      final onEditingChanged = widget.onEditingChanged;
+      if (onEditingChanged != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => onEditingChanged(false),
+        );
+      }
     }
     _releaseEditorControllers(deferDispose: false);
     super.dispose();
@@ -182,6 +192,14 @@ class ElementViewState extends State<ElementView> {
     widget.onSelect();
     widget.onGestureStart();
     final controller = TextEditingController(text: e.text);
+    // Select all existing text on entry so users can type over it immediately
+    // with the blue Canva-style highlight box.
+    if (e.text.isNotEmpty) {
+      controller.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: e.text.length,
+      );
+    }
     controller.addListener(() {
       if (!_editing || !mounted) return;
       e.text = controller.text;
@@ -193,6 +211,7 @@ class ElementViewState extends State<ElementView> {
       _textController = controller;
       _focusNode = focus;
     });
+    widget.onEditingChanged?.call(true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _focusNode == focus) focus.requestFocus();
     });
@@ -216,6 +235,7 @@ class ElementViewState extends State<ElementView> {
     if (!_editing) return;
     _editing = false;
     widget.onGestureEnd();
+    widget.onEditingChanged?.call(false);
     _releaseEditorControllers(deferDispose: true);
     if (mounted) setState(() {});
   }
@@ -513,7 +533,7 @@ class ElementViewState extends State<ElementView> {
                       ),
                     if (widget.cropping && e.type == ElementType.image)
                       ..._cropOverlay(e, w, h),
-                    if (widget.showHandles && !widget.cropping) ...[
+                    if (widget.showHandles && !widget.cropping && !_editing) ...[
                       _handle(Alignment.topLeft, s, 'topLeft', w, h),
                       _handle(Alignment.topRight, s, 'topRight', w, h),
                       _handle(Alignment.bottomLeft, s, 'bottomLeft', w, h),

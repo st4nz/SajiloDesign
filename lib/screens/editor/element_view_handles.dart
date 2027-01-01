@@ -389,35 +389,43 @@ extension _ElementViewPartsExt on ElementViewState {
   }
 
   Widget _buildTextEditor(EditorElement e, double w, double h) {
+    const canvaBlue = Color(0xFF2563EB);
     return SizedBox(
       width: w,
       height: h,
-      child: TextField(
-        controller: _textController,
-        focusNode: _focusNode,
-        expands: true,
-        maxLines: null,
-        textAlign: switch (e.textAlign) {
-          'left' => TextAlign.left,
-          'right' => TextAlign.right,
-          'justify' => TextAlign.justify,
-          _ => TextAlign.center,
-        },
-        textAlignVertical: switch (e.textVerticalAlign) {
-          'top' => TextAlignVertical.top,
-          'bottom' => TextAlignVertical.bottom,
-          _ => TextAlignVertical.center,
-        },
-        cursorColor: e.color,
-        onTapOutside: (_) => _focusNode?.unfocus(),
-        style: buildElementTextStyle(e, widget.scale),
-        decoration: const InputDecoration(
-          isDense: true,
-          filled: false,
-          contentPadding: EdgeInsets.zero,
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
+      child: TextSelectionTheme(
+        data: TextSelectionThemeData(
+          cursorColor: canvaBlue,
+          selectionColor: canvaBlue.withValues(alpha: 0.34),
+          selectionHandleColor: canvaBlue,
+        ),
+        child: TextField(
+          controller: _textController,
+          focusNode: _focusNode,
+          expands: true,
+          maxLines: null,
+          textAlign: switch (e.textAlign) {
+            'left' => TextAlign.left,
+            'right' => TextAlign.right,
+            'justify' => TextAlign.justify,
+            _ => TextAlign.center,
+          },
+          textAlignVertical: switch (e.textVerticalAlign) {
+            'top' => TextAlignVertical.top,
+            'bottom' => TextAlignVertical.bottom,
+            _ => TextAlignVertical.center,
+          },
+          cursorColor: canvaBlue,
+          onTapOutside: (_) => _focusNode?.unfocus(),
+          style: buildElementTextStyle(e, widget.scale),
+          decoration: const InputDecoration(
+            isDense: true,
+            filled: false,
+            contentPadding: EdgeInsets.zero,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+          ),
         ),
       ),
     );
