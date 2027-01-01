@@ -6,7 +6,9 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../data/catalog.dart';
 import '../../models/editor_element.dart';
+import '../../services/brand_kit_store.dart';
 import '../../services/font_store.dart';
+import '../more/brand_kit_page.dart';
 import '../../widgets/canvas_popup.dart';
 import '../../widgets/editor_slider.dart';
 import '../../widgets/element_style_helpers.dart';
@@ -146,91 +148,312 @@ Future<void> showDocumentTextStylesSheet(
       type: MaterialType.transparency,
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-                Center(
-                  child: Text(
-                    'Text styles',
-                    style: Theme.of(sheetContext).textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                for (final preset in documentTextStylePresets) ...[
-                  Builder(
-                    builder: (context) {
-                      final scheme = Theme.of(context).colorScheme;
-                      final isDark =
-                          Theme.of(context).brightness == Brightness.dark;
-                      final isActive =
-                          (element.fontSize - preset.fontSize).abs() < 0.05 &&
-                          element.bold == preset.bold;
-                      return Material(
-                        color: isActive
-                            ? (isDark
-                                  ? const Color(0xFF4C1D1D)
-                                  : const Color(0xFFFEE2E2))
-                            : scheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            onToggle(() {
-                              element.fontSize = preset.fontSize;
-                              element.bold = preset.bold;
-                            });
-                            Navigator.of(sheetContext).pop();
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
+        child: Builder(
+          builder: (context) {
+            final theme = Theme.of(context);
+            final scheme = theme.colorScheme;
+            final ink = scheme.onSurface;
+            final muted = scheme.onSurfaceVariant;
+            void openBrandKit() {
+              Navigator.of(sheetContext).pop();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const BrandKitPage()),
+              );
+            }
+
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(0, 2, 0, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Centered header with right-aligned checkmark close button.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 8, 8),
+                    child: SizedBox(
+                      height: 40,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Text(
+                            'Text styles',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w700,
+                              color: ink,
                             ),
+                          ),
+                          Positioned(
+                            right: 0,
+                            child: IconButton(
+                              tooltip: 'Done',
+                              onPressed: () => Navigator.of(sheetContext).pop(),
+                              icon: Icon(
+                                TablerIcons.check,
+                                size: 22,
+                                color: ink,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Brand Kit typography row (live from local BrandKitStore).
+                  ValueListenableBuilder<BrandKit>(
+                    valueListenable: BrandKitStore.notifier,
+                    builder: (context, kit, _) {
+                      final configured = BrandTextRole.values
+                          .where(
+                            (role) =>
+                                (kit.styleFor(role).family ?? '').isNotEmpty,
+                          )
+                          .toList();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 4, 14, 4),
                             child: Row(
                               children: [
+                                Container(
+                                  width: 30,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    color: scheme.surfaceContainerHighest,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: scheme.outlineVariant,
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    TablerIcons.palette,
+                                    size: 16,
+                                    color: ink,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    preset.label,
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: preset.previewSize,
-                                      fontWeight: preset.bold
-                                          ? FontWeight.w700
-                                          : FontWeight.w400,
-                                      color: scheme.onSurface,
+                                    kit.name.trim().isEmpty
+                                        ? 'Brand Kit'
+                                        : kit.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: ink,
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  preset.sizeLabel,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: scheme.onSurfaceVariant,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
+                                TextButton(
+                                  onPressed: openBrandKit,
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: ink,
+                                    minimumSize: Size.zero,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: const Text(
+                                    'Edit',
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        ),
+                          if (configured.isEmpty)
+                            InkWell(
+                              onTap: openBrandKit,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  8,
+                                  20,
+                                  12,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      TablerIcons.plus,
+                                      size: 20,
+                                      color: ink,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        'Add your brand fonts in Brand Kit',
+                                        style: TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w400,
+                                          color: ink,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            for (final role in configured)
+                              InkWell(
+                                onTap: () {
+                                  final spec = kit.styleFor(role);
+                                  onToggle(() {
+                                    element.fontFamily = spec.family;
+                                    element.fontSize = spec.fontSize;
+                                    element.bold = spec.fontWeight >= 600;
+                                  });
+                                  Navigator.of(sheetContext).pop();
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: 11,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          role.label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: specFamily(
+                                              kit.styleFor(role).family,
+                                            ),
+                                            fontSize: role == BrandTextRole.title
+                                                ? 22
+                                                : role == BrandTextRole.subtitle
+                                                ? 19
+                                                : role == BrandTextRole.heading
+                                                ? 17.5
+                                                : 15,
+                                            fontWeight: kit
+                                                .styleFor(role)
+                                                .weight,
+                                            color: ink,
+                                          ),
+                                        ),
+                                      ),
+                                      Icon(
+                                        TablerIcons.chevronRight,
+                                        size: 17,
+                                        color: muted,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                        ],
                       );
                     },
                   ),
-                  const SizedBox(height: 8),
+
+                  Divider(
+                    height: 1,
+                    thickness: 0.7,
+                    color: scheme.outlineVariant,
+                  ),
+
+                  // Document styles header + open borderless hierarchy list.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+                    child: Row(
+                      children: [
+                        Icon(TablerIcons.fileText, size: 19, color: ink),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Document styles',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  for (final preset in documentTextStylePresets) ...[
+                    Builder(
+                      builder: (context) {
+                        final isActive =
+                            (element.fontSize - preset.fontSize).abs() < 0.05 &&
+                            element.bold == preset.bold;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Material(
+                            color: isActive
+                                ? scheme.surfaceContainerHighest
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(14),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: () {
+                                onToggle(() {
+                                  element.fontSize = preset.fontSize;
+                                  element.bold = preset.bold;
+                                });
+                                Navigator.of(sheetContext).pop();
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 9,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        preset.label,
+                                        style: TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: preset.previewSize + 2,
+                                          fontWeight: preset.bold
+                                              ? FontWeight.w700
+                                              : FontWeight.w400,
+                                          color: ink,
+                                        ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      TablerIcons.chevronRight,
+                                      size: 17,
+                                      color: muted,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
+      ),
     ),
   );
 }
+
+String? specFamily(String? family) =>
+    (family == null || family.isEmpty) ? null : family;
 
 /// Item 6: Format sheet with 3 rows:
 /// 1) Bold, Italic, Underline, Strikethrough, Uppercase

@@ -131,6 +131,8 @@ void main() {
       expect(find.text(entry), findsOneWidget, reason: entry);
     }
 
+    await tester.ensureVisible(find.text('Heading'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Heading'));
     await tester.pumpAndSettle();
     final saved = (await DraftStore.load()).firstWhere(
