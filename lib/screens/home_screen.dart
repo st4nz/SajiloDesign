@@ -390,7 +390,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0,
                               height: 1.0,
-                              color: theme.colorScheme.onSurface,
+                              color: theme.colorScheme.primary,
                             ),
                           ),
                           const TextSpan(text: ' today?'),
