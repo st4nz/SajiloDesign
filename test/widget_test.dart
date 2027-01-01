@@ -115,7 +115,7 @@ void main() {
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
-    expect(find.text('Start creating'), findsOneWidget);
+    expect(find.text('Start designing'), findsOneWidget);
   });
 
   testWidgets('Create (+) opens the Camera roll sheet', (tester) async {
@@ -138,17 +138,17 @@ void main() {
     expect(find.text('Camera roll'), findsNothing);
   });
 
-  testWidgets('Start creating opens the size sheet and creates a saved draft', (
+  testWidgets('Start designing opens a blank draft and saves it to Library', (
     tester,
   ) async {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Start creating'));
+    await tester.tap(find.text('Instagram Post'));
     await tester.pumpAndSettle();
-    expect(find.text('Instagram Post'), findsWidgets);
+    expect(find.text('Blank design'), findsOneWidget);
 
-    await tester.tap(find.text('Instagram Post').last);
+    await tester.tap(find.text('Blank design'));
     await tester.pumpAndSettle();
     // Canvas editor header for the new draft: Undo/Redo stay hidden until edited.
     expect(find.byTooltip('Download'), findsOneWidget);
@@ -370,9 +370,9 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Start creating'));
+    await tester.tap(find.text('Instagram Post'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram Post').last);
+    await tester.tap(find.text('Blank design'));
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -417,9 +417,9 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Start creating'));
+    await tester.tap(find.text('Instagram Post'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram Post').last);
+    await tester.tap(find.text('Blank design'));
     await tester.pumpAndSettle();
 
     // Add one text element.
@@ -464,9 +464,9 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Start creating'));
+    await tester.tap(find.text('Instagram Post'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram Post').last);
+    await tester.tap(find.text('Blank design'));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -514,9 +514,9 @@ void main() {
       await tester.pumpWidget(const DesignMakerApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Start creating'));
+      await tester.tap(find.text('Instagram Post'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Instagram Post').last);
+      await tester.tap(find.text('Blank design'));
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -571,9 +571,9 @@ void main() {
       await tester.pumpWidget(const DesignMakerApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Start creating'));
+      await tester.tap(find.text('Instagram Post'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Instagram Post').last);
+      await tester.tap(find.text('Blank design'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Export'));
@@ -639,9 +639,9 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Start creating'));
+    await tester.tap(find.text('Instagram Post'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram Post').last);
+    await tester.tap(find.text('Blank design'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(TablerIcons.chevronLeft));
@@ -673,10 +673,10 @@ void main() {
     await tester.pumpWidget(const DesignMakerApp());
     await tester.pumpAndSettle();
 
-    // Create a draft so Home switches from Start creating to Continue designing.
-    await tester.tap(find.text('Start creating'));
+    // Create a draft so Home shows the Recently opened strip.
+    await tester.tap(find.text('Instagram Post'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instagram Post').last);
+    await tester.tap(find.text('Blank design'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(TablerIcons.chevronLeft));
     await tester.pumpAndSettle();

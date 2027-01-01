@@ -85,10 +85,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Start creating'));
+    final quickSizes = find.ancestor(
+      of: find.text('Instagram Post'),
+      matching: find.byType(ListView),
+    );
+    await tester.drag(quickSizes, const Offset(-400, 0));
     await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Custom size'));
+    await tester.tap(find.text('Custom'));
     await tester.pumpAndSettle();
 
     expect(find.text('1080 × 1080 px'), findsOneWidget);

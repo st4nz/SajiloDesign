@@ -302,7 +302,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final onShareTemplateDraft = widget.onShareTemplateDraft;
     final onDeleteDraft = widget.onDeleteDraft;
     final onOpenDrafts = widget.onOpenDrafts;
-    final onCreate = widget.onCreate;
     final onCreatePreset = widget.onCreatePreset;
     final onCreateCustom = widget.onCreateCustom;
     final onOpenTemplates = widget.onOpenTemplates;
@@ -724,7 +723,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                   ],
                 ] else ...[
-                // 1. Recently opened strip or Start creating hero.
+                // 1. Recently opened strip (hidden when there are no drafts yet).
                 if (recentDrafts.isNotEmpty) ...[
                   _SectionHeader(
                     title: 'Recently opened',
@@ -765,13 +764,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       },
                     ),
                   ),
-                ] else
-                  _HeroCard(
-                    title: 'Start creating',
-                    subtitle: 'Blank canvas or ready layout',
-                    onTap: onCreate,
-                  ),
-                const SizedBox(height: 26),
+                  const SizedBox(height: 26),
+                ],
 
                 // 2. Start designing quick-create canvas size cards.
                 Text(
