@@ -690,17 +690,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Continue Designing'), findsOneWidget);
     expect(find.textContaining('Edited '), findsNothing);
-    expect(find.byTooltip('Draft options'), findsOneWidget);
+    expect(find.byTooltip('Draft options'), findsNothing);
     final previewSize = tester.getSize(find.byType(DraftPreview).first);
     expect(previewSize.height, closeTo(196, 2));
     expect(previewSize.width, closeTo(196 * (1080 / 1350), 2));
-    await tester.tap(find.byTooltip('Draft options'));
-    await tester.pumpAndSettle();
-    expect(find.text('Download'), findsOneWidget);
-    expect(find.text('Make a copy'), findsOneWidget);
-    expect(find.text('Delete'), findsOneWidget);
-    Navigator.of(tester.element(find.text('Download'))).pop();
-    await tester.pumpAndSettle();
     expect(
       find.textContaining('What are you designing today?', findRichText: true),
       findsOneWidget,

@@ -264,7 +264,7 @@ class _RecentDraftTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(15),
               ),
             ),
-            if (hasMenu)
+            if (hasMenu && showDetails)
               Positioned(
                 top: 8,
                 right: 8,
