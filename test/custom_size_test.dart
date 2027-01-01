@@ -52,9 +52,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Instagram Post'), findsOneWidget);
-      expect(find.text('1080 × 1350 px'), findsOneWidget);
+      expect(find.text('1080 × 1350 px'), findsNothing);
       expect(find.text('Poster'), findsOneWidget);
-      expect(find.text('42 × 59.4 cm'), findsOneWidget);
+      expect(find.text('42 × 59.4 cm'), findsNothing);
 
       final listView = find.descendant(
         of: find.byType(HomeScreen),
@@ -66,12 +66,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Presentation'), findsOneWidget);
-      expect(find.text('1920 × 1080 px'), findsOneWidget);
+      expect(find.text('1920 × 1080 px'), findsNothing);
       expect(find.text('YouTube Thumbnail'), findsOneWidget);
-      expect(find.text('1280 × 720 px'), findsOneWidget);
+      expect(find.text('1280 × 720 px'), findsNothing);
 
       expect(find.text('Custom'), findsOneWidget);
-    expect(find.text('px · in · cm · mm'), findsOneWidget);
+      expect(find.text('px · in · cm · mm'), findsNothing);
 
     await tester.tap(find.text('Custom'));
     expect(customTapped, isTrue);

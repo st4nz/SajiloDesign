@@ -601,17 +601,6 @@ class _QuickSizeChip extends StatelessWidget {
                 height: 1.15,
               ),
             ),
-            const SizedBox(height: 1),
-            Text(
-              preset.sizeLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontSize: 10,
-                height: 1.2,
-              ),
-            ),
           ],
         ),
       ),
@@ -669,17 +658,6 @@ class _CustomSizeChip extends StatelessWidget {
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
-                height: 1.2,
-              ),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              'px · in · cm · mm',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontSize: 10,
                 height: 1.2,
               ),
             ),

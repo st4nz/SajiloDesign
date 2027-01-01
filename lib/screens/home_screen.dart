@@ -780,7 +780,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
-                  height: 150,
+                  height: 136,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount:
