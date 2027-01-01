@@ -559,7 +559,7 @@ class InlineTextEditBar extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 15,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w400,
                                 height: 1.0,
                                 color: ink,
                               ),
@@ -592,7 +592,7 @@ class InlineTextEditBar extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w400,
                             color: ink,
                           ),
                         ),
@@ -605,7 +605,7 @@ class InlineTextEditBar extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w400,
                             fontFeatures: const [FontFeature.tabularFigures()],
                             color: ink,
                           ),
@@ -637,6 +637,7 @@ class InlineTextEditBar extends StatelessWidget {
                             fontSize: 17,
                             fontStyle: FontStyle.italic,
                             fontWeight: FontWeight.w400,
+                            fontVariations: const [FontVariation('wght', 400)],
                             color: ink,
                           ),
                         ),
