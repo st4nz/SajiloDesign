@@ -17,6 +17,20 @@ import 'table_painter.dart';
 
 export 'shape_painter.dart' show buildSmoothFadeGradient;
 
+/// Standard Canva-style preview height for aspect-normalized design cards.
+const double kNormalizedDesignCardHeight = 196;
+
+/// Returns a card width matching [width] × [height] at [cardHeight], clamped
+/// so extreme banners and tall layouts remain balanced and tappable.
+double normalizedDesignCardWidth(
+  int width,
+  int height, {
+  double cardHeight = kNormalizedDesignCardHeight,
+}) {
+  final aspect = (width > 0 && height > 0) ? width / height : 1.0;
+  return (cardHeight * aspect).clamp(cardHeight * 0.54, cardHeight * 1.78);
+}
+
 /// Template layers are immutable preview content: build once per template so
 /// Home rails don't re-allocate every element on each rebuild.
 final Map<TemplateItem, List<EditorElement>> _templatePreviewElements = {};
