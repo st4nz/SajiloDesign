@@ -42,7 +42,7 @@ class CanvasPage {
     backgroundGradientEnd: json['backgroundGradientEnd'] == null
         ? null
         : Color(json['backgroundGradientEnd'] as int),
-    backgroundImagePath: json['backgroundImagePath'] as String?,
+    backgroundImagePath: migrateTemplateImagePath(json['backgroundImagePath'] as String?),
     audioPath: json['audioPath'] as String?,
     audioLabel: json['audioLabel'] as String?,
     audioVolume: ((json['audioVolume'] as num?)?.toDouble() ?? 1.0).clamp(
@@ -232,7 +232,7 @@ class Draft {
       backgroundGradientEnd: json['backgroundGradientEnd'] == null
           ? null
           : Color(json['backgroundGradientEnd'] as int),
-      backgroundImagePath: json['backgroundImagePath'] as String?,
+      backgroundImagePath: migrateTemplateImagePath(json['backgroundImagePath'] as String?),
       audioPath: json['audioPath'] as String?,
       audioLabel: json['audioLabel'] as String?,
       audioVolume: ((json['audioVolume'] as num?)?.toDouble() ?? 1.0).clamp(

@@ -293,7 +293,7 @@ void main() {
     expect(news6Elements.any((e) => e.text.trim() == '>'), isFalse);
     expect(
       news6Elements.any(
-        (e) => e.imagePath == 'asset:assets/templates/images/news_4_bg.jpg',
+        (e) => e.imagePath == 'asset:assets/templates/images/news_4_bg.webp',
       ),
       isTrue,
     );
@@ -309,7 +309,7 @@ void main() {
     );
     expect(
       news7Elements.any(
-        (e) => e.imagePath == 'asset:assets/templates/images/news_1_bg.jpg',
+        (e) => e.imagePath == 'asset:assets/templates/images/news_1_bg.webp',
       ),
       isTrue,
     );
@@ -332,7 +332,7 @@ void main() {
     expect(news8Elements.any((e) => e.text.contains('RONB')), isFalse);
     expect(
       news8Elements.any(
-        (e) => e.imagePath == 'asset:assets/templates/images/news_8_bg.jpeg',
+        (e) => e.imagePath == 'asset:assets/templates/images/news_8_bg.webp',
       ),
       isTrue,
     );

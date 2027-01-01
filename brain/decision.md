@@ -166,3 +166,6 @@ How decisions get made on this project, and the record of ones already made.
 
 - **2027-01-01 — CI release builds pass `--split-debug-info`.**
   Because separating DWARF from the AOT snapshot shrinks `libapp.so` from 11.5 MB to 10.0 MB per ABI (~1.5 MB, measured locally on arm64). Alternative considered: `--obfuscate` too (rejected: makes stack traces need the symbol file everywhere for no size gain over split-debug-info alone).
+
+- **2027-01-01 — Bundle all raster art as WebP (`cwebp -q 86 -m 6 -alpha_q 100`).**
+  Because the PNG/JPEG template art, category tiles, and quick-size previews compressed from 1.31 MB to 567 KB (-57%). Template image references now use `.webp`, and `migrateTemplateImagePath` rewrites `asset:assets/templates/images/*.(png|jpg|jpeg)` paths from old drafts, backgrounds, and recent elements to `.webp` on load so existing designs keep working. `assets/branding/app_icon.png` stays PNG (launcher icon source).

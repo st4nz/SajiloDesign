@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/editor_element.dart' show migrateTemplateImagePath;
 import 'serial_queue.dart';
 
 enum RecentElementKind { shape, grid, emoji, text, photo, mockup, frame, gradient }
@@ -32,7 +33,7 @@ class RecentElementEntry {
         (k) => k.name == kindName,
         orElse: () => RecentElementKind.shape,
       ),
-      value: json['value'] as String? ?? '',
+      value: migrateTemplateImagePath(json['value'] as String? ?? '') ?? '',
       label: json['label'] as String? ?? '',
     );
   }

@@ -259,4 +259,29 @@ void main() {
     final legacy = Draft.fromJson(legacyJson);
     expect(legacy.pageCount, 1);
   });
+
+  test('legacy template image paths migrate to WebP assets', () {
+    final legacy = EditorElement.fromJson({
+      'id': 'img',
+      'type': 'image',
+      'x': 0,
+      'y': 0,
+      'width': 100,
+      'height': 100,
+      'imagePath': 'asset:assets/templates/images/marriage_1_corner_tl.png',
+    });
+    expect(
+      legacy.imagePath,
+      'asset:assets/templates/images/marriage_1_corner_tl.webp',
+    );
+
+    expect(
+      migrateTemplateImagePath('/data/user/0/app/photo.jpg'),
+      '/data/user/0/app/photo.jpg',
+    );
+    expect(
+      migrateTemplateImagePath('asset:assets/npl_logos/x.png'),
+      'asset:assets/npl_logos/x.png',
+    );
+  });
 }

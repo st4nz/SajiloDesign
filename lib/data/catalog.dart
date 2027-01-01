@@ -322,12 +322,12 @@ Color categoryTint(String category) => switch (category) {
 };
 
 String? categoryImage(String category) => switch (category) {
-  'News' => 'assets/categories/news.jpg',
-  'Sports' => 'assets/categories/sports.jpg',
-  'Marriage Invitation' => 'assets/categories/marriage.jpg',
-  'Birthdays' => 'assets/categories/birthdays.jpg',
-  'Resume' => 'assets/categories/resume.jpg',
-  'Festivals' => 'assets/categories/festivals.jpg',
+  'News' => 'assets/categories/news.webp',
+  'Sports' => 'assets/categories/sports.webp',
+  'Marriage Invitation' => 'assets/categories/marriage.webp',
+  'Birthdays' => 'assets/categories/birthdays.webp',
+  'Resume' => 'assets/categories/resume.webp',
+  'Festivals' => 'assets/categories/festivals.webp',
   _ => null,
 };
 

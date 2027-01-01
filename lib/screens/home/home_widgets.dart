@@ -539,15 +539,15 @@ class _HeroCard extends StatelessWidget {
 (Color, String, String) _quickSizeMeta(int index) => switch (index) {
   0 => (
     const Color(0xFFFDF2F8),
-    'assets/sizes/instagram_post.jpg',
+    'assets/sizes/instagram_post.webp',
     'Instagram Post',
   ),
-  1 => (const Color(0xFFFDF2F8), 'assets/sizes/story.jpg', 'Story'),
-  2 => (const Color(0xFFFFFBEB), 'assets/sizes/poster.jpg', 'Poster'),
-  3 => (const Color(0xFFEFF6FF), 'assets/sizes/slides.jpg', 'Presentation'),
+  1 => (const Color(0xFFFDF2F8), 'assets/sizes/story.webp', 'Story'),
+  2 => (const Color(0xFFFFFBEB), 'assets/sizes/poster.webp', 'Poster'),
+  3 => (const Color(0xFFEFF6FF), 'assets/sizes/slides.webp', 'Presentation'),
   _ => (
     const Color(0xFFF0FDFA),
-    'assets/sizes/thumbnail.jpg',
+    'assets/sizes/thumbnail.webp',
     'YouTube Thumbnail',
   ),
 };

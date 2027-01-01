@@ -735,7 +735,7 @@ class EditorElement {
               orElse: () => ShapeType.rectangle,
             ),
       sides: ((json['sides'] as num?)?.toInt() ?? 4).clamp(3, 17),
-      imagePath: json['imagePath'] as String?,
+      imagePath: migrateTemplateImagePath(json['imagePath'] as String?),
       imageRole: json['imageRole'] as String?,
       imageDurationMs: (json['imageDurationMs'] as num?)?.toInt() ?? 0,
       transition: json['transition'] as String? ?? 'none',
@@ -832,6 +832,17 @@ String? _migrateMockupAsset(String? path) {
     return '${path.substring(0, path.length - 4)}.webp';
   }
   return path;
+}
+
+/// Template artwork shipped as PNG/JPEG before the WebP pass: rewrite old
+/// draft references to the current `.webp` asset name.
+String? migrateTemplateImagePath(String? path) {
+  if (path == null || !path.startsWith('asset:assets/templates/images/')) {
+    return path;
+  }
+  if (path.endsWith('.webp')) return path;
+  final dot = path.lastIndexOf('.');
+  return dot > path.lastIndexOf('/') ? '${path.substring(0, dot)}.webp' : path;
 }
 
 List<EditorElement> decodeElements(dynamic raw) {
