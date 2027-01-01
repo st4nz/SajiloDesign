@@ -9,6 +9,43 @@ This file is auto-updated and categorized from Conventional Commits by
 
 ## [Unreleased]
 
+## [0.9.6] - 2027-01-01
+
+### Added
+
+- **ui:** Add crimson gradient glow backdrop, headline, and search pills (260f2f7)
+
+### Changed
+
+- **more:** Extract Help & Privacy policy text to more_info_content.dart (6fad47b)
+- **home:** Add more vertical margin around search bar (48b3d5d)
+- **home:** Apply variable wght=700 to DancingScript designing (5c5791f)
+- **home:** Remove Start creating hero card from empty Home (214b1a0)
+- **home:** Redesign Start creating card to match glowing chrome (caf680d)
+- **home:** Tint cursive designing word in brand red (48a9fea)
+- **home:** Use plain ink headline with DancingScript cursive designing (3698779)
+- **ui:** Dial back dark-mode gradient glow so it stays subtle (0b1b653)
+
+### Fixed
+
+- **sheets:** Unify remaining bottom sheet top radii to kAppSheetTopRadius (a155576)
+- **sheets:** Align all modal bottom sheets edge-to-edge like Canva (ebe2223)
+
+### Performance
+
+- **assets:** Convert bundled JPEG/PNG art to WebP (56698d5)
+- **startup:** Warm stores after first frame and batch shell loads (fa69272)
+
+### Documentation
+
+- **help:** Expand help & feedback with developer contact email (e09b8f4)
+- **privacy:** Expand in-app privacy policy with full accurate details (c56fcee)
+
+### Maintenance
+
+- **assets:** Organize template images into category subfolders (1d00d99)
+- **ci:** Strip DWARF from release APKs with --split-debug-info (6f91076)
+
 ## [0.9.5] - 2026-12-30
 
 ### Added
@@ -751,6 +788,7 @@ Initial MVP: bottom navigation (Home · Templates · Create · Library ·
 Drafts), local draft storage, canvas editor with text/shapes/photos,
 layers, undo/redo, custom font import and export/share.
 
+[0.9.6]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.6
 [0.9.5]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.5
 [0.9.4]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.4
 [0.9.3]: https://github.com/st4nz/SajiloDesign/releases/tag/v0.9.3
