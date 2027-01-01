@@ -160,3 +160,9 @@ How decisions get made on this project, and the record of ones already made.
 
 - **2026-12-29 — Local-only Dark mode (`Light` / `Dark` / `System`) via `ThemeStore`.**
   Stored locally in `shared_preferences` (`theme_mode_v1`, defaulting to `ThemeMode.light` for zero surprise on existing tests/installs) and toggled via **More → Preferences → Appearance**. `_buildTheme(brightness:)` supplies matching dark surfaces (`#141518` canvas/scaffold, `#1C1D22` sheets, `#23252C` soft fills, `#F3F4F6` ink, `#2B2E36` hairlines) and adapts `GlassBackdrop`, main screens, shared dialogs/sheets, and canvas editor chrome while leaving design artboards untouched (user artwork is never inverted).
+
+- **2027-01-01 — Startup work runs after the first frame and AppShell commits loads in one rebuild.**
+  Because awaiting `FontStore` / `BrandKitStore` / `ThemeStore` / `LiquidGlassWidgets.initialize()` before `runApp` held back the splash, and five separate startup loads each called `setState` on `AppShell` (rebuilding all four tabs per load). Stores now warm up in a post-frame callback (`ThemeStore.mode` already notifies `MaterialApp`), and `_loadInitialData` / `_reloadDraftsAndTrash` commit parallel loads (record `.wait`) with a single `setState`.
+
+- **2027-01-01 — CI release builds pass `--split-debug-info`.**
+  Because separating DWARF from the AOT snapshot shrinks `libapp.so` from 11.5 MB to 10.0 MB per ABI (~1.5 MB, measured locally on arm64). Alternative considered: `--obfuscate` too (rejected: makes stack traces need the symbol file everywhere for no size gain over split-debug-info alone).

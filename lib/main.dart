@@ -263,15 +263,23 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
   );
 }
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  runApp(const DesignMakerApp());
+  // Local stores warm up after the first frame so the splash paints at once
+  // instead of waiting on disk and shared_preferences reads.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(_warmUpStores());
+  });
+}
+
+Future<void> _warmUpStores() async {
   await Future.wait([
     FontStore.loadAll(),
     BrandKitStore.load(),
     ThemeStore.load(),
     LiquidGlassWidgets.initialize(),
   ]);
-  runApp(const DesignMakerApp());
 }
 
 class DesignMakerApp extends StatelessWidget {
@@ -322,11 +330,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    _loadDrafts();
-    _loadUserTemplates();
-    _loadTrash();
-    _loadFavorites();
-    _loadInteractions();
+    unawaited(_loadInitialData());
     WidgetsBinding.instance.addObserver(this);
     SharedMediaService.listen(_openSharedMedia);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -351,34 +355,48 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  /// Loads every startup store in parallel and commits them with a single
+  /// rebuild instead of five separate setState cascades.
+  Future<void> _loadInitialData() async {
+    final (drafts, userTemplates, trash, favorites, interactions) = await (
+      DraftStore.load(),
+      UserTemplatesStore.loadAll().catchError((_) => const <Draft>[]),
+      TrashStore.load(),
+      TemplateFavoritesStore.load().catchError((_) => <String>{}),
+      TemplateInteractionStore.load().catchError(
+        (_) => TemplateInteractions.empty,
+      ),
+    ).wait;
+    if (!mounted) return;
+    setState(() {
+      _drafts = drafts;
+      _userTemplates = userTemplates;
+      _trash = trash;
+      _favoriteTemplateKeys = favorites;
+      _interactions = interactions;
+    });
+  }
+
+  /// Reloads the two lists the editor can change in a single rebuild.
+  Future<void> _reloadDraftsAndTrash() async {
+    final (drafts, trash) = await (DraftStore.load(), TrashStore.load()).wait;
+    if (!mounted) return;
+    setState(() {
+      _drafts = drafts;
+      _trash = trash;
+    });
+  }
+
   Future<void> _loadDrafts() async {
     final drafts = await DraftStore.load();
     if (!mounted) return;
     setState(() => _drafts = drafts);
   }
 
-  Future<void> _loadTrash() async {
-    final trash = await TrashStore.load();
-    if (!mounted) return;
-    setState(() => _trash = trash);
-  }
-
-  Future<void> _loadFavorites() async {
-    final keys = await TemplateFavoritesStore.load();
-    if (!mounted) return;
-    setState(() => _favoriteTemplateKeys = keys);
-  }
-
   Future<void> _loadUserTemplates() async {
     final list = await UserTemplatesStore.loadAll();
     if (!mounted) return;
     setState(() => _userTemplates = list);
-  }
-
-  Future<void> _loadInteractions() async {
-    final loaded = await TemplateInteractionStore.load();
-    if (!mounted) return;
-    setState(() => _interactions = loaded);
   }
 
   Future<void> _toggleFavoriteTemplate(TemplateItem template) async {
@@ -430,7 +448,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: draft)));
-    await Future.wait([_loadDrafts(), _loadTrash()]);
+    await _reloadDraftsAndTrash();
     if (!mounted) return;
     setState(() => _tab = 2); // land on Library after leaving the canvas
   }
@@ -886,7 +904,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => CanvasScreen(draft: draft)));
-    await Future.wait([_loadDrafts(), _loadTrash()]);
+    await _reloadDraftsAndTrash();
   }
 
   @override
