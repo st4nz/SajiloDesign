@@ -2641,7 +2641,9 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                     .surfaceContainer,
                                                 borderRadius:
                                                     const BorderRadius.vertical(
-                                                      top: Radius.circular(18),
+                                                      top: Radius.circular(
+                                                        kAppSheetTopRadius,
+                                                      ),
                                                     ),
                                                 border: Border(
                                                   top: BorderSide(

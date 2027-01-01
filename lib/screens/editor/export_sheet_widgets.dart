@@ -264,7 +264,9 @@ class _FileTypePickerSheet extends StatelessWidget {
 
     return Material(
       color: scheme.surfaceContainer,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,

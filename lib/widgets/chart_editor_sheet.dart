@@ -5,6 +5,7 @@ import '../data/chart_catalog.dart';
 import '../models/editor_element.dart';
 import 'chart_painter.dart';
 import 'color_picker_sheet.dart';
+import 'glass_surface.dart';
 
 const _chartPalette = <Color>[
   Color(0xFFD62828),
@@ -106,7 +107,9 @@ class _ChartEditorSheetState extends State<ChartEditorSheet> {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Material(
       color: scheme.surfaceContainer,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,

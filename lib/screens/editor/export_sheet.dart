@@ -8,6 +8,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 import '../../models/draft.dart';
 import '../../services/canvas_exporter.dart';
 import '../../widgets/editor_slider.dart';
+import '../../widgets/glass_surface.dart';
 
 part 'export_sheet_widgets.dart';
 
@@ -263,7 +264,9 @@ class _ExportSheetState extends State<ExportSheet> {
 
     return Material(
       color: scheme.surfaceContainer,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,

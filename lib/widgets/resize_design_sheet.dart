@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
+import 'glass_surface.dart';
+
 import '../data/catalog.dart';
 
 /// Solid modal sheet to pick a new canvas preset or custom dimensions and
@@ -68,7 +70,9 @@ class _ResizeDesignSheetState extends State<ResizeDesignSheet> {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Material(
       color: scheme.surfaceContainer,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,

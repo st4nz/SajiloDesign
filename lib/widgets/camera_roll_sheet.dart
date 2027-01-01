@@ -543,7 +543,9 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
     final scheme = theme.colorScheme;
     return Material(
       color: scheme.surfaceContainer,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [

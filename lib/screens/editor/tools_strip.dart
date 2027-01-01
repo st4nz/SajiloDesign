@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
+import '../../widgets/glass_surface.dart';
+
 import '../../models/editor_element.dart';
 import '../../widgets/color_picker_sheet.dart';
 import '../../widgets/editor_slider.dart';
@@ -524,7 +526,9 @@ class ToolsStrip extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(kAppSheetTopRadius),
+            ),
             border: Border(top: BorderSide(color: scheme.outlineVariant)),
           ),
           child: Column(

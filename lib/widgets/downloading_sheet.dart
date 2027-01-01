@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../models/draft.dart';
+import 'glass_surface.dart';
 import 'template_preview.dart';
 
 /// Canva-style "Downloading" sheet shown while a long export runs.
@@ -71,7 +72,9 @@ class _DownloadingSheetState extends State<DownloadingSheet> {
         : widget.draft.width / widget.draft.height;
     return Material(
       color: scheme.surfaceContainer,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
