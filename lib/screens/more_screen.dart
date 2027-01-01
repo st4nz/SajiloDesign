@@ -439,16 +439,36 @@ class _MoreScreenState extends State<MoreScreen> {
                       title: 'Help & feedback',
                       sections: [
                         (
-                          'Quick tips',
-                          'Tap any template or size on Home to start designing. Double-tap any text layer to edit it inline, or long-press multiple elements to group them.',
+                          'Getting started',
+                          '• Start from a template or quick size on Home (Instagram Post, Story, Poster, Presentation, YouTube Thumbnail, or Custom).\n• Tap the center + button on the bottom bar to pick a photo or video straight from your Camera roll.\n• Use Templates to browse by category (News, Sports, Marriage Invitation, Birthdays, Resume, Festivals) or search in English and Nepali.\n• All saved designs live in Library, along with Saved templates and imported My templates.',
+                        ),
+                        (
+                          'Editing shortcuts',
+                          '• Tap the empty canvas to change background color/photo, add or duplicate a page, or select everything.\n• Double-tap any text layer to edit inline, or double-tap/use the bottom bar for Font, Size, Style, Effects, and curved text.\n• Long-press to multi-select elements, group them, or align and tidy up spacing.\n• Swipe horizontally past the last page to add a new blank page; tap the page count pill (e.g., 1/2) or pinch down to open the Pages overview.',
+                        ),
+                        (
+                          'Photos, fonts & Brand kit',
+                          '• Select an image to access Replace, Adjust, Remove BG (offline U²-Net-P), Pixel eraser, Filters, Crop, Flip, Style, Corners, Shadow, and Colors.\n• Background removal runs offline on your phone — no upload needed. If a device lacks Google Play services for LiteRT, the editor will let you know.\n• Import your own .ttf fonts under More → My fonts and manage reusable palettes, typography, logos, and graphics under More → Brand kit.',
+                        ),
+                        (
+                          'Saving, version history & exporting',
+                          '• Drafts auto-save locally on your phone as you work — no account or internet required.\n• Open the editor ••• menu for Version history, Find and replace text, Resize, Mode (Editing / Viewing preview), and Rulers & guides.\n• Tap the quick Download icon for a fast PNG, or Export to share directly to installed apps or save as PNG (with optional transparency), JPG, SVG, or multi-page PDF (with Digital/Print presets, optional crop marks & bleed, and compression).',
                         ),
                         (
                           'Recovering deleted work',
-                          'Deleted designs move to More → Trash instead of disappearing right away. Open a card menu to restore it back to Library.',
+                          'Deleted drafts move to More → Trash instead of disappearing right away. Open any card menu inside Trash to restore it back to Library or delete it permanently.',
                         ),
                         (
-                          'Feedback & bugs',
-                          'Open an issue or feature request anytime at github.com/st4nz/SajiloDesign/issues.',
+                          'Troubleshooting',
+                          '• Photos or videos not showing in Camera roll: make sure media access is allowed in Android Settings → Apps → SajiloDesign → Permissions.\n• Export or share fails: verify you have free storage space and try lowering export Size (e.g., 1×).\n• Elements photo search returns no results: online search uses Wikipedia, Wikimedia Commons, and Openverse, so check your internet connection and retry.',
+                        ),
+                        (
+                          'Updates & offline use',
+                          'SajiloDesign works offline for designing and exporting. To check manually for a new release, open More → About → Check for updates.',
+                        ),
+                        (
+                          'Contact the developer',
+                          'Need help, spotted a bug, or have a feature idea? Reach out directly:\n\n• Email: st4nzz@proton.me\n• GitHub Issues: github.com/st4nz/SajiloDesign/issues\n\nWhen reporting a bug, it helps to include your app version (from More → About), Android version / phone model, and short steps to reproduce the issue (or a screenshot).',
                         ),
                       ],
                     ),
