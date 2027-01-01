@@ -5,6 +5,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 import '../../models/editor_element.dart';
 import '../canvas_popup.dart';
 import '../editor_slider.dart';
+import '../glass_surface.dart';
 
 class ImageShadowPreset {
   const ImageShadowPreset({
@@ -131,7 +132,7 @@ class ImageShadowSheet extends StatefulWidget {
     required VoidCallback onGestureEnd,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return GlassModalSheet.show<void>(
+    return showAppSheet<void>(
       context: context,
       barrierColor: Colors.transparent,
       dismissible: true,

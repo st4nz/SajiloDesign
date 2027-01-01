@@ -391,7 +391,7 @@ void _showStartFromSheet(
   required VoidCallback onBlankDesign,
   required VoidCallback onBrowseTemplates,
 }) {
-  GlassModalSheet.show<void>(
+  showAppSheet<void>(
     context: context,
     detents: const {GlassSheetDetent.fitted},
     surfaceStyle: GlassSurfaceStyle.solid,

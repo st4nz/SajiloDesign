@@ -10,6 +10,7 @@ import '../../services/font_store.dart';
 import '../../widgets/canvas_popup.dart';
 import '../../widgets/editor_slider.dart';
 import '../../widgets/element_style_helpers.dart';
+import '../../widgets/glass_surface.dart';
 
 /// Resolves a readable display label for an element's current [fontFamily].
 String fontLabelFor(String? fontFamily) {
@@ -240,7 +241,7 @@ Future<void> showTextFormatSheet(
   required EditorElement element,
   required ValueChanged<VoidCallback> onToggle,
 }) {
-  return GlassModalSheet.show<void>(
+  return showAppSheet<void>(
     context: context,
     barrierColor: Colors.transparent,
     dismissible: true,
@@ -843,7 +844,7 @@ Future<void> showTextEffectsSheet(
   required VoidCallback endGesture,
 }) {
   var activeTab = _initialEffectTabFor(element.textEffect);
-  return GlassModalSheet.show<void>(
+  return showAppSheet<void>(
     context: context,
     barrierColor: Colors.transparent,
     dismissible: true,

@@ -7,6 +7,7 @@ import '../../services/brand_kit_store.dart';
 import '../../services/font_store.dart';
 import '../../widgets/editor_slider.dart';
 import '../../widgets/element_image.dart';
+import '../../widgets/glass_surface.dart';
 
 String brandHexOf(Color c) =>
     '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
@@ -131,7 +132,9 @@ Future<void> showBrandKitSwitcherSheet(
     context: context,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
     ),
     builder: (sheetCtx) => SafeArea(
       top: false,
@@ -308,7 +311,9 @@ Future<void> showSwatchActionsSheet(
     context: context,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
     ),
     builder: (sheetCtx) => StatefulBuilder(
       builder: (_, setModalState) => SafeArea(
@@ -399,7 +404,9 @@ Future<BrandTextStyleSpec?> showBrandTextStyleEditor(
     backgroundColor: Colors.white,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
     ),
     builder: (_) => _BrandTextStyleEditorSheet(role: role, initial: initial),
   );

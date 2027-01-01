@@ -5,6 +5,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 import '../../models/editor_element.dart';
 import '../../widgets/color_picker_sheet.dart';
 import '../../widgets/editor_slider.dart';
+import '../../widgets/glass_surface.dart';
 
 const _highlightSwatches = <Color?>[
   null,
@@ -49,7 +50,7 @@ class TextStyleSheet extends StatefulWidget {
     List<Color> documentColors = const [],
     Future<Color?> Function()? onPickFromCanvas,
   }) {
-    return GlassModalSheet.show<void>(
+    return showAppSheet<void>(
       barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.fitted},

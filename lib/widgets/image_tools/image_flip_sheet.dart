@@ -3,6 +3,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
+import '../glass_surface.dart';
 
 /// Reusable Flip sheet offering Flip horizontal and Flip vertical toggles.
 class ImageFlipSheet extends StatefulWidget {
@@ -27,7 +28,7 @@ class ImageFlipSheet extends StatefulWidget {
     required EditorElement element,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return GlassModalSheet.show<void>(
+    return showAppSheet<void>(
       context: context,
       barrierColor: Colors.transparent,
       dismissible: true,

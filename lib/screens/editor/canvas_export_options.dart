@@ -605,7 +605,9 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
       backgroundColor: sheetBg,
       barrierColor: Colors.black.withValues(alpha: 0.35),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(kAppSheetTopRadius),
+        ),
       ),
       builder: (sheetContext) => _FindReplaceControllerScope(
         builder: (context, findCtrl, replaceCtrl) => ConstrainedBox(

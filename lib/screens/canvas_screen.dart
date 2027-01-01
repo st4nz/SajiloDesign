@@ -40,6 +40,7 @@ import '../widgets/color_picker_sheet.dart';
 import '../widgets/download_complete_sheet.dart';
 import '../widgets/downloading_sheet.dart';
 import '../widgets/elements_sheet.dart';
+import '../widgets/glass_surface.dart';
 import '../widgets/image_tools/image_adjust_sheet.dart';
 import '../widgets/image_tools/image_colors_sheet.dart';
 import '../widgets/image_tools/image_filters_sheet.dart';

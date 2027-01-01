@@ -12,6 +12,7 @@ import '../../widgets/camera_roll_sheet.dart';
 import '../../widgets/color_picker_sheet.dart';
 import '../../widgets/editor_slider.dart';
 import '../../widgets/element_image.dart';
+import '../../widgets/glass_surface.dart';
 import 'tools_strip.dart';
 
 /// Local-only persistence for saved signature PNG paths.
@@ -72,7 +73,9 @@ Future<String?> showCreateSignatureSheet(BuildContext context) {
     showDragHandle: false,
     backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
     ),
     builder: (_) => const _CreateSignatureSheet(),
   );

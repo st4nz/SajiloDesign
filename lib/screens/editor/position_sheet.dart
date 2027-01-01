@@ -7,6 +7,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../../widgets/canvas_popup.dart';
+import '../../widgets/glass_surface.dart';
 
 /// Position panel: centered title, three tabs — Arrange (layer order), Align
 /// (canvas alignment), and Advanced (width/height/ratio/x/y/rotate fields).
@@ -43,7 +44,7 @@ class PositionSheet extends StatefulWidget {
     required VoidCallback onToFront,
     required VoidCallback onToBack,
   }) {
-    return GlassModalSheet.show<void>(
+    return showAppSheet<void>(
       context: context,
       barrierColor: Colors.transparent,
       dismissible: true,

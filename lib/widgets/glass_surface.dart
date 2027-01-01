@@ -155,6 +155,49 @@ class GlassBackdrop extends StatelessWidget {
   }
 }
 
+/// Uniform top corner radius for all bottom sheets, matching Canva's sheet
+/// geometry (flush bottom, full width, crisp top corners).
+const double kAppSheetTopRadius = 20;
+
+/// Shows a full-width, flush-bottom modal sheet matching Canva's bottom sheets
+/// (zero horizontal or bottom margin, flat bottom corners, uniform top radius).
+Future<T?> showAppSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  Set<GlassSheetDetent> detents = const {GlassSheetDetent.fitted},
+  GlassSheetState initialState = GlassSheetState.half,
+  double halfSize = 0.525,
+  double? fullSize,
+  Color? barrierColor,
+  bool dismissible = true,
+  Color? expandedColor,
+  Color? expandedDarkColor,
+  GlassSurfaceStyle surfaceStyle = GlassSurfaceStyle.solid,
+}) {
+  return GlassModalSheet.show<T>(
+    context: context,
+    builder: builder,
+    detents: detents,
+    initialState: initialState,
+    halfSize: halfSize,
+    fullSize: fullSize,
+    barrierColor: barrierColor,
+    dismissible: dismissible,
+    expandedColor: expandedColor,
+    expandedDarkColor: expandedDarkColor,
+    surfaceStyle: surfaceStyle,
+    horizontalMargin: 0,
+    bottomMargin: 0,
+    topBorderRadius: kAppSheetTopRadius,
+    bottomBorderRadius: 0,
+    fullTopBorderRadius: kAppSheetTopRadius,
+    fullBottomBorderRadius: 0,
+    dragIndicatorWidth: 40,
+    dragIndicatorHeight: 4,
+    dragIndicatorTopPadding: 8,
+  );
+}
+
 /// Content card helper obeying liquid_glass_widgets Rule 1:
 /// scrolling content cards use [GlassSurfaceStyle.solid] with zero shader cost.
 class GlassSurface extends StatelessWidget {

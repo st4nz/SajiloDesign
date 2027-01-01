@@ -4,6 +4,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../models/draft.dart';
 import '../services/template_suggestions.dart';
+import 'glass_surface.dart';
 import 'template_preview.dart';
 
 /// Shared fitted solid bottom sheet for draft actions on Home and Library.
@@ -17,7 +18,7 @@ void showDraftOptionsSheet(
   VoidCallback? onShareTemplate,
   VoidCallback? onDelete,
 }) {
-  GlassModalSheet.show<void>(
+  showAppSheet<void>(
     context: context,
     detents: const {GlassSheetDetent.fitted},
     surfaceStyle: GlassSurfaceStyle.solid,

@@ -4,6 +4,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../data/catalog.dart';
+import 'glass_surface.dart';
 import 'template_preview.dart';
 
 /// Fitted solid bottom sheet for template actions on Home and Templates.
@@ -14,7 +15,7 @@ void showTemplateOptionsSheet(
   bool isFavorite = false,
   VoidCallback? onToggleFavorite,
 }) {
-  GlassModalSheet.show<void>(
+  showAppSheet<void>(
     context: context,
     detents: const {GlassSheetDetent.fitted},
     surfaceStyle: GlassSurfaceStyle.solid,

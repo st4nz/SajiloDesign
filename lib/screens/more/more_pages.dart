@@ -567,7 +567,7 @@ class _TrashPageState extends State<_TrashPage> {
     final theme = Theme.of(context);
     final timeLabel = TemplateSuggestions.relativeTime(draft.updatedAt);
 
-    GlassModalSheet.show<void>(
+    showAppSheet<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,

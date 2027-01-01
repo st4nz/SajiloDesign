@@ -5,6 +5,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../models/editor_element.dart';
 import 'color_picker_sheet.dart';
+import 'glass_surface.dart';
 
 /// Pure vector renderer for [ElementType.table] elements across canvas,
 /// previews, and layer thumbnails.
@@ -137,7 +138,9 @@ Future<TableConfig?> showTableEditorSheet(
     showDragHandle: false,
     backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(kAppSheetTopRadius),
+      ),
     ),
     builder: (_) => _TableEditorSheet(element: element, onChanged: onChanged),
   );

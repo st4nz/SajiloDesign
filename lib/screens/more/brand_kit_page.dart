@@ -171,7 +171,9 @@ class _BrandKitPageState extends State<BrandKitPage> {
       context: context,
       backgroundColor: scheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(kAppSheetTopRadius),
+        ),
       ),
       builder: (sheetCtx) => SafeArea(
         top: false,

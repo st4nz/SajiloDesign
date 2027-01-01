@@ -10,6 +10,7 @@ import '../data/flag_names.dart';
 import '../data/frames.dart';
 import '../data/mockups.dart';
 import '../models/editor_element.dart';
+import 'glass_surface.dart';
 import '../services/photo_search_service.dart';
 import '../services/recent_elements_store.dart';
 import '../widgets/chart_painter.dart';
@@ -179,7 +180,7 @@ class ElementsSheet extends StatefulWidget {
     required VoidCallback onPickGallery,
     PhotoSearchService? photoService,
   }) {
-    return GlassModalSheet.show<void>(
+    return showAppSheet<void>(
       barrierColor: Colors.transparent,
       context: context,
       detents: const {GlassSheetDetent.medium, GlassSheetDetent.large},

@@ -9,6 +9,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
+import 'glass_surface.dart';
+
 
 /// Selected photo or video returned from [CameraRollSheet].
 class CameraRollSelection {
@@ -49,7 +51,9 @@ class CameraRollSheet extends StatefulWidget {
       backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       showDragHandle: false,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(kAppSheetTopRadius),
+        ),
       ),
       builder: (_) => FractionallySizedBox(
         heightFactor: 0.94,
@@ -483,7 +487,7 @@ class _CameraRollSheetState extends State<CameraRollSheet> {
   Future<void> _showAlbumPicker() async {
     if (_albums.isEmpty) return;
     final theme = Theme.of(context);
-    final chosen = await GlassModalSheet.show<AssetPathEntity>(
+    final chosen = await showAppSheet<AssetPathEntity>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,

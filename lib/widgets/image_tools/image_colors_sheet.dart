@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
+import '../glass_surface.dart';
+
 /// Compact reusable sheet showing colors extracted from a photo with 1-tap
 /// Copy hex, Set canvas background, and Set image border actions.
 class ImageColorsSheet extends StatefulWidget {
@@ -28,7 +30,7 @@ class ImageColorsSheet extends StatefulWidget {
     required ValueChanged<Color> onSetBorder,
     int initialIndex = 0,
   }) {
-    return GlassModalSheet.show<void>(
+    return showAppSheet<void>(
       context: context,
       barrierColor: Colors.transparent,
       dismissible: true,

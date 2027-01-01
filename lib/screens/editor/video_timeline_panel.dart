@@ -8,6 +8,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 import '../../models/editor_element.dart';
 import '../../widgets/editor_slider.dart';
 import '../../widgets/element_image.dart';
+import '../../widgets/glass_surface.dart';
 
 /// A transition that can be applied between two sequential timeline clips.
 class VideoTransitionOption {
@@ -321,7 +322,7 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
     EditorElement previous,
     EditorElement incoming,
   ) async {
-    await GlassModalSheet.show<void>(
+    await showAppSheet<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
@@ -339,7 +340,7 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
   }
 
   Future<void> _showTransitionSheet(EditorElement incoming) async {
-    await GlassModalSheet.show<void>(
+    await showAppSheet<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,

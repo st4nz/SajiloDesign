@@ -4,6 +4,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../models/editor_element.dart';
 import '../element_image.dart';
 import '../element_style_helpers.dart';
+import '../glass_surface.dart';
 
 /// Reusable Filters sheet showing the user's real image previewed with every
 /// preset in a horizontal swipeable carousel.
@@ -24,7 +25,7 @@ class ImageFiltersSheet extends StatefulWidget {
     required EditorElement element,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return GlassModalSheet.show<void>(
+    return showAppSheet<void>(
       context: context,
       barrierColor: Colors.transparent,
       dismissible: true,

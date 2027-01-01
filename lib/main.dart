@@ -250,7 +250,9 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
           ? const Color(0xFF454954)
           : const Color(0xFFD5D8DE),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(kAppSheetTopRadius),
+        ),
       ),
     ),
     sliderTheme: SliderThemeData(
@@ -591,7 +593,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   void _showCreateSheet() {
-    GlassModalSheet.show<void>(
+    showAppSheet<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,

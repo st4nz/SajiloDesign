@@ -105,7 +105,7 @@ class _MoreScreenState extends State<MoreScreen> {
   }
 
   void _showAppearanceSheet() {
-    GlassModalSheet.show<void>(
+    showAppSheet<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,
@@ -189,7 +189,7 @@ class _MoreScreenState extends State<MoreScreen> {
   void _showAboutSheet() {
     var checking = false;
     var upToDate = false;
-    GlassModalSheet.show<void>(
+    showAppSheet<void>(
       context: context,
       detents: const {GlassSheetDetent.fitted},
       surfaceStyle: GlassSurfaceStyle.solid,

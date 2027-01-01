@@ -4,6 +4,7 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 import '../../models/editor_element.dart';
 import '../editor_slider.dart';
+import '../glass_surface.dart';
 
 enum ImageAdjustParam {
   temperature,
@@ -189,7 +190,7 @@ class ImageAdjustSheet extends StatefulWidget {
     required VoidCallback onGestureEnd,
     required ValueChanged<VoidCallback> onToggle,
   }) {
-    return GlassModalSheet.show<void>(
+    return showAppSheet<void>(
       context: context,
       barrierColor: Colors.transparent,
       dismissible: true,

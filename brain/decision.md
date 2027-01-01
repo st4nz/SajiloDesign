@@ -172,3 +172,6 @@ How decisions get made on this project, and the record of ones already made.
 
 - **2027-01-01 — Shader-free dual-corner brand gradient glow on `GlassBackdrop` and pill search bars.**
   Matches the Canva-style light/dark glowing header aesthetic in SajiloDesign's warm-coral ↔ crimson palette (`#FFAA80`/`#EF4444` light, subtle `#9A3412`/`#DC2626` dark) using `DecoratedBox` radial gradients inside a `RepaintBoundary` (zero fragment shaders, zero `Opacity` `saveLayer`). `glowSearchBarDecoration` gives Home, Templates, and Library search pills a matching crimson border and outer halo, while the Home headline uses `onSurface` ink with `designing` set in bundled `DancingScript` in `primary` red.
+
+- **2027-01-01 — All bottom sheets use Canva-style edge-to-edge geometry via `showAppSheet` (`kAppSheetTopRadius = 20`).**
+  `GlassModalSheet.show` defaults to iOS 27 floating margins (`horizontalMargin: 8`, `bottomMargin: 8`, `topBorderRadius: 38`, rounded bottom corners), leaving side and bottom gaps around sheets. Centralizing every call through `showAppSheet` in `lib/widgets/glass_surface.dart` (and matching `bottomSheetTheme` + `showModalBottomSheet` + `kCanvasPopupTopRadius` to `20`) makes every popup full-width, flush with the bottom edge, flat on the bottom, and uniformly rounded on top.

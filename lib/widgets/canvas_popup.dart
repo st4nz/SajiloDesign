@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+import 'glass_surface.dart';
+
 /// Resting height fraction of the editor stage used by the Elements popup.
 /// Every popup opened inside the canvas matches this exact size.
 const double kCanvasPopupExtent = 0.48;
@@ -10,8 +12,8 @@ const double kCanvasPopupExtent = 0.48;
 /// Drag handle height matching the Elements panel (`elements_drag_handle`).
 const double kCanvasPopupHandleHeight = 18;
 
-/// Top corner radius matching the Elements panel.
-const double kCanvasPopupTopRadius = 18;
+/// Top corner radius matching all app bottom sheets.
+const double kCanvasPopupTopRadius = kAppSheetTopRadius;
 
 /// Tracks the live pixel height and stage navigator of `CanvasScreen` so every
 /// canvas popup opens docked above `EditorBottomBar` at the exact same height
@@ -177,7 +179,7 @@ Future<T?> showCanvasGlassPopup<T>({
       backgroundColor: resolvedColor,
     );
   }
-  return GlassModalSheet.show<T>(
+  return showAppSheet<T>(
     barrierColor: barrierColor,
     context: context,
     dismissible: dismissible,
