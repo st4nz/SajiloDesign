@@ -834,15 +834,30 @@ String? _migrateMockupAsset(String? path) {
   return path;
 }
 
-/// Template artwork shipped as PNG/JPEG before the WebP pass: rewrite old
-/// draft references to the current `.webp` asset name.
+/// Rewrite legacy flat or PNG/JPEG template artwork references to the current
+/// organized `.webp` asset subfolder so old saved drafts keep loading.
 String? migrateTemplateImagePath(String? path) {
-  if (path == null || !path.startsWith('asset:assets/templates/images/')) {
-    return path;
+  const prefix = 'asset:assets/templates/images/';
+  if (path == null || !path.startsWith(prefix)) return path;
+  var rel = path.substring(prefix.length);
+  if (!rel.endsWith('.webp')) {
+    final dot = rel.lastIndexOf('.');
+    if (dot > rel.lastIndexOf('/')) {
+      rel = '${rel.substring(0, dot)}.webp';
+    }
   }
-  if (path.endsWith('.webp')) return path;
-  final dot = path.lastIndexOf('.');
-  return dot > path.lastIndexOf('/') ? '${path.substring(0, dot)}.webp' : path;
+  if (!rel.contains('/')) {
+    if (rel.startsWith('news_')) {
+      rel = 'news/$rel';
+    } else if (rel.startsWith('marriage_')) {
+      rel = 'marriage/$rel';
+    } else if (rel.startsWith('tamu_')) {
+      rel = 'festivals/tamu_lhosar/$rel';
+    } else if (rel.contains('new_year') || rel == 'boudhanath_himalaya.webp') {
+      rel = 'festivals/new_year/$rel';
+    }
+  }
+  return '$prefix$rel';
 }
 
 List<EditorElement> decodeElements(dynamic raw) {

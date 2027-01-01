@@ -53,7 +53,7 @@ void main() {
           y: 100,
           width: 300,
           height: 300,
-          imagePath: 'asset:assets/templates/images/boudhanath_himalaya.webp',
+          imagePath: 'asset:assets/templates/images/festivals/new_year/boudhanath_himalaya.webp',
         ),
         EditorElement(
           id: 'el_text',
@@ -115,7 +115,7 @@ void main() {
     // Bundled asset path stays untouched.
     expect(
       restored.elements[1].imagePath,
-      'asset:assets/templates/images/boudhanath_himalaya.webp',
+      'asset:assets/templates/images/festivals/new_year/boudhanath_himalaya.webp',
     );
 
     // Embedded local file is restored with identical bytes.
@@ -189,7 +189,7 @@ void main() {
           'y': 0,
           'width': 100,
           'height': 100,
-          'imagePath': 'asset:assets/templates/images/boudhanath_himalaya.webp',
+          'imagePath': 'asset:assets/templates/images/festivals/new_year/boudhanath_himalaya.webp',
         },
       ],
     });
@@ -207,7 +207,7 @@ void main() {
     expect(restored.backgroundImagePath, isNull);
     expect(
       restored.elements[3].imagePath,
-      'asset:assets/templates/images/boudhanath_himalaya.webp',
+      'asset:assets/templates/images/festivals/new_year/boudhanath_himalaya.webp',
     );
   });
 

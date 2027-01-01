@@ -32,7 +32,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_1_corner_tl.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_1_corner_tl.webp',
       ),
       EditorElement(
         id: id(),
@@ -45,7 +45,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_1_corner_tr.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_1_corner_tr.webp',
       ),
       EditorElement(
         id: id(),
@@ -58,7 +58,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_1_corner_bl.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_1_corner_bl.webp',
       ),
       EditorElement(
         id: id(),
@@ -71,7 +71,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_1_corner_br.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_1_corner_br.webp',
       ),
       // Top center Ganesh emblem.
       EditorElement(
@@ -85,7 +85,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_1_ganesh.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_1_ganesh.webp',
       ),
       // Top invocation shloka (left & right of Ganesh).
       EditorElement(
@@ -148,7 +148,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_1_divider.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_1_divider.webp',
       ),
       // Formal invitation paragraph (random family names, main names: लक्ष्मी & नबिन).
       EditorElement(
@@ -302,7 +302,7 @@ final marriageTemplates = <TemplateItem>[
         zIndex: 18,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_1_hands.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_1_hands.webp',
       ),
       EditorElement(
         id: id(),
@@ -371,7 +371,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_corner_tl.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_corner_tl.webp',
       ),
       EditorElement(
         id: id(),
@@ -384,7 +384,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_corner_tr.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_corner_tr.webp',
       ),
       EditorElement(
         id: id(),
@@ -397,7 +397,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_corner_bl.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_corner_bl.webp',
       ),
       EditorElement(
         id: id(),
@@ -410,7 +410,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_corner_br.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_corner_br.webp',
       ),
       // Top invocation: ॥ श्री गणेशाय नमः ॥
       EditorElement(
@@ -440,7 +440,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_ganesh.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_ganesh.webp',
       ),
       // Shloka flanking Ganesh.
       EditorElement(
@@ -485,7 +485,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_divider.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_divider.webp',
       ),
       // Gold calligraphic subtitle: हार्दिक निमन्त्रणा.
       EditorElement(
@@ -578,7 +578,7 @@ final marriageTemplates = <TemplateItem>[
         zIndex: 14,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_hands.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_hands.webp',
       ),
       EditorElement(
         id: id(),
@@ -606,7 +606,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_divider.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_divider.webp',
       ),
       // 4-column event details row.
       EditorElement(
@@ -725,7 +725,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_corner_tl.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_corner_tl.webp',
       ),
       EditorElement(
         id: id(),
@@ -738,7 +738,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_corner_tr.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_corner_tr.webp',
       ),
       EditorElement(
         id: id(),
@@ -751,7 +751,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_corner_bl.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_corner_bl.webp',
       ),
       EditorElement(
         id: id(),
@@ -764,7 +764,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_corner_br.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_corner_br.webp',
       ),
       // Top-left couple badge: लक्ष्मी / [gold hands] / नबिन.
       EditorElement(
@@ -791,7 +791,7 @@ final marriageTemplates = <TemplateItem>[
         zIndex: 5,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_2_hands.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_2_hands.webp',
       ),
       EditorElement(
         id: id(),
@@ -835,7 +835,7 @@ final marriageTemplates = <TemplateItem>[
         locked: true,
         color: Colors.transparent,
         imageFit: 'contain',
-        imagePath: 'asset:assets/templates/images/marriage_3_ganesh.webp',
+        imagePath: 'asset:assets/templates/images/marriage/marriage_3_ganesh.webp',
       ),
       // Guest salutation prefix (cream).
       EditorElement(
@@ -923,7 +923,7 @@ List<EditorElement> _buildEventBanner({
       locked: true,
       color: Colors.transparent,
       imageFit: 'contain',
-      imagePath: 'asset:assets/templates/images/marriage_1_banner.webp',
+      imagePath: 'asset:assets/templates/images/marriage/marriage_1_banner.webp',
     ),
     EditorElement(
       id: id(),

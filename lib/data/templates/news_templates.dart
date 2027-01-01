@@ -27,7 +27,7 @@ final newsTemplates = <TemplateItem>[
         height: h,
         zIndex: 0,
         color: const Color(0xFFD9DEE3),
-        imagePath: 'asset:assets/templates/images/news_1_bg.webp',
+        imagePath: 'asset:assets/templates/images/news/news_1_bg.webp',
         text: 'Add photo',
       ),
       // Bottom crimson fade overlay (locked so taps reach the photo slot).
@@ -55,7 +55,7 @@ final newsTemplates = <TemplateItem>[
         height: w * 0.33,
         zIndex: 2,
         color: const Color(0xFFF6C644),
-        imagePath: 'asset:assets/templates/images/news_1_inset.webp',
+        imagePath: 'asset:assets/templates/images/news/news_1_inset.webp',
         strokeColor: Colors.white,
         strokeWidth: w * 0.014,
         text: 'Add photo',
@@ -141,7 +141,7 @@ final newsTemplates = <TemplateItem>[
         height: h,
         zIndex: 0,
         color: const Color(0xFFD9DEE3),
-        imagePath: 'asset:assets/templates/images/news_2_bg.webp',
+        imagePath: 'asset:assets/templates/images/news/news_2_bg.webp',
         text: 'Add photo',
       ),
       // Smooth bottom black fade overlay (locked so taps reach the photo slot).
@@ -226,7 +226,7 @@ final newsTemplates = <TemplateItem>[
         height: h,
         zIndex: 0,
         color: const Color(0xFFD9DEE3),
-        imagePath: 'asset:assets/templates/images/news_3_bg.webp',
+        imagePath: 'asset:assets/templates/images/news/news_3_bg.webp',
         text: 'Add photo',
       ),
       // Smooth bottom white fade overlay (locked so taps reach the photo slot).
@@ -357,7 +357,7 @@ final newsTemplates = <TemplateItem>[
         height: h,
         zIndex: 0,
         color: const Color(0xFF7A6D63),
-        imagePath: 'asset:assets/templates/images/news_4_bg.webp',
+        imagePath: 'asset:assets/templates/images/news/news_4_bg.webp',
         text: 'Add photo',
       ),
       // Smooth bottom black fade overlay (locked so taps reach the photo slot).
@@ -486,7 +486,7 @@ final newsTemplates = <TemplateItem>[
         height: h,
         zIndex: 0,
         color: const Color(0xFF4A4E44),
-        imagePath: 'asset:assets/templates/images/news_5_bg.webp',
+        imagePath: 'asset:assets/templates/images/news/news_5_bg.webp',
         text: 'Add photo',
       ),
       // Smooth bottom black fade overlay (locked so taps reach the photo slot).
@@ -650,7 +650,7 @@ final newsTemplates = <TemplateItem>[
         height: w * 0.219,
         zIndex: 6,
         color: const Color(0xFFD9DEE3),
-        imagePath: 'asset:assets/templates/images/news_4_bg.webp',
+        imagePath: 'asset:assets/templates/images/news/news_4_bg.webp',
         strokeColor: const Color(0xFFD51335),
         strokeWidth: w * 0.0085,
         text: 'Add photo',
@@ -727,7 +727,7 @@ final newsTemplates = <TemplateItem>[
         height: h,
         zIndex: 0,
         color: const Color(0xFF1F2328),
-        imagePath: 'asset:assets/templates/images/news_1_bg.webp',
+        imagePath: 'asset:assets/templates/images/news/news_1_bg.webp',
         text: 'Add photo',
       ),
       // Smooth fade to black behind the badge (locked so taps reach the photo slot).
@@ -826,7 +826,7 @@ final newsTemplates = <TemplateItem>[
         height: h,
         zIndex: 0,
         color: const Color(0xFFD5D7DA),
-        imagePath: 'asset:assets/templates/images/news_8_bg.webp',
+        imagePath: 'asset:assets/templates/images/news/news_8_bg.webp',
         text: 'Add photo',
       ),
       // Smooth white bottom fade overlay (locked so taps reach the photo slot).

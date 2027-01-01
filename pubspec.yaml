@@ -81,7 +81,10 @@ flutter:
     - assets/sizes/
     - assets/videos/
     - assets/social/
-    - assets/templates/images/
+    - assets/templates/images/news/
+    - assets/templates/images/marriage/
+    - assets/templates/images/festivals/new_year/
+    - assets/templates/images/festivals/tamu_lhosar/
     - assets/models/u2netp.tflite
 
   # Tabler icons come from tabler_icons_plus (tree-shaken in release builds).

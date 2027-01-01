@@ -272,7 +272,7 @@ void main() {
     });
     expect(
       legacy.imagePath,
-      'asset:assets/templates/images/marriage_1_corner_tl.webp',
+      'asset:assets/templates/images/marriage/marriage_1_corner_tl.webp',
     );
 
     expect(
