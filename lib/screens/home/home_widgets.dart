@@ -382,151 +382,137 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Always use the rich crimson light-mode hero palette so the banner and
-    // white pill stay crisp and high-contrast in dark mode too.
-    const heroPrimary = Color(0xFFD62828);
-    const heroDeep = Color(0xFF8F1D1D);
-    const heroInk = Color(0xFF111214);
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [heroPrimary, heroDeep],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: heroPrimary.withValues(alpha: .22),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primary = theme.colorScheme.primary;
+    final baseColor = theme.colorScheme.surfaceContainer;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: baseColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: primary.withValues(alpha: isDark ? 0.22 : 0.14),
+          width: 1,
         ),
-        child: Row(
+        boxShadow: [
+          BoxShadow(
+            color: primary.withValues(alpha: isDark ? 0.10 : 0.06),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(19),
+        child: Stack(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      color: Colors.white,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.4,
-                    ),
+            // Soft corner wash tying the card into the header glow.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0.95, -0.9),
+                    radius: 1.4,
+                    colors: isDark
+                        ? [
+                            primary.withValues(alpha: 0.18),
+                            const Color(0xFF9A3412).withValues(alpha: 0.08),
+                            Colors.transparent,
+                          ]
+                        : [
+                            const Color(0xFFFFD6C4).withValues(alpha: 0.45),
+                            const Color(0xFFFEE2E2).withValues(alpha: 0.35),
+                            Colors.transparent,
+                          ],
+                    stops: const [0.0, 0.45, 0.92],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      color: Colors.white.withValues(alpha: .85),
-                      fontSize: 12.5,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 15,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          TablerIcons.plus,
-                          size: 14,
-                          color: heroInk,
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'New design',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            color: heroPrimary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-            const SizedBox(width: 12),
-            // Mini artboard stack graphic (clean, modern, zero AI sparkle).
-            SizedBox(
-              width: 68,
-              height: 78,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Transform.rotate(
-                    angle: -0.14,
-                    child: Container(
-                      width: 50,
-                      height: 62,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .18),
-                        borderRadius: BorderRadius.circular(10),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                splashColor: primary.withValues(alpha: 0.08),
+                highlightColor: primary.withValues(alpha: 0.05),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 16, 18),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontSize: 17.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.35,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              subtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 12.5,
+                                height: 1.3,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: primary,
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: [
+                            BoxShadow(
+                              color: primary.withValues(
+                                alpha: isDark ? 0.32 : 0.24,
+                              ),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              TablerIcons.plus,
+                              size: 15,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 5),
+                            Text(
+                              'New design',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  Transform.rotate(
-                    angle: 0.08,
-                    child: Container(
-                      width: 50,
-                      height: 62,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .94),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      padding: const EdgeInsets.all(8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            height: 22,
-                            decoration: BoxDecoration(
-                              color: heroPrimary.withValues(alpha: .16),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            height: 5,
-                            width: 28,
-                            decoration: BoxDecoration(
-                              color: heroPrimary,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            height: 4,
-                            width: 20,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFD1D5DB),
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ],
