@@ -10,27 +10,6 @@ const appGlassSettings = LiquidGlassSettings(
   ambientStrength: 0.25,
 );
 
-/// Shared horizontal brand gradient for the Home headline (analogous to Canva's
-/// glowing header type, tuned to SajiloDesign's crimson palette).
-LinearGradient brandHeadlineGradient(Brightness brightness) {
-  final isDark = brightness == Brightness.dark;
-  return LinearGradient(
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-    colors: isDark
-        ? const [
-            Color(0xFFFF8A65),
-            Color(0xFFEF4444),
-            Color(0xFFFB7185),
-          ]
-        : const [
-            Color(0xFFE04F26),
-            Color(0xFFD62828),
-            Color(0xFF9F1239),
-          ],
-  );
-}
-
 /// Pill search bar decoration with a subtle crimson border and soft outer glow.
 /// Multiply alphas directly via [alpha] so scroll-collapsing headers avoid
 /// allocating an offscreen `Opacity` layer.

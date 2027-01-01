@@ -378,33 +378,29 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Centered greeting headline above the search bar.
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: ShaderMask(
-                      blendMode: BlendMode.srcIn,
-                      shaderCallback: (bounds) =>
-                          brandHeadlineGradient(theme.brightness)
-                              .createShader(bounds),
-                      child: Text.rich(
-                        const TextSpan(
-                          children: [
-                            TextSpan(text: 'What are you '),
-                            TextSpan(
-                              text: 'designing',
-                              style: TextStyle(
-                                decoration: TextDecoration.underline,
-                                decorationStyle: TextDecorationStyle.wavy,
-                                decorationColor: Colors.white,
-                                decorationThickness: 2,
-                              ),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(text: 'What are you '),
+                          TextSpan(
+                            text: 'designing',
+                            style: TextStyle(
+                              fontFamily: 'DancingScript',
+                              fontSize: 31,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0,
+                              height: 1.0,
+                              color: theme.colorScheme.onSurface,
                             ),
-                            TextSpan(text: ' today?'),
-                          ],
-                        ),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontSize: 24,
-                          height: 1.22,
-                          color: Colors.white,
-                        ),
+                          ),
+                          const TextSpan(text: ' today?'),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontSize: 24,
+                        height: 1.22,
+                        color: theme.colorScheme.onSurface,
                       ),
                     ),
                   ),
