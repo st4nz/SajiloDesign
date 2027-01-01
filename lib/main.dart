@@ -179,6 +179,12 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
       foregroundColor: scheme.onSurface,
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        systemStatusBarContrastEnforced: false,
+      ),
       titleTextStyle: TextStyle(
         fontFamily: 'Poppins',
         fontSize: 18,
@@ -267,6 +273,7 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   runApp(const DesignMakerApp());
   // Local stores warm up after the first frame so the splash paints at once
   // instead of waiting on disk and shared_preferences reads.
@@ -911,10 +918,23 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      resizeToAvoidBottomInset: false,
-      body: GlassScaffold(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final overlayStyle = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness:
+          isDark ? Brightness.light : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlayStyle,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        resizeToAvoidBottomInset: false,
+        body: GlassScaffold(
         background: const GlassBackdrop(),
         body: _SmoothTabStack(
           index: _tab,
@@ -1098,6 +1118,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             child: bar,
           );
         }(),
+      ),
       ),
     );
   }
