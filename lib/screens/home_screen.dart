@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show FontVariation, lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 

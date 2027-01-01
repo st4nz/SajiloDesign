@@ -402,6 +402,41 @@ class _SuggestedTemplateCard extends StatelessWidget {
   ),
 };
 
+Widget _startFromBadge(int index, {required bool isDark}) {
+  final (bg, icon) = switch (index) {
+    0 => (
+      isDark ? const Color(0xFF2E1622) : const Color(0xFFFDF2F8),
+      SvgPicture.asset('assets/social/instagram.svg', width: 24, height: 24),
+    ),
+    1 => (
+      isDark ? const Color(0xFF2E1622) : const Color(0xFFFDF2F8),
+      const Icon(TablerIcons.deviceMobile, size: 24, color: Color(0xFFDB2777)),
+    ),
+    2 => (
+      isDark ? const Color(0xFF2C2210) : const Color(0xFFFFFBEB),
+      const Icon(TablerIcons.fileText, size: 24, color: Color(0xFFD97706)),
+    ),
+    3 => (
+      isDark ? const Color(0xFF17223B) : const Color(0xFFEFF6FF),
+      const Icon(TablerIcons.presentation, size: 24, color: Color(0xFF2563EB)),
+    ),
+    _ => (
+      isDark ? const Color(0xFF2F1818) : const Color(0xFFFEF2F2),
+      SvgPicture.asset('assets/social/youtube.svg', width: 25, height: 25),
+    ),
+  };
+  return Container(
+    width: 48,
+    height: 48,
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    alignment: Alignment.center,
+    child: icon,
+  );
+}
+
 void _showStartFromSheet(
   BuildContext context, {
   required int index,
@@ -417,7 +452,7 @@ void _showStartFromSheet(
     builder: (sheetContext) {
       final theme = Theme.of(sheetContext);
       final scheme = theme.colorScheme;
-      final meta = _quickSizeMeta(index);
+      final isDark = theme.brightness == Brightness.dark;
       return SafeArea(
         top: false,
         child: Padding(
@@ -425,22 +460,7 @@ void _showStartFromSheet(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: scheme.outlineVariant),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    meta.$2,
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.cover,
-                    cacheWidth: 128,
-                  ),
-                ),
-              ),
+              _startFromBadge(index, isDark: isDark),
               const SizedBox(height: 12),
               Text(
                 'Start from',
