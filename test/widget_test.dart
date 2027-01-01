@@ -2411,4 +2411,62 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'bottom-edge text stays above toolbar and keyboard when editing inline',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(412, 915));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final draft = Draft(
+        id: 'kb_test',
+        title: 'Keyboard test',
+        width: 1080,
+        height: 1350,
+        createdAt: DateTime(2027, 1, 1),
+        updatedAt: DateTime(2027, 1, 1),
+        elements: [
+          EditorElement(
+            id: 'bottom_text',
+            type: ElementType.text,
+            x: 140,
+            y: 1180,
+            width: 800,
+            height: 120,
+            text: 'Your paragraph text',
+            fontSize: 48,
+          ),
+        ],
+      );
+      final viewInsets = ValueNotifier<double>(0);
+      addTearDown(viewInsets.dispose);
+      await tester.pumpWidget(
+        ValueListenableBuilder<double>(
+          valueListenable: viewInsets,
+          builder: (_, inset, _) => MediaQuery(
+            data: MediaQueryData(
+              size: const Size(412, 915),
+              padding: const EdgeInsets.only(top: 36, bottom: 24),
+              viewInsets: EdgeInsets.only(bottom: inset),
+            ),
+            child: MaterialApp(
+              home: CanvasScreen(draft: draft),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Simulate keyboard opening (320px tall).
+      viewInsets.value = 320;
+      await tester.pumpAndSettle();
+
+      final barRect = tester.getRect(find.byType(EditorBottomBar));
+      final textRect = tester.getRect(find.text('Your paragraph text'));
+      // Toolbar sits flush above keyboard (no bottom gap).
+      expect(barRect.bottom, closeTo(915 - 320, 1.0));
+      // Bottom-edge text stays completely visible above the toolbar.
+      expect(textRect.bottom, lessThanOrEqualTo(barRect.top));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

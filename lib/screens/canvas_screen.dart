@@ -1506,37 +1506,61 @@ class _CanvasScreenState extends State<CanvasScreen>
               ),
             ),
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final maxWidth = constraints.maxWidth - 36;
-                  final maxHeight = constraints.maxHeight - 160;
-                  final aspect = _draft.width / _draft.height;
-                  final closedCanvasWidth = math.min(
-                    maxWidth,
-                    maxHeight * aspect,
-                  );
-                  final canvasWidth = closedCanvasWidth;
-                  final canvasHeight = canvasWidth / aspect;
-                  final scale = canvasWidth / _draft.width;
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: ClipRect(
-                          child: LayoutBuilder(
-                            builder: (context, outer) {
-                              if ((_selectedIds.isEmpty &&
-                                      !_canvasSelected &&
-                                      _wholeGridId == null) ||
-                                  !CanvasPopupMetrics.hasHeightFor(this)) {
-                                CanvasPopupMetrics.register(
-                                  this,
-                                  outer.maxHeight * _elementsInitialExtent,
-                                  bottomBarHeight: math.max(
-                                    0.0,
-                                    constraints.maxHeight - outer.maxHeight,
-                                  ),
-                                );
-                              }
+              child: Builder(
+                builder: (context) {
+                  // Match Canva (IMG_0756): when inline-editing text directly
+                  // on the canvas, lift the toolbar above the keyboard and
+                  // shrink the stage so even bottom-edge text stays visible.
+                  // Ignore keyboards owned by modal sheets or docked popups.
+                  final isTopRoute = ModalRoute.of(context)?.isCurrent ?? true;
+                  final keyboardInset = (isTopRoute &&
+                          !_hasPopup.value &&
+                          !_elementsMounted &&
+                          !_viewingMode)
+                      ? MediaQuery.viewInsetsOf(context).bottom
+                      : 0.0;
+                  final keyboardOpen = keyboardInset > 0;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: keyboardInset),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final maxWidth = constraints.maxWidth - 36;
+                        final maxHeight = math.max(
+                          100.0,
+                          constraints.maxHeight - (keyboardOpen ? 88 : 160),
+                        );
+                        final aspect = _draft.width / _draft.height;
+                        final closedCanvasWidth = math.min(
+                          maxWidth,
+                          maxHeight * aspect,
+                        );
+                        final canvasWidth = closedCanvasWidth;
+                        final canvasHeight = canvasWidth / aspect;
+                        final scale = canvasWidth / _draft.width;
+                        return Column(
+                          children: [
+                            Expanded(
+                              child: ClipRect(
+                                child: LayoutBuilder(
+                                  builder: (context, outer) {
+                                    if (!keyboardOpen &&
+                                        ((_selectedIds.isEmpty &&
+                                                !_canvasSelected &&
+                                                _wholeGridId == null) ||
+                                            !CanvasPopupMetrics.hasHeightFor(
+                                              this,
+                                            ))) {
+                                      CanvasPopupMetrics.register(
+                                        this,
+                                        outer.maxHeight *
+                                            _elementsInitialExtent,
+                                        bottomBarHeight: math.max(
+                                          0.0,
+                                          constraints.maxHeight -
+                                              outer.maxHeight,
+                                        ),
+                                      );
+                                    }
                               final canvasLeft =
                                   (outer.maxWidth - canvasWidth) / 2;
                               final canvasTop =
@@ -2930,23 +2954,30 @@ class _CanvasScreenState extends State<CanvasScreen>
                                   ),
                                 ),
                               )
-                            : Builder(
-                                key: ValueKey(
-                                  (_selectedIds.isEmpty && !_canvasSelected)
-                                      ? 'editor-main-bar'
-                                      : 'editor-selection-bar',
-                                ),
-                                builder: (_) => EditorBottomBar(
-                                  activeTool:
-                                      _selectedIds.isEmpty && !_canvasSelected
-                                      ? _activeTool
-                                      : null,
-                                  actions: _selectionBarItems(),
-                                  onTool: (tool) => _handleTool(tool),
+                            : MediaQuery.removePadding(
+                                context: context,
+                                removeBottom: keyboardOpen,
+                                child: Builder(
+                                  key: ValueKey(
+                                    (_selectedIds.isEmpty && !_canvasSelected)
+                                        ? 'editor-main-bar'
+                                        : 'editor-selection-bar',
+                                  ),
+                                  builder: (_) => EditorBottomBar(
+                                    activeTool:
+                                        _selectedIds.isEmpty && !_canvasSelected
+                                        ? _activeTool
+                                        : null,
+                                    actions: _selectionBarItems(),
+                                    onTool: (tool) => _handleTool(tool),
+                                  ),
                                 ),
                               ),
                       ),
                     ],
+                  );
+                      },
+                    ),
                   );
                 },
               ),
