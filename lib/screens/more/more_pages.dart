@@ -820,7 +820,7 @@ class _InfoPage extends StatelessWidget {
                         child: Divider(
                           height: 1,
                           thickness: 0.7,
-                          color: Colors.black.withValues(alpha: .07),
+                          color: theme.colorScheme.outlineVariant,
                         ),
                       );
                     }

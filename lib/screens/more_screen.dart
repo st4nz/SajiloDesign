@@ -463,16 +463,52 @@ class _MoreScreenState extends State<MoreScreen> {
                       title: 'Privacy policy',
                       sections: [
                         (
-                          'Local-first by design',
-                          'Your designs, imported fonts, and saved photos stay directly on this phone. SajiloDesign has no accounts, no analytics, no ads, and no cloud sync.',
+                          'Last updated & scope',
+                          'Last updated: January 1, 2027.\n\nThis Privacy Policy explains how SajiloDesign (package com.sajilodesign.app), an open-source, offline-first design application released under GPL-3.0-only, handles your data and device permissions. SajiloDesign is maintained without a backend server, cloud platform, or advertising network.',
+                        ),
+                        (
+                          'Summary — zero tracking, local-first',
+                          'SajiloDesign does not collect, sell, rent, or transmit your personal data to the developer.\n\n• No accounts, sign-ups, or logins.\n• No analytics, telemetry, or usage tracking SDKs.\n• No advertising SDKs or personalized ads.\n• No crash-reporting services.\n• No cloud sync or remote storage of your designs.',
+                        ),
+                        (
+                          'Data stored locally on your device',
+                          'Everything you create or customize stays inside your device’s private app storage:\n\n• Designs & multi-page drafts (including layout, text, colors, and version history snapshots).\n• Brand Kits (brand names, color palettes, typography settings, logos, and voice notes).\n• Imported fonts (.ttf files stored locally in your fonts folder).\n• Photos, videos, mockups, and downloaded Elements media copied into your local uploads folder so drafts work offline.\n• Soft-deleted drafts kept in Trash until you restore or permanently delete them.\n• App preferences such as Light/Dark/System theme mode, recent searches, template favorites, and export/download settings.\n\nNone of this data is automatically sent off your device.',
                         ),
                         (
                           'Optional network access',
-                          'Only two features use the internet: checking GitHub Releases for app updates, and searching Wikimedia Commons or Openverse inside Elements. Selected photos are saved locally so your drafts remain offline-readable.',
+                          'SajiloDesign only connects to the internet for two user-facing features:\n\n1. In-app updater (GitHub Releases)\nThe app checks https://api.github.com/repos/st4nz/SajiloDesign/releases (network fetches throttled to once per hour; tapping "Later" snoozes prompts for 5 hours) to see if a newer APK exists. When you choose to update, the ABI-matched APK is downloaded from GitHub Releases directly to your device cache and handed to Android’s package installer.\n\n2. Elements photo search (Wikimedia & Openverse)\nOnly when you actively search for photos inside Elements, the app sends your search text to Wikipedia (en.wikipedia.org or ne.wikipedia.org for Devanagari queries), Wikimedia Commons (commons.wikimedia.org), and Openverse (api.openverse.org). When you select a photo, it is downloaded to local storage so your draft stays offline-readable.\n\nWhen these requests occur, those external providers receive standard HTTP metadata (such as your IP address, User-Agent header, and requested URL or search query) under their own privacy policies.',
                         ),
                         (
-                          'Your data, your control',
-                          'Remove imported fonts from My fonts, clear saved photos from My uploads, or permanently delete designs from Trash whenever you like.',
+                          'On-device processing & background removal',
+                          'Image editing, filters, color extraction, chart rendering, SVG/PDF export, and background removal all run locally on your phone.\n\nBackground removal uses a bundled U²-Net-P machine learning model executed offline via Google AI Edge’s LiteRT runtime (through Google Play services when available). Your images and cutout masks are not uploaded to any remote server for processing.',
+                        ),
+                        (
+                          'Android permissions & why we request them',
+                          '• INTERNET — Used solely for GitHub Releases update checks/downloads and Elements photo searches.\n• READ_MEDIA_IMAGES, READ_MEDIA_VIDEO, READ_MEDIA_VISUAL_USER_SELECTED, and READ_EXTERNAL_STORAGE (Android 12 and older) — Used solely to display photos and videos inside the in-app Camera roll picker when you choose media for a design.\n• WRITE_EXTERNAL_STORAGE (Android 9 and older) — Used solely to save exported designs to your device gallery.\n• REQUEST_INSTALL_PACKAGES — Used solely to let Android’s system installer open an update APK that you chose to download.\n• FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PROCESSING, and POST_NOTIFICATIONS — Used solely to finish MP4 video exports reliably in the background and display export progress notifications.\n\nSajiloDesign does not request location, contacts, microphone, camera capture beyond the system picker, SMS, call logs, or background tracking permissions.',
+                        ),
+                        (
+                          'Sharing, installed apps & incoming media',
+                          'When you tap Export / Share, Android lets SajiloDesign check whether supported social and messaging apps declared in the app manifest (such as WhatsApp, Instagram, Facebook, Telegram, Viber, Gmail, and others) are installed strictly so it can show relevant direct-share shortcuts on your phone. That list is never stored, logged, or transmitted.\n\nWhen you share a design, PDF, image, video, or template (.json) file to another app, SajiloDesign hands the file directly to that app or the Android system share sheet. From that point onward, the receiving app’s privacy policy applies.\n\nWhen you share an image or video into SajiloDesign from another app, the file is copied into local app storage so you can edit it offline.',
+                        ),
+                        (
+                          'Data retention & your control',
+                          'You remain in full control of all local data:\n\n• Drafts & Trash — Delete any draft to Trash, restore it, or permanently delete it under More → Trash.\n• Custom fonts — Remove imported fonts under More → My fonts.\n• Saved media — Delete uploaded or downloaded media under More → My uploads.\n• Brand Kits — Edit or delete kits, palettes, and logos under More → Brand kit.\n• Complete removal — Clearing SajiloDesign’s app storage in Android Settings or uninstalling the app permanently removes all local drafts, fonts, uploads, Trash, and preferences.\n\nFiles you explicitly exported to your phone’s Gallery or shared elsewhere remain in those locations until you delete them there.',
+                        ),
+                        (
+                          'Third-party services & open-source notices',
+                          'SajiloDesign includes no third-party analytics or ad libraries. External services involved only when triggered are:\n\n• GitHub Releases (github.com) — app update checks and APK hosting.\n• Wikimedia Foundation (wikipedia.org / commons.wikimedia.org) — public photo search inside Elements.\n• Openverse (api.openverse.org) — openly licensed photo search inside Elements.\n• Google Play services (LiteRT runtime) — local on-device execution of the bundled background-removal model on supported Android devices.\n\nOpen-source software and asset licenses are documented in THIRD_PARTY_NOTICES.md in the repository.',
+                        ),
+                        (
+                          'Children’s privacy',
+                          'Because SajiloDesign requires no account and collects no personal information on developer servers, it does not knowingly collect personal data from children under 13 (or any other user). Parents and guardians should note that Elements photo search queries third-party public catalogs when a user searches online.',
+                        ),
+                        (
+                          'Changes to this policy',
+                          'We may update this Privacy Policy when new features, permissions, or third-party integrations are added. Any updates will be included directly inside the app and in the project repository with an updated "Last updated" date above.',
+                        ),
+                        (
+                          'Contact & source code verification',
+                          'Because SajiloDesign is open-source under GPL-3.0-only, anyone can inspect its code, permissions, and network calls directly at:\n\ngithub.com/st4nz/SajiloDesign\n\nFor privacy questions, bug reports, or security disclosures, open an issue at:\n\ngithub.com/st4nz/SajiloDesign/issues',
                         ),
                       ],
                     ),
