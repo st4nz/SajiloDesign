@@ -1528,10 +1528,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                         final maxWidth = constraints.maxWidth - 36;
                         final maxHeight = math.max(
                           100.0,
-                          constraints.maxHeight -
-                              (keyboardOpen
-                                  ? (_editingTextId != null ? 24 : 88)
-                                  : 160),
+                          constraints.maxHeight - (keyboardOpen ? 88 : 160),
                         );
                         final aspect = _draft.width / _draft.height;
                         final closedCanvasWidth = math.min(
@@ -2978,9 +2975,74 @@ class _CanvasScreenState extends State<CanvasScreen>
                                 ),
                               )
                             : _editingTextId != null
-                            ? const SizedBox.shrink(
-                                key: ValueKey('editing-hidden-bar'),
-                              )
+                            ? () {
+                                final el = _elements
+                                    .where((item) => item.id == _editingTextId)
+                                    .firstOrNull;
+                                if (el == null) {
+                                  return const SizedBox.shrink(
+                                    key: ValueKey('editing-hidden-bar'),
+                                  );
+                                }
+                                void toggle(VoidCallback apply) {
+                                  apply();
+                                  _canvasTick.value++;
+                                  _save();
+                                  setState(() {});
+                                }
+
+                                void openSheet(VoidCallback open) {
+                                  FocusManager.instance.primaryFocus?.unfocus();
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) {
+                                      if (!mounted) return;
+                                      setState(() {
+                                        _editingTextId = null;
+                                        _selectedIds
+                                          ..clear()
+                                          ..add(el.id);
+                                      });
+                                      open();
+                                    },
+                                  );
+                                }
+
+                                return MediaQuery.removePadding(
+                                  key: const ValueKey('inline-text-edit-bar'),
+                                  context: context,
+                                  removeBottom: true,
+                                  child: InlineTextEditBar(
+                                    fontSize: el.fontSize,
+                                    bold: el.bold,
+                                    italic: el.italic,
+                                    underline: el.textUnderline,
+                                    strikethrough: el.textStrikethrough,
+                                    onColor: () =>
+                                        openSheet(() => _pickColor(el)),
+                                    onFont: () => openSheet(
+                                      () => _openQuickFontStrip(el),
+                                    ),
+                                    onFontSize: () => openSheet(
+                                      () => _openFontSizeSheet(el),
+                                    ),
+                                    onToggleBold: () =>
+                                        toggle(() => el.bold = !el.bold),
+                                    onToggleItalic: () =>
+                                        toggle(() => el.italic = !el.italic),
+                                    onToggleUnderline: () => toggle(
+                                      () => el.textUnderline = !el.textUnderline,
+                                    ),
+                                    onToggleStrikethrough: () => toggle(
+                                      () => el.textStrikethrough =
+                                          !el.textStrikethrough,
+                                    ),
+                                    onDone: () => FocusManager
+                                        .instance
+                                        .primaryFocus
+                                        ?.unfocus(),
+                                  ),
+                                );
+                              }()
                             : MediaQuery.removePadding(
                                 context: context,
                                 removeBottom: keyboardOpen,

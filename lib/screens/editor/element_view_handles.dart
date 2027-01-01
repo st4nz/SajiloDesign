@@ -400,6 +400,7 @@ extension _ElementViewPartsExt on ElementViewState {
           selectionHandleColor: canvaBlue,
         ),
         child: TextField(
+          groupId: 'canvas-inline-text-edit',
           controller: _textController,
           focusNode: _focusNode,
           expands: true,

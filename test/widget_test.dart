@@ -2487,4 +2487,69 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'InlineTextEditBar toggles styles without losing focus and closes on Done',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(412, 915));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final draft = Draft(
+        id: 'inline_dock_test',
+        title: 'Inline dock',
+        width: 1080,
+        height: 1080,
+        createdAt: DateTime(2027, 1, 1),
+        updatedAt: DateTime(2027, 1, 1),
+        elements: [
+          EditorElement(
+            id: 't1',
+            type: ElementType.text,
+            x: 140,
+            y: 440,
+            width: 800,
+            height: 140,
+            text: 'Hello',
+            fontSize: 36,
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          theme: const GlassThemeData.minimal(),
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(home: CanvasScreen(draft: draft)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Single tap selects, second single tap enters inline edit mode.
+      await tester.tap(find.text('Hello'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hello'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(InlineTextEditBar), findsOneWidget);
+      expect(find.text('Font'), findsOneWidget);
+      expect(find.text('36 px'), findsOneWidget);
+
+      // Tapping B / I / U / S toggles styles while keeping inline edit open.
+      for (final tip in const ['Bold', 'Italic', 'Underline', 'Strikethrough']) {
+        await tester.tap(find.byTooltip(tip));
+        await tester.pumpAndSettle();
+        expect(find.byType(InlineTextEditBar), findsOneWidget);
+      }
+
+      // Pinned Done checkmark closes inline editing and restores main chrome.
+      await tester.tap(find.byTooltip('Done'));
+      await tester.pumpAndSettle();
+      expect(find.byType(InlineTextEditBar), findsNothing);
+      expect(find.byType(EditorBottomBar), findsOneWidget);
+      final saved = (await DraftStore.load()).single.elements.single;
+      expect(saved.bold, isTrue);
+      expect(saved.italic, isTrue);
+      expect(saved.textUnderline, isTrue);
+      expect(saved.textStrikethrough, isTrue);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

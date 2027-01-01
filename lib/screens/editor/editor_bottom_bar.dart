@@ -419,3 +419,299 @@ class _BottomTool extends StatelessWidget {
     );
   }
 }
+
+/// Shared tap-region group so tapping controls in [InlineTextEditBar] does not
+/// trigger the inline canvas `TextField`'s `onTapOutside` unfocus callback.
+const Object kInlineTextEditTapGroup = 'canvas-inline-text-edit';
+
+/// Canva-style floating pill that sits flush above the keyboard while editing
+/// text inline on the canvas: Color, Font, Size (px), Bold, Italic, Underline,
+/// Strikethrough, and a pinned circular Done checkmark button.
+class InlineTextEditBar extends StatelessWidget {
+  const InlineTextEditBar({
+    super.key,
+    required this.fontSize,
+    required this.bold,
+    required this.italic,
+    required this.underline,
+    required this.strikethrough,
+    required this.onColor,
+    required this.onFont,
+    required this.onFontSize,
+    required this.onToggleBold,
+    required this.onToggleItalic,
+    required this.onToggleUnderline,
+    required this.onToggleStrikethrough,
+    required this.onDone,
+  });
+
+  final double fontSize;
+  final bool bold;
+  final bool italic;
+  final bool underline;
+  final bool strikethrough;
+  final VoidCallback onColor;
+  final VoidCallback onFont;
+  final VoidCallback onFontSize;
+  final VoidCallback onToggleBold;
+  final VoidCallback onToggleItalic;
+  final VoidCallback onToggleUnderline;
+  final VoidCallback onToggleStrikethrough;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final bg = scheme.surfaceContainer;
+    final ink = scheme.onSurface;
+    final activeBg = isDark
+        ? Colors.white.withValues(alpha: 0.16)
+        : Colors.black.withValues(alpha: 0.08);
+
+    Widget formatToggle({
+      required String tooltip,
+      required bool active,
+      required VoidCallback onTap,
+      required Widget child,
+    }) {
+      return Tooltip(
+        message: tooltip,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            width: 34,
+            height: 34,
+            margin: const EdgeInsets.symmetric(horizontal: 1),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: active ? activeBg : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: child,
+          ),
+        ),
+      );
+    }
+
+    Widget labelAction({
+      required String tooltip,
+      required VoidCallback onTap,
+      required Widget child,
+    }) {
+      return Tooltip(
+        message: tooltip,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+            child: child,
+          ),
+        ),
+      );
+    }
+
+    return TextFieldTapRegion(
+      groupId: kInlineTextEditTapGroup,
+      child: ExcludeFocus(
+        child: Container(
+          height: 50,
+          margin: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: scheme.outlineVariant.withValues(
+                alpha: isDark ? 0.9 : 0.75,
+              ),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.09),
+                blurRadius: 14,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(left: 12, right: 6),
+                  child: Row(
+                    children: [
+                      labelAction(
+                        tooltip: 'Text color',
+                        onTap: onColor,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'A',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                height: 1.0,
+                                color: ink,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Container(
+                              width: 18,
+                              height: 3.5,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(2),
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFEF4444),
+                                    Color(0xFFF59E0B),
+                                    Color(0xFF10B981),
+                                    Color(0xFF3B82F6),
+                                    Color(0xFF8B5CF6),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      labelAction(
+                        tooltip: 'Font',
+                        onTap: onFont,
+                        child: Text(
+                          'Font',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                      labelAction(
+                        tooltip: 'Font size',
+                        onTap: onFontSize,
+                        child: Text(
+                          '${fontSize.round()} px',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      formatToggle(
+                        tooltip: 'Bold',
+                        active: bold,
+                        onTap: onToggleBold,
+                        child: Text(
+                          'B',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                      formatToggle(
+                        tooltip: 'Italic',
+                        active: italic,
+                        onTap: onToggleItalic,
+                        child: Text(
+                          'I',
+                          style: TextStyle(
+                            fontFamily: 'Lora',
+                            fontSize: 17,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w600,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                      formatToggle(
+                        tooltip: 'Underline',
+                        active: underline,
+                        onTap: onToggleUnderline,
+                        child: Text(
+                          'U',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                            decorationColor: ink,
+                            decorationThickness: 1.6,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                      formatToggle(
+                        tooltip: 'Strikethrough',
+                        active: strikethrough,
+                        onTap: onToggleStrikethrough,
+                        child: Text(
+                          'S',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: ink,
+                            decorationThickness: 1.6,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 22,
+                margin: const EdgeInsets.only(right: 6),
+                color: scheme.outlineVariant.withValues(alpha: 0.7),
+              ),
+              Tooltip(
+                message: 'Done',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onDone,
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    margin: const EdgeInsets.only(right: 6),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: bg,
+                      border: Border.all(
+                        color: scheme.outlineVariant.withValues(
+                          alpha: isDark ? 0.9 : 0.85,
+                        ),
+                        width: 1,
+                      ),
+                    ),
+                    child: Icon(TablerIcons.check, size: 20, color: ink),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
