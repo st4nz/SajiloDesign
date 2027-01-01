@@ -37,8 +37,7 @@ void main() {
   testWidgets('splash shows the wordmark before the app shell', (tester) async {
     await tester.pumpWidget(const DesignMakerApp());
 
-    expect(find.text('सजिलो'), findsOneWidget);
-    expect(find.text('Design.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Sajilo'), findsOneWidget);
     expect(find.text('Home'), findsNothing);
 
     await tester.pumpAndSettle();
