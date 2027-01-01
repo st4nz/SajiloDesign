@@ -612,7 +612,7 @@ class _VideoTimelinePanelState extends State<VideoTimelinePanel> {
                                     '${VideoTimelinePanel.formatTime(headMs)} / '
                                     '${VideoTimelinePanel.formatTime(widget.totalDurationMs)}',
                                     style: TextStyle(
-                                      fontFamily: 'Poppins',
+                                      fontFamily: 'InterUI',
                                       fontSize: 11,
                                       fontWeight: FontWeight.w500,
                                       fontFeatures: const [
@@ -935,7 +935,7 @@ class _AddElementsPopover extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'InterUI',
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: ink,
@@ -1044,7 +1044,7 @@ class _AddClipPopover extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'InterUI',
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: ink,
@@ -1260,7 +1260,7 @@ class _AddBetweenOption extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'InterUI',
               fontSize: 13,
               color: ink,
               decoration: TextDecoration.none,
@@ -1469,7 +1469,7 @@ class _TransitionSheetState extends State<_TransitionSheet> {
                 child: Text(
                   _durationSec.toStringAsFixed(1),
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'InterUI',
                     fontSize: 20,
                     fontWeight: FontWeight.w500,
                     color: ink,
@@ -1591,7 +1591,7 @@ class _TransitionCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'InterUI',
               fontSize: 14,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: selected ? ink : muted,
@@ -1682,7 +1682,7 @@ class _TimelineLaneButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'InterUI',
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: ink,
@@ -1859,7 +1859,7 @@ class _ClipBlockState extends State<_ClipBlock> {
                       Text(
                         '$durLabel$speedLabel',
                         style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'InterUI',
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,

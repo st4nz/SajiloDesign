@@ -269,7 +269,7 @@ Future<void> showDocumentTextStylesSheet(
                                   child: const Text(
                                     'Edit',
                                     style: TextStyle(
-                                      fontFamily: 'Poppins',
+                                      fontFamily: 'InterUI',
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -300,7 +300,7 @@ Future<void> showDocumentTextStylesSheet(
                                       child: Text(
                                         'Add your brand fonts in Brand Kit',
                                         style: TextStyle(
-                                          fontFamily: 'Poppins',
+                                          fontFamily: 'InterUI',
                                           fontSize: 14,
                                           fontWeight: FontWeight.w400,
                                           color: ink,
@@ -433,7 +433,7 @@ Future<void> showDocumentTextStylesSheet(
                                       child: Text(
                                         preset.label,
                                         style: TextStyle(
-                                          fontFamily: 'Poppins',
+                                          fontFamily: 'InterUI',
                                           fontSize: displaySize,
                                           fontWeight: displayWeight,
                                           color: ink,

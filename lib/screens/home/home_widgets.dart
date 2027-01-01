@@ -86,11 +86,14 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                           children: [
                             Text(
                               'Sajilo',
-                              style: theme.textTheme.headlineMedium,
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontFamily: 'Poppins',
+                              ),
                             ),
                             Text(
                               'Design',
                               style: theme.textTheme.headlineMedium?.copyWith(
+                                fontFamily: 'Poppins',
                                 color: theme.colorScheme.primary,
                               ),
                             ),

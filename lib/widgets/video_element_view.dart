@@ -549,7 +549,7 @@ class _VideoPlaceholder extends StatelessWidget {
                 errorHint!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'InterUI',
                   fontSize: 11,
                   color: Colors.white.withValues(alpha: 0.72),
                 ),

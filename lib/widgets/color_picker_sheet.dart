@@ -526,7 +526,7 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'InterUI',
               fontSize: 14,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: scheme.onSurface,

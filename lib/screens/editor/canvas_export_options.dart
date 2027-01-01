@@ -956,7 +956,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       textStyle: const TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'InterUI',
                                         fontSize: 15,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -988,7 +988,7 @@ extension _CanvasExportOptionsExt on _CanvasScreenState {
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       textStyle: const TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'InterUI',
                                         fontSize: 15,
                                         fontWeight: FontWeight.w600,
                                       ),

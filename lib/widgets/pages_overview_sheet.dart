@@ -77,7 +77,7 @@ class PagesOverviewScreen extends StatelessWidget {
                     const Text(
                       'Pages',
                       style: TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'InterUI',
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
@@ -269,7 +269,7 @@ class _BottomBarItem extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'InterUI',
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
                 color: color,

@@ -112,7 +112,7 @@ class _MoreTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'InterUI',
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: scheme.onSurface,

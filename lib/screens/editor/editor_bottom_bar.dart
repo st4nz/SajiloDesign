@@ -347,7 +347,7 @@ class _SelectionAction extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'InterUI',
                       fontSize: 10.5,
                       fontWeight: FontWeight.w400,
                       color: ink,
@@ -413,7 +413,7 @@ class _BottomTool extends StatelessWidget {
               duration: const Duration(milliseconds: 160),
               curve: Curves.easeOutCubic,
               style: TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'InterUI',
                 fontSize: 10.5,
                 color: color,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
@@ -564,7 +564,7 @@ class InlineTextEditBar extends StatelessWidget {
                             Text(
                               'A',
                               style: TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'InterUI',
                                 fontSize: 15,
                                 fontWeight: FontWeight.w400,
                                 height: 1.0,
@@ -597,7 +597,7 @@ class InlineTextEditBar extends StatelessWidget {
                         child: Text(
                           'Font',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'InterUI',
                             fontSize: 13.5,
                             fontWeight: FontWeight.w400,
                             color: ink,
@@ -610,7 +610,7 @@ class InlineTextEditBar extends StatelessWidget {
                         child: Text(
                           '${fontSize.round()} px',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'InterUI',
                             fontSize: 13.5,
                             fontWeight: FontWeight.w400,
                             fontFeatures: const [FontFeature.tabularFigures()],
@@ -626,7 +626,7 @@ class InlineTextEditBar extends StatelessWidget {
                         child: Text(
                           'B',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'InterUI',
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,
                             color: ink,
@@ -656,7 +656,7 @@ class InlineTextEditBar extends StatelessWidget {
                         child: Text(
                           'U',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'InterUI',
                             fontSize: 15.5,
                             fontWeight: FontWeight.w400,
                             decoration: TextDecoration.underline,
@@ -673,7 +673,7 @@ class InlineTextEditBar extends StatelessWidget {
                         child: Text(
                           'S',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'InterUI',
                             fontSize: 15.5,
                             fontWeight: FontWeight.w400,
                             decoration: TextDecoration.lineThrough,

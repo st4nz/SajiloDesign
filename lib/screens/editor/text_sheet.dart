@@ -222,7 +222,7 @@ class _TextSheetState extends State<TextSheet> {
                         _TextStyleCard(
                           label: 'Add a heading',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'InterUI',
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.4,
@@ -234,7 +234,7 @@ class _TextSheetState extends State<TextSheet> {
                         _TextStyleCard(
                           label: 'Add a subheading',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'InterUI',
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.2,
@@ -246,7 +246,7 @@ class _TextSheetState extends State<TextSheet> {
                         _TextStyleCard(
                           label: 'Add a little bit of body text',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'InterUI',
                             fontSize: 13.5,
                             fontWeight: FontWeight.w400,
                             color: theme.colorScheme.onSurfaceVariant,

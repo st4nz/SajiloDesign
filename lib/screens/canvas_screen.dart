@@ -2950,7 +2950,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                             Text(
                                               'Viewing',
                                               style: TextStyle(
-                                                fontFamily: 'Poppins',
+                                                fontFamily: 'InterUI',
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w500,
                                                 color: theme
@@ -2974,7 +2974,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                               child: Text(
                                                 'Edit',
                                                 style: TextStyle(
-                                                  fontFamily: 'Poppins',
+                                                  fontFamily: 'InterUI',
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w600,
                                                   color: theme.colorScheme.onSurface,

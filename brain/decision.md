@@ -178,3 +178,6 @@ How decisions get made on this project, and the record of ones already made.
 
 - **2027-01-01 — All bottom sheets use Canva-style edge-to-edge geometry via `showAppSheet` (`kAppSheetTopRadius = 20`).**
   `GlassModalSheet.show` defaults to iOS 27 floating margins (`horizontalMargin: 8`, `bottomMargin: 8`, `topBorderRadius: 38`, rounded bottom corners), leaving side and bottom gaps around sheets. Centralizing every call through `showAppSheet` in `lib/widgets/glass_surface.dart` (and matching `bottomSheetTheme` + `showModalBottomSheet` + `kCanvasPopupTopRadius` to `20`) makes every popup full-width, flush with the bottom edge, flat on the bottom, and uniformly rounded on top.
+
+- **2027-01-01 — Switch app UI font from `Poppins` to static `InterUI` (`400`/`500`/`600`/`700`).**
+  `Poppins` only bundled `400` and `700`, causing every `w500` and `w600` across the UI to snap to Bold (`700`). `assets/fonts/InterUI/` bundles four static SIL OFL 1.1 Latin TTFs (`~66 KB` each, `usWeightClass` `400`/`500`/`600`/`700`) so every `FontWeight` renders accurately across the app without variable-font `FontVariation` boilerplate. Variable `Inter.ttf` stays registered for canvas templates, and `SajiloDesign.` keeps `Poppins` on the wordmark.

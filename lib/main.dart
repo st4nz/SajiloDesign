@@ -73,7 +73,7 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
-    fontFamily: 'Poppins',
+    fontFamily: 'InterUI',
     // Anything Poppins lacks (Devanagari, emoji) falls back to a bundled
     // Noto face instead of the engine's missing-glyph boxes.
     fontFamilyFallback: const ['NotoSansDevanagari'],
@@ -90,7 +90,7 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
     ),
     textTheme: baseText.copyWith(
       headlineLarge: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 30,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.8,
@@ -98,7 +98,7 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
         color: scheme.onSurface,
       ),
       headlineMedium: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 25,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.6,
@@ -106,67 +106,67 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
         color: scheme.onSurface,
       ),
       headlineSmall: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 20,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.4,
         color: scheme.onSurface,
       ),
       titleLarge: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 18,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
         color: scheme.onSurface,
       ),
       titleMedium: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 15,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.2,
         color: scheme.onSurface,
       ),
       titleSmall: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 13.5,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.1,
         color: scheme.onSurface,
       ),
       bodyLarge: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 15,
         fontWeight: FontWeight.w400,
         height: 1.45,
         color: scheme.onSurface,
       ),
       bodyMedium: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 13.5,
         fontWeight: FontWeight.w400,
         height: 1.4,
         color: scheme.onSurface,
       ),
       bodySmall: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 12,
         fontWeight: FontWeight.w400,
         color: scheme.onSurfaceVariant,
       ),
       labelLarge: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 13,
         fontWeight: FontWeight.w600,
         color: scheme.onSurface,
       ),
       labelMedium: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 12,
         fontWeight: FontWeight.w500,
         color: scheme.onSurfaceVariant,
       ),
       labelSmall: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 11,
         fontWeight: FontWeight.w500,
         color: scheme.onSurfaceVariant,
@@ -186,7 +186,7 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
         systemStatusBarContrastEnforced: false,
       ),
       titleTextStyle: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 18,
         fontWeight: FontWeight.w700,
         color: scheme.onSurface,
@@ -203,7 +203,7 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
       filled: true,
       fillColor: softSurface,
       hintStyle: TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'InterUI',
         fontSize: 13.5,
         color: scheme.onSurfaceVariant,
       ),
@@ -229,7 +229,7 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'InterUI',
           fontWeight: FontWeight.w600,
           fontSize: 14,
         ),
@@ -242,7 +242,7 @@ ThemeData _buildTheme({Brightness brightness = Brightness.light}) {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'InterUI',
           fontWeight: FontWeight.w600,
           fontSize: 14,
         ),

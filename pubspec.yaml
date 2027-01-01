@@ -143,6 +143,18 @@ flutter:
         - asset: assets/fonts/Inter/Inter.ttf
         - asset: assets/fonts/Inter/Inter-Italic.ttf
           style: italic
+    # Static Latin Inter weights for app UI so every FontWeight (400-700)
+    # renders natively without variable-font FontVariation boilerplate.
+    - family: InterUI
+      fonts:
+        - asset: assets/fonts/InterUI/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/InterUI/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/InterUI/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/InterUI/Inter-Bold.ttf
+          weight: 700
     - family: Montserrat
       fonts:
         - asset: assets/fonts/Montserrat/Montserrat.ttf

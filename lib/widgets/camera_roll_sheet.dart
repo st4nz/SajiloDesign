@@ -827,7 +827,7 @@ class _AssetThumbTileState extends State<_AssetThumbTile> {
                     child: Text(
                       durLabel,
                       style: const TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'InterUI',
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
