@@ -692,8 +692,8 @@ void main() {
     expect(find.textContaining('Edited '), findsNothing);
     expect(find.byTooltip('Draft options'), findsOneWidget);
     final previewSize = tester.getSize(find.byType(DraftPreview).first);
-    expect(previewSize.height, closeTo(136, 2));
-    expect(previewSize.width, closeTo(136 * (1080 / 1350), 2));
+    expect(previewSize.height, closeTo(196, 2));
+    expect(previewSize.width, closeTo(196 * (1080 / 1350), 2));
     await tester.tap(find.byTooltip('Draft options'));
     await tester.pumpAndSettle();
     expect(find.text('Download'), findsOneWidget);

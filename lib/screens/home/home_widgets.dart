@@ -205,6 +205,7 @@ class _RecentDraftTile extends StatelessWidget {
   const _RecentDraftTile({
     required this.draft,
     required this.onTap,
+    this.cardHeight = defaultCardHeight,
     this.showDetails = false,
     this.onRename,
     this.onDownload,
@@ -214,19 +215,18 @@ class _RecentDraftTile extends StatelessWidget {
     this.onDelete,
   });
 
-  static const double cardHeight = 136;
-  static const double _minCardWidth = 76;
-  static const double _maxCardWidth = 244;
+  static const double defaultCardHeight = 196;
 
-  static double normalizedWidth(Draft draft) {
+  static double normalizedWidth(Draft draft, {double height = defaultCardHeight}) {
     final aspect = (draft.width > 0 && draft.height > 0)
         ? draft.width / draft.height
         : 1.0;
-    return (cardHeight * aspect).clamp(_minCardWidth, _maxCardWidth);
+    return (height * aspect).clamp(height * 0.54, height * 1.78);
   }
 
   final Draft draft;
   final VoidCallback onTap;
+  final double cardHeight;
   final bool showDetails;
   final ValueChanged<String>? onRename;
   final VoidCallback? onDownload;
@@ -238,7 +238,7 @@ class _RecentDraftTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cardWidth = normalizedWidth(draft);
+    final cardWidth = normalizedWidth(draft, height: cardHeight);
     final hasMenu =
         onRename != null ||
         onDownload != null ||
@@ -253,13 +253,6 @@ class _RecentDraftTile extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.colorScheme.outlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(15),

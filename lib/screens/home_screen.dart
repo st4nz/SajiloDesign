@@ -601,15 +601,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 12),
                       SizedBox(
-                        height: _RecentDraftTile.cardHeight + 52,
+                        height: 136 + 52,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: visibleDrafts.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 14),
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
                           itemBuilder: (context, i) {
                             final draft = visibleDrafts[i];
                             return _RecentDraftTile(
                               draft: draft,
+                              cardHeight: 136,
                               showDetails: true,
                               onTap: () {
                                 unawaited(_recordSearch(trimmedQuery));
@@ -734,11 +735,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: _RecentDraftTile.cardHeight,
+                    height: _RecentDraftTile.defaultCardHeight,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: recentDrafts.length.clamp(0, 6),
-                      separatorBuilder: (_, _) => const SizedBox(width: 14),
+                      separatorBuilder: (_, _) => const SizedBox(width: 10),
                       itemBuilder: (context, i) {
                         final draft = recentDrafts[i];
                         return _RecentDraftTile(
