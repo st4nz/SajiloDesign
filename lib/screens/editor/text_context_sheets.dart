@@ -162,16 +162,16 @@ Future<void> showDocumentTextStylesSheet(
             }
 
             return Padding(
-              padding: const EdgeInsets.fromLTRB(0, 2, 0, 20),
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Centered header with right-aligned checkmark close button.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 8, 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: SizedBox(
-                      height: 40,
+                      height: 36,
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
@@ -187,6 +187,11 @@ Future<void> showDocumentTextStylesSheet(
                             right: 0,
                             child: IconButton(
                               tooltip: 'Done',
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
                               onPressed: () => Navigator.of(sheetContext).pop(),
                               icon: Icon(
                                 TablerIcons.check,
@@ -214,7 +219,7 @@ Future<void> showDocumentTextStylesSheet(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 4, 14, 4),
+                            padding: const EdgeInsets.fromLTRB(20, 2, 14, 2),
                             child: Row(
                               children: [
                                 Container(
@@ -279,9 +284,9 @@ Future<void> showDocumentTextStylesSheet(
                               child: Padding(
                                 padding: const EdgeInsets.fromLTRB(
                                   24,
-                                  8,
+                                  6,
                                   20,
-                                  12,
+                                  10,
                                 ),
                                 child: Row(
                                   children: [
@@ -370,15 +375,15 @@ Future<void> showDocumentTextStylesSheet(
 
                   // Document styles header + open borderless hierarchy list.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
                     child: Row(
                       children: [
-                        Icon(TablerIcons.fileText, size: 19, color: ink),
+                        Icon(TablerIcons.fileText, size: 18, color: ink),
                         const SizedBox(width: 10),
                         Text(
                           'Document styles',
                           style: theme.textTheme.titleSmall?.copyWith(
-                            fontSize: 14,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: ink,
                           ),
@@ -392,6 +397,15 @@ Future<void> showDocumentTextStylesSheet(
                         final isActive =
                             (element.fontSize - preset.fontSize).abs() < 0.05 &&
                             element.bold == preset.bold;
+                        final (displaySize, displayWeight) =
+                            switch (preset.label) {
+                              'Title' => (26.0, FontWeight.w400),
+                              'Subtitle' => (20.0, FontWeight.w700),
+                              'Heading' => (18.0, FontWeight.w700),
+                              'Subheading' => (15.5, FontWeight.w700),
+                              'Section header' => (13.5, FontWeight.w700),
+                              _ => (14.0, FontWeight.w400),
+                            };
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Material(
@@ -411,7 +425,7 @@ Future<void> showDocumentTextStylesSheet(
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 18,
-                                  vertical: 9,
+                                  vertical: 7,
                                 ),
                                 child: Row(
                                   children: [
@@ -420,10 +434,8 @@ Future<void> showDocumentTextStylesSheet(
                                         preset.label,
                                         style: TextStyle(
                                           fontFamily: 'Poppins',
-                                          fontSize: preset.previewSize + 2,
-                                          fontWeight: preset.bold
-                                              ? FontWeight.w700
-                                              : FontWeight.w400,
+                                          fontSize: displaySize,
+                                          fontWeight: displayWeight,
                                           color: ink,
                                         ),
                                       ),
