@@ -176,35 +176,39 @@ class _SelectionBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barBg = isDark ? const Color(0xFF1C1E24) : Colors.white;
     final ink = scheme.onSurface;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 18),
-      child: Stack(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: barBg,
-              borderRadius: BorderRadius.circular(26),
-              border: isDark
-                  ? Border.all(color: const Color(0xFF2C2F38))
-                  : null,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: barBg,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF2C2F38)
+                      : scheme.outlineVariant.withValues(alpha: 0.65),
+                  width: 0.8,
                 ),
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
-                  blurRadius: 3,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            child: SafeArea(
-              top: false,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.34 : 0.08),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.18 : 0.03),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
               child: Padding(
                 // Reserve the right end for the Done circle.
-                padding: const EdgeInsets.fromLTRB(10, 6, 70, 6),
+                padding: const EdgeInsets.fromLTRB(8, 4, 56, 4),
                 child: ShaderMask(
                   blendMode: BlendMode.dstIn,
                   shaderCallback: (bounds) => const LinearGradient(
@@ -222,7 +226,7 @@ class _SelectionBar extends StatelessWidget {
                     child: Row(
                       children: [
                         for (var i = 0; i < inlineActions.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 6),
+                          if (i > 0) const SizedBox(width: 2),
                           _SelectionAction(
                             icon: inlineActions[i].icon,
                             label: inlineActions[i].label,
@@ -238,35 +242,38 @@ class _SelectionBar extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-          Positioned(
-            right: 6,
-            top: 0,
-            bottom: 0,
-            child: Center(
+            Positioned(
+              right: 6,
               child: Tooltip(
                 message: done.label,
                 child: Material(
                   color: barBg,
-                  shape: const CircleBorder(),
-                  elevation: 3,
-                  shadowColor: Colors.black.withValues(alpha: .28),
+                  shape: CircleBorder(
+                    side: BorderSide(
+                      color: isDark
+                          ? const Color(0xFF343844)
+                          : scheme.outlineVariant.withValues(alpha: 0.8),
+                      width: 0.8,
+                    ),
+                  ),
+                  elevation: 1.5,
+                  shadowColor: Colors.black.withValues(alpha: .16),
                   child: InkWell(
                     onTap: done.onTap,
                     customBorder: const CircleBorder(),
                     child: SizedBox(
-                      width: 52,
-                      height: 52,
+                      width: 42,
+                      height: 42,
                       child: Center(
-                        child: Icon(done.icon, size: 24, color: ink),
+                        child: Icon(done.icon, size: 20, color: ink),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -299,30 +306,30 @@ class _SelectionAction extends StatelessWidget {
       message: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
             color: active
-                ? scheme.onSurface.withValues(alpha: 0.12)
+                ? scheme.onSurface.withValues(alpha: 0.10)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 56),
+            constraints: const BoxConstraints(minWidth: 50),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(
-                    height: 26,
+                    height: 22,
                     child: Center(
                       child: swatchColor != null
                           ? Container(
-                              width: 24,
-                              height: 24,
+                              width: 21,
+                              height: 21,
                               decoration: BoxDecoration(
                                 color: swatchColor,
                                 shape: BoxShape.circle,
@@ -331,18 +338,18 @@ class _SelectionAction extends StatelessWidget {
                                 ),
                               ),
                             )
-                          : glyph ?? Icon(icon, size: 24, color: ink),
+                          : glyph ?? Icon(icon, size: 21, color: ink),
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 2),
                   Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Poppins',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w400,
                       color: ink,
                     ),
                   ),
