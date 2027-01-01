@@ -404,7 +404,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 28),
                 ],
               ),
             ),
@@ -527,14 +527,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (!isSearching &&
                     _searchFocused &&
                     _recentSearches.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   RecentSearchesStrip(
                     queries: _recentSearches,
                     onSelect: _applyRecentQuery,
                     onClear: () => unawaited(_clearRecentSearches()),
                   ),
                 ],
-                const SizedBox(height: 20),
+                const SizedBox(height: 32),
 
                 if (isSearching) ...[
                   SingleChildScrollView(
