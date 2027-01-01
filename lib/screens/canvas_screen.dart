@@ -236,6 +236,7 @@ class _CanvasScreenState extends State<CanvasScreen>
   bool _elementsMounted = false;
   bool _elementsSheetSliding = false;
   String? _editingTextId;
+  VoidCallback? _pendingAfterTextEdit;
   double _elementsSheetSlideFrom = _elementsInitialExtent;
   final List<_SheetInsetEntry> _sheetInsetStack = [];
   final ValueNotifier<double> _sheetInsetFraction = ValueNotifier<double>(0);
@@ -2111,15 +2112,28 @@ class _CanvasScreenState extends State<CanvasScreen>
                                                                       e.id
                                                                   ? null
                                                                   : _editingTextId);
+                                                        final pending = !active
+                                                            ? _pendingAfterTextEdit
+                                                            : null;
+                                                        if (!active) {
+                                                          _pendingAfterTextEdit =
+                                                              null;
+                                                        }
                                                         if (_editingTextId ==
-                                                            next) {
+                                                                next &&
+                                                            pending == null) {
                                                           return;
                                                         }
                                                         if (!mounted) return;
-                                                        setState(
-                                                          () => _editingTextId =
-                                                              next,
-                                                        );
+                                                        setState(() {
+                                                          _editingTextId = next;
+                                                          if (pending != null) {
+                                                            _selectedIds
+                                                              ..clear()
+                                                              ..add(e.id);
+                                                          }
+                                                        });
+                                                        pending?.call();
                                                       },
                                                       selected: !_viewingMode &&
                                                           _selectedIds
@@ -2992,19 +3006,8 @@ class _CanvasScreenState extends State<CanvasScreen>
                                 }
 
                                 void openSheet(VoidCallback open) {
+                                  _pendingAfterTextEdit = open;
                                   FocusManager.instance.primaryFocus?.unfocus();
-                                  WidgetsBinding.instance.addPostFrameCallback(
-                                    (_) {
-                                      if (!mounted) return;
-                                      setState(() {
-                                        _editingTextId = null;
-                                        _selectedIds
-                                          ..clear()
-                                          ..add(el.id);
-                                      });
-                                      open();
-                                    },
-                                  );
                                 }
 
                                 return MediaQuery.removePadding(
@@ -3017,8 +3020,7 @@ class _CanvasScreenState extends State<CanvasScreen>
                                     italic: el.italic,
                                     underline: el.textUnderline,
                                     strikethrough: el.textStrikethrough,
-                                    onColor: () =>
-                                        openSheet(() => _pickColor(el)),
+                                    onColor: () => openSheet(_openColorStrip),
                                     onFont: () => openSheet(
                                       () => _openQuickFontStrip(el),
                                     ),

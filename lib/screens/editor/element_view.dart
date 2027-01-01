@@ -472,7 +472,11 @@ class ElementViewState extends State<ElementView> {
                           }
                         },
                         onLongPress: _editing ? null : widget.onLongPress,
-                        onDoubleTap: _editing
+                        onDoubleTap: _editing ||
+                                (widget.selected &&
+                                    widget.selectionCount == 1 &&
+                                    e.type == ElementType.text &&
+                                    !e.locked)
                             ? null
                             : () {
                                 if (e.type == ElementType.text) {

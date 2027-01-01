@@ -889,8 +889,7 @@ void main() {
     await tester.tap(find.text('Add a text box'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Double-tap to edit'));
-    await tester.pump(const Duration(milliseconds: 50));
+    // Added text box starts selected; one tap opens inline editing immediately.
     await tester.tap(find.text('Double-tap to edit'));
     await tester.pumpAndSettle();
 
@@ -2549,6 +2548,17 @@ void main() {
       expect(saved.italic, isTrue);
       expect(saved.textUnderline, isTrue);
       expect(saved.textStrikethrough, isTrue);
+
+      // Tapping Text color from the inline dock opens the quick color strip
+      // cleanly after finishing the text-edit session.
+      await tester.tap(find.text('Hello'));
+      await tester.pumpAndSettle();
+      expect(find.byType(InlineTextEditBar), findsOneWidget);
+      await tester.tap(find.byTooltip('Text color'));
+      await tester.pumpAndSettle();
+      expect(find.byType(InlineTextEditBar), findsNothing);
+      expect(find.byType(EditorBottomBar), findsOneWidget);
+      expect(find.text('Color'), findsWidgets);
       expect(tester.takeException(), isNull);
     },
   );
